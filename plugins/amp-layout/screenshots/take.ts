@@ -559,9 +559,13 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.screenshot(shot("tabs-terminal-light"));
 	await browser.click("[data-amp-add-tab]");
 	await pick(browser, "^New Terminal$");
+	// The new terminal made and shown: its id in the address.
+	await browser.wait(`/pi\\.terminals\\.pane\\/./.test(location.pathname)`);
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 3`);
 	// A file from the Files view: a pending tab, in italics.
 	await browser.click('[data-pane-tab]:nth-child(2) [role="tab"]');
+	await browser.wait(`document.querySelector("[data-pane-tab][data-active]")?.textContent.includes("Files") === true`);
+	await browser.click('[data-amp-root][data-amp-files-name="workspace"]');
 	await shown(browser, '[data-amp-files-name="README.md"]');
 	await browser.click('[data-amp-files-name="README.md"]');
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
