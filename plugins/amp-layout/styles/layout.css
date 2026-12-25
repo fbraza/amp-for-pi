@@ -25,8 +25,12 @@
 	}
 }
 
-/* The sidebar: the rail's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list. */
+/* The sidebar: the rail's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list.
+ * The toolbar's top: the bar at the row's foot where the row over the list is free (a browser), right under the row
+ * where the sidebar keeps it as a strip of its own (the coding app's title row spacer: in the Radius shell, whose
+ * controls lie over the row's start, and in the macOS and Windows apps, below). */
 [data-coding-sidebar]:has([data-amp-rail]) {
+	--amp-toolbar-top: max(0px, var(--amp-bar-top) - var(--title-row-block-size, 0px));
 	display: grid;
 	grid-template-columns: var(--amp-rail) minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr);
@@ -52,14 +56,17 @@
 	padding-block-start: 0;
 }
 
-/* The rail: the whole height of the first column. */
+/* The rail: the whole height of the first column, its tiles below the host's titlebar area where a host draws its own
+ * controls over the page's top-start (the macOS and Windows apps' traffic lights and Pi switcher, the Radius shell's
+ * Radius home, Pi switcher and home: `--titlebar-area-*`, the host bridge's). A browser has none: the rail's top is the
+ * window's. */
 [data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
 	display: flex;
 	grid-column: 1;
 	grid-row: 1 / -1;
 	min-block-size: 0;
 	margin: 0;
-	padding: 0;
+	padding: var(--titlebar-area-height, 0px) 0 0;
 	border: 0;
 }
 
@@ -80,13 +87,14 @@
 }
 
 /* The toggle stays put: at the top bar, past the rail. Open, it stands in the room the sidebar's toolbar leaves;
- * folded, over the room the first tabs leave (below). */
+ * folded, in the window's top row over the room the first tabs leave (below), after the host's controls where a host
+ * draws them over the row's start (`--titlebar-area-x`: the apps', the Radius shell's), past the rail in a browser. */
 [data-coding-sidebar]:has([data-amp-rail]) [data-amp-toggle] {
 	position: absolute;
 	z-index: 3;
 	inset-block-start: calc(
 		var(--title-row-block-size, 0px) +
-		var(--amp-bar-top) +
+		var(--amp-toolbar-top) +
 		(var(--amp-bar) - var(--amp-toggle)) /
 		2
 	);
@@ -95,6 +103,7 @@
 
 [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
 	inset-block-start: calc(var(--amp-bar-top) + (var(--amp-bar) - var(--amp-toggle)) / 2);
+	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--titlebar-area-x, 0px) + 0.5rem));
 }
 
 /* Folded, the toggle's room in the window's top row: the toggle's own box, the bar's height at the row's foot. A region
@@ -102,17 +111,17 @@
 [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle-room] {
 	position: absolute;
 	inset-block-start: var(--amp-bar-top);
-	inset-inline-start: calc(var(--amp-rail) + 0.5rem);
+	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--titlebar-area-x, 0px) + 0.5rem));
 	inline-size: var(--amp-toggle);
 	block-size: var(--amp-bar);
 	pointer-events: none;
 }
 
-/* The sidebar's toolbar: the bar's height, at the row's foot, the toggle's room at its start. No line under it. */
+/* The sidebar's toolbar: the bar's height, the toggle's room at its start. No line under it. */
 [data-coding-sidebar]:has([data-amp-rail]) [data-amp-toolbar] {
 	box-sizing: content-box;
 	block-size: var(--amp-bar);
-	padding-block-start: var(--amp-bar-top);
+	padding-block-start: var(--amp-toolbar-top);
 	padding-inline-start: var(--amp-toggle-room);
 }
 
@@ -254,10 +263,10 @@
  * traffic lights, its Back and Forward, its Pi switcher) lie over the page's top-start, the host's titlebar area
  * (`--titlebar-area-*`, the host bridge's; absent in a browser, where every value falls back to none) beside them.
  * Over the rail and the sidebar the area's height is a strip of its own, empty, the window dragging from it (the coding
- * app's title row spacer, `--title-row-block-size`, and the rail's top padding): the rail's tiles, the sidebar's
- * toolbar and its toggle start below it. The tabs rise to the window's top beside the controls, centred on the strip,
- * the window dragging from their band's empty parts. Folded, the toggle follows the controls in the strip and the
- * top-start band starts after it. Opened, the sidebar is never narrower than the controls, so no tab goes under them.
+ * app's title row spacer, `--title-row-block-size`, and the rail's top padding, above, as in the Radius shell): the
+ * rail's tiles, the sidebar's toolbar and its toggle start below it. The tabs rise to the window's top beside the
+ * controls, centred on the strip, the window dragging from their band's empty parts. Folded, the toggle follows the
+ * controls in the strip (above, as in the shell) and the top-start band starts after it. Opened, the sidebar is never narrower than the controls, so no tab goes under them.
  * Where the host reports no area (full screen with its bar away) all of this is none. */
 [data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
 	--amp-host-row: var(--titlebar-area-height, 0px);
@@ -269,7 +278,6 @@
 
 [data-frame]:not([data-bar]) [data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
 	--app-region: drag;
-	padding-block-start: var(--amp-host-row);
 }
 
 [data-frame]:not([data-bar]) [data-coding-sidebar]:not([data-collapsed]):has([data-amp-rail]) {
@@ -290,11 +298,6 @@
 
 [data-frame]:not([data-bar]) [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
 	inset-block-start: calc((max(var(--amp-host-row), var(--amp-bar)) - var(--amp-toggle)) / 2);
-	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--amp-host-start) + 0.5rem));
-}
-
-[data-frame]:not([data-bar]) [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle-room] {
-	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--amp-host-start) + 0.5rem));
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main {

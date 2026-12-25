@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.1] - 2026-12-25
+
+- In Radius, the rail and the sidebar start below Radius's own controls at the top left (its home, the Pi switcher, the
+  home button) instead of under them, and the folded sidebar's toggle stands after them, as in the macOS app.
+
 ## [0.5.0] - 2026-12-25
 
 - Amp's model picker in place of Pi's: one button under the composer with the model's maker, its name and its thinking

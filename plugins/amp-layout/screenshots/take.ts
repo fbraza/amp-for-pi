@@ -1,6 +1,6 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
 // switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
-// drawer. Look at them after a change, and after an update of Pi Roam.
+// drawer; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -493,6 +493,65 @@ it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKI
 	await settle();
 	await browser.screenshot(shot("mac-fullscreen-dark"));
 	await closeUp(browser, "mac-fullscreen-top-dark", 0, 0, 640, 160);
+
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+/**
+ * The Radius shell's titlebar area and its own controls (Radius home, the Pi switcher, home) drawn over the page's
+ * top-start, as the shell frames a Pi on a desktop: the host bridge's values set on the root by hand (the shell asks
+ * for no separate bar, so the frame keeps its `row` form), for the pictures alone.
+ */
+const SHELL_CONTROLS = `(() => {
+	const root = document.documentElement.style;
+	root.setProperty("--titlebar-area-x", "240px");
+	root.setProperty("--titlebar-area-y", "0px");
+	root.setProperty("--titlebar-area-width", "calc(100vw - 240px)");
+	root.setProperty("--titlebar-area-height", "44px");
+	const shown = document.createElement("div");
+	shown.setAttribute("data-shell-controls", "");
+	shown.style.cssText = "position:fixed;z-index:9999;top:0;left:0;width:240px;height:44px;display:flex;align-items:center;gap:8px;padding-left:6px;box-sizing:border-box;pointer-events:none;font:13px system-ui;color:#ccc";
+	shown.innerHTML = '<span style="display:inline-block;width:32px;height:32px;flex:none;border-radius:8px;background:#e66;color:#fff;text-align:center;line-height:32px;font-weight:700">R</span><span>● 13-0892-PO… ⌄</span><span style="margin-left:auto;margin-right:12px">⌂</span>';
+	document.body.append(shown);
+})()`;
+
+it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi(LOADED);
+	test.after(() => pi.close());
+	const { browser } = pi.page;
+	await seed(pi.page.server);
+
+	await pi.page.open("/?app=pi.coding.app");
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.evaluate("history.back()");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
+	// The frame shares the row, as in the shell.
+	await browser.wait(`document.querySelector('[data-frame][data-bar="row"]') !== null`);
+	await browser.evaluate(SHELL_CONTROLS);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("radius-dark"));
+	await closeUp(browser, "radius-top-dark", 0, 0, 640, 160);
+
+	await browser.click("[data-amp-toggle]");
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("radius-folded-dark"));
+	await closeUp(browser, "radius-folded-top-dark", 0, 0, 640, 160);
+	// Folded, the toggle stands after the shell's controls and the first tab after the toggle.
+	await browser.wait(`document.querySelector("[data-amp-toggle]").getBoundingClientRect().left >= 240`);
+	await browser.wait(
+		`[...document.querySelectorAll("[data-pane-tab]")].every((tab) => tab.getBoundingClientRect().left >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().right)`,
+	);
+	await browser.click("[data-amp-toggle]");
+	await settle();
+	// Open, the rail's first tile starts below the shell's row.
+	await browser.wait(
+		`document.querySelector('[data-amp-rail] [aria-label="Threads"]').getBoundingClientRect().top >= 44`,
+	);
 
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });

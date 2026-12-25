@@ -61,9 +61,15 @@ Pi's rows hand the focus on only from their own line.
 The title bar: the macOS and Windows apps ask for a separate bar (`HostNeedsSeparateBar`), so the frame's form there is
 `desktop`, and a `TitleBarView` returning nothing leaves no row (`Layout.Root` is a flex column). In `row` (a browser,
 the Radius shell) the built-in must still draw: the shared row measures its header, and without one the tabs never go
-up. The app's own controls (traffic lights, Back/Forward, the Pi switcher) are native, over the page; `layout.css`
-keeps the rail and the sidebar below them and the folded toggle after them from `--titlebar-area-*`, scoped to
-`[data-frame]:not([data-bar])`, and marks the tab band `--app-region: drag` (Pi marks it only in the row form). No
+up. The host's own controls lie over the page's top-start, beside its titlebar area (`--titlebar-area-*`, the host
+bridge's): the apps' traffic lights, Back/Forward and Pi switcher, native, and the Radius shell's Radius home, Pi
+switcher and home (the shell frames the page, `row` form, 44 px on a desktop). The rules every host shares need no
+form: the rail's tiles start below the area's height and the folded toggle (and its room in the row) after its `x`,
+each `0px` in a browser, which has none; the open toolbar sits right under the sidebar's title row spacer where the
+sidebar keeps one (the shell, the apps: `--amp-toolbar-top`), at the row's foot where the row is free (a browser).
+Only the apps' own form, `[data-frame]:not([data-bar])`, reuses the spacer for the strip, centres the tabs on it,
+keeps the open sidebar wider than the controls and marks the tab band `--app-region: drag` (Pi marks it only in the
+row form); in the shell the shared row keeps the tabs that go up after the controls and the toggle's room. No
 right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
 folded (the Inbox, Settings, the start) are gone with it.

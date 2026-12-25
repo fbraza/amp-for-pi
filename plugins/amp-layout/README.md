@@ -24,10 +24,12 @@ Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reac
 Pi Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher)
 are the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand
 beside them; drag the window by that strip or the tabs' row. When the app shows no bar (full screen with its bar away)
-everything reaches the top. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at
-its end. On a phone, and in Pi's other apps, Pi's own bar stays.
+everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the Pi
+switcher, the home button): the rail and the sidebar start below them there too, and the folded sidebar's toggle stands
+after them. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at its end. On a
+phone, and in Pi's other apps, Pi's own bar stays.
 
-If the window's top looks wrong in the app, run **Amp layout: Window measures** from the command menu (⌘K) and send what
+If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the command menu (⌘K) and send what
 it lists: a pick copies it.
 
 ## The sidebar
