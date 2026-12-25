@@ -1,7 +1,7 @@
 // What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written,
 // a picture at rest (`still`, whole or a part close up), the fold held in its middle, a host's window folded and opened
-// (`hostedFold`, its checks of the toggle and the tabs), the Amp look turned on, the seeded projects and sessions, the
-// Files pictures' folder, ⌘K, and the page's errors.
+// (`hostedFold`, its checks of the toggle and the tabs), the macOS app's controls drawn in, the Amp look turned on, the
+// seeded projects and sessions, the Files pictures' folder, ⌘K, and the page's errors.
 
 import { readFileSync } from "node:fs";
 import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
@@ -29,6 +29,15 @@ export const LOADED: TestPiOptions = {
 
 /** The macOS app's page, stood in for (`host-stub/`). */
 export const HOST_STUB = fileURLToPath(new URL("./host-stub", import.meta.url));
+
+/** The macOS app's own controls, drawn over the page where the host stub says they are, for the pictures alone. */
+export const NATIVE_CONTROLS = `(() => {
+	const shown = document.createElement("div");
+	shown.setAttribute("data-native-controls", "");
+	shown.style.cssText = "position:fixed;z-index:9999;top:0;left:0;width:236px;height:44px;display:flex;align-items:center;gap:8px;padding-left:14px;box-sizing:border-box;pointer-events:none;font:13px system-ui;color:#999";
+	shown.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="margin-left:10px">‹ ›</span><span style="margin-left:8px;border:1px solid #555;border-radius:12px;padding:2px 8px">π ● default ⌄</span>';
+	document.body.append(shown);
+})()`;
 
 /** A picture's file: `shots/<name>.png`, or `<name>-<SHOTS_TAG>.png` to keep a run's pictures apart from the last. */
 export const shot = (name: string): string => {
