@@ -32,11 +32,18 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
 | `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`../../model-usage/contract.web.ts`, a copy; `plugins/model-usage/USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
-| `shared/icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
-| `shared/repository.ts` | `useIsRepository`: whether a folder is a git repository (holds `.git`), asked through the files plugin's `Files` once per place, machine and folder |
+| `shared/icons.tsx` | Amp's Lucide icons, Amp's own for the Files view (its file tree's and toolbar's), and the threads plugin's own |
+| `shared/repository.ts` | `useIsRepository`, `useRepositories`: whether folders are git repositories (hold `.git`), asked through the files plugin's `Files` once per place, machine and folder |
+| `shared/tool.tsx` | Amp's toolbar button (26 px, ghost, a tip below): the sidebar's toolbar and the Files view's |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller (the pull requests' `gh`, the Files view's git): the machine rule or Files' rule from the place, Pi's refusal, then the machine's host |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
+| `contract.web.ts`, `files/files-pane.tsx` | Amp's Files, a side entry of a session's area (`AmpFilesPane`, registered in `web.tsx`), over the folder the view's conversation works in |
+| `files/files-view.tsx`, `files/toolbar.tsx`, `files/tree.tsx`, `styles/files.module.css` | the view: its state, Amp's toolbar, Amp's rows over Elanor's `FileTree` (menus, the new entry's name, uploads, the drag) |
+| `files/roots.ts`, `files/listings.ts`, `files/nodes.ts` | its roots (the folder, then each repository in it) and their statuses, the folders' `FolderListing`s, the rows made of them (pure) |
+| `files/row-status.ts`, `files/git-status.ts` | a row's git state as Amp draws it, and `git status --porcelain=v2 -z` read (both pure) |
+| `files/repo-status.ts`, `files/git-command.ts` | `RepoStatus` (`contract.ts`) on the server: the repository holding a folder, followed on disk, through the shared machine check; hardened git |
+| `files/uploads.ts`, `files/mention.ts` | uploads, new files and folders through `Files`; Pi's file mention, a copy by name |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
 | `screenshots/` | pictures of the layout in a throwaway Pi, beside the Amp look |
 
@@ -69,8 +76,8 @@ machine and folder (`"asking"` while on its way, so a second reader never asks a
 the effect, not the render's value: two groups mounting together would both see nothing yet. The call takes the
 page's context, so a reader gone before the answer still leaves it; the hold stays while the answer is unknown or on its
 way (the call goes through it) and is let go once it is known. A refusal, a failure or a hold refused is no repository,
-the plain folder; nothing polls, so a folder made a repository meanwhile shows at the next page. A future Files view
-asks the same hook. The header's icon box carries `data-amp-place-icon` (`placeMark`: `repository`, `folder`,
+the plain folder; nothing polls, so a folder made a repository meanwhile shows at the next page. The Files view asks
+the same answers for the folders in its folder (`useRepositories`: one snapshot string over every folder's slot part). The header's icon box carries `data-amp-place-icon` (`placeMark`: `repository`, `folder`,
 `machine`, `none`) for the tests and the pictures; `screenshots/take.ts` gives Cite's folder and the root's folder group
 a `.git` folder.
 
@@ -85,6 +92,41 @@ machine. `SessionPulls`' `refresh` runs `gh` only on the machines its caller may
 `due` names the due pull requests' machines, `claim` stamps only those on the usable ones, so a Viewer's refresh
 leaves the rest due for someone who may and ends in the first refusal. `test/pulls-server.test.ts` puts a stand-in
 `gh` on the server's `PATH`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
+
+Amp's Files (`files/`) is a side entry of a session's area of our own (`sidePart` with `AmpFilesPane`, `keepMounted`,
+no piece): Pi's own Files pane can't be replaced (a part's first registration wins), so it stands beside it in the "+"
+menu. It shows the folder the view's conversation works in (`useConversationLocation`), from the session, so Files'
+access rule applies: with Use the person writes (`Files.makeFolder`, an empty upload for New File, uploads by
+`Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does), with Read (a session's Viewer) the tree reads
+the session's folders only and the writing tools are left out. Its parts follow Amp's file tree (`3b69712302da7c61.js`
+in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar): the roots are rows when there are several (Amp's
+`rootIsVirtual`), else the one root's entries are the top rows; a row's id is its root's and its path's (`rowId`),
+as a repository's folder shows both as a root and in the session's folder; rows are Elanor's `FileTree` (keys,
+type-ahead, the tip for a cut name) drawn with Amp's measures (`files.module.css`: Elanor's guides and inset fill left
+out); New File and New Folder go to the folder picked last, off while none is picked among several roots
+(`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
+no folder open. Every folder is listed with `hidden: true` (Amp shows `.git`, `.DS_Store`) on a screen of the view's own
+(`useViewScreen`). The git state (`row-status.ts`) is Amp's: four kinds (`Qs`: added, copied and untracked are added;
+deleted; renamed; else modified), a folder taking the kind its changes share (`Ha`), a deleted file listed in its
+folder struck through and a folder of deleted files listed shut (`pr`, `_r`), ignored rows at 60% and hidden but for a
+folder's only entries and the folders holding the open file. Its colours are Amp's terminal colours (`--terminal-*`,
+light and dark), in `files.module.css`, so they hold without the Amp look. Its stylesheet takes the coding app's side
+view padding off around it (`[data-coding-view]:has(> .pane)`): its toolbar's line runs across the card.
+
+`RepoStatus { workspace, machine, folder }` (`contract.ts`, `files/repo-status.ts`) is admitted with the shared
+module's `admitMachine`; a followed member has no caller's context, so each read takes Read's folders itself
+(`PlaceFoldersOf`, `foldersNow`), reaches the machine (`reachedMachine`), places the folder (`reachablePath`) and with
+Read refuses a root outside the folders (`inFolders`, `outsideFolders`), as `Vcs` does. Git runs hardened
+(`git-command.ts`, Pi's `git-run.ts` rules: no optional locks, prompts, system configuration, fsmonitor or filters),
+4 MiB of output and 15 s a command at most, `--ignored=matching --untracked-files=normal` so an untracked or ignored
+folder is one entry; such a folder holding `.git` is `nested`, drawn plain. While followed the machine's watch over the
+work tree (its ignored folders' names and `.git` left out) and the git folder's `index` and `HEAD` reads it again 300
+ms after a burst; the object lingers 30 s. A failure is its value (`ReadFailure`), drawn as no colours (20,000
+untracked files in 200 folders read as 4 records in 90 ms). `test/repo-status.test.ts` runs it against a real temporary repository; `test/files-view.test.tsx` draws the view over
+stand-ins of `Files`, `FolderListing` and `RepoStatus`; the rail's and the rows' page tests load the `transcript` and
+`preferences` built-ins, as `web.tsx` contributes a side entry. `screenshots/take.ts` opens the tab over a temporary
+repository holding two of its own (a modified, an added, a deleted, an untracked and two ignored entries), checks a
+row's drag and New File, and is the one to compare with Amp's.
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
 the row menu's Archive does; the session open leaves for its place first. The thread card is Elanor's tooltip with the

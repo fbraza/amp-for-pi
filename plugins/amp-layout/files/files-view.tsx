@@ -20,7 +20,7 @@ import { messages } from "../shared/messages.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/files.module.css";
 import { useFolderViews, useViewScreen } from "./listings.ts";
-import { type EntryNode, type NewEntry, rowId, shownFolders, treeOf } from "./nodes.ts";
+import { type EntryNode, type NewEntry, pathOfId, rowId, shownFolders, treeOf } from "./nodes.ts";
 import { useRootGits, useRoots } from "./roots.ts";
 import { FilesToolbar, type ToolbarActions } from "./toolbar.tsx";
 import { FilesTree, type TreeActions } from "./tree.tsx";
@@ -69,7 +69,7 @@ export function FilesView({
 	const shown = useMemo(() => shownFolders(roots, open), [roots, open]);
 	const listings = useFolderViews(workspace, machine, shown, screen);
 	const gits = useRootGits(workspace, machine, roots);
-	const currentPath = current === undefined ? undefined : current.slice(current.indexOf("\n") + 1);
+	const currentPath = current === undefined ? undefined : pathOfId(current);
 	const tree = useMemo(
 		() =>
 			treeOf({

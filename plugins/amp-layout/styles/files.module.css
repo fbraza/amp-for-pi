@@ -23,6 +23,12 @@
 	font: var(--semantic-typography-ui-primary);
 }
 
+/* It fills its tab to the card's edges, its toolbar's line running across as Amp's does: the coding app pads every
+ * side view. */
+[data-coding-view]:has(> .pane) {
+	padding: 0;
+}
+
 .toolbar {
 	display: flex;
 	flex: none;
