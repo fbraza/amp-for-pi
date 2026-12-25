@@ -3,20 +3,9 @@
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
-import { send, settle, shown, unhover } from "../../../../test-kit/actions.ts";
+import { send, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import {
-	closeUp,
-	foldedInbox,
-	LOADED,
-	midFold,
-	noPageErrors,
-	seed,
-	shot,
-	TABS_ON_TOGGLE_ROW,
-	TOGGLE_BOX,
-	withLook,
-} from "../kit.ts";
+import { hostedFold, LOADED, noPageErrors, seed, withLook } from "../kit.ts";
 
 /**
  * The Radius shell's titlebar area and its own controls (Radius home, the Pi switcher, home) drawn over the page's
@@ -49,25 +38,8 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 	// The frame shares the row, as in the shell.
 	await browser.wait(`document.querySelector('[data-frame][data-bar="row"]') !== null`);
 	await browser.evaluate(SHELL_CONTROLS);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("radius-dark"));
-	await closeUp(browser, "radius-top-dark", 0, 0, 640, 160);
-	const open = await browser.evaluate(TOGGLE_BOX);
-
-	await midFold(browser, "radius-folding-dark");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("radius-folded-dark"));
-	await closeUp(browser, "radius-folded-top-dark", 0, 0, 640, 160);
-	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it. The
-	// row names no screen: the rail stays in view (`title-bar.tsx`).
-	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
-	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
-	await browser.wait(TABS_ON_TOGGLE_ROW);
-	await foldedInbox(browser, "radius-folded-inbox-dark");
-	await midFold(browser, "radius-opening-dark");
-	await settle();
+	// Open, folding, folded (the toggle where it was, below the shell's controls, the tabs down to its row), opening.
+	await hostedFold(browser, "radius");
 	// Open, the rail's first tile starts below the shell's row.
 	await browser.wait(
 		`document.querySelector('[data-amp-rail] [aria-label="Threads"]').getBoundingClientRect().top >= 44`,

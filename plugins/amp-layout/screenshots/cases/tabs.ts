@@ -4,9 +4,9 @@
 
 import { it } from "node:test";
 import { BROWSER_SKIP, targetPath } from "@earendil-works/pi-roam/v1/testing";
-import { hover, pause, pick, settle, shown, unhover } from "../../../../test-kit/actions.ts";
+import { hover, pause, pick, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { closeUp, closeUpOf, filesFolder, LOADED, noPageErrors, sessionAt, shot, withLook } from "../kit.ts";
+import { closeUp, closeUpOf, filesFolder, LOADED, noPageErrors, sessionAt, still, withLook } from "../kit.ts";
 
 it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
@@ -22,9 +22,7 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(
 		`document.querySelector('${thread} [data-pane-title]').textContent.startsWith("Laptop shutdown")`,
 	);
-	await unhover(browser);
-	await settle();
-	await closeUp(browser, "tabs-thread-light", 0, 0, 900, 160);
+	await still(browser, "tabs-thread-light", [0, 0, 900, 160]);
 	// The "+": its tip, then its menu, every row's keys in caps.
 	await hover(browser, "[data-amp-add-tab]");
 	await pause(700);
@@ -36,9 +34,7 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await pick(browser, "^Files");
 	await shown(browser, "[data-pane-tab][data-active] [data-pane-close]");
 	await shown(browser, "[data-amp-files]");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("tabs-files-light"));
+	await still(browser, "tabs-files-light");
 	// Files open: its row says so; then the terminal.
 	await browser.click("[data-amp-add-tab]");
 	await shown(browser, "[data-amp-add-menu] [data-amp-add-open]");
@@ -48,9 +44,7 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 3`);
 	// Files stays mounted, hidden, while the terminal shows.
 	await browser.wait(`document.querySelector("[data-pane-kept] [data-amp-files]") !== null`);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("tabs-terminal-light"));
+	await still(browser, "tabs-terminal-light");
 	await browser.click("[data-amp-add-tab]");
 	await pick(browser, "^New Terminal$");
 	// The new terminal made and shown: its id in the address.
@@ -63,9 +57,7 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, '[data-amp-files-name="README.md"]:not([data-amp-root])');
 	await browser.click('[data-amp-files-name="README.md"]:not([data-amp-root])');
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("tabs-file-light"));
+	await still(browser, "tabs-file-light");
 	await closeUp(browser, "tabs-strip-light", 0, 0, 1000, 120);
 	// The thread's ⋯: the session's actions, the sidebar row menu's Snooze…, Settle and Pin among them.
 	await browser.click(`${thread} [data-amp-thread-menu]`);
@@ -80,14 +72,10 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await unhover(browser);
 	// Folded, then dark.
 	await browser.click("[data-amp-toggle]");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("tabs-folded-light"));
+	await still(browser, "tabs-folded-light");
 	await browser.click("[data-amp-toggle]");
 	await browser.colorScheme("dark");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("tabs-file-dark"));
+	await still(browser, "tabs-file-dark");
 	await browser.click("[data-amp-add-tab]");
 	await shown(browser, "[data-amp-add-menu] [data-amp-add-open]");
 	await pause(300);

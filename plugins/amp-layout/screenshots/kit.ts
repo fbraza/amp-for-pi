@@ -1,6 +1,7 @@
-// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written
-// and how a close-up is taken, the fold held in its middle, the toggle's and the tabs' checks under a host's controls,
-// the Amp look turned on, the seeded projects and sessions, the Files pictures' folder, ⌘K, and the page's errors.
+// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written,
+// a picture at rest (`still`, whole or a part close up), the fold held in its middle, a host's window folded and opened
+// (`hostedFold`, its checks of the toggle and the tabs), the Amp look turned on, the seeded projects and sessions, the
+// Files pictures' folder, ⌘K, and the page's errors.
 
 import { readFileSync } from "node:fs";
 import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
@@ -50,7 +51,7 @@ export async function closeUp(browser: Browser, name: string, x: number, y: numb
  * Presses the sidebar's toggle and takes a picture 40 ms into the fold's motion (of Amp's 300: its card had gone 40% of
  * its way then), every motion of the fold held there for the picture, then let go.
  */
-export async function midFold(browser: Browser, name: string, clip?: readonly [number, number, number, number]) {
+export async function midFold(browser: Browser, name: string, clip?: Box) {
 	const folding = `document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().easing === ${JSON.stringify(FOLD_EASING)})`;
 	await browser.click("[data-amp-toggle]");
 	// The fold starts its motion as the frame after the press is drawn.
@@ -63,22 +64,62 @@ export async function midFold(browser: Browser, name: string, clip?: readonly [n
 	await browser.evaluate("for (const a of window.ampHeld) a.play()");
 }
 
+/** A part of the page: a box (`x`, `y`, `width`, `height`), or the box around what selectors match (`around`). */
+export type Part = Box | readonly string[];
+
+/** A box on the page: `x`, `y`, `width`, `height`. */
+type Box = readonly [number, number, number, number];
+
+/**
+ * A picture of the page at rest: the pointer moved off, what moves let finish, then the whole page, or `part` of it
+ * close up.
+ */
+export async function still(browser: Browser, name: string, part?: Part): Promise<void> {
+	await unhover(browser);
+	await settle();
+	if (part === undefined) await browser.screenshot(shot(name));
+	else if (isBox(part)) await closeUp(browser, name, ...part);
+	else await closeUpOf(browser, name, part);
+}
+
+const isBox = (part: Part): part is Box => typeof part[0] === "number";
+
+/**
+ * A host's window drawn over (its controls in already, `prefix` naming its pictures): open and its top, folding (held
+ * in its middle), folded and its top, the toggle where it was open and no screen named in the top row, the tabs on the
+ * toggle's row, the Inbox below it, then opening again.
+ */
+export async function hostedFold(browser: Browser, prefix: string): Promise<void> {
+	await still(browser, `${prefix}-dark`);
+	await closeUp(browser, `${prefix}-top-dark`, 0, 0, 640, 160);
+	const open = await browser.evaluate(TOGGLE_BOX);
+	await midFold(browser, `${prefix}-folding-dark`);
+	await still(browser, `${prefix}-folded-dark`);
+	await closeUp(browser, `${prefix}-folded-top-dark`, 0, 0, 640, 160);
+	// The top row names no screen: the rail stays in view (`title-bar.tsx`).
+	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
+	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
+	await browser.wait(TABS_ON_TOGGLE_ROW);
+	await foldedInbox(browser, `${prefix}-folded-inbox-dark`);
+	await midFold(browser, `${prefix}-opening-dark`);
+	await unhover(browser);
+	await settle();
+}
+
 /** The toggle's box, rounded: the same open and folded, as it never moves. */
-export const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(" "); })()`;
+const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(" "); })()`;
 
 /** Folded under a host's controls: the tabs run on the toggle's row, the first after the toggle. */
-export const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
+const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
  * Folded, a screen with no tabs (the Inbox, from Activity) starts below the toggle's row: a picture of the window's
  * top, then back to the session.
  */
-export async function foldedInbox(browser: Browser, name: string) {
+async function foldedInbox(browser: Browser, name: string) {
 	await browser.click("[data-coding-inbox-entry]");
 	await browser.wait(`document.querySelector("[data-coding-app] > main [data-pane-tabs]") === null`);
-	await unhover(browser);
-	await settle();
-	await closeUp(browser, name, 0, 0, 640, 200);
+	await still(browser, name, [0, 0, 640, 200]);
 	await browser.wait(
 		`document.querySelector("[data-coding-app] > main [data-coding-title-row]").getBoundingClientRect().bottom >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().bottom`,
 	);

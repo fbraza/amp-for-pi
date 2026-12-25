@@ -3,21 +3,9 @@
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
-import { send, settle, shown, unhover } from "../../../../test-kit/actions.ts";
+import { send, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import {
-	closeUp,
-	foldedInbox,
-	HOST_STUB,
-	LOADED,
-	midFold,
-	noPageErrors,
-	seed,
-	shot,
-	TABS_ON_TOGGLE_ROW,
-	TOGGLE_BOX,
-	withLook,
-} from "../kit.ts";
+import { closeUp, HOST_STUB, hostedFold, LOADED, noPageErrors, seed, still, withLook } from "../kit.ts";
 
 /** The macOS app's own controls, drawn over the page where the host stub says they are, for the pictures alone. */
 const NATIVE_CONTROLS = `(() => {
@@ -42,32 +30,14 @@ it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKI
 	await browser.wait(`document.querySelector("[data-frame]:not([data-bar])") !== null`);
 	await browser.wait(`document.querySelector("[data-title-bar]") === null`);
 	await browser.evaluate(NATIVE_CONTROLS);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("mac-window-dark"));
-	await closeUp(browser, "mac-window-top-dark", 0, 0, 640, 160);
-	const open = await browser.evaluate(TOGGLE_BOX);
-
-	// Folded, the toggle stays where it is, below the controls, and the tabs come down to its row.
-	await midFold(browser, "mac-window-folding-dark");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("mac-window-folded-dark"));
-	await closeUp(browser, "mac-window-folded-top-dark", 0, 0, 640, 160);
-	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
-	await browser.wait(TABS_ON_TOGGLE_ROW);
-	await foldedInbox(browser, "mac-window-folded-inbox-dark");
-	await midFold(browser, "mac-window-opening-dark");
-	await unhover(browser);
-	await settle();
+	// Open, folding, folded (the toggle where it was, below the controls, the tabs down to its row), opening.
+	await hostedFold(browser, "mac-window");
 
 	// Full screen with the bar away: the host reports no titlebar area, and its controls are gone.
 	await browser.evaluate(
 		`(() => { const root = document.documentElement.style; for (const [name, value] of [["x", "0px"], ["width", "100vw"], ["height", "0px"]]) root.setProperty("--titlebar-area-" + name, value); document.querySelector("[data-native-controls]").remove(); })()`,
 	);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("mac-fullscreen-dark"));
+	await still(browser, "mac-fullscreen-dark");
 	await closeUp(browser, "mac-fullscreen-top-dark", 0, 0, 640, 160);
 
 	noPageErrors(browser);

@@ -6,7 +6,7 @@ import { it } from "node:test";
 import { BROWSER_SKIP, type Browser } from "@earendil-works/pi-roam/v1/testing";
 import { hover, pause, pick, settle, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { closeUpOf, LOADED, noPageErrors, shot, withLook } from "../kit.ts";
+import { closeUpOf, LOADED, noPageErrors, shot, still, withLook } from "../kit.ts";
 import { PREVIEW_KEY } from "../preview.pictures.ts";
 
 /** The models the picker's pictures show (`preview.ts`): the owner's two accounts, the five and a few others. */
@@ -82,9 +82,7 @@ it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) =>
 
 	// The test Pi's faux models: none of the short list, so every model is listed, and nothing says what is left.
 	await shown(browser, trigger);
-	await unhover(browser);
-	await settle();
-	await closeUpOf(browser, "picker-trigger-faux-dark", ["[data-composer]"]);
+	await still(browser, "picker-trigger-faux-dark", ["[data-composer]"]);
 	await browser.click(trigger);
 	await shown(browser, `${card} [data-amp-model-detail]`);
 	await pause(400);
@@ -97,9 +95,7 @@ it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) =>
 	await pi.page.open("/?app=pi.coding.app");
 	await shown(browser, trigger);
 	await browser.wait(`document.querySelector(${JSON.stringify(trigger)}).textContent.includes("DeepSeek")`);
-	await unhover(browser);
-	await settle();
-	await closeUpOf(browser, "picker-trigger-dark", ["[data-composer]"]);
+	await still(browser, "picker-trigger-dark", ["[data-composer]"]);
 	await browser.click(trigger);
 	await shown(browser, `${card} [data-amp-model-detail]`);
 	await hover(browser, `${card} [data-amp-model="claude-opus-5-5"]`);
@@ -156,9 +152,7 @@ it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) =>
 	await pick(browser, "^New project");
 	const row = "[role='dialog'] [data-providers-model-trigger]";
 	await shown(browser, row);
-	await unhover(browser);
-	await settle();
-	await closeUpOf(browser, "picker-rows-dark", ["[role='dialog']"]);
+	await still(browser, "picker-rows-dark", ["[role='dialog']"]);
 	await browser.click(row);
 	await shown(browser, card);
 	await pause(400);
