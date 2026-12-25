@@ -15,6 +15,7 @@ import { XIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import shared from "../styles/shared.module.css";
 import styles from "../styles/tabs.module.css";
+import tool from "../styles/tool.module.css";
 import type { StripTab } from "./strip.ts";
 import { type ShownSession, ThreadLead, ThreadMenu, useThreadName } from "./thread-tab.tsx";
 
@@ -133,7 +134,7 @@ function StripTabView({
 					{tab.closable ? (
 						<button
 							aria-label={t("closeTabNamed", tab.title)}
-							className={styles.close}
+							className={`${tool.tool} ${styles.close}`}
 							data-pane-close={pane}
 							onClick={() => actions.close([pane])}
 							type="button"
