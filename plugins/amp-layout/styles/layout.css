@@ -1,6 +1,6 @@
 /* The coding app's frame laid out as Amp's: the rail (`rail-foot.tsx`) and the sidebar (`rail.tsx`) side by side on the
- * canvas with no line between them, the sidebar's toggle at the top beside the rail whether the sidebar is open or not,
- * and the main area as Amp's panel: each pane group's content in a card with a hairline round it, the tab in use joined
+ * canvas with no line between them, the sidebar's toggle at the top beside the rail, in the same place whether the
+ * sidebar is open or not, and the main area as Amp's panel: each pane group's content in a card with a hairline round it, the tab in use joined
  * to it, the other tabs bare. These are the only lines.
  *
  * The coding app's own stylesheets are private, so its parts are found by their data attributes, and every rule needs
@@ -16,6 +16,15 @@
 	--amp-bar-top: max(0px, var(--app-title-row, 0px) - var(--amp-bar));
 	--amp-radius: 0.5rem;
 	--amp-line: var(--semantic-color-border-secondary);
+	/* Where a host draws its own controls over the window's top-start (a titlebar area, `--titlebar-area-*`, the host
+	 * bridge's: the macOS and Windows apps, the Radius shell), these hold a length; in a browser, which has none, they
+	 * are invalid, and each reader's fallback holds. */
+	--amp-hosted-title: calc(var(--title-row-block-size, 0px) + 0 * var(--titlebar-area-height));
+	--amp-hosted-clear: calc(var(--amp-toggle-room) - 0.25rem + 0 * var(--titlebar-area-height));
+	--amp-hosted-row: calc(100vw - var(--amp-rail) - 0.5rem + 0 * var(--titlebar-area-height));
+	/* The sidebar toolbar's row, where the toggle stands open and folded: the bar at the window's top row's foot in a
+	 * browser; below the row where a host draws its controls over it, so that folded the tabs come down to it there. */
+	--amp-toolbar-row: max(var(--amp-bar-top), var(--amp-hosted-title, 0px));
 }
 
 /* More contrast asked: the cards' and the tab's lines strengthen, as the Amp look's do. */
@@ -30,7 +39,7 @@
  * where the sidebar keeps it as a strip of its own (the coding app's title row spacer: in the Radius shell, whose
  * controls lie over the row's start, and in the macOS and Windows apps, below). */
 [data-coding-sidebar]:has([data-amp-rail]) {
-	--amp-toolbar-top: max(0px, var(--amp-bar-top) - var(--title-row-block-size, 0px));
+	--amp-toolbar-top: max(0px, var(--amp-toolbar-row) - var(--title-row-block-size, 0px));
 	display: grid;
 	grid-template-columns: var(--amp-rail) minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr);
@@ -86,33 +95,32 @@
 	display: none;
 }
 
-/* The toggle stays put: at the top bar, past the rail. Open, it stands in the room the sidebar's toolbar leaves;
- * folded, in the window's top row over the room the first tabs leave (below), after the host's controls where a host
- * draws them over the row's start (`--titlebar-area-x`: the apps', the Radius shell's), past the rail in a browser. */
+/* Folded, the list is hidden (the coding app's `content-visibility`) and see-through, as Amp's (`opacity: .001`): the
+ * fold's motion (`fold-motion.ts`) fades it to this and back. */
+[data-coding-sidebar][data-collapsed]:has([data-amp-rail]) > :has([data-coding-rail-scroll]) {
+	opacity: 0;
+}
+
+/* The toggle never moves, as Amp's: past the rail, in the sidebar toolbar's row, in the room the toolbar leaves at its
+ * start; folded, over the room the first tabs leave (below). In a browser that row is the window's top row's foot;
+ * where a host draws its controls over the window's top-start (the apps, the Radius shell) it is the row below them. */
 [data-coding-sidebar]:has([data-amp-rail]) [data-amp-toggle] {
 	position: absolute;
 	z-index: 3;
-	inset-block-start: calc(
-		var(--title-row-block-size, 0px) +
-		var(--amp-toolbar-top) +
-		(var(--amp-bar) - var(--amp-toggle)) /
-		2
-	);
+	inset-block-start: calc(var(--amp-toolbar-row) + (var(--amp-bar) - var(--amp-toggle)) / 2);
 	inset-inline-start: calc(var(--amp-rail) + 0.5rem);
 }
 
-[data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
-	inset-block-start: calc(var(--amp-bar-top) + (var(--amp-bar) - var(--amp-toggle)) / 2);
-	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--titlebar-area-x, 0px) + 0.5rem));
-}
-
-/* Folded, the toggle's room in the window's top row: the toggle's own box, the bar's height at the row's foot. A region
- * of the row (`rail-foot.tsx`), never seen or pointed at; the row keeps its own gap round it. */
+/* Folded, the toggle's room in the window's top row (where one is shared: a browser, the Radius shell): a region of the
+ * row (`rail-foot.tsx`), never seen or pointed at, the bar's height at the row's foot. In a browser the toggle's own
+ * width, where the toggle is: the tabs going up into the row keep out of it, the row keeping its own gap round it.
+ * Where a host draws its controls over the row's start (the shell) the whole row from there on: no top band goes up
+ * (the pane grid's `data-title-row="down"`), so the tabs run on the toggle's row below the host's controls. */
 [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle-room] {
 	position: absolute;
 	inset-block-start: var(--amp-bar-top);
-	inset-inline-start: max(calc(var(--amp-rail) + 0.5rem), calc(var(--titlebar-area-x, 0px) + 0.5rem));
-	inline-size: var(--amp-toggle);
+	inset-inline-start: calc(var(--amp-rail) + 0.5rem);
+	inline-size: var(--amp-hosted-row, var(--amp-toggle));
 	block-size: var(--amp-bar);
 	pointer-events: none;
 }
@@ -190,10 +198,13 @@
 	border-color: var(--amp-line);
 }
 
-/* Folded, where the window has no top row of its own (a native window), the toggle stands over the top-start group's
- * band: its tabs start after it. (In a browser the tabs that go up into the row keep out of the toggle's room, a region
- * of the row; those that stay down are below it.) That group is the zoomed one, or the one in no split's later cell (a
- * split's first cell is its first child; the dividers stand between the cells). */
+/* Folded, the toggle stands over the top-start group's band where its tabs run on the toggle's row: its tabs start
+ * after it. That is where the window has no top row of its own (a native window), and where the top bands stay down
+ * under a host's controls (the Radius shell, the toggle's room filling the row, above). (In a browser the tabs that go
+ * up into the row keep out of the toggle's room, a region of the row; those that stay down are below it.) That group
+ * is the zoomed one, or the one in no split's later cell (a split's first cell is its first child; the dividers stand
+ * between the cells). The tab band (`[data-pane-tabs]`, the pane grid's) is what moves: a tab strip in its place keeps
+ * this geometry by keeping the attribute. */
 [data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
 	> main
 	[data-pane-layout]
@@ -203,10 +214,19 @@
 	padding-inline-start: calc(var(--amp-toggle-room) - 0.25rem);
 }
 
-/* Folded, a screen with no tabs (the Inbox, Settings, the start screen) keeps the bar's room clear of the toggle where
- * the window has no top row of its own (a native window); in a browser the row is that room. */
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+	> main
+	[data-pane-layout]
+	> [data-title-row="down"]
+	[data-pane-group]:is([data-zoomed], :not([data-share]:not(:first-child) *))
+	> [data-pane-tabs] {
+	padding-inline-start: var(--amp-hosted-clear, 0px);
+}
+
+/* Folded, a screen with no tabs (the Inbox, Settings, the start screen) starts below the toggle's row, past its own
+ * title row's room (in a browser that row is the room, where it is tall enough). */
 [data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main:not(:has([data-pane-tabs])) {
-	padding-block-start: max(0px, var(--amp-bar) - var(--app-title-row, 0px));
+	padding-block-start: max(0px, var(--amp-toolbar-row) + var(--amp-bar) - var(--app-title-row, 0px));
 }
 
 /* A pane group's content: the card. Its top-start corner is square where the first tab, in use, joins it. */
@@ -265,15 +285,14 @@
  * Over the rail and the sidebar the area's height is a strip of its own, empty, the window dragging from it (the coding
  * app's title row spacer, `--title-row-block-size`, and the rail's top padding, above, as in the Radius shell): the
  * rail's tiles, the sidebar's toolbar and its toggle start below it. The tabs rise to the window's top beside the
- * controls, centred on the strip, the window dragging from their band's empty parts. Folded, the toggle follows the
- * controls in the strip (above, as in the shell) and the top-start band starts after it. Opened, the sidebar is never narrower than the controls, so no tab goes under them.
- * Where the host reports no area (full screen with its bar away) all of this is none. */
+ * controls, centred on the strip, the window dragging from their band's empty parts. Opened, the sidebar is never
+ * narrower than the controls, so no tab goes under them. Folded, the toggle stays where it is, below the strip, and
+ * the cards' top edge drops so that their tabs run on the toggle's row, the top-start band starting after it (above):
+ * the strip stays empty over the whole window, the window dragging from it. Where the host reports no area (full
+ * screen with its bar away) all of this is none: the toggle and the tabs share the window's top. */
 [data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
 	--amp-host-row: var(--titlebar-area-height, 0px);
 	--amp-host-start: var(--titlebar-area-x, 0px);
-	/* Folded, the cards' top edge runs under the host's controls: it keeps below their strip, a gap between them (the
-	 * apps' glass controls fill most of the strip's height), the tabs and the toggle lowered with it. */
-	--amp-folded-top: max(0px, var(--amp-host-row) + 0.375rem - var(--amp-bar));
 	--title-row-block-size: var(--amp-host-row);
 	--amp-bar-top: 0px;
 	margin-block-start: var(--titlebar-area-y, 0px);
@@ -299,10 +318,6 @@
 	inset-block-start: calc((max(var(--amp-host-row), var(--amp-bar)) + var(--amp-bar)) / 2);
 }
 
-[data-frame]:not([data-bar]) [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
-	inset-block-start: calc(var(--amp-folded-top) + (var(--amp-bar) - var(--amp-toggle)) / 2);
-}
-
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main {
 	--app-region: drag;
 	padding-block-start: max(0px, (var(--amp-host-row) - var(--amp-bar)) / 2);
@@ -311,7 +326,7 @@
 [data-frame]:not([data-bar])
 	[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
 	> main:has([data-pane-tabs]) {
-	padding-block-start: var(--amp-folded-top);
+	padding-block-start: var(--amp-toolbar-row);
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main > * {
@@ -322,23 +337,68 @@
 	--app-region: drag;
 }
 
-[data-frame]:not([data-bar])
-	[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
-	> main
-	[data-pane-layout]
-	> :not([data-title-row])
-	[data-pane-group]:is([data-zoomed], :not([data-share]:not(:first-child) *))
-	> [data-pane-tabs] {
-	padding-inline-start: calc(
-		max(var(--amp-rail) + 0.5rem, var(--amp-host-start) + 0.5rem) +
-		var(--amp-toggle) +
-		0.5rem -
-		var(--amp-rail) -
-		0.25rem
-	);
-}
-
 /* No line under the title row's room above Settings and the Inbox: Amp draws none. */
 [data-coding-app]:has([data-amp-rail="sidebar"]) [data-coding-title-row][data-coding-title-row] {
 	border-block-end: 0;
+}
+
+/* While the sidebar folds or opens (`fold-motion.ts` marks the app `data-amp-fold`, `folding` or `opening`, for Amp's
+ * 300 ms): the rail stands over the list on the canvas, the list over the main area, so the list slides under the rail
+ * and the cards' left edges follow it. Folding, the list stays drawn at its width (`--amp-fold-list`, measured as the
+ * fold began) beyond its emptied column while it slides and fades. Grid items: `z-index` alone stacks them. */
+[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
+	z-index: 2;
+	background: var(--semantic-color-background-canvas);
+}
+
+[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-rail]) > :has([data-coding-rail-scroll]) {
+	z-index: 1;
+}
+
+[data-coding-app][data-amp-fold="folding"]
+	> [data-coding-sidebar][data-collapsed]:has([data-amp-rail])
+	> :has([data-coding-rail-scroll]) {
+	inline-size: var(--amp-fold-list);
+	content-visibility: visible;
+}
+
+/* A tab band's parts move each on its own, from where they were to where they are: the band (scrolling sideways where
+ * it stays down, the pane grid's) cuts none of them meanwhile. */
+[data-coding-app][data-amp-fold] > main [data-pane-tabs] {
+	overflow: visible;
+}
+
+/* A screen with no card moves within the main area, cut at its edges. */
+[data-coding-app][data-amp-fold] > main:not(:has([data-pane-body])) {
+	overflow: clip;
+}
+
+/* A card that moves (`data-amp-fold-card` on its group, while it does): its surface, the hairline and the fill, is the
+ * group's own layer under its tabs and its content, going from the card's old box to its new one in the card's own
+ * colours, its corners and line never scaled; the content goes along with its own fill, cut inside the surface's
+ * line. */
+[data-coding-app] > main [data-pane-group][data-amp-fold-card] {
+	position: relative;
+	isolation: isolate;
+}
+
+[data-coding-app] > main [data-pane-group][data-amp-fold-card]::before {
+	position: absolute;
+	z-index: -1;
+	box-sizing: border-box;
+	border: 1px solid var(--amp-line);
+	border-radius: var(--amp-radius);
+	background: var(--semantic-color-background-canvas);
+	pointer-events: none;
+	content: "";
+}
+
+[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-group][data-amp-fold-card] > [data-pane-body] {
+	border-color: transparent;
+}
+
+@media (forced-colors: active) {
+	[data-coding-app] > main [data-pane-group][data-amp-fold-card]::before {
+		border-color: CanvasText;
+	}
 }

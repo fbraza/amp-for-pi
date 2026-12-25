@@ -1,6 +1,8 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
-// switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
-// drawer; a working thread's row, its icon pulsing; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
+// switches on: the sidebar open, folding (held in the middle of its motion), folded, the Projects view, two panes open
+// and folded, in dark and light, and the phone's drawer; a working thread's row, its icon pulsing; then in the macOS
+// app's window and in the Radius shell's frame, each with the host's controls drawn in, open, folding, folded and
+// opening. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -21,6 +23,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, type Browser, type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { hover, pause, pick, send, settle, shown, turnOn, unhover } from "../../../test-kit/actions.ts";
 import { startTestPi, type TestPiOptions } from "../../../test-kit/test-pi.ts";
+import { FOLD_EASING } from "../rail/fold-geometry.ts";
 
 /** What every picture's Pi loads: the layout and the look, the picker's usage contract, the pictures' preview. */
 const LOADED: TestPiOptions = {
@@ -50,6 +53,29 @@ async function closeUp(browser: Browser, name: string, x: number, y: number, wid
 	await mkdir(new URL("../shots/", import.meta.url), { recursive: true });
 	await writeFile(shot(name), Buffer.from(data, "base64"));
 }
+
+/**
+ * Presses the sidebar's toggle and takes a picture 40 ms into the fold's motion (of Amp's 300: its card had gone 40% of
+ * its way then), every motion of the fold held there for the picture, then let go.
+ */
+async function midFold(browser: Browser, name: string, clip?: readonly [number, number, number, number]) {
+	const folding = `document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().easing === ${JSON.stringify(FOLD_EASING)})`;
+	await browser.click("[data-amp-toggle]");
+	// The fold starts its motion as the frame after the press is drawn.
+	await browser.wait(`${folding}.length > 0`);
+	await browser.evaluate(
+		`(() => { window.ampHeld = ${folding}; for (const a of window.ampHeld) { a.pause(); a.currentTime = 40; } })()`,
+	);
+	if (clip === undefined) await browser.screenshot(shot(name));
+	else await closeUp(browser, name, ...clip);
+	await browser.evaluate("for (const a of window.ampHeld) a.play()");
+}
+
+/** The toggle's box, rounded: the same open and folded, as it never moves. */
+const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(" "); })()`;
+
+/** Folded under a host's controls: the tabs run on the toggle's row, the first after the toggle. */
+const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
  * Two projects with sessions in them, beside the one the pictures start at the root: what the list groups by place.
@@ -236,8 +262,9 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.screenshot(shot("open-light"));
 	await closeUp(browser, "open-top-light", 0, 0, 520, 200);
 	await browser.colorScheme("dark");
+	await settle();
 
-	await browser.click("[data-amp-toggle]");
+	await midFold(browser, "folding-dark");
 	await unhover(browser);
 	await settle();
 	await browser.screenshot(shot("folded-dark"));
@@ -540,13 +567,19 @@ it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKI
 	await settle();
 	await browser.screenshot(shot("mac-window-dark"));
 	await closeUp(browser, "mac-window-top-dark", 0, 0, 640, 160);
+	const open = await browser.evaluate(TOGGLE_BOX);
 
-	await browser.click("[data-amp-toggle]");
+	// Folded, the toggle stays where it is, below the controls, and the tabs come down to its row.
+	await midFold(browser, "mac-window-folding-dark");
 	await unhover(browser);
 	await settle();
 	await browser.screenshot(shot("mac-window-folded-dark"));
 	await closeUp(browser, "mac-window-folded-top-dark", 0, 0, 640, 160);
-	await browser.click("[data-amp-toggle]");
+	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
+	await browser.wait(TABS_ON_TOGGLE_ROW);
+	await midFold(browser, "mac-window-opening-dark");
+	await unhover(browser);
+	await settle();
 
 	// Full screen with the bar away: the host reports no titlebar area, and its controls are gone.
 	await browser.evaluate(
@@ -598,18 +631,17 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 	await settle();
 	await browser.screenshot(shot("radius-dark"));
 	await closeUp(browser, "radius-top-dark", 0, 0, 640, 160);
+	const open = await browser.evaluate(TOGGLE_BOX);
 
-	await browser.click("[data-amp-toggle]");
+	await midFold(browser, "radius-folding-dark");
 	await unhover(browser);
 	await settle();
 	await browser.screenshot(shot("radius-folded-dark"));
 	await closeUp(browser, "radius-folded-top-dark", 0, 0, 640, 160);
-	// Folded, the toggle stands after the shell's controls and the first tab after the toggle.
-	await browser.wait(`document.querySelector("[data-amp-toggle]").getBoundingClientRect().left >= 240`);
-	await browser.wait(
-		`[...document.querySelectorAll("[data-pane-tab]")].every((tab) => tab.getBoundingClientRect().left >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().right)`,
-	);
-	await browser.click("[data-amp-toggle]");
+	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it.
+	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
+	await browser.wait(TABS_ON_TOGGLE_ROW);
+	await midFold(browser, "radius-opening-dark");
 	await settle();
 	// Open, the rail's first tile starts below the shell's row.
 	await browser.wait(

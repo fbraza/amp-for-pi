@@ -3,7 +3,8 @@
 // the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home). Threads and Projects choose what
 // the sidebar lists (`view.ts`); one of them is current while the main area shows a session, Activity while it shows
 // the Inbox, Settings while it shows Pi's Settings. The rail also draws the sidebar's toggle, Elanor's trigger, which
-// the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put.
+// the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put, and has the sidebar
+// fold and open in Amp's motion (`fold-motion.ts`).
 import { Sidebar } from "@earendil-works/elanor-react";
 import {
 	CheckIcon,
@@ -28,6 +29,7 @@ import {
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
+import { useFoldMotion } from "./fold-motion.ts";
 import { PluginsTile, StatusTile } from "./rail-status.tsx";
 import { useRailMark } from "./title-bar.tsx";
 import { Shown, type View } from "./view.ts";
@@ -46,8 +48,10 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const href = useLinkHref();
 	const [view, setView] = usePageSlot(Shown);
 	const toggle = useRef<HTMLButtonElement>(null);
-	// Folded, the toggle stands in the window's top row over the main area: its room there is a region of the row, so
-	// the tabs that go up into the row keep out of it (the pane grid clears its top bands of the row's regions).
+	const rail = useRef<HTMLElement>(null);
+	// Folded, the toggle stands over the main area, in the window's top row in a browser: its room there is a region of
+	// the row, so the tabs that go up into the row keep out of it (the pane grid clears its top bands of the row's
+	// regions); under a host's controls it takes the whole row, so the tabs stay on the toggle's row (`layout.css`).
 	const [room, setRoom] = useState<HTMLSpanElement | null>(null);
 	const { frame, settings, inbox, things } = model;
 	const drawer = frame.kind === "drawer";
@@ -60,6 +64,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	// In a sidebar the window's bar is none (`title-bar.tsx`): the rail shows its Plugins status, the Pi's and the account.
 	const sidebar = frame.kind === "sidebar";
 	useRailMark(sidebar);
+	useFoldMotion(rail, sidebar);
 	// Threads or Projects: what the sidebar lists, back from the Inbox or Settings, the sidebar open to show it.
 	const show = (next: View) => {
 		setView(next);
@@ -69,7 +74,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 		if (collapsed) toggle.current?.click();
 	};
 	return (
-		<nav aria-label={t("navigation")} className={styles.rail} data-amp-rail={frame.kind}>
+		<nav aria-label={t("navigation")} className={styles.rail} data-amp-rail={frame.kind} ref={rail}>
 			<ul className={styles.tiles}>
 				<Tile
 					current={!away && view === "threads"}
