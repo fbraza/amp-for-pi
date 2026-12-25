@@ -1,22 +1,22 @@
 // What the palette lists for a filter and a query, in Amp's order (its command palette's root layer), over what the
-// page offers: the commands handled where the focus was, the sessions (Amp's threads), the workspaces (its spaces) and
-// the projects. Matching is Pi's own scale (`rankLabel`, the command menu's and the mentions'): exact 100, a prefix 80,
-// the query's words starting the label's 60, a substring 50, the characters in order 1 to 20. A command matches by its
-// title or a search term, ties going to the title, then to the higher priority, then by title, as Pi's menu ranks them.
+// page offers: the commands handled where the focus was, the sessions (Amp's threads) and the workspaces (its
+// spaces). Matching is Pi's own scale (`rankLabel`, the command menu's and the mentions'): exact 100, a prefix 80,
+// the query's words starting the label's 60, a substring 50, the characters in order 1 to 20. A command matches by
+// its title or a search term, ties going to the title, then to the higher priority, then by title, as Pi's menu
+// ranks them.
 //
 // - All, no query: Recent (the six sessions touched last, the one in view left out), then the commands by group
 //   (`sections.ts`), each group in the walk's order (the nearest scope's first).
 // - All, a query: the commands matching strongly (a substring or better: Views keep their group, the rest are
-//   Commands), the sessions and spaces whose title holds the query (Threads & Spaces), "Search Threads… <query>", the
-//   commands matching weakly, then the other sessions and spaces matching. With no title holding the query and no weak
-//   command, the matching sessions follow the commands and "Search Threads…" stands alone in Prompt. At most 20
-//   sessions and spaces. Amp's Prompt also offers commands taking the query ("New Thread… rem"); a plugin's command
-//   taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds Search
-//   Threads….
+//   Commands), the sessions and spaces whose title holds the query (Sessions), "Search Messages… <query>", the
+//   commands matching weakly, then the other sessions and spaces matching. With no title holding the query and no
+//   weak command, the matching sessions follow the commands and "Search Messages…" stands alone in Prompt. At most
+//   20 sessions and spaces. Amp's Prompt also offers commands taking the query ("New Thread… rem"); a plugin's
+//   command taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds
+//   Search Messages….
 // - Commands: their groups, a query ranking them (each keeps its group). A query starting with ">" is a Commands query.
-// - Threads And Spaces: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no
-//   match offers "Search Threads… <query>".
-// - Projects: the projects, a query ranking them, no headings.
+// - Sessions: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no match
+//   offers "Search Messages… <query>".
 //
 // Pure: the palette (`palette.tsx`) draws what this answers.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -24,7 +24,7 @@ import { rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import { SECTIONS, type Section } from "./sections.ts";
 
 /** The palette's filters, its chips. */
-export const FILTERS = ["all", "commands", "threads", "projects"] as const;
+export const FILTERS = ["all", "commands", "sessions"] as const;
 
 export type Filter = (typeof FILTERS)[number];
 
@@ -38,9 +38,9 @@ export type CommandItem = {
 	readonly priority: number;
 };
 
-/** A session, a workspace (a space) or a project the palette offers, by its title; a session by when it was touched. */
+/** A session or a workspace (a space) the palette offers, by its title; a session by when it was touched. */
 export type PlaceItem = {
-	readonly kind: "session" | "space" | "project";
+	readonly kind: "session" | "space";
 	readonly key: WorkspaceId;
 	readonly title: string;
 	readonly touchedAt?: number;
@@ -48,11 +48,11 @@ export type PlaceItem = {
 
 export type Item = CommandItem | PlaceItem;
 
-/** "Search Threads… <query>": the palette's message search, which lists the hits in its place. */
-export type SearchItem = { readonly kind: "search"; readonly key: "search-threads" };
+/** "Search Messages… <query>": the palette's message search, which lists the hits in its place. */
+export type SearchItem = { readonly kind: "search"; readonly key: "search-messages" };
 
 /** A group's heading: a command group, or one of the palette's own. */
-export type Heading = Section | "recent" | "commands" | "threads" | "prompt";
+export type Heading = Section | "recent" | "commands" | "sessions" | "prompt";
 
 /** A row: what it shows, and the group it opens (`undefined`: it stays in the group above, no heading of its own). */
 export type Row = { readonly item: Item | SearchItem; readonly heading: Heading | undefined };
@@ -62,14 +62,13 @@ export type Offered = {
 	readonly commands: readonly CommandItem[];
 	readonly sessions: readonly PlaceItem[];
 	readonly spaces: readonly PlaceItem[];
-	readonly projects: readonly PlaceItem[];
 	readonly current?: WorkspaceId | undefined;
 };
 
 /** How many sessions Recent shows, Amp's. */
 export const RECENT = 6;
 
-const SEARCH: SearchItem = { kind: "search", key: "search-threads" };
+const SEARCH: SearchItem = { kind: "search", key: "search-messages" };
 
 /** The filter and query the field's text means: a leading ">" asks for the commands. */
 export function readQuery(text: string, filter: Filter): { readonly filter: Filter; readonly query: string } {
@@ -83,9 +82,7 @@ export function resultsOf(filter: Filter, query: string, offered: Offered): read
 	switch (filter) {
 		case "commands":
 			return query === "" ? grouped(listed) : ranked(listed, query).map(({ item }) => row(item, item.section));
-		case "projects":
-			return placesFor(offered.projects, query).map((item) => row(item, undefined));
-		case "threads": {
+		case "sessions": {
 			const places = placesFor([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 50);
 			if (places.length === 0 && query !== "") return [row(SEARCH, undefined)];
 			return places.map((item) => row(item, undefined));
@@ -107,16 +104,16 @@ function everything(query: string, listed: readonly CommandItem[], offered: Offe
 	if (titled.length === 0 && weak.length === 0)
 		return [
 			...strong.map(commandRow),
-			...places.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
+			...places.map(({ item }, at) => row(item, at === 0 ? "sessions" : undefined)),
 			row(SEARCH, "prompt"),
 		];
 	return [
 		...strong.map(commandRow),
-		...titled.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
+		...titled.map(({ item }, at) => row(item, at === 0 ? "sessions" : undefined)),
 		// In the titles' group, else in the strong commands' (Amp's empty section): no heading of its own.
 		row(SEARCH, undefined),
 		...weak.map(commandRow),
-		...others.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
+		...others.map(({ item }, at) => row(item, at === 0 ? "sessions" : undefined)),
 	];
 }
 

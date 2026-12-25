@@ -1,4 +1,4 @@
-// The search palette: empty from the sidebar's search, typing, each filter, Search Threads…'s hits (⇧⌘K), ⌘K opening it
+// The search palette: empty from the sidebar's search, typing, each filter, Search Messages…'s hits (⇧⌘K), ⌘K opening it
 // dark and closing it, a session picked, the footer's keys, ⇧⌘K opening a fresh palette on the message search.
 
 import { it } from "node:test";
@@ -29,7 +29,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	await settle();
 	await browser.screenshot(shot("palette-typing-light"));
 	// Each chip keeps its type alone.
-	for (const filter of ["commands", "threads", "projects"]) {
+	for (const filter of ["commands", "sessions"]) {
 		await browser.evaluate(`(() => {
 			const field = document.querySelector(${JSON.stringify(field)});
 			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "");
@@ -39,7 +39,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 		await browser.wait(`document.querySelector('${panel} [data-amp-filter="${filter}"]').ariaPressed === "true"`);
 		await still(browser, `palette-${filter}-light`);
 	}
-	// Search Threads… lists the messages that match, in the palette; its row shows its keys, ⇧⌘K, which run it too.
+	// Search Messages… lists the messages that match, in the palette; its row shows its keys, ⇧⌘K, which run it too.
 	await browser.click(`${panel} [data-amp-filter="all"]`);
 	await browser.type(field, "checkout");
 	await shown(browser, `${panel} [data-amp-palette-row="search"] [data-amp-command-keys]`);
@@ -72,7 +72,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	// ⇧⌘K opens it straight on the message search, a fresh palette: no query, no filter kept from before.
 	await commandK(browser, true);
 	await shown(browser, field);
-	await browser.wait(`document.querySelector(${JSON.stringify(field)}).placeholder === "Search Threads…"`);
+	await browser.wait(`document.querySelector(${JSON.stringify(field)}).placeholder === "Search Messages…"`);
 	await browser.wait(`document.querySelector(${JSON.stringify(field)}).value === ""`);
 	await browser.escape();
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);

@@ -1,9 +1,9 @@
-// The palette's rows, as Amp's (`rounded-xl px-3.5 py-2.5`, the title `text-lg`, what stands at the right `text-sm`
-// muted): a command (its title, its keys in effect as caps), a session (its machine's icon pulsing while it works, its
-// title, normal once read, its place at the right: its project, its folder, its machine or No Project, as the sidebar
-// groups it; a session in a workspace reads "Workspace › title"), a workspace, a project (its name, its folder muted,
-// "View Project", its machine as a tag), "Search Threads… <query>", and the message search's hits. A row is an option
-// of the list: the pointer moving over it selects it, a press picks it (the field keeps the focus).
+// The palette's rows, as Amp's in the sidebar's text sizes (what stands at the right smaller and muted): a command
+// (its title, its keys in effect as caps), a session (its machine's icon pulsing while it works, its title, normal
+// once read, its place at the right: its project, its folder, its machine or No Project, as the sidebar groups it; a
+// session in a workspace reads "Workspace › title"), a workspace, "Search Messages… <query>", and the message
+// search's hits. A row is an option of the list: the pointer moving over it selects it, a press picks it (the field
+// keeps the focus).
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
@@ -11,7 +11,6 @@ import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect } from "react";
 import type { Location } from "../shared/at.ts";
-import { folderTail } from "../shared/folder-name.ts";
 import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
@@ -20,10 +19,9 @@ import { useLocation } from "../threads/location.ts";
 import { type Machines, RowLead } from "../threads/machines.tsx";
 import { usePlaceName } from "../threads/place-name.tsx";
 import { placeOf } from "../threads/places.ts";
-import { useProjectFolder } from "../threads/project-name.ts";
 import type { OfferedCommand } from "./commands.ts";
 import { type Hits, useMessageHits } from "./message-search.ts";
-import { SearchThreads } from "./opener.ts";
+import { SearchMessages } from "./opener.ts";
 import type { Places, SessionPlace } from "./places.ts";
 import type { PlaceItem, Row } from "./results.ts";
 
@@ -88,25 +86,24 @@ export function CommandRow({ offered, ...context }: RowContext & { readonly offe
 	);
 }
 
-/** "Search Threads… <query>": the message search's hits in the palette; its command's keys at the right (⇧⌘K). */
+/** "Search Messages… <query>": the message search's hits in the palette; its command's keys at the right (⇧⌘K). */
 export function SearchRow(context: RowContext) {
 	const { t } = useMessages(messages);
 	return (
 		<Option {...context} kind="search">
 			<span className={styles.title}>
-				<span className={styles.titleText}>{t("searchThreads")}</span>
+				<span className={styles.titleText}>{t("searchMessages")}</span>
 				<span className={styles.query}>{context.query}</span>
 			</span>
 			<span className={styles.end}>
-				<CommandKeys command={SearchThreads.id} />
+				<CommandKeys command={SearchMessages.id} />
 			</span>
 		</Option>
 	);
 }
 
-/** A session, a workspace or a project. */
+/** A session or a workspace. */
 export function PlaceRow({ item, ...context }: RowContext & { readonly item: PlaceItem }) {
-	if (item.kind === "project") return <ProjectRow {...context} item={item} />;
 	const session = item.kind === "session" ? context.places.byKey.get(item.key) : undefined;
 	if (session !== undefined && isSession(session)) return <SessionRowLine {...context} session={session} />;
 	return (
@@ -172,31 +169,6 @@ function PlaceLabel({
 	return <span className={styles.aside}>{usePlaceName(place, model, machines)}</span>;
 }
 
-/**
- * A project: its name, its folder muted (its last two parts), "View Project", its machine as a tag (Amp's source tag).
- */
-function ProjectRow({ item, ...context }: RowContext & { readonly item: PlaceItem }) {
-	const { t } = useMessages(messages);
-	const folder = useProjectFolder(item.key);
-	const machine = folder === undefined ? undefined : context.machines.names.get(folder.machine);
-	return (
-		<Option {...context} kind="project">
-			<span className={styles.title}>
-				<span className={styles.titleText}>{item.title}</span>
-			</span>
-			<span className={styles.end}>
-				{folder === undefined ? null : (
-					<span className={`${styles.aside} ${styles.path}`} title={folder.folder}>
-						{folderTail(folder.folder)}
-					</span>
-				)}
-				<span className={`${styles.aside} ${styles.fixed}`}>{t("viewProject")}</span>
-				{machine === undefined ? null : <span className={styles.tag}>{machine}</span>}
-			</span>
-		</Option>
-	);
-}
-
 /** The message search's hits for `query`: each its session's title and the message's words, opening there. */
 export function HitRows({
 	query,
@@ -254,4 +226,4 @@ export function HitRows({
 }
 
 /** A hit's row in the list's terms: none of the root's groups. */
-const HIT_ROW: Row = { item: { kind: "search", key: "search-threads" }, heading: undefined };
+const HIT_ROW: Row = { item: { kind: "search", key: "search-messages" }, heading: undefined };

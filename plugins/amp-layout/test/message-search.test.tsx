@@ -1,4 +1,4 @@
-// "Search Threads…"' message search (`palette/message-search.ts`) on page stand-ins, over a stand-in of Pi's
+// "Search Messages…"' message search (`palette/message-search.ts`) on page stand-ins, over a stand-in of Pi's
 // `SessionSearch`: idle with no words, the hits of a query once its debounce passed, only the last of quick queries
 // asked, a failure as failed.
 import assert from "node:assert/strict";

@@ -1,20 +1,21 @@
 // Where each command stands in the palette, as Amp groups its own: Views (what opens a pane or a tab of its own),
-// Global (what acts on the whole Pi: making, switching, the look), Thread (what acts on the session in view and its
-// agent), Thread Panes (the panes, the tabs and the sidebar around it), Navigation (moving between places, tabs and
-// conversations), Plugins (managing plugins, and every command of a plugin not Pi's own). Pi's commands are named
-// `pi.<plugin>.<short>` (target §2); a command is placed by its full id first, then by its plugin's prefix, and any
-// other `pi.` command falls in Global. The order of `SECTIONS` is the palette's order of the groups, Amp's. Pure.
+// Global (what acts on the whole Pi: making, switching, the look), Session (Amp's Thread: what acts on the session
+// in view and its agent), Session Panes (the panes, the tabs and the sidebar around it), Navigation (moving between
+// places, tabs and conversations), Plugins (managing plugins, and every command of a plugin not Pi's own). Pi's
+// commands are named `pi.<plugin>.<short>` (target §2); a command is placed by its full id first, then by its
+// plugin's prefix, and any other `pi.` command falls in Global. The order of `SECTIONS` is the palette's order of
+// the groups, Amp's. Pure.
 
 /** A group of commands, in the palette's order. */
-export const SECTIONS = ["views", "global", "thread", "panes", "navigation", "plugins"] as const;
+export const SECTIONS = ["views", "global", "session", "panes", "navigation", "plugins"] as const;
 
 export type Section = (typeof SECTIONS)[number];
 
 /** Single commands placed apart from their plugin's group. */
 const BY_ID: ReadonlyMap<string, Section> = new Map([
-	// The palette's own Search Threads… (`opener.ts`), in Global as Amp's.
+	// The palette's own Search Messages… (`opener.ts`), in Global as Amp's.
 	["fbraza.amplayout.search-threads", "global"],
-	["pi.terminals.paste", "thread"],
+	["pi.terminals.paste", "session"],
 	["pi.subagents.switch", "navigation"],
 	["pi.sessions.switch", "global"],
 	["pi.coding.open-inbox", "navigation"],
@@ -22,8 +23,8 @@ const BY_ID: ReadonlyMap<string, Section> = new Map([
 	["pi.coding.new-session", "global"],
 	["pi.coding.new-project", "global"],
 	["pi.coding.new-thing", "global"],
-	["pi.coding.pin-session", "thread"],
-	["pi.coding.unpin-session", "thread"],
+	["pi.coding.pin-session", "session"],
+	["pi.coding.unpin-session", "session"],
 	["pi.coding.show-sidebar", "panes"],
 	["pi.coding.hide-sidebar", "panes"],
 	["pi.coding.hide-things", "panes"],
@@ -48,11 +49,11 @@ const BY_PLUGIN: ReadonlyMap<string, Section> = new Map([
 	["pi.vcs", "views"],
 	["pi.canvas", "panes"],
 	["pi.layout", "panes"],
-	["pi.sessions", "thread"],
-	["pi.transcript", "thread"],
-	["pi.providers", "thread"],
-	["pi.things", "thread"],
-	["pi.subagents", "thread"],
+	["pi.sessions", "session"],
+	["pi.transcript", "session"],
+	["pi.providers", "session"],
+	["pi.things", "session"],
+	["pi.subagents", "session"],
 ]);
 
 /** The group of the command `id`: by its id, then its plugin's prefix; Pi's others Global, any plugin's Plugins. */
