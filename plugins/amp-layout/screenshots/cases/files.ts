@@ -7,7 +7,7 @@ import { it } from "node:test";
 import { BROWSER_SKIP, targetPath } from "@earendil-works/pi-roam/v1/testing";
 import { hover, pause, settle, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { closeUpOf, filesFolder, LOADED, noPageErrors, sessionAt, shot, withLook } from "../kit.ts";
+import { closeUpOf, filesFolder, LOADED, noPageErrors, sessionAt, shot, still, withLook } from "../kit.ts";
 
 it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
@@ -31,9 +31,7 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 		`[...document.querySelectorAll("[data-amp-root]")].map((row) => row.dataset.ampFilesName).join() === "amp-for-pi,Main Repo,pi-cite,pi-gene-annotation,research-skills,roam-pi-bioskill-manager"`,
 	);
 	await shown(browser, `${root("Main Repo")}[data-amp-git="deleted"]`);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("files-dark"));
+	await still(browser, "files-dark");
 	// The person's screenshot's state: amp-for-pi open with its ignored entries shown, Main Repo open and picked (filled,
 	// its ⋮ shown), pi-cite under the pointer.
 	await browser.click(root("amp-for-pi"));

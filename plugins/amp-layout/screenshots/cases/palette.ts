@@ -3,9 +3,9 @@
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
-import { send, settle, shown, unhover } from "../../../../test-kit/actions.ts";
+import { send, settle, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { commandK, LOADED, noPageErrors, seed, shot, withLook } from "../kit.ts";
+import { commandK, LOADED, noPageErrors, seed, shot, still, withLook } from "../kit.ts";
 
 it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
@@ -22,9 +22,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	// The sidebar's search opens it, empty: Recent, then the commands by group.
 	await browser.click("[data-amp-search]");
 	await shown(browser, `${panel} [data-amp-palette-heading="recent"]`);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("palette-empty-light"));
+	await still(browser, "palette-empty-light");
 	// Typing: the best matches first, by type.
 	await browser.type(field, "cit");
 	await shown(browser, `${panel} [data-amp-palette-row="search"]`);
@@ -39,9 +37,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 		})()`);
 		await browser.click(`${panel} [data-amp-filter="${filter}"]`);
 		await browser.wait(`document.querySelector('${panel} [data-amp-filter="${filter}"]').ariaPressed === "true"`);
-		await unhover(browser);
-		await settle();
-		await browser.screenshot(shot(`palette-${filter}-light`));
+		await still(browser, `palette-${filter}-light`);
 	}
 	// Search Threads… lists the messages that match, in the palette; its row shows its keys, ⇧⌘K, which run it too.
 	await browser.click(`${panel} [data-amp-filter="all"]`);
@@ -49,9 +45,7 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	await shown(browser, `${panel} [data-amp-palette-row="search"] [data-amp-command-keys]`);
 	await commandK(browser, true);
 	await shown(browser, `${panel} [data-amp-palette-row="hit"]`);
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("palette-hits-light"));
+	await still(browser, "palette-hits-light");
 	// Escape closes it; ⌘K opens it again (the palette's command, not Pi's menu), dark this time, and closes it.
 	await browser.escape();
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);

@@ -7,7 +7,7 @@ import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
 import { hover, pause, pick, send, settle, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { closeUp, LOADED, midFold, noPageErrors, seed, shot, withLook } from "../kit.ts";
+import { closeUp, LOADED, midFold, noPageErrors, seed, shot, still, withLook } from "../kit.ts";
 
 it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
@@ -19,17 +19,13 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await pi.page.open("/?app=pi.coding.app");
 	await send(browser, "Speed up the checkout page's first load on mobile.");
 	await shown(browser, '[data-transcript-answer="final"]');
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("alone-dark"));
+	await still(browser, "alone-dark");
 
 	await withLook(pi, false);
 
 	await browser.evaluate("history.back()");
 	await shown(browser, '[data-transcript-answer="final"]');
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("open-dark"));
+	await still(browser, "open-dark");
 	await closeUp(browser, "open-top-dark", 0, 0, 520, 200);
 
 	// The bar keeps no account and no Plugins chip: the rail's foot has the Pi's status (its card naming the person) and
@@ -111,9 +107,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="repository"]');
 	await shown(browser, '[data-amp-place="folder"] [data-amp-place-icon="repository"]');
 	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="folder"]');
-	await unhover(browser);
-	await settle();
-	await closeUp(browser, "repository-groups-dark", 0, 40, 520, 460);
+	await still(browser, "repository-groups-dark", [0, 40, 520, 460]);
 	// A folder's new thread: a session made there, working in that folder, opened.
 	const folderGroup = '[data-amp-place="folder"]';
 	await shown(browser, folderGroup);
@@ -123,9 +117,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.click(`${folderGroup} [data-amp-new-in]`);
 	await browser.wait(`document.querySelectorAll('${folderGroup} [data-amp-row]').length === ${inFolder} + 1`);
 	await browser.wait(`document.querySelector('${folderGroup} [data-amp-row] [data-active]') !== null`);
-	await unhover(browser);
-	await settle();
-	await closeUp(browser, "new-in-folder-dark", 0, 40, 700, 400);
+	await still(browser, "new-in-folder-dark", [0, 40, 700, 400]);
 	// A fold, in its middle and at its end, then open again.
 	await hover(browser, head);
 	await browser.click(head);
@@ -166,26 +158,18 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await settle();
 
 	await midFold(browser, "folding-dark");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("folded-dark"));
+	await still(browser, "folded-dark");
 	await closeUp(browser, "folded-top-dark", 0, 0, 400, 140);
 
 	await browser.click('[data-amp-rail] [aria-label="Projects"]');
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("projects-dark"));
+	await still(browser, "projects-dark");
 
 	await browser.click('[data-amp-rail] [aria-label="Threads"]');
 	await browser.click("[data-amp-add-tab]");
 	await pick(browser, "^Files");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("panes-dark"));
+	await still(browser, "panes-dark");
 	await browser.click("[data-amp-toggle]");
-	await unhover(browser);
-	await settle();
-	await browser.screenshot(shot("panes-folded-dark"));
+	await still(browser, "panes-folded-dark");
 	await closeUp(browser, "panes-folded-top-dark", 0, 0, 1280, 120);
 
 	// A phone: the rail in the drawer, its tiles in a row at its foot.

@@ -1,9 +1,11 @@
-// `shared/machine-access-server.ts` on a real server, through a test plugin that serves one object over it: Files'
-// admission (`admitMachine`) and a call answering what `callerReach` let the caller reach on the host `reachedMachine`
-// reached. The owner reaches all of This device; a session's Viewer is admitted with Read, reads inside the session's
-// folder and is refused a command in the machine rule's words; a person with no role there is denied the object; the
-// session's agent may run a command where it works (Work, called in the test's process) and is never admitted to the
-// object. (The pull requests' own test, `pulls-server.test.ts`, shows a refused command runs nothing.)
+// `shared/machine-access-server.ts` on a real server, through a test plugin that serves one object over it as the
+// layout's objects use it: Files' admission (`admitMachine`), a read answering the reach its admission gives
+// (`reachOfFolders`, as `RepoStatus` reads) and a command answering once `checkCommand` passed, each on the host
+// `reachedMachine` reached. The owner reaches all of This device; a session's Viewer is admitted with Read, reads
+// inside the session's folder and is refused a command in the machine rule's words; a person with no role there is
+// denied the object; the session's agent may run a command where it works (Work, called in the test's process) and is
+// never admitted to the object. (The pull requests' own test, `pulls-server.test.ts`, shows a refused command runs
+// nothing.)
 //
 // The test plugin imports the module by relative path from a copy of the repository (`repository.ts`), as a plugin
 // here would; its contract is declared again below, as Chord binds a contract by its name.
@@ -34,7 +36,7 @@ import { callerOfPrincipal, Things } from "@earendil-works/pi-roam/v1/server";
 import { owner as machineOwner, person, type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { copiedRepository } from "../../../test-kit/repository.ts";
 import { sessionIn, thisDevice } from "../../../test-kit/sessions.ts";
-import { admitMachine, callerReach } from "../shared/machine-access-server.ts";
+import { admitMachine, checkCommand } from "../shared/machine-access-server.ts";
 
 /** The probe's contract, in the test plugin's server facet and here alike. */
 const CONTRACT = `
@@ -61,7 +63,13 @@ import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { FilesAdmitted } from "@earendil-works/pi-roam/v1/files";
 import { callerOfPrincipal, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
-import { admitMachine, callerReach, reachedMachine } from "../amp-layout/shared/machine-access-server.ts";
+import { PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
+import {
+	admitMachine,
+	checkCommand,
+	reachedMachine,
+	reachOfFolders,
+} from "../amp-layout/shared/machine-access-server.ts";
 import { testPlugin } from "./plugin.ts";
 
 const Probe = testPlugin.remote("probe", {${CONTRACT}});
@@ -69,12 +77,14 @@ const Probe = testPlugin.remote("probe", {${CONTRACT}});
 export default defineFacet((host) => {
 	host.serve(
 		Probe,
-		(at, principal, _admitted, self) => {
+		(at, principal, { access }, self) => {
 			const things = self.get(Things, {});
 			const keep = self.registry(MachineConnections);
+			const place = access === "read" ? self.get(PlaceFoldersOf, at) : undefined;
 			return {
 				reach: async ({ need }, ctx) => {
-					const reach = await callerReach(things, at, callerOfPrincipal(principal), need, ctx);
+					if (need === "command") await checkCommand(things, at, callerOfPrincipal(principal), ctx);
+					const reach = need === "command" ? ({ kind: "use" } as const) : await reachOfFolders(place, ctx);
 					const host = await reachedMachine(things, keep.value, at, ctx);
 					const folders = reach.kind === "read" ? [...reach.folders] : [host.home];
 					return { kind: reach.kind, folders };
@@ -129,7 +139,7 @@ async function reached(who: PiRoamPrincipal, workspace: WorkspaceId, need: "comm
 	}
 }
 
-describe("callerReach, reachedMachine and admitMachine", () => {
+describe("checkCommand, reachOfFolders, reachedMachine and admitMachine", () => {
 	it("gives the owner all of the machine, for a command and a read", async () => {
 		const owner = await machineOwner(t, context);
 		assert.match(await reached(owner, pi, "command"), /^use \//);
@@ -156,11 +166,7 @@ describe("callerReach, reachedMachine and admitMachine", () => {
 	it("lets the session's agent run a command where it works (Work), and admits no agent to the object", async () => {
 		const agent = callerOfPrincipal({ kind: "worker", session: session as string as SessionId });
 		const at = { workspace: session, machine: device };
-		const reach = await t.host.root(
-			async (ctx) => callerReach(await ctx.get(Things, {}), at, agent, "command", ctx),
-			context,
-		);
-		assert.equal(reach.kind, "use");
+		await t.host.root(async (ctx) => checkCommand(await ctx.get(Things, {}), at, agent, ctx), context);
 		const refused = admitMachine(at, { kind: "worker", session: session as string as SessionId }, UNUSED_SELF);
 		assert.equal(refused.value.kind, "deny");
 	});

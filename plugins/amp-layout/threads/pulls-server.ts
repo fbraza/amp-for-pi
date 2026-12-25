@@ -1,6 +1,6 @@
 // The sessions' pull requests on the server: their store, and `SessionPulls`, which reads titles and states with the
 // GitHub CLI on the machine the session worked on, where `gh` is signed in. Whoever asks for a read makes `gh` run on
-// that machine, so only on a machine the machine rule lets them use from the session (`callerReach`, a command): the
+// that machine, so only on a machine the machine rule lets them use from the session (`checkCommand`): the
 // others' pull requests stay due for someone who may, and the caller is answered `refused`, a value, so a Viewer's page
 // stops asking rather than failing every minute. A pull request is stored only on one of the session's machines (one of
 // its folders is there: `PlaceFoldersOf`, the session's location and its subagents'), so nobody present can point a
@@ -36,7 +36,7 @@ import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environmen
 import { foldersNow, PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
 import { Pull, PullState, SessionPulls } from "../contract.ts";
 import { threadsPlugin } from "../plugin.ts";
-import { callerReach, reachedMachine } from "../shared/machine-access-server.ts";
+import { checkCommand, reachedMachine } from "../shared/machine-access-server.ts";
 import { messages } from "../shared/messages.ts";
 import { dueAt, pullsNamed } from "./pulls.ts";
 
@@ -172,7 +172,7 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 					let refused = false;
 					for (const machine of await store.due({ session }, ctx))
 						try {
-							await callerReach(things, { workspace: session, machine }, caller, "command", ctx);
+							await checkCommand(things, { workspace: session, machine }, caller, ctx);
 							usable.push(machine);
 						} catch (error) {
 							if (!isChordError(error) || error.code !== "forbidden") throw error;
@@ -230,12 +230,22 @@ async function readPull(env: ExecutionEnv, url: string, context: Context): Promi
 
 const STATES: Readonly<Record<string, PullState>> = { OPEN: "open", MERGED: "merged", CLOSED: "closed" };
 
-/** `gh pr view`'s answer. */
+/**
+ * `gh pr view`'s answer; `undefined` for one that doesn't read as its JSON (another `gh`, a proxy's page, a cut answer):
+ * a failure of that pull request alone, asked again when due, never a throw that would stop the others' reads.
+ */
 function readOf(out: string): Static<typeof Read> | undefined {
-	const { title, state, isDraft } = JSON.parse(out) as { title: string; state: string; isDraft: boolean };
-	const known = STATES[state];
-	if (known === undefined) return undefined;
-	return { title, state: known === "open" && isDraft ? "draft" : known };
+	let answer: unknown;
+	try {
+		answer = JSON.parse(out);
+	} catch {
+		return undefined;
+	}
+	if (typeof answer !== "object" || answer === null) return undefined;
+	const { title, state, isDraft } = answer as Record<string, unknown>;
+	const known = typeof state === "string" && Object.hasOwn(STATES, state) ? STATES[state] : undefined;
+	if (typeof title !== "string" || known === undefined) return undefined;
+	return { title, state: known === "open" && isDraft === true ? "draft" : known };
 }
 
 const NOT_HERE: Admission<never> = deny("amp layout: not present in this session", messages.message("notPresent"));

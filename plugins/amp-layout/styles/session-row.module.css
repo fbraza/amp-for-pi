@@ -183,9 +183,7 @@
 	border: 1px solid var(--amp-line);
 	border-radius: calc(var(--amp-radius));
 	background: var(--semantic-color-background-surface);
-	box-shadow:
-		0 10px 15px -3px rgb(0 0 0 / 0.1),
-		0 4px 6px -4px rgb(0 0 0 / 0.1);
+	box-shadow: var(--amp-shadow);
 	color: var(--semantic-color-text-primary);
 	font: var(--semantic-typography-ui-secondary);
 	overflow-wrap: normal;
