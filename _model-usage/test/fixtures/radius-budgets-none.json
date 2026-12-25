@@ -1,0 +1,6 @@
+{
+	"ok": true,
+	"currency": "USD",
+	"overview": { "asOf": "2026-12-25T10:30:11.196Z", "selection": { "kind": "average" }, "budgets": [] },
+	"canManageBudgets": true
+}

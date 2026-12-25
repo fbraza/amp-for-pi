@@ -1,0 +1,10 @@
+{
+	"seven_day": { "utilization": "104.2", "resets_at": "not a time" },
+	"seven_day_opus": null,
+	"seven_day_Sonnet-4": { "utilization": 10, "resets_at": null },
+	"seven_day_haiku": { "resets_at": "2026-12-31T08:00:00Z" },
+	"seven_day_oauth_apps": { "utilization": 50.0, "resets_at": null },
+	"seven_day_cowork": { "utilization": -3, "resets_at": "2026-12-31T08:00:00Z" },
+	"five_hour": [1, 2],
+	"unknown_limit": { "utilization": 99.0, "resets_at": null }
+}

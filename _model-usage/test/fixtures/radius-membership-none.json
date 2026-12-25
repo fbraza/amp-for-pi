@@ -1,0 +1,26 @@
+{
+	"ok": true,
+	"currency": "USD",
+	"plan_overflow_enabled": true,
+	"tiers": [
+		{
+			"id": "tier_1",
+			"label": "Light",
+			"monthly_price": 15,
+			"monthly_allowance": 18,
+			"model_ids": ["deepseek-v4.1-flash", "mistral-large-4", "claude-sonnet-5-5"],
+			"purchasable": true
+		},
+		{
+			"id": "tier_2",
+			"label": "Pro",
+			"monthly_price": 35,
+			"monthly_allowance": 42,
+			"model_ids": ["deepseek-v4.1-flash", "claude-sonnet-5-5", "claude-opus-5-5"],
+			"purchasable": true
+		}
+	],
+	"membership": null,
+	"seats": [],
+	"capabilities": { "manage": true }
+}

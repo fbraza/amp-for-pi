@@ -1,0 +1,5 @@
+{
+	"ok": true,
+	"currency": "USD",
+	"balance": { "credit_balance": 12.4, "reserved": 0, "available": 12.4, "updated_at": "2026-12-23T15:23:38.593Z" }
+}

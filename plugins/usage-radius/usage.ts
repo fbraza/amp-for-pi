@@ -32,12 +32,14 @@ export async function readRadius(
 	const organization = `/v1/organizations/${encodeURIComponent(access.organization)}`;
 	const get = (path: string) => getJson(fetch, access.gateway, bearer, path, read.context.abortSignal);
 	const member = encodeURIComponent(access.principal);
-	// A refusal of one answer (a member who may not read billing) leaves the next one to try.
+	// A refusal of one answer (a member who may not read billing) leaves the next one to try; a refused sign-in
+	// would refuse them all.
 	let refused: Error | undefined;
 	const tried = async <T>(path: string, parse: (body: unknown) => T): Promise<T | undefined> => {
 		try {
 			return parse(await get(path));
 		} catch (error) {
+			if (error instanceof Refused && error.status === 401) throw error;
 			refused = error instanceof Error ? error : new Error(String(error));
 			return undefined;
 		}
@@ -68,16 +70,24 @@ async function getJson(
 		redirect: "error",
 		...(signal === undefined ? {} : { signal }),
 	});
-	if (!response.ok) {
-		throw new Error(
-			response.status === 401
-				? "Radius refused this Pi's sign-in: sign in to Radius again"
-				: `Radius answered ${response.status} for the usage`,
-		);
-	}
+	if (!response.ok) throw new Refused(response.status);
 	return response.json().catch(() => {
 		throw new Error("Radius: the usage answer was no JSON");
 	});
+}
+
+/** Radius's refusal, in words people may read, from its status alone (its body may echo the request). */
+class Refused extends Error {
+	readonly status: number;
+
+	constructor(status: number) {
+		super(
+			status === 401
+				? "Radius refused this Pi's sign-in: sign in to Radius again"
+				: `Radius answered ${status} for the usage`,
+		);
+		this.status = status;
+	}
 }
 
 /** The budgets' limits in `body` (budgets/usage's answer) as windows, an enabled budget's only. */
