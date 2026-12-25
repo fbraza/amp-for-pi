@@ -6,7 +6,7 @@
 // the page) the built-in bar, as it is.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useEffect, useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /** How many of this plugin's rails stand in a sidebar now, the rail's root while known, and who listens. */
 let shown = 0;
@@ -16,9 +16,12 @@ const changed = () => {
 	for (const listener of listeners) listener();
 };
 
-/** While mounted and `on`, this plugin's rail stands in the coding app's sidebar. */
+/**
+ * While mounted and `on`, this plugin's rail stands in the coding app's sidebar. Told before the first paint, so the
+ * built-in bar never shows for a frame above the layout.
+ */
 export function useRailMark(on: boolean): void {
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (!on) return;
 		shown += 1;
 		changed();
@@ -40,7 +43,7 @@ export function useRailShown(): boolean {
 
 /** While mounted, `place` is the rail's root: where the rail's foot reads this device's name. */
 export function useShareRoot(place: WorkspaceId): void {
-	useEffect(() => {
+	useLayoutEffect(() => {
 		root = place;
 		changed();
 		return () => {

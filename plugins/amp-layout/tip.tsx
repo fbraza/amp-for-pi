@@ -8,14 +8,17 @@ export function Tip({
 	side,
 	trigger,
 	children,
+	disabled = false,
 }: {
 	readonly label: string;
 	readonly side: "inline-end" | "top";
 	readonly trigger: ReactElement;
 	readonly children?: ReactNode;
+	/** No tip while true (a card the trigger opened stands where the tip would). */
+	readonly disabled?: boolean;
 }) {
 	return (
-		<Tooltip.Root>
+		<Tooltip.Root disabled={disabled}>
 			<Tooltip.Trigger render={trigger}>{children}</Tooltip.Trigger>
 			<Tooltip.Portal>
 				<Tooltip.Positioner side={side}>

@@ -120,13 +120,24 @@
  * the card's edge is what a person drags; it starts below the tabs' band, so the first tab keeps its edge. While it has
  * the keyboard's focus the card's edge takes the focus ring's colour (below). */
 [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter],
-[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:is(:hover, :focus-visible) {
+[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:hover {
 	background: transparent;
 }
 
 [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]::before {
-	inset-block-start: var(--amp-bar);
+	inset-block-start: max(var(--amp-bar), var(--app-title-row, 0px));
 	inset-inline: -0.25rem calc(-0.25rem - 0.375rem);
+}
+
+/* The keyboard's focus alone shows it: the focus ring's colour on its pixel. */
+[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:focus-visible {
+	background: var(--semantic-color-focus-ring);
+}
+
+@media (forced-colors: active) {
+	[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:focus-visible {
+		background: Highlight;
+	}
 }
 
 /* The main area: on the canvas, a small margin round its cards, but at the top, where the tabs are. */
@@ -262,7 +273,19 @@
 }
 
 [data-frame]:not([data-bar]) [data-coding-sidebar]:not([data-collapsed]):has([data-amp-rail]) {
-	min-inline-size: calc(var(--amp-host-start) + 1rem);
+	min-inline-size: max(
+		calc(14rem + var(--semantic-dimension-space-padding-x-large)),
+		calc(var(--amp-host-start) + 1rem)
+	);
+}
+
+/* The splitter starts at the window's top (no row above it of the chrome's), its grip at the card's top. */
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter] {
+	margin-block-start: 0;
+}
+
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]::before {
+	inset-block-start: calc((max(var(--amp-host-row), var(--amp-bar)) + var(--amp-bar)) / 2);
 }
 
 [data-frame]:not([data-bar]) [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
@@ -275,7 +298,12 @@
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main {
+	--app-region: drag;
 	padding-block-start: max(0px, (var(--amp-host-row) - var(--amp-bar)) / 2);
+}
+
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main > * {
+	--app-region: initial;
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] {
@@ -299,11 +327,6 @@
 }
 
 /* No line under the title row's room above Settings and the Inbox: Amp draws none. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) [data-coding-title-row] {
+[data-coding-app]:has([data-amp-rail="sidebar"]) [data-coding-title-row][data-coding-title-row] {
 	border-block-end: 0;
-}
-
-/* The splitter with the keyboard's focus: the card's edge, which is its grip, takes the focus ring's colour. */
-[data-coding-app]:has(> [data-coding-splitter]:focus-visible):has([data-amp-rail="sidebar"]) > main [data-pane-body] {
-	border-color: var(--semantic-color-focus-ring);
 }

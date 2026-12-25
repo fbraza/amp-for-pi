@@ -15,6 +15,7 @@ import {
 	useLinkHref,
 	useMe,
 	useMessages,
+	usePopup,
 	useRegistry,
 	useThings,
 } from "@earendil-works/pi-roam/v1/web";
@@ -112,7 +113,9 @@ export function StatusTile({ side }: { readonly side: Side }) {
 	const { t } = useMessages(messages);
 	const chrome = useMessages(chromeMessages).t;
 	const connection: ConnectionState | undefined = useRegistry(PageConnection);
-	const state = connection ?? "connecting";
+	// Not told yet: as connected, as the bar's status says nothing until a disconnect.
+	const state = connection ?? "connected";
+	const popup = usePopup();
 	const said =
 		state === "connected" ? t("connected") : state === "connecting" ? chrome("connecting") : chrome("offline");
 	const me = useMe();
@@ -121,8 +124,9 @@ export function StatusTile({ side }: { readonly side: Side }) {
 	const root = useSharedRoot();
 	return (
 		<li>
-			<Popover.Root>
+			<Popover.Root popup={popup}>
 				<Tip
+					disabled={popup.open}
 					label={said}
 					side={side}
 					trigger={
@@ -161,6 +165,7 @@ export function StatusTile({ side }: { readonly side: Side }) {
 										className={`${styles.cardItem} ${styles.cardLink}`}
 										data-amp-account=""
 										href={modalHref(MeModalRoute)}
+										onClick={() => popup.onOpenChange(false)}
 									>
 										<span className={styles.cardCheck} />
 										<PersonInitial name={name} size="small" />
@@ -174,7 +179,7 @@ export function StatusTile({ side }: { readonly side: Side }) {
 			</Popover.Root>
 			{/* Said as the connection is lost or comes back, as the bar's status said it. */}
 			<output aria-live="polite" className={styles.hidden}>
-				{state === "connected" ? "" : said}
+				{connection === undefined || connection === "connected" ? "" : said}
 			</output>
 		</li>
 	);
