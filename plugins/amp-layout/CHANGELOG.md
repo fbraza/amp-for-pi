@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6.1] - 2026-12-25
+
+- The tab in use's outline bends into the panel's edge in one line: its sides no longer run down past its rounded
+  feet.
+
 ## [0.6.0] - 2026-12-25
 
 - **Tabs as in Amp.** A session's views open as tabs in one strip: the thread's tab first (its machine, its name, a ⋯
