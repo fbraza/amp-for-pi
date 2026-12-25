@@ -82,7 +82,7 @@ it("shows the model's name and level, and opens the short list with the model in
 	);
 	const checked = document.querySelector("[role='menuitemradio'][aria-checked='true']");
 	assert.equal(checked?.getAttribute("data-amp-model"), "claude-opus-5-5");
-	assert.equal(document.activeElement, checked, "the focus on the model in use");
+	assert.ok(document.activeElement === checked, "the focus on the model in use");
 	assert.equal(detail(), "claude-opus-5-5");
 	assert.match(document.querySelector("[data-amp-model-detail]")?.textContent ?? "", /Claude Opus 5\.5/);
 	assert.ok(document.querySelector("[data-amp-effort]"));
@@ -190,7 +190,7 @@ it("shows a read-only choice as text, and nothing in a toolbar with no models", 
 		return text;
 	});
 	assert.match(read.textContent ?? "", /Opus 5\.5·high/);
-	assert.equal(document.querySelector("button"), null);
+	assert.ok(document.querySelector("button") === null, "no trigger");
 	page.render(
 		<div data-empty="">
 			<ModelPicker models={[]} value={null} variant="ghost" />
