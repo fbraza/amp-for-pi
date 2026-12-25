@@ -139,23 +139,17 @@ export const GitFolderIcon = lucide(
 /** No Project: the folder dashed, as Amp's. */
 export const NoProjectIcon = lucide(<path d={FOLDER} strokeDasharray="3 2.75" />);
 
-/** A remote machine (an SSH host): a runner, a box under two arcs, drawn after Amp's. */
-export const RunnerIcon = lucide(
+/** A remote machine (an SSH host): Lucide's `server`. */
+export const ServerIcon = lucide(
 	<>
-		<rect height="7" rx="3" width="18" x="3" y="13" />
-		<path d="M7.5 16.5h3" />
-		<path d="M9 9.6a4.2 4.2 0 0 1 6 0" />
-		<path d="M6.2 6.8a8.2 8.2 0 0 1 11.6 0" />
+		<rect height="8" rx="2" ry="2" width="20" x="2" y="2" />
+		<rect height="8" rx="2" ry="2" width="20" x="2" y="14" />
+		<path d="M6 6h.01M6 18h.01" />
 	</>,
 );
 
-/** A machine of any other kind (a VM, a cloud machine): an orb, drawn after Amp's Orb executor. */
-export const OrbIcon = lucide(
-	<>
-		<circle cx="12" cy="12" r="9" />
-		<path d="M6.4 5c4.4 1.7 7.6 6.2 8.1 14.3" />
-	</>,
-);
+/** A machine of any other kind (a VM, a cloud machine): Lucide's `cloud`. */
+export const CloudIcon = lucide(<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />);
 
 /** This device: Lucide's `laptop`. */
 export const DeviceIcon = lucide(

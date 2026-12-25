@@ -83,8 +83,8 @@ many sessions it holds and a chevron. A project's button starts the thread in th
 folder, a machine's on that machine, and No Project's without a project. Press the header to
 fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.
 
-A row starts with the icon of the machine the session works on: a laptop for this device, a runner for an SSH host,
-an orb for any other kind (a VM, a cloud machine). Then its name and its status in color (Done, Needs you, Failed), or
+A row starts with the icon of the machine the session works on: a laptop for this device, a server for an SSH host,
+a cloud for any other kind (a VM, a cloud machine). Then its name and its status in color (Done, Needs you, Failed), or
 how long ago it was active. While a session works its icon pulses instead, as in Amp, and its status stays empty (a
 screen reader still says it is running). A second line shows only what the group doesn't: a session's own folder outside
 a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.

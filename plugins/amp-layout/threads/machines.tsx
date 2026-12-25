@@ -8,7 +8,7 @@ import { SshHost } from "@earendil-works/pi-roam/v1/ssh";
 import { useMessages, useThings } from "@earendil-works/pi-roam/v1/web";
 import { useMachines } from "@earendil-works/pi-roam/v1/web/environments";
 import { useMemo } from "react";
-import { DeviceIcon, OrbIcon, RunnerIcon } from "../shared/icons.tsx";
+import { CloudIcon, DeviceIcon, ServerIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/machines.module.css";
 import { leadingEmoji } from "./leading-emoji.ts";
@@ -46,8 +46,8 @@ export function useMachineName(machine: string, machines: Machines): string {
 }
 
 /**
- * A machine's icon by its kind, as Amp marks a thread's executor: this device a laptop, an SSH host a runner, any other
- * kind (a VM, a cloud machine) an orb. A machine named with a leading emoji shows the emoji instead.
+ * A machine's icon by its kind, Lucide's as Amp's icons are: this device a laptop, an SSH host a server, any other kind
+ * (a VM, a cloud machine) a cloud. A machine named with a leading emoji shows the emoji instead.
  */
 export function MachineIcon({
 	machine,
@@ -70,7 +70,7 @@ export function MachineIcon({
 	);
 }
 
-const KIND_ICONS = { device: DeviceIcon, runner: RunnerIcon, orb: OrbIcon } as const;
+const KIND_ICONS = { device: DeviceIcon, server: ServerIcon, cloud: CloudIcon } as const;
 
 /**
  * A row's lead: the icon of the machine it works on (none while that isn't known), which pulses while the row works as
@@ -97,6 +97,6 @@ export function RowLead({
 }
 
 /** A machine's kind, as its icon shows it. */
-function kindOf(machine: string, machines: Machines): "device" | "runner" | "orb" {
-	return machines.here.has(machine) ? "device" : machines.ssh.has(machine) ? "runner" : "orb";
+function kindOf(machine: string, machines: Machines): keyof typeof KIND_ICONS {
+	return machines.here.has(machine) ? "device" : machines.ssh.has(machine) ? "server" : "cloud";
 }
