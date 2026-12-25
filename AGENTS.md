@@ -6,7 +6,7 @@ the repository, each plugin's for its own parts.
 
 ## How it is put together
 
-One repository, five plugins (Pi Roam's layout D: `chord.plugins` in `package.json` is `plugins/*`), each switchable
+One repository, six plugins (Pi Roam's layout D: `chord.plugins` in `package.json` is `plugins/*`), each switchable
 on its own. One `npm install` at the root serves them all; no plugin has a `package.json` of its own (the
 pictures' test-only host stub, `plugins/amp-layout/screenshots/host-stub/`, does). Every folder under `plugins/` must
 be a plugin, with a facet file: a folder without one is a discovery problem, and an install is refused on any problem.
@@ -16,6 +16,7 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | --- | --- |
 | `plugins/amp-look/` | `fbraza.amp-look`: Amp's skin and shapes, the color themes (its `AGENTS.md`) |
 | `plugins/amp-layout/` | `fbraza.amplayout`: the rail, the threads sidebar, tabs, the search palette, Files, the model picker, no title bar (its `AGENTS.md`) |
+| `plugins/amp-home/` | `fbraza.amphome`: the home page in Amp's style, Start Pi here (its `AGENTS.md`) |
 | `plugins/model-usage/` | `fbraza.modelusage`: the usage format and `ProviderUsage` (`USAGE-CONTRACT.md`, its `AGENTS.md` for all three usage plugins) |
 | `plugins/usage-anthropic/`, `plugins/usage-radius/` | the usage sources, one plugin per kind of account |
 | `test-kit/repository.ts` | a copy of the repository's plugins for a test server (below, why a copy) |
@@ -43,7 +44,7 @@ own copy under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 
 ```sh
 npm install --ignore-scripts
 npm run check && npm test && npm run test:page
-CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout   # or :amp-look; then look in plugins/<name>/shots/
+CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout   # or :amp-look, :amp-home; then look in plugins/<name>/shots/
 ```
 
 For 1.10.0, copy the repository elsewhere without `node_modules`, the plugins' `test/` and `screenshots/` (they need
@@ -55,7 +56,7 @@ here the repository's own `node_modules`, and a file under a plugin repository's
 the plugin's root (the page tests load their plugin in place all the same, and pass). So the end-to-end tests and the
 pictures load a copy (`test-kit/repository.ts`), keeping the
 repository's paths so the relative imports between plugins resolve; a Pi runs its own Pi Roam from elsewhere.
-`SHOTS_TAG=<tag>` writes amp-layout's pictures under names of their own, to keep a run apart from the last. Only the
+`SHOTS_TAG=<tag>` writes amp-layout's and amp-home's pictures under names of their own, to keep a run apart from the last. Only the
 pictures show a change of Pi's markup: look at them after an update of Pi Roam. Pictures are never committed.
 
 After an update of Pi Roam, set `@earendil-works/pi-roam` in `package.json`'s `devDependencies` to the new version and
@@ -94,7 +95,7 @@ section to its `CHANGELOG.md` with what people see change, and tag `<folder>-v<v
 move a tag. The `pre-merge/model-usage-v0.1.*` tags come from the history before the merge, when model-usage was a
 repository of its own holding all three usage plugins: history only, not installable (no `package.json` at the root).
 
-The repository is one npm package, `@fbraza/amp-for-pi`, carrying all five plugins (people install it with
+The repository is one npm package, `@fbraza/amp-for-pi`, carrying all six plugins (people install it with
 `pi-roam plugin install npm:@fbraza/amp-for-pi`), with a version of its own. To publish one or more plugin releases:
 tag each plugin as above, bump `version` in the root `package.json`, add a dated section to the root `CHANGELOG.md`
 listing the plugin versions it carries, commit, tag `v<version>` (`v0.2.0`) and push the commit and the tags.

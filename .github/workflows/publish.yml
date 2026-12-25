@@ -1,4 +1,4 @@
-# Publishes the npm package @fbraza/amp-for-pi (all five plugins) when a tag such as v0.1.0 is pushed.
+# Publishes the npm package @fbraza/amp-for-pi (all six plugins) when a tag such as v0.1.0 is pushed.
 # npm trusts this workflow (trusted publishing), so there is no token to store. The plugins' own tags
 # (<folder>-v<version>) publish nothing: they mark each plugin's releases, and every plugin's version must have one.
 name: Publish
