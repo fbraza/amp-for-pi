@@ -1,0 +1,300 @@
+/* Amp's rail (its `app-primary-navigation`): a 3.5rem column, 44 px tiles 4 px apart from 8 px down, their 20 px icons
+ * muted until current or hovered, then the tile filled with the accent (`--accent`, which the Amp look gives the ghost
+ * neutral fill). No line parts it from the sidebar. On a phone the drawer's foot: the same tiles in a row. */
+.rail {
+	--amp-tile: 2.75rem;
+	--amp-tile-fill: var(--semantic-color-background-fill-ghost-neutral-hover);
+
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 0;
+	padding-block: 0.5rem;
+	/* A short window scrolls the rail rather than cutting its foot. */
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+.tiles {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.more {
+	display: flex;
+	justify-content: center;
+	padding-block-start: 0.25rem;
+}
+
+.space {
+	flex: 1;
+	min-block-size: 0.5rem;
+}
+
+.tile,
+.mark {
+	position: relative;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: var(--amp-tile);
+	block-size: var(--amp-tile);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	outline: none;
+}
+
+.tile svg {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+.tile:is([data-active], [data-popup-open]),
+.tile:active {
+	background: var(--amp-tile-fill);
+	color: var(--semantic-color-text-primary);
+}
+
+@media (hover: hover) {
+	.tile:hover,
+	.mark:hover {
+		background: var(--amp-tile-fill);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.tile:focus-visible,
+.mark:focus-visible {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-ring);
+}
+
+.glyph {
+	position: relative;
+	display: inline-flex;
+}
+
+/* What waits for the person: Amp's "needs you" dot, at the icon's corner. */
+.dot {
+	position: absolute;
+	inset-block-start: -1px;
+	inset-inline-end: -2px;
+	inline-size: 6px;
+	block-size: 6px;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-information);
+}
+
+/* The Pi mark in Amp's workspace square: 24 px, a hairline round it. */
+.mark::before {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-secondary);
+	content: "";
+}
+
+.mark > svg {
+	position: relative;
+}
+
+/* The sidebar's toggle: Amp's 26 px ghost button, its 14 px icon muted. `layout.css` places it. Elanor's trigger has a
+ * fill and margins of its own, taken off here. */
+.toggle.toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+}
+
+.toggle.toggle > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.toggle.toggle[data-pressed] {
+	background: transparent;
+}
+
+@media (hover: hover) {
+	.toggle.toggle:hover {
+		background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.toggle.toggle:active {
+	background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+}
+
+.toggle.toggle:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+/* The phone's drawer: the tiles in a row at its foot. */
+.rail[data-amp-rail="drawer"] {
+	flex: none;
+	flex-direction: row;
+	padding-block: 0.5rem;
+	padding-inline: 0.5rem;
+}
+
+.rail[data-amp-rail="drawer"] .tiles {
+	flex-direction: row;
+}
+
+.rail[data-amp-rail="drawer"] .more {
+	padding: 0;
+}
+
+/* Forced colours draw no fill and no shadow: the current tile takes an outline, and the focus rings are outlines. */
+@media (forced-colors: active) {
+	.tile:is([data-active], [data-popup-open]) {
+		outline: 1px solid Highlight;
+	}
+
+	.tile:focus-visible,
+	.mark:focus-visible,
+	.toggle.toggle:focus-visible {
+		outline: 2px solid Highlight;
+	}
+}
+
+/* The owner's Plugins status: grey as Settings at rest, orange while plugins changed, have updates or need a restart,
+ * red while one failed. */
+.tile[data-tone="warning"] {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.tile[data-tone="negative"] {
+	color: var(--semantic-color-icon-negative);
+}
+
+@media (hover: hover) {
+	.tile[data-tone="warning"]:hover {
+		color: var(--semantic-color-text-on-secondary-fill-warning);
+	}
+
+	.tile[data-tone="negative"]:hover {
+		color: var(--semantic-color-icon-negative);
+	}
+}
+
+/* The Pi's status: a 10 px circle, green while connected, amber while connecting, grey while offline. */
+.statusDot,
+.cardDot {
+	display: block;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-positive);
+}
+
+[data-amp-status="connecting"] > .statusDot,
+.cardDot[data-amp-status="connecting"] {
+	background: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+[data-amp-status="waiting"] > .statusDot,
+.cardDot[data-amp-status="waiting"] {
+	background: var(--semantic-color-icon-secondary);
+}
+
+/* Its card, as the macOS app's switcher menu: a small muted heading, the Pi's line checked, a hairline, the account. */
+.card {
+	box-sizing: border-box;
+	min-inline-size: 13rem;
+	padding: 0.375rem;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: calc(var(--amp-radius, 0.5rem) + 4px);
+	background: var(--semantic-color-background-surface);
+	box-shadow:
+		0 10px 15px -3px rgb(0 0 0 / 0.1),
+		0 4px 6px -4px rgb(0 0 0 / 0.1);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	outline: none;
+}
+
+.cardLabel {
+	padding: 0.25rem 0.5rem 0.125rem 1.75rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 600;
+}
+
+.cardItem {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 1.75rem;
+	padding-inline: 0.5rem;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	color: inherit;
+	text-decoration: none;
+}
+
+.cardCheck {
+	display: inline-flex;
+	flex: none;
+	inline-size: 0.875rem;
+	margin-inline-end: -0.125rem;
+}
+
+.cardCheck > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.cardLink:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.cardLink:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+.cardSeparator {
+	block-size: 1px;
+	border: 0;
+	margin: 0.25rem 0.5rem;
+	background: var(--semantic-color-border-secondary);
+}
+
+/* Words for a screen reader alone: the statuses said as they change. */
+.hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

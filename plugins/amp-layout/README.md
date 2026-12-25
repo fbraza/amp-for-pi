@@ -1,0 +1,113 @@
+# Amp layout
+
+Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
+the main area as a panel with no title bar above them, and Amp's model picker. Turn the plugin off to get Pi's own
+sidebar, bar and picker back.
+
+## The rail
+
+- **Threads:** the sidebar lists your sessions by what they need from you.
+- **Activity:** Pi's Inbox, with a dot while a request waits.
+- **Projects:** the sidebar lists the project tree, and what other plugins add to it.
+- **More:** which things the sidebar lists with the sessions.
+- At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
+  it for a card with this device, the connection and your account (a link to your settings). Then the **Plugins status**
+  (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red while
+  one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
+
+The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
+Picking Threads or Projects while the sidebar is folded opens it.
+
+## No title bar
+
+Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the
+Pi Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher)
+are the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand
+beside them; drag the window by that strip or the tabs' row. When the app shows no bar (full screen with its bar away)
+everything reaches the top. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at
+its end. On a phone, and in Pi's other apps, Pi's own bar stays.
+
+If the window's top looks wrong in the app, run **Amp layout: Window measures** from the command menu (⌘K) and send what
+it lists: a pick copies it.
+
+## The sidebar
+
+At the top: back and forward (on a desktop), more to make, search (the command menu, ⌘K) and the round new thread
+button. The top stays in place while the list scrolls.
+
+The Threads list groups your sessions as Amp groups threads:
+
+- **N Need You:** how many sessions ask you something, failed, or have an answer you haven't read. Press it to see
+  only those; press it again to see all.
+- **Pinned:** sessions you pinned, while there are any.
+- **A group per project**, named by its folder (`AGENTS_STUFF`).
+- **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as Amp groups
+  threads by their working folder.
+- **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
+  SteamOS desktop), named by the machine.
+- **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
+- **Inactive:** sessions you snoozed or settled, folded. A snoozed session comes back when its time is up, or early if
+  it fails or asks you something. A settled one comes back with a new message.
+- **Archived:** archived sessions, with Restore.
+
+Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread button, how
+many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in that
+folder, a machine's on that machine, and No Project's without a project. Press the header to
+fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.
+
+A row starts with the icon of the machine the session works on: a laptop for this device, a runner for an SSH host,
+an orb for any other kind (a VM, a cloud machine). Then its name and its status in color (Working, Done, Needs you,
+Failed), or how long ago it was active. A second line shows only what the group doesn't: a session's own folder outside
+a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.
+
+Under the pointer a row offers Snooze, Settle and Archive, small icons with their tips. Keep the pointer on a row for
+half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
+the machine it runs on and its folder.
+Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
+
+Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none shows between chat panes.
+
+A session's subagents stand under it, joined by a line; press one to open its tab in the session. The small button at
+the row's end folds them.
+
+## The model picker
+
+Under the composer one button names the model and its thinking level, with its maker's logo: "DeepSeek V4.1 Flash 1214
+· max". Press it (or choose **Choose a model** above the composer) for Amp's card:
+
+- **A short list:** Opus 5.5, Sonnet 5.5 and Haiku 5.5 from your Anthropic account, Mistral 5 Flash and DeepSeek V4.1
+  Flash 1214 from Radius, each with what it is good at and the mark of the account that bills it. A model your
+  accounts don't offer is left out; the model in use is always there. When none of them is offered, the card lists
+  every model instead.
+- **Effort:** the thinking level, Pi's levels from off to max. Dimmed while the model doesn't think.
+- **Other Models:** every model your accounts offer, grouped by account; type to search, Enter takes the first found.
+- **Beside the list:** the model under the pointer (or picked with the arrow keys): its full name, what it is for, its
+  account, context window, whether it thinks and its price per million tokens. Where a usage plugin tells it, the line
+  under them says what the account has left this week ("95% left · resets in 5d 19h") or its credits.
+
+The arrow keys move through the list, → opens Effort or Other Models and ← closes it, Enter picks, Escape closes. Picking
+the model in use again changes nothing. A new model keeps the thinking level you had; the first one starts at medium.
+On a phone the card is one column, the usage line under the list.
+
+In Settings (Session defaults, a new project's sheet) the picker keeps Pi's rows: Model opens the same card (on a phone
+the list of every model in a sheet) and Thinking its own short list.
+
+## With the Amp look
+
+The layout uses Pi's design tokens, so it takes the colors and type of the Amp look when that plugin's switches are on.
+
+## Credits
+
+The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
+[Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
+(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
+on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
+own.
+
+## Installation
+
+From this folder:
+
+```sh
+pi-roam plugin install . --yes
+```
