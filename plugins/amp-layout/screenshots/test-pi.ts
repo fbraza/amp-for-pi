@@ -3,7 +3,7 @@
 
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
@@ -78,7 +78,13 @@ export async function startTestPi(others: readonly string[]): Promise<TestPi> {
 	const root = await mkdtemp(join(tmpdir(), "amp-layout-"));
 	const copy = join(root, "amp-layout");
 	const filter = (source: string) => !LEFT_OUT.has(basename(source));
-	await cp(PLUGIN, copy, { recursive: true, filter });
+	// The plugin's own dependencies go with it (the usage contract's copy, `@fbraza/model-usage`), none of its tools.
+	const own = (source: string) => {
+		const path = relative(PLUGIN, source).split(sep);
+		if (path[0] !== "node_modules") return filter(source);
+		return path.length === 1 || path[1] === "@fbraza";
+	};
+	await cp(PLUGIN, copy, { recursive: true, filter: own });
 	// The other plugins' copies, each without what is no part of it (its `node_modules` above all).
 	const copies = await Promise.all(
 		others.map(async (folder) => {

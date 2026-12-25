@@ -12,6 +12,9 @@
 	"peerDependencies": {
 		"@earendil-works/pi-roam": "^1.10.0"
 	},
+	"dependencies": {
+		"@fbraza/model-usage": "git+file:///Users/fbraza/Documents/AGENTS_STUFF/model-usage#v0.1.0"
+	},
 	"devDependencies": {
 		"@earendil-works/pi-roam": "1.11.0",
 		"@biomejs/biome": "2.3.5",
