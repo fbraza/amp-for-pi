@@ -3,11 +3,12 @@
 
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
-import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
+import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
+import { filesStandIn } from "../../../test-kit/stand-ins.ts";
 import type { Machines } from "../threads/machines.tsx";
 import { PlaceIcon } from "../threads/place-icon.tsx";
 
@@ -22,32 +23,9 @@ const FOLDERS: Readonly<Record<string, "repository" | "plain" | "fails">> = {
 };
 
 /** `Files` for any place and machine, as the owner reaches it (Use): only `entry` answers, as the test says. */
-const files: StandIn = {
-	serve: (host, calls) => {
-		const refused = () => Promise.reject(new Error("not served"));
-		host.serve(
-			Files,
-			(params, _principal, _admitted, _self) => ({
-				home: constant({ kind: "failed" as const, details: "not served" }),
-				access: constant({ kind: "use" as const }),
-				refresh: refused,
-				folder: refused,
-				makeFolder: refused,
-				nearestFolder: refused,
-				info: refused,
-				search: refused,
-				complete: refused,
-				read: refused,
-				download: refused,
-				page: refused,
-				upload: refused,
-				attach: refused,
-				entry: (args, ctx) => calls.answer({ contract: Files.name, params, method: "entry", args }, ctx),
-			}),
-			{ admit: () => constant(allow({ access: "use" as const })) },
-		);
-	},
-};
+const files = filesStandIn({
+	entry: (args, ctx, { params, calls }) => calls.answer({ contract: Files.name, params, method: "entry", args }, ctx),
+});
 
 let page: PageStandIns;
 

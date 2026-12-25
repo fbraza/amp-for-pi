@@ -6,7 +6,6 @@
 // The layout is loaded from a copy of the repository (`test-kit/repository.ts` says why). One server for the file.
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,22 +13,15 @@ import { after, before, describe, it } from "node:test";
 import {
 	BACKGROUND_CONTEXT as context,
 	type PiRoamPrincipal,
-	type PluginName,
 	type Reference,
 	until,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import {
-	owner as machineOwner,
-	person,
-	type TestServer,
-	testServer,
-	thingsStore,
-	within,
-} from "@earendil-works/pi-roam/v1/testing";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { owner as machineOwner, person, type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
+import { git } from "../../../test-kit/git.ts";
 import { copiedRepository } from "../../../test-kit/repository.ts";
+import { holding as held, sessionIn as madeIn, thisDevice } from "../../../test-kit/sessions.ts";
 import { type RepoRead, RepoStatus } from "../contract.ts";
 
 let repository: Awaited<ReturnType<typeof copiedRepository>>;
@@ -38,11 +30,6 @@ let pi: WorkspaceId;
 let device: MachineId;
 let scratch: string;
 let repo: string;
-
-/** `git <args>` in `cwd`, quietly, as a test author. */
-function git(cwd: string, ...args: string[]): string {
-	return execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd, encoding: "utf8" });
-}
 
 /**
  * A repository with one of each: a modified file, a staged new one, a deleted one, a rename, untracked files in a new
@@ -83,12 +70,7 @@ before(async () => {
 	await mkdir(join(scratch, "plain"));
 	repository = await copiedRepository(["plugins/amp-layout"], { alongside: ["plugins/model-usage"] });
 	t = await testServer({ plugins: [repository.dir] }, context);
-	const store = await thingsStore(t.host, context);
-	pi = store.pi;
-	const places = await store.placesIn(pi, context);
-	const found = places.find((place) => place.kind === ThisDevice.name);
-	assert.ok(found !== undefined, "This device among Pi's places");
-	device = found.thing as string as MachineId;
+	({ pi, device } = await thisDevice(t, context));
 });
 
 after(async () => {
@@ -104,18 +86,24 @@ async function holding<T>(
 	folder: string,
 	fn: (ref: Reference<typeof RepoStatus>) => Promise<T>,
 ): Promise<T> {
-	const client = await t.client(who, context);
-	const ref = client.hold(RepoStatus, { workspace, machine: device, folder }, context);
-	// A followed member has a value only while followed: one watch for the whole hold (a denied hold's rejects).
-	const follow = ref.status.watch(context);
-	follow.catch(() => {});
-	try {
-		return await fn(ref);
-	} finally {
-		// Not awaited: a denied hold's watch never opens.
-		void follow.then((watch) => watch.stop()).catch(() => {});
-		ref.release();
-	}
+	return held(
+		t,
+		who,
+		RepoStatus,
+		{ workspace, machine: device, folder },
+		async (ref) => {
+			// A followed member has a value only while followed: one watch for the whole hold (a denied hold's rejects).
+			const follow = ref.status.watch(context);
+			follow.catch(() => {});
+			try {
+				return await fn(ref);
+			} finally {
+				// Not awaited: a denied hold's watch never opens.
+				void follow.then((watch) => watch.stop()).catch(() => {});
+			}
+		},
+		context,
+	);
 }
 
 /** The status `ref` reads once `done` passes. */
@@ -136,19 +124,8 @@ function lines(read: RepoRead): string[] {
 }
 
 /** A session working in `folder` of This device. */
-async function sessionIn(folder: string): Promise<WorkspaceId> {
-	const store = await thingsStore(t.host, context);
-	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
-	return await store.makeWorkspace(
-		{
-			kind: SessionWorkspace.name,
-			workspace: pi,
-			name: "In the repo",
-			input: { location: { kind: "folder", location: { machine: device, folder } } },
-			by,
-		} as unknown as Parameters<typeof store.makeWorkspace>[0],
-		context,
-	);
+function sessionIn(folder: string): Promise<WorkspaceId> {
+	return madeIn(t, { folder, name: "In the repo", workspace: pi, machine: device }, context);
 }
 
 describe("RepoStatus", () => {

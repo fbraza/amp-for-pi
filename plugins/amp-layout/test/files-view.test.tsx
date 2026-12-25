@@ -15,13 +15,7 @@ import {
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import {
-	Files,
-	type FilesReach,
-	type FolderEntry,
-	FolderEntryOrder,
-	FolderListing,
-} from "@earendil-works/pi-roam/v1/files";
+import { type FilesReach, type FolderEntry, FolderEntryOrder, FolderListing } from "@earendil-works/pi-roam/v1/files";
 import {
 	type PageStandIns,
 	pageStandIns,
@@ -30,6 +24,7 @@ import {
 	standInValue,
 } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
+import { filesStandIn } from "../../../test-kit/stand-ins.ts";
 import { type RepoRead, RepoStatus } from "../contract.ts";
 import { FilesView } from "../files/files-view.tsx";
 
@@ -98,36 +93,14 @@ async function opened(reach: FilesReach = { kind: "use" }) {
 	const refused = () => Promise.reject(new Error("not served"));
 	// What the view asked read again: listings and repository statuses, by path.
 	const asked = { listings: [] as string[], statuses: [] as string[] };
-	const files: StandIn = {
-		serve: (host) =>
-			host.serve(
-				Files,
-				() => ({
-					home: constant({ kind: "found" as const, home: "/work", scratch: "/tmp" } as never),
-					access: constant(reach),
-					refresh: refused,
-					folder: refused,
-					makeFolder: refused,
-					nearestFolder: refused,
-					info: refused,
-					search: refused,
-					complete: refused,
-					read: refused,
-					download: refused,
-					page: refused,
-					upload: refused,
-					attach: refused,
-					entry: async ({ folder, name }) =>
-						name === ".git" && REPOSITORIES.has(folder)
-							? {
-									kind: "present" as const,
-									entry: { ...entry(folder, name, "directory"), bucket: undefined } as never,
-								}
-							: { kind: "absent" as const },
-				}),
-				{ admit: () => constant(allow({ access: reach.kind })) },
-			),
-	};
+	const files = filesStandIn({
+		reach,
+		home: { kind: "found", home: "/work", scratch: "/tmp" },
+		entry: ({ folder, name }) =>
+			name === ".git" && REPOSITORIES.has(folder)
+				? { kind: "present", entry: { ...entry(folder, name, "directory"), bucket: undefined } }
+				: { kind: "absent" },
+	});
 	const listing: StandIn = {
 		serve: (host) =>
 			host.serve(

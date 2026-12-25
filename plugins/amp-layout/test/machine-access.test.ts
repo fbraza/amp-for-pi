@@ -21,7 +21,6 @@ import {
 	obj,
 	oneOf,
 	type PiRoamPrincipal,
-	type PluginName,
 	plugin,
 	Server,
 	type SessionId,
@@ -29,19 +28,12 @@ import {
 	until,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
+import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { FilesAdmitted } from "@earendil-works/pi-roam/v1/files";
 import { callerOfPrincipal, Things } from "@earendil-works/pi-roam/v1/server";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import {
-	owner as machineOwner,
-	person,
-	type TestServer,
-	testServer,
-	thingsStore,
-	within,
-} from "@earendil-works/pi-roam/v1/testing";
+import { owner as machineOwner, person, type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { copiedRepository } from "../../../test-kit/repository.ts";
+import { sessionIn, thisDevice } from "../../../test-kit/sessions.ts";
 import { admitMachine, callerReach } from "../shared/machine-access-server.ts";
 
 /** The probe's contract, in the test plugin's server facet and here alike. */
@@ -111,23 +103,8 @@ before(async () => {
 		extra: [{ folder: "machine-access-probe", name: "test.machine-access", server: SERVER }],
 	});
 	t = await testServer({ plugins: [repository.dir] }, context);
-	const store = await thingsStore(t.host, context);
-	pi = store.pi;
-	const places = await store.placesIn(pi, context);
-	const found = places.find((place) => place.kind === ThisDevice.name);
-	assert.ok(found !== undefined, "This device among Pi's places");
-	device = found.thing as string as MachineId;
-	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
-	session = await store.makeWorkspace(
-		{
-			kind: SessionWorkspace.name,
-			workspace: pi,
-			name: "Checkout",
-			input: { location: { kind: "folder", location: { machine: device, folder } } },
-			by,
-		} as unknown as Parameters<typeof store.makeWorkspace>[0],
-		context,
-	);
+	({ pi, device } = await thisDevice(t, context));
+	session = await sessionIn(t, { folder, name: "Checkout", workspace: pi, machine: device }, context);
 });
 
 after(async () => {

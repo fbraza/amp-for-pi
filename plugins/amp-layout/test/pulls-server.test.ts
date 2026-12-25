@@ -15,22 +15,14 @@ import {
 	BACKGROUND_CONTEXT as context,
 	isChordError,
 	type PiRoamPrincipal,
-	type PluginName,
 	type Reference,
 	type SessionId,
 	until,
 } from "@earendil-works/pi-roam/v1";
-import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import {
-	owner as machineOwner,
-	person,
-	type TestServer,
-	testServer,
-	thingsStore,
-	within,
-} from "@earendil-works/pi-roam/v1/testing";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { owner as machineOwner, person, type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { copiedRepository } from "../../../test-kit/repository.ts";
+import { holding as held, sessionIn, thisDevice } from "../../../test-kit/sessions.ts";
 import { SessionPulls } from "../contract.ts";
 
 const URL_ = "https://github.com/fbraza/amp-for-pi/pull/7";
@@ -58,24 +50,10 @@ before(async () => {
 	process.env.PATH = `${bin}:${PATH}`;
 	repository = await copiedRepository(["plugins/amp-layout"], { alongside: ["plugins/model-usage"] });
 	t = await testServer({ plugins: [repository.dir] }, context);
-	const store = await thingsStore(t.host, context);
-	const places = await store.placesIn(store.pi, context);
-	const found = places.find((place) => place.kind === ThisDevice.name);
-	assert.ok(found !== undefined, "This device among Pi's places");
-	device = found.thing as string as MachineId;
+	({ device } = await thisDevice(t, context));
 	const folder = join(scratch, "work");
 	await mkdir(folder);
-	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
-	session = (await store.makeWorkspace(
-		{
-			kind: SessionWorkspace.name,
-			workspace: store.pi,
-			name: "Checkout",
-			input: { location: { kind: "folder", location: { machine: device, folder } } },
-			by,
-		} as unknown as Parameters<typeof store.makeWorkspace>[0],
-		context,
-	)) as string as SessionId;
+	session = (await sessionIn(t, { folder, name: "Checkout", machine: device }, context)) as string as SessionId;
 });
 
 after(async () => {
@@ -87,13 +65,7 @@ after(async () => {
 
 /** `who`'s hold of the session's pull requests, until `fn` is done. */
 async function holding<T>(who: PiRoamPrincipal, fn: (ref: Reference<typeof SessionPulls>) => Promise<T>): Promise<T> {
-	const client = await t.client(who, context);
-	const ref = client.hold(SessionPulls, { session }, context);
-	try {
-		return await fn(ref);
-	} finally {
-		ref.release();
-	}
+	return held(t, who, SessionPulls, { session }, fn, context);
 }
 
 /** What `gh` was asked, one line a run. */

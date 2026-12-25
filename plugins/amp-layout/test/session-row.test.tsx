@@ -2,15 +2,11 @@
 // row's stylesheet animates) and its status draws no word, a screen reader's alone; an idle row has neither.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
-import {
-	BACKGROUND_CONTEXT as context,
-	type EpochMs,
-	type SelectionRow,
-	type WorkspaceId,
-} from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type SelectionRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
+import { sessionRow } from "../../../test-kit/sessions.ts";
 import shared from "../styles/shared.module.css";
 import { type Machines, RowLead } from "../threads/machines.tsx";
 import { Status, Subagent } from "../threads/session-row.tsx";
@@ -38,24 +34,7 @@ const MACHINES: Machines = {
 };
 
 /** A session's row as the Threads list's selections give it, at work or not. */
-const rowOf = (attention: SelectionRow["attention"]): SelectionRow<WorkspaceId> => ({
-	row: "01s" as WorkspaceId,
-	kind: "pi.sessions.session" as SelectionRow["kind"],
-	name: "Fix the build",
-	parent: "p1" as WorkspaceId,
-	touchedAt: (Date.now() - 5 * 60_000) as EpochMs,
-	attention,
-	summary: null,
-	marks: {},
-	g: "",
-	m1: false,
-	n1: 0,
-	s1: "",
-	m2: false,
-	n2: 0,
-	s2: "",
-	t: "",
-});
+const rowOf = (attention: SelectionRow["attention"]) => sessionRow({ attention });
 
 /** The row's lead and status, as `SessionRow` lays them out. */
 function Row({ row }: { readonly row: SelectionRow<WorkspaceId> }) {
