@@ -1,0 +1,413 @@
+// Amp's search palette (its command palette's root layer, the sidebar's search and ⌘K): a panel over the page with the
+// search row (a magnifier, the field, the four filter chips), the results by group, and a footer of key hints. Elanor's
+// `Modal` (Base UI's dialog) with no backdrop drawn, Amp's overlay being invisible; its popup is the palette's modal
+// command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the view
+// under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the places
+// (`places.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
+// landed. "Search Threads… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
+// search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
+//
+// Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C on a session copies its link
+// when the field has no selection, Backspace in the empty field leaves the hits for the root. A leading ">" in the
+// field is a Commands query, as in Amp.
+import { Modal } from "@earendil-works/elanor-react";
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { navigate, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
+import { CommandScopeProvider, useOverlayCommandScope, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
+import {
+	type ComponentType,
+	type KeyboardEvent,
+	type ReactNode,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import { CommandIcon, GitFolderIcon, GripIcon, MessagesIcon, SearchIcon } from "../shared/icons.tsx";
+import { KeyCap } from "../shared/keycap.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/palette.module.css";
+import { type Machines, useMachineNames } from "../threads/session-row.tsx";
+import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
+import { type Places, usePlaces } from "./places.ts";
+import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";
+import { CommandRow, HitRows, PlaceRow, SearchRow, type ShownRow } from "./rows.tsx";
+
+/**
+ * What a pick hands the hold: its name (a failure is reported with it), what it runs once the palette closed, and its
+ * title (a page its run answers is titled so).
+ */
+export type Pick = (name: string, run: () => unknown, title?: string) => void;
+
+export type PaletteProps = {
+	readonly model: RailModel;
+	/** Where the focus was as it opened (`null`: nothing focused). */
+	readonly focused: Element | null;
+	readonly open: boolean;
+	readonly close: () => void;
+	/** The close's motion ended: the hold drops the palette. */
+	readonly gone: () => void;
+	readonly pick: Pick;
+};
+
+/** The palette (see the file's head). */
+export function Palette(props: PaletteProps) {
+	const { t } = useMessages(messages);
+	const scope = useOverlayCommandScope();
+	const field = useRef<HTMLInputElement>(null);
+	return (
+		<Modal.Root
+			onOpenChange={(open) => {
+				if (!open) props.close();
+			}}
+			onOpenChangeComplete={(open) => {
+				if (!open) props.gone();
+			}}
+			open={props.open}
+		>
+			<Modal.Portal>
+				<Modal.Popup
+					aria-label={t("paletteLabel")}
+					className={styles.panel}
+					data-amp-palette=""
+					data-command-palette-content=""
+					finalFocus={false}
+					initialFocus={field}
+					ref={scope.ref}
+				>
+					<CommandScopeProvider scope={scope}>
+						<Body {...props} field={field} own={scope.scope} />
+					</CommandScopeProvider>
+				</Modal.Popup>
+			</Modal.Portal>
+		</Modal.Root>
+	);
+}
+
+/** What the palette shows: the root's results, or the hits of a message search. */
+type Mode = { readonly kind: "root" } | { readonly kind: "hits"; readonly query: string };
+
+const ROOT: Mode = { kind: "root" };
+
+function Body({
+	model,
+	focused,
+	pick,
+	field,
+	own,
+}: PaletteProps & {
+	readonly field: React.RefObject<HTMLInputElement | null>;
+	readonly own: ReturnType<typeof useOverlayCommandScope>["scope"];
+}) {
+	const { t } = useMessages(messages);
+	const links = useLinks();
+	const [text, setText] = useState("");
+	const [chosen, setChosen] = useState<Filter>("all");
+	const [mode, setMode] = useState<Mode>(ROOT);
+	const [selected, setSelected] = useState(0);
+	const commands = useOfferedCommands(focused, own);
+	const places = usePlaces(model);
+	const machines = useMachineNames(model.root);
+	const current = useCurrentPlace();
+	const { filter, query } = readQuery(text, chosen);
+	const rows = useMemo<readonly Row[]>(
+		() =>
+			mode.kind === "hits"
+				? []
+				: resultsOf(filter, query, {
+						commands: [...commands.values()].map((each) => each.item),
+						sessions: places.sessions,
+						spaces: places.spaces,
+						projects: places.projects,
+						current,
+					}),
+		[mode, filter, query, commands, places, current],
+	);
+	const list = useRef<HTMLDivElement>(null);
+	// A new query or filter selects the first row again.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: what a new list is, not what it holds
+	useLayoutEffect(() => setSelected(0), [text, chosen, mode]);
+	const count = mode.kind === "hits" ? (list.current?.querySelectorAll("[role=option]").length ?? 0) : rows.length;
+	const at = Math.min(selected, Math.max(count - 1, 0));
+	useLayoutEffect(() => {
+		list.current?.querySelector(`[data-index="${at}"]`)?.scrollIntoView?.({ block: "nearest" });
+	}, [at]);
+	const fades = useFades(list, rows);
+	const shown = mode.kind === "hits" ? undefined : rows[at];
+	const session = shown?.item.kind === "session" ? shown.item.key : undefined;
+	const copy = (workspace: WorkspaceId) => {
+		const href = links.href({ kind: "workspace", workspace });
+		void navigator.clipboard?.writeText(new URL(href, location.href).href);
+	};
+	const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+			event.preventDefault();
+			if (count > 0) setSelected((at + (event.key === "ArrowDown" ? 1 : count - 1)) % count);
+		} else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+			event.preventDefault();
+			list.current?.querySelector<HTMLElement>(`[data-index="${at}"]`)?.click();
+		} else if (event.key === "Backspace" && text === "" && mode.kind === "hits") {
+			event.preventDefault();
+			setMode(ROOT);
+		} else if (
+			event.key.toLowerCase() === "c" &&
+			(event.metaKey || event.ctrlKey) &&
+			session !== undefined &&
+			event.currentTarget.selectionStart === event.currentTarget.selectionEnd
+		) {
+			event.preventDefault();
+			copy(session);
+		}
+	};
+	const chips = (
+		<fieldset aria-label={t("filterGroup")} className={styles.chips}>
+			{FILTERS.map((each) => (
+				<Chip
+					active={mode.kind === "root" && filter === each}
+					filter={each}
+					key={each}
+					onSelect={() => {
+						setChosen(each);
+						setMode(ROOT);
+						if (text.trim().startsWith(">")) setText(text.trim().slice(1).trimStart());
+						field.current?.focus();
+					}}
+				/>
+			))}
+		</fieldset>
+	);
+	const placeholder =
+		mode.kind === "hits"
+			? t("searchThreads")
+			: filter === "all"
+				? t("searchEverything")
+				: t("searchIn", t(FILTER_WORDS[filter]));
+	const rowProps = { machines, model, places, query, select: setSelected } as const;
+	return (
+		<div className={styles.body} data-command-palette-body="">
+			<div className={styles.top}>
+				<div className={styles.searchLine}>
+					<label className={styles.label}>
+						<span aria-hidden="true" className={styles.magnifier}>
+							<SearchIcon />
+						</span>
+						<input
+							aria-activedescendant={count > 0 ? `amp-palette-${at}` : undefined}
+							aria-autocomplete="list"
+							aria-controls="amp-palette-results"
+							aria-expanded="true"
+							autoComplete="off"
+							className={styles.field}
+							data-amp-palette-field=""
+							onChange={(event) => {
+								const value = event.currentTarget.value;
+								if (mode.kind === "hits") setMode({ kind: "hits", query: value });
+								else setText(value);
+							}}
+							onKeyDown={onKeyDown}
+							placeholder={placeholder}
+							ref={field}
+							role="combobox"
+							spellCheck={false}
+							type="text"
+							value={mode.kind === "hits" ? mode.query : text}
+						/>
+					</label>
+					{chips}
+				</div>
+			</div>
+			<div
+				aria-label={t("results")}
+				className={styles.list}
+				data-amp-palette-list=""
+				data-fade-bottom={fades.bottom ? "" : undefined}
+				data-fade-top={fades.top ? "" : undefined}
+				id="amp-palette-results"
+				onScroll={fades.update}
+				ref={list}
+				role="listbox"
+				tabIndex={-1}
+			>
+				{mode.kind === "hits" ? (
+					<HitRows
+						at={at}
+						pick={(href) => pick("hit", () => navigate(href))}
+						query={mode.query}
+						select={setSelected}
+					/>
+				) : rows.length === 0 ? (
+					<output className={styles.empty}>
+						{t(filter === "threads" ? "noThreads" : filter === "projects" ? "noProjects" : "noCommands")}
+					</output>
+				) : (
+					<Rows at={at} rows={rows} showHeadings={filter === "all" || filter === "commands"}>
+						{(row, index) => {
+							const shownRow: ShownRow = { row, index, selected: index === at };
+							const item = row.item;
+							if (item.kind === "search")
+								return (
+									<SearchRow
+										key={item.key}
+										onPick={() => setMode({ kind: "hits", query })}
+										shown={shownRow}
+										{...rowProps}
+									/>
+								);
+							if (item.kind === "command") {
+								const offered = commands.get(item.key) as OfferedCommand;
+								return (
+									<CommandRow
+										key={item.key}
+										offered={offered}
+										onPick={() => pick(item.key, () => offered.handled.handler.run(undefined), item.title)}
+										shown={shownRow}
+										{...rowProps}
+									/>
+								);
+							}
+							return (
+								<PlaceRow
+									item={item}
+									key={item.key}
+									onPick={() => pick(item.key, () => links.open({ kind: "workspace", workspace: item.key }))}
+									shown={shownRow}
+									{...rowProps}
+								/>
+							);
+						}}
+					</Rows>
+				)}
+			</div>
+			<footer className={styles.footer} data-amp-palette-footer="">
+				{session === undefined ? (
+					<span className={styles.hint}>
+						<KeyCap keys={["Esc"]} />
+						{t("close")}
+					</span>
+				) : (
+					<span className={styles.hint} data-amp-copy-url="">
+						<KeyCap keys={COPY_KEYS} />
+						{t("copyUrl")}
+					</span>
+				)}
+			</footer>
+		</div>
+	);
+}
+
+/** ⌘C as a cap, the palette's copy key (taken by the field, no command of Pi's). */
+const COPY_KEYS = ["⌘", "C"] as const;
+
+/** The rows with their groups' headings: one where a row opens a group other than the one above. */
+function Rows({
+	rows,
+	showHeadings,
+	children,
+}: {
+	readonly rows: readonly Row[];
+	readonly at: number;
+	readonly showHeadings: boolean;
+	readonly children: (row: Row, index: number) => ReactNode;
+}) {
+	const { t } = useMessages(messages);
+	const drawn: ReactNode[] = [];
+	let group: Heading | undefined;
+	for (const [index, row] of rows.entries()) {
+		if (showHeadings && row.heading !== undefined && row.heading !== group) {
+			group = row.heading;
+			drawn.push(
+				<div
+					className={styles.heading}
+					data-amp-palette-heading={row.heading}
+					key={`heading:${index}`}
+					role="presentation"
+				>
+					{t(HEADING_WORDS[row.heading])}
+				</div>,
+			);
+		}
+		drawn.push(children(row, index));
+	}
+	return <>{drawn}</>;
+}
+
+/** A filter chip: its icon and words, filled in its colour while chosen, tinted else (Amp's `Filter results`). */
+function Chip({
+	filter,
+	active,
+	onSelect,
+}: {
+	readonly filter: Filter;
+	readonly active: boolean;
+	readonly onSelect: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const Icon = FILTER_ICONS[filter];
+	return (
+		<button
+			aria-pressed={active}
+			className={styles.chip}
+			data-amp-filter={filter}
+			// The field keeps the focus: a chip only changes what it searches.
+			onMouseDown={(event) => event.preventDefault()}
+			onClick={onSelect}
+			type="button"
+		>
+			<span className={styles.chipFace}>
+				<Icon />
+				{t(FILTER_WORDS[filter])}
+			</span>
+		</button>
+	);
+}
+
+const FILTER_ICONS: Readonly<Record<Filter, ComponentType>> = {
+	all: GripIcon,
+	commands: CommandIcon,
+	threads: MessagesIcon,
+	projects: GitFolderIcon,
+};
+
+const FILTER_WORDS = {
+	all: "filterAll",
+	commands: "filterCommands",
+	threads: "filterThreads",
+	projects: "filterProjects",
+} as const satisfies Readonly<Record<Filter, string>>;
+
+const HEADING_WORDS = {
+	recent: "sectionRecent",
+	views: "sectionViews",
+	global: "sectionGlobal",
+	thread: "sectionThread",
+	panes: "sectionPanes",
+	navigation: "sectionNavigation",
+	plugins: "sectionPlugins",
+	commands: "sectionCommands",
+	threads: "sectionThreads",
+	prompt: "sectionPrompt",
+} as const satisfies Readonly<Record<Heading, string>>;
+
+/** The session or place in view (`undefined`: none), which Recent leaves out. */
+function useCurrentPlace(): WorkspaceId | undefined {
+	const route = useRoute();
+	return route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
+}
+
+/** Whether the list fades at its top and its bottom: rows go on past that edge (Amp's scroll edges). */
+function useFades(list: React.RefObject<HTMLDivElement | null>, rows: unknown) {
+	const [fades, setFades] = useState({ top: false, bottom: false });
+	const update = () => {
+		const element = list.current;
+		if (element === null) return;
+		const top = element.scrollTop > 1;
+		const bottom = element.scrollTop + element.clientHeight < element.scrollHeight - 1;
+		setFades((was) => (was.top === top && was.bottom === bottom ? was : { top, bottom }));
+	};
+	// biome-ignore lint/correctness/useExhaustiveDependencies: measured again for each new list
+	useLayoutEffect(update, [rows]);
+	return { ...fades, update };
+}
+
+export type { Machines, Places };

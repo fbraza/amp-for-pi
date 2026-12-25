@@ -17,6 +17,7 @@
 // - Projects: the projects, a query ranking them, no headings.
 //
 // Pure: the palette (`palette.tsx`) draws what this answers.
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import { SECTIONS, type Section } from "./sections.ts";
 
@@ -39,7 +40,7 @@ export type CommandItem = {
 /** A session, a workspace (a space) or a project the palette offers, by its title; a session by when it was touched. */
 export type PlaceItem = {
 	readonly kind: "session" | "space" | "project";
-	readonly key: string;
+	readonly key: WorkspaceId;
 	readonly title: string;
 	readonly touchedAt?: number;
 };
@@ -66,7 +67,7 @@ export type Offered = {
 	readonly sessions: readonly PlaceItem[];
 	readonly spaces: readonly PlaceItem[];
 	readonly projects: readonly PlaceItem[];
-	readonly current?: string | undefined;
+	readonly current?: WorkspaceId | undefined;
 };
 
 /** How many sessions Recent shows, Amp's. */
