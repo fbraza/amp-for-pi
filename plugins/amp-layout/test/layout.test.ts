@@ -58,7 +58,7 @@ const STYLESHEETS = ["layout.css", "threads.module.css", "session-row.module.css
 
 it("anchors only on attributes Pi Roam's pages still write", () => {
 	const written = sources(installed("pi-roam/plugins"), /\.tsx?$/) + sources(installed("elanor-react/dist"), /\.js$/);
-	const own = [".", ...FOLDERS].map((folder) => sources(here(folder), /^[^/]*\.tsx$/)).join("\n");
+	const own = [".", ...FOLDERS].map((folder) => sources(here(folder), /^[^/]*\.tsx?$/)).join("\n");
 	const anchors = new Set(
 		STYLESHEETS.flatMap((name) => [...sheet(name).matchAll(/\[(data-[a-z-]+)/g)].map(([, a = ""]) => a)),
 	);
@@ -71,10 +71,11 @@ it("anchors only on attributes Pi Roam's pages still write", () => {
 		assert.match(readFileSync(installed(types), "utf8"), state, `${anchor}: ${types}`);
 });
 
+// The fold's marks (`data-amp-fold`, `data-amp-fold-card`) are the rail's own, set while it moves the frame.
 it("scopes every rule of the layout by this plugin's rail", () => {
 	const lists = [...sheet("layout.css").matchAll(/([^{};]+)\{/g)].map(([, list = ""]) => list.trim());
 	for (const list of lists.filter((list) => !list.startsWith("@")))
-		for (const selector of selectors(list)) assert.match(selector, /data-amp-(rail|toggle|toolbar)/, selector);
+		for (const selector of selectors(list)) assert.match(selector, /data-amp-(rail|toggle|toolbar|fold)/, selector);
 });
 
 it("draws no image from a URL: the page's bundler takes one for a module to import", () => {
