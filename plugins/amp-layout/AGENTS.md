@@ -23,6 +23,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `threads/project-name.ts` | a project's name as the list shows it, its folder's last part |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold motion: a group's rows slide up under its header and fade |
 | `threads/threads.tsx`, `threads/session-row.tsx`, `threads/grouping.ts`, `threads/filing.ts`, `threads/snooze-*`, `threads/pull*`, `threads/wait*`, the rest of `threads/`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
+| `threads/session-row.tsx` (`RowLead`), `threads/working-subagents.ts`, `styles/session-row.module.css` | Amp's running icon: a working row's lead (a session's or a subagent's, the open one's too) marked `data-working` and pulsing, its status empty |
 | `picker/model-picker.tsx`, `styles/model-picker.module.css` | Amp's model picker in place of Pi's `ModelPicker` token (all three variants): the triggers, read-only and loading states, Settings' rows, the phone's sheet, the focus rules |
 | `picker/model-card.tsx` | the picker's card: the short list as a menu, Effort and Other Models as nested popovers, the detail panel, the usage line |
 | `picker/short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
@@ -48,7 +49,12 @@ bundler takes one for a module to import, and the plugin fails on the page.
 
 A row reads its session's location (`useConversationLocation`) and, in the active groups, its subagents
 (`usePaneConversations`): a hold each, shared by every reader of the same session (`Locate` and the row; the fold and
-the list). Inactive and Archived read neither. A subagent opens at `~side/pi.subagents.pane/<conversation>`, the same
+the list). Inactive and Archived read neither. A working row's lead (`RowLead`) carries `data-working`, Amp's own mark, and the row's
+stylesheet pulses it as Amp's `animate-running-icon-pulse` (2 s ease-in-out, opacity to .25 and scale to .85; under
+reduced motion the fade alone): a session's while its `attention` is `working`, a subagent's while its run is `busy`
+(`useWorkingSubagents`, over the agent thing's `subagents`, the hold `usePaneConversations` keeps already). Amp draws no
+word for it: the status is empty but for "Running" in `threads.module.css`'s `.hidden`, after Pi's link, whose name we
+can't extend; a subagent's link, ours, is named "<name>, running" as Amp names a working thread's. A subagent opens at `~side/pi.subagents.pane/<conversation>`, the same
 address Pi's own opener goes to (`SubagentPane.part`).
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
