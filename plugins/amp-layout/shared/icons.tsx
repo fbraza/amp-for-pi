@@ -195,3 +195,103 @@ export const ClockLineIcon = lucide(
 		<path d="M12 6v6l4 2" />
 	</>,
 );
+
+// Amp's own icons, drawn as its app draws them (1.75 wide on a 24 grid, as the Lucide ones above): the Files view's.
+const FILE_OUTLINE =
+	"M6.313 2.43H13.994A2.219 2.219 0 0 1 15.563 3.08L20.088 7.605A2.219 2.219 0 0 1 20.738 9.174V18.519A3.051 3.051 0 0 1 17.687 21.57H6.313A3.051 3.051 0 0 1 3.262 18.519V5.481A3.051 3.051 0 0 1 6.313 2.43Z";
+const FILE_FOLD = "M14.913 2.628V6.924A1.332 1.332 0 0 0 16.244 8.255H20.539";
+const FOLDER_OUTLINE =
+	"M4.815 2.985H8.81A1.997 1.997 0 0 1 10.222 3.569L12.382 5.729A1.997 1.997 0 0 0 13.794 6.313H19.185A2.94 2.94 0 0 1 22.125 9.254V18.075A2.94 2.94 0 0 1 19.185 21.015H4.815A2.94 2.94 0 0 1 1.875 18.075V5.925A2.94 2.94 0 0 1 4.815 2.985Z";
+
+/** A file in the Files view: Amp's file with a code mark, whatever its type. */
+export const TreeFileIcon = lucide(
+	<>
+		<path d={FILE_OUTLINE} />
+		<path d={FILE_FOLD} />
+		<path d="M9.9 11.8L7.6 14.4 9.9 17M14.1 11.8L16.4 14.4 14.1 17" />
+	</>,
+);
+
+/** A closed folder in the Files view: Amp's folder. */
+export const TreeFolderIcon = lucide(<path d={FOLDER_OUTLINE} />);
+
+/** An open folder in the Files view: Amp's folder-open. */
+export const TreeFolderOpenIcon = lucide(
+	<>
+		<path d="M3 17.6V6.3a2.8 2.8 0 0 1 2.8-2.8h2.9c.75 0 1.4.3 1.9.85l.9 1c.5.55 1.15.85 1.9.85h4.2a2.8 2.8 0 0 1 2.8 2.8v.8" />
+		<path d="M3.2 18.3l1.9-6a2.6 2.6 0 0 1 2.5-1.8h12.2a1.8 1.8 0 0 1 1.7 2.35l-1.75 5.6a2.8 2.8 0 0 1-2.65 1.95H5.6a2.6 2.6 0 0 1-2.4-2.1Z" />
+	</>,
+);
+
+/** A folder row's chevron: Amp's, turned down while open. */
+export const TreeChevronIcon = lucide(<path d="M9.25 5.5 15.75 12l-6.5 6.5" />);
+
+/** New File: Amp's file with a plus. */
+export const NewFileIcon = lucide(
+	<>
+		<path d={FILE_OUTLINE} />
+		<path d={FILE_FOLD} />
+		<path d="M12 11V17.6M8.7 14.3H15.3" />
+	</>,
+);
+
+/** New Folder: Amp's folder with a plus. */
+export const NewFolderIcon = lucide(
+	<>
+		<path d={FOLDER_OUTLINE} />
+		<path d="M12 10.4V17M8.7 13.7H15.3" />
+	</>,
+);
+
+/** Upload File: Amp's arrow into a tray. */
+export const UploadIcon = lucide(
+	<>
+		<path d="M12 14.6V2.2M7 7L12 2 17 7" />
+		<path d="M3.2 14.4V15.8A4.2 4.2 0 0 0 7.4 20H16.6A4.2 4.2 0 0 0 20.8 15.8V14.4" />
+	</>,
+);
+
+/** Show Ignored Files: Amp's file with a ring. */
+export const ShowIgnoredIcon = lucide(
+	<>
+		<path d={FILE_OUTLINE} />
+		<path d={FILE_FOLD} />
+		<path d="M9.8 14.6a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0Z" />
+		<path d="M7.2 14.6H9.8M14.2 14.6H16.8" />
+	</>,
+);
+
+/** Hide Ignored Files: Amp's file with an asterisk. */
+export const HideIgnoredIcon = lucide(
+	<>
+		<path d={FILE_OUTLINE} />
+		<path d={FILE_FOLD} />
+		<path d="M12 10.6V18.2M8.7 12.5L15.3 16.3M8.7 16.3L15.3 12.5" />
+	</>,
+);
+
+/** Collapse All: Amp's two chevrons closing on a line. */
+export const CollapseAllIcon = lucide(<path d="M7 2.4L12 7.4 17 2.4M7 21.6L12 16.6 17 21.6M3 12H21" />);
+
+/** A row's menu: Amp's three dots upright. */
+export const MoreVerticalIcon = lucide(
+	<>
+		<path d="M12 5h.01" strokeWidth="3" />
+		<path d="M12 12h.01" strokeWidth="3" />
+		<path d="M12 19h.01" strokeWidth="3" />
+	</>,
+);
+
+/** The Files tab: Lucide's `list-tree`, as Amp's tab draws it. */
+export const FilesTabIcon = lucide(<path d="M21 12h-8M21 6H8M21 18h-8M3 6v4c0 1.1.9 2 2 2h3M3 10v6c0 1.1.9 2 2 2h3" />);
+
+/** Copy Path: Lucide's `copy`. */
+export const CopyIcon = lucide(
+	<>
+		<rect height="14" rx="2" ry="2" width="14" x="8" y="8" />
+		<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+	</>,
+);
+
+/** Download: Lucide's `download`. */
+export const DownloadIcon = lucide(<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5" />);

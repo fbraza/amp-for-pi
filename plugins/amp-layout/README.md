@@ -101,6 +101,31 @@ On a phone the card is one column, the usage line under the list.
 In Settings (Session defaults, a new project's sheet) the picker keeps Pi's rows: Model opens the same card (on a phone
 the list of every model in a sheet) and Thinking its own short list.
 
+## Files
+
+A session's area offers **Files** in its "+" menu, beside Pi's own Files: Amp's file tree of the folder the thread works
+in.
+
+- **Roots:** the thread's folder, and each git repository in it as a root of its own, by name. With a single root its
+  entries are the top rows.
+- **Git's colours**, as in Amp: a modified file and the folders holding it in Amp's yellow with an **M**, an added or
+  untracked one green with an **A**, a deleted one red and struck through with a **D** (still listed in its folder), a
+  renamed one muted with an **R**. A folder holding several kinds of changes shows M. A repository inside another one
+  shows plain. The colours follow the repository as files change, without a refresh.
+- **Ignored entries** (`node_modules`, `.DS_Store`) are hidden; **Show Ignored Files** at the toolbar's end shows them
+  dimmed (it appears only while a folder shown holds some). Your choice is kept on this device.
+- **Collapse All** folds every folder.
+- **New File**, **New Folder** and **Upload File** make or upload into the folder you picked last (the folder of a file
+  you picked); type the new name in place and press Enter, or Escape to give up. A new file opens at once. Files dropped
+  from your device on a folder upload there. An upload whose name is taken asks before replacing.
+- Tap a file to open it in Pi's file tab (the tab in italics is replaced by the next file you tap); double-click to keep
+  it. Drag a row into the composer to mention the file or folder.
+- A row's **⋮** menu: Expand, New File…, New Folder…, Copy Path, Upload Files… for a folder; New File…, New Folder…,
+  Open, Download, Copy Path for a file.
+
+Someone who may only read the session (a Viewer) sees the tree of the session's own folders, without the tools that
+write. The colours need git on the machine the thread works on.
+
 ## With the Amp look
 
 The layout uses Pi's design tokens, so it takes the colors and type of the Amp look when that plugin's switches are on.
@@ -109,8 +134,8 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 
 The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
-(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
-on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
+(ISC), as Amp uses them; the Files tab's are drawn after Amp's own. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
+Turn the Threads plugin off while this one is on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
 own.
 
 ## Installation

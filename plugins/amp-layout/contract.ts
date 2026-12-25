@@ -1,14 +1,17 @@
 // What the plugin stores and lists. A person files a session with four private marks; each Selection is one slice of
 // the sessions below the rail's root. The page pools the slices and decides each row's group (`grouping.ts`): a server
-// condition can't read the clock, nor the person's open requests.
+// condition can't read the clock, nor the person's open requests. The Files view's git status (`RepoStatus`) is
+// served here too.
 import {
 	allOf,
 	arr,
 	attention,
 	bool,
 	EpochMs,
+	FolderPath,
 	int,
 	listOf,
+	lit,
 	marked,
 	method,
 	obj,
@@ -18,9 +21,14 @@ import {
 	SessionId,
 	type Static,
 	str,
+	TypedPath,
+	union,
 	unread,
+	WorkspaceId,
+	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { FilesAdmitted, ReadFailure } from "@earendil-works/pi-roam/v1/files";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { threadsPlugin } from "./plugin.ts";
 
@@ -155,5 +163,67 @@ export const SessionWaits = threadsPlugin.remote("waits", {
 	methods: {
 		/** One is over now. */
 		over: method(obj({})),
+	},
+});
+
+/**
+ * What git says of an entry of a repository (`git status`'s letters, as Amp's diff names them), plus `untracked` and
+ * `ignored`. The Files view draws four of them as Amp does (`files/row-status.ts`).
+ */
+export const GitChange = oneOf(
+	"added",
+	"modified",
+	"deleted",
+	"renamed",
+	"copied",
+	"type_changed",
+	"unmerged",
+	"untracked",
+	"ignored",
+);
+export type GitChange = Static<typeof GitChange>;
+
+/**
+ * One entry git reports: its path relative to the repository's root, `/`-separated on every system (git's form), a
+ * folder's ending in `/` (an untracked or ignored folder reported whole, never its files), what changed, and whether
+ * the change is staged.
+ */
+export const GitEntry = obj({ path: str(), change: GitChange, staged: bool() });
+export type GitEntry = Static<typeof GitEntry>;
+
+/**
+ * A folder's repository as `RepoStatus` follows it: found (its root placed, its entries, the untracked or ignored
+ * folders that are repositories of their own (`nested`, relative, no trailing `/`), `cut` when the output bound
+ * stopped git before its end), in none, or why the read failed (Files' `ReadFailure`, with Pi's words where it has
+ * them).
+ */
+export const RepoRead = union([
+	obj({
+		kind: lit("repository"),
+		root: FolderPath,
+		entries: arr(GitEntry),
+		nested: arr(str()),
+		cut: bool(),
+	}),
+	obj({ kind: lit("none") }),
+	ReadFailure,
+]);
+export type RepoRead = Static<typeof RepoRead>;
+
+/**
+ * The git repository holding folder `folder` of machine `machine`, as a person reaches it from `workspace`
+ * (`files/repo-status.ts`): admitted as Files is (Use or Read on the machine there, live), for Read only a folder and
+ * a repository root inside the place's folders. Its status is read while followed, again at `refresh` and when the
+ * repository changes on disk.
+ */
+export const RepoStatus = threadsPlugin.remote("repo-status", {
+	version: 1,
+	params: { workspace: WorkspaceId, machine: MachineId, folder: TypedPath },
+	hostAddress: () => Server(),
+	admission: FilesAdmitted,
+	state: { status: whileFollowed(RepoRead) },
+	methods: {
+		/** Reads the repository again (a Retry, a folder made a repository). */
+		refresh: method(obj({})),
 	},
 });
