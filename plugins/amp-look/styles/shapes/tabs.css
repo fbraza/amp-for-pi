@@ -1,0 +1,33 @@
+/* A pane group's tabs as Amp's: rounded tabs, the one in use outlined on three sides in the hairline the band's foot
+ * has, and open to its content. One weight of line: the group the keys go to is marked by its tab's words at full
+ * strength (Pi's own), not a stronger edge. More contrast asked, the edges strengthen; forced colours keep Pi's marks. */
+
+@media (forced-colors: none) {
+	html[data-amp-look~="shapes"] [data-pane-tabs] {
+		background: var(--semantic-color-background-canvas);
+	}
+
+	html[data-amp-look~="shapes"] [data-pane-tabs] [data-pane-tab] {
+		border-radius: 0.5rem 0.5rem 0 0;
+	}
+
+	html[data-amp-look~="shapes"] [data-pane-tabs] [data-pane-tab]::before {
+		border: 1px solid transparent;
+		border-block-end: 0;
+		border-radius: inherit;
+	}
+
+	html[data-amp-look~="shapes"] [data-pane-tabs] [data-pane-tab][data-active]::before {
+		border-color: var(--semantic-color-border-secondary);
+	}
+}
+
+@media (forced-colors: none) and (prefers-contrast: more) {
+	html[data-amp-look~="shapes"] [data-pane-tabs] [data-pane-tab][data-active]::before {
+		border-color: var(--semantic-color-border-primary);
+	}
+
+	html[data-amp-look~="shapes"] [data-pane-tabs][data-focused] [data-pane-tab][data-active]::before {
+		border-color: var(--semantic-color-text-primary);
+	}
+}

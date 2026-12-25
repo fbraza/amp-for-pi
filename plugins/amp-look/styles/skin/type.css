@@ -1,0 +1,40 @@
+/* Amp's type over Pi Roam's type tokens: the system font, code in SF Mono, and a denser scale. */
+
+html:root[data-amp-look~="skin"] {
+	--semantic-font-family-ui:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif,
+		"Apple Color Emoji", "Segoe UI Emoji";
+	--semantic-font-family-prose: var(--semantic-font-family-ui);
+	--semantic-font-family-code: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-amp-look~="skin"] body {
+	font-feature-settings:
+		"ss07" 1,
+		"ss06" 1;
+}
+
+/* Amp's denser type, with a mouse and room only: a phone keeps Pi's sizes (under 16px, iOS zooms into a field). The
+ * parts are set on the root, where the brand composes its `font` shorthands from them. */
+@media (pointer: fine) and (min-width: 48rem) {
+	html:root[data-amp-look~="skin"] {
+		--semantic-typography-ui-primary-font-size: 0.8125rem;
+		--semantic-typography-ui-primary-line-height: 1.5385;
+		--semantic-typography-ui-secondary-font-size: 0.75rem;
+		--semantic-typography-ui-secondary-line-height: 1.3333;
+		--semantic-typography-ui-tertiary-font-size: 0.6875rem;
+		--semantic-typography-ui-tertiary-line-height: 1.2727;
+		--semantic-typography-ui-label-font-size: 0.8125rem;
+		--semantic-typography-ui-lead-font-size: 0.9375rem;
+		--semantic-typography-ui-lead-line-height: 1.3333;
+		--semantic-typography-ui-search-dialog-input-font-size: 0.9375rem;
+		--semantic-typography-prose-primary-font-size: 0.8125rem;
+		--semantic-typography-prose-primary-line-height: 1.6;
+		--semantic-typography-prose-secondary-font-size: 0.75rem;
+		--semantic-typography-prose-secondary-line-height: 1.5;
+		--semantic-typography-code-primary-font-size: 0.75rem;
+		--semantic-typography-code-primary-line-height: 1.5;
+		--semantic-typography-code-secondary-font-size: 0.75rem;
+		--semantic-typography-code-secondary-line-height: 1.5;
+	}
+}

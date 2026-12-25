@@ -1,0 +1,96 @@
+/* Amp's theme-6 colors over Pi Roam's color tokens, and its popup shadow. Values from ampcode.com's stylesheets and the
+ * person's Amp app; no rule or file of Amp's is copied. One block serves light, dark and System: `light-dark()` follows
+ * the `color-scheme` the brand sets for each, and the selector is more specific than the brand's own rules. */
+
+html:root[data-amp-look~="skin"] {
+	/* Surfaces: theme-6 is white, or pure black. */
+	--semantic-color-background-canvas: light-dark(#fff, #000);
+	--semantic-color-background-surface: light-dark(#f5f5f5, #0a0a0a);
+	--semantic-color-background-skeleton: light-dark(#e5e5e5, #1f1f1f);
+
+	/* Text and icons (icons follow the text's roles). */
+	--semantic-color-text-primary: light-dark(#0c0c0c, #d8d8d8);
+	--semantic-color-text-secondary: light-dark(#595959, #a3a3a3);
+
+	/* Hairlines separate, fills don't. `primary` edges stay strong enough to show a control. */
+	--semantic-color-border-secondary: light-dark(rgb(137 137 137 / 0.2), rgb(150 150 150 / 0.169));
+	--semantic-color-border-edge: light-dark(rgb(13 13 13 / 0.15), rgb(245 245 245 / 0.18));
+	--semantic-color-border-primary: light-dark(#8a8a8a, #6e6e6e);
+
+	/* Secondary fills; the information one marks what is selected or current. */
+	--semantic-color-background-fill-secondary: light-dark(#e0e0e0, #292929);
+	--semantic-color-background-fill-secondary-information: light-dark(#dbe7f6, #1d3049);
+	--semantic-color-background-fill-secondary-hover: light-dark(#d1d1d1, #383838);
+	--semantic-color-background-fill-secondary-information-hover: light-dark(#c9dbf2, #243b59);
+	--semantic-color-background-fill-secondary-active: light-dark(#c4c4c4, #404040);
+	--semantic-color-background-fill-secondary-information-active: light-dark(#b9d0ee, #2b4669);
+	--semantic-color-text-on-secondary-fill: light-dark(#333, #f5f5f5);
+	--semantic-color-text-on-secondary-fill-information: light-dark(#333, #f5f5f5);
+
+	/* Hover and press: neutral, where Pi's are blue. */
+	--semantic-color-background-fill-ghost-hover: light-dark(rgb(12 12 12 / 0.07), rgb(244 244 244 / 0.09));
+	--semantic-color-background-fill-ghost-active: light-dark(rgb(12 12 12 / 0.11), rgb(244 244 244 / 0.14));
+	--semantic-color-background-fill-ghost-information-hover: light-dark(rgb(12 12 12 / 0.07), rgb(244 244 244 / 0.09));
+	--semantic-color-background-fill-ghost-information-active: light-dark(rgb(12 12 12 / 0.11), rgb(244 244 244 / 0.14));
+	--semantic-color-background-fill-ghost-neutral-hover: light-dark(rgb(12 12 12 / 0.07), rgb(244 244 244 / 0.09));
+	--semantic-color-background-fill-ghost-neutral-active: light-dark(rgb(12 12 12 / 0.11), rgb(244 244 244 / 0.14));
+
+	/* The accent is monochrome: primary and selected controls. */
+	--semantic-color-background-fill-primary: light-dark(#141414, #ebebeb);
+	--semantic-color-background-fill-primary-information: light-dark(#141414, #ebebeb);
+	--semantic-color-background-fill-selected: light-dark(#141414, #ebebeb);
+	--semantic-color-background-fill-primary-hover: light-dark(#292929, #d1d1d1);
+	--semantic-color-background-fill-primary-information-hover: light-dark(#292929, #d1d1d1);
+	--semantic-color-background-fill-selected-hover: light-dark(#292929, #d1d1d1);
+	--semantic-color-background-fill-primary-active: light-dark(#3d3d3d, #bdbdbd);
+	--semantic-color-background-fill-primary-information-active: light-dark(#3d3d3d, #bdbdbd);
+	--semantic-color-background-fill-selected-active: light-dark(#3d3d3d, #bdbdbd);
+	--semantic-color-text-on-primary-fill: light-dark(#fafafa, #070707);
+	--semantic-color-icon-on-selected-fill: light-dark(#fafafa, #070707);
+	--semantic-color-focus-ring: light-dark(#141414, #f5f5f5);
+	--semantic-color-focus-halo: light-dark(rgb(20 20 20 / 0.5), rgb(245 245 245 / 0.5));
+
+	/* Links, information and unread dots. */
+	--semantic-color-text-link: light-dark(#286bbd, #6ca0e0);
+	--semantic-color-text-information: light-dark(#286bbd, #6ca0e0);
+	--semantic-color-icon-information: light-dark(#286bbd, #42a1ff);
+	--semantic-color-border-information: light-dark(#286bbd, #6ca0e0);
+
+	/* Success, warning and failure. */
+	--semantic-color-text-positive: light-dark(#2f8052, #54b879);
+	--semantic-color-border-positive: light-dark(#2f8052, #54b879);
+	--semantic-color-text-warning: light-dark(#86600f, #d6a038);
+	--semantic-color-border-warning: light-dark(#86600f, #d6a038);
+	--semantic-color-text-negative: light-dark(#c44f4a, #d67670);
+	--semantic-color-border-negative: light-dark(#c44f4a, #d67670);
+	--semantic-color-background-fill-primary-negative: light-dark(#bd4640, #dc5a52);
+	--semantic-color-background-fill-primary-negative-hover: light-dark(#ad3f3a, #e36e66);
+	--semantic-color-background-fill-primary-negative-active: light-dark(#9c3834, #e98079);
+
+	/* The other filled buttons, readable under the same on-primary text. */
+	--semantic-color-background-fill-primary-positive: light-dark(#2f8052, #54b879);
+	--semantic-color-background-fill-primary-positive-hover: light-dark(#296f47, #66c088);
+	--semantic-color-background-fill-primary-positive-active: light-dark(#235f3d, #78c897);
+	--semantic-color-background-fill-primary-warning: light-dark(#86600f, #d6a038);
+	--semantic-color-background-fill-primary-warning-hover: light-dark(#75530d, #ddb050);
+	--semantic-color-background-fill-primary-warning-active: light-dark(#64470b, #e3bf6c);
+	--semantic-color-background-fill-primary-neutral: light-dark(#595959, #a3a3a3);
+	--semantic-color-background-fill-primary-neutral-hover: light-dark(#4a4a4a, #b3b3b3);
+	--semantic-color-background-fill-primary-neutral-active: light-dark(#3d3d3d, #c2c2c2);
+
+	/* Code: Amp's colors, darkened or lightened where they fell under 4.5:1 on the code block. */
+	--semantic-color-text-code: light-dark(#333, #bababa);
+	--semantic-color-text-code-comment: light-dark(#585d78, #8791c7);
+	--semantic-color-text-code-function: light-dark(#0b6b80, #75dbf0);
+	--semantic-color-text-code-keyword: light-dark(#b01d70, #ff7ac6);
+	--semantic-color-text-code-number: light-dark(#5c29a3, #bf95f9);
+	--semantic-color-text-code-string: light-dark(#5f6800, #f1fa89);
+	--semantic-color-text-code-type: light-dark(#1b6b2f, #52fa7c);
+	--semantic-color-text-code-variable: light-dark(#0c0c0c, #f5f5f5);
+	--semantic-color-text-code-punctuation: light-dark(#595959, #a3a3a3);
+
+	/* Menus and popovers. */
+	--semantic-shadow-popup:
+		0 0 0 0.5px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.18)), 0 12px 30px -8px
+		light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.45)), 0 3px 8px -3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.28));
+}
