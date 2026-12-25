@@ -19,7 +19,13 @@ export async function pick(browser: Browser, words: string): Promise<void> {
 
 /** Turns a preference of this plugin's on, in Your settings (open already). */
 export async function turnOn(browser: Browser, preference: string): Promise<void> {
-	await browser.click(`[data-preference-choice="${preference}"]`);
+	const menu = `[...document.querySelectorAll('[role^="menuitem"]')].some((item) => item.textContent?.trim() === "On")`;
+	// The row may take a first press before its menu can open (the modal still settling): pressed again until it opens.
+	for (let tries = 0; tries < 5; tries += 1) {
+		await browser.click(`[data-preference-choice="${preference}"]`);
+		await sleep(600);
+		if (await browser.evaluate(menu)) break;
+	}
 	await pick(browser, "^On$");
 }
 

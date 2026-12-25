@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "test.hoststub",
+	"version": "0.1.0",
+	"title": "Host stub",
+	"description": "For the screenshots only: the page as the macOS app shows it, a separate bar asked for and a titlebar area beside the app's own controls."
+}

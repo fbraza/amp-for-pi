@@ -1,5 +1,6 @@
 // The coding app's rail foot replaced by Amp's rail: Threads, Activity (Pi's Inbox) and Projects at the top, More (which
-// things the sidebar lists) under them, Settings and the Pi mark (Home) at the bottom. Threads and Projects choose what
+// things the sidebar lists) under them; at the bottom the Pi's status and the owner's Plugins status (in a sidebar, where
+// the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home). Threads and Projects choose what
 // the sidebar lists (`view.ts`); one of them is current while the main area shows a session, Activity while it shows
 // the Inbox, Settings while it shows Pi's Settings. The rail also draws the sidebar's toggle, Elanor's trigger, which
 // the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put.
@@ -19,7 +20,9 @@ import { type ComponentType, useRef, useState } from "react";
 import { ActivityIcon, EllipsisIcon, PanelLeftIcon, ProjectsIcon, SettingsIcon, ThreadsIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import styles from "./rail-foot.module.css";
+import { PluginsTile, StatusTile } from "./rail-status.tsx";
 import { Tip } from "./tip.tsx";
+import { useRailMark } from "./title-bar.tsx";
 import { Shown, type View } from "./view.ts";
 
 type Things = RailFootModel["things"]["shown"];
@@ -47,6 +50,9 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const away = !drawer && (inbox?.pressed === true || settings?.pressed === true);
 	const side = drawer ? "top" : "inline-end";
 	useTitleRowRegion(collapsed ? room : null);
+	// In a sidebar the window's bar is none (`title-bar.tsx`): the rail shows its Plugins status, the Pi's and the account.
+	const sidebar = frame.kind === "sidebar";
+	useRailMark(sidebar);
 	// Threads or Projects: what the sidebar lists, back from the Inbox or Settings, the sidebar open to show it.
 	const show = (next: View) => {
 		setView(next);
@@ -118,6 +124,8 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 			</div>
 			<div className={styles.space} />
 			<ul className={styles.tiles} data-amp-rail-foot="">
+				{sidebar ? <StatusTile side={side} /> : null}
+				{sidebar ? <PluginsTile side={side} /> : null}
 				{settings === undefined ? null : (
 					<Tile
 						current={settings.pressed}

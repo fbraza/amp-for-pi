@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0] - 2026-12-25
+
+- No title bar beside the layout: the rail, the sidebar and the tabs reach the window's top. In the macOS app they keep
+  clear of the window's own controls, which only the app draws; in full screen with its bar away nothing is reserved.
+- Your account and the Plugins status leave the top right for the rail: a status dot whose card names this device, the
+  connection and your account, and the Plugins icon above Settings, grey at rest, orange while plugins changed, red
+  while one failed.
+- The sidebar resizes from the chat's edge, with no line; no line between chat panes either.
+- Amp layout: Window measures, in the command menu, lists what the window's host reports.
+
 ## [0.3.3] - 2026-12-25
 
 - A thread's subagents fold and open with the groups' motion: they slide up under the thread and fade, and the button's

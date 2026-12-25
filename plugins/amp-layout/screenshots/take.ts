@@ -23,6 +23,9 @@ import { startTestPi } from "./test-pi.ts";
 
 const LOOK = process.env.AMP_LOOK ?? fileURLToPath(new URL("../../amp-look", import.meta.url));
 
+/** The macOS app's page, stood in for (`host-stub/`). */
+const HOST_STUB = fileURLToPath(new URL("./host-stub", import.meta.url));
+
 /** A picture's file: `shots/<name>.png`, or `<name>-<SHOTS_TAG>.png` to keep a run's pictures apart from the last. */
 const shot = (name: string): string => {
 	const tag = process.env.SHOTS_TAG;
@@ -90,6 +93,54 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await settle();
 	await browser.screenshot(shot("open-dark"));
 	await closeUp(browser, "open-top-dark", 0, 0, 520, 200);
+
+	// The bar keeps no account and no Plugins chip: the rail's foot has the Pi's status (its card naming the person) and
+	// the Plugins status.
+	await browser.wait(`document.querySelector("[data-account]:not([data-amp-account])") === null`);
+	await shown(browser, "[data-amp-plugins]");
+	await browser.click("[data-amp-status]");
+	await shown(browser, "[data-amp-status-card] [data-amp-account]");
+	await pause(400);
+	await closeUp(browser, "status-card-dark", 0, 440, 420, 360);
+	await browser.click("[data-amp-status]");
+	await unhover(browser);
+	// The sidebar's edge under the pointer: no line; the card's edge is the grip.
+	await hover(browser, "[data-coding-splitter]");
+	await pause(300);
+	await closeUp(browser, "splitter-hover-dark", 200, 0, 300, 400);
+	// Dragged from the card's edge, past the splitter's own pixel, the sidebar narrows.
+	const edge = (await browser.box("[data-coding-splitter]")) as { x: number; y: number; height: number };
+	const wide = (await browser.box("[data-coding-sidebar]")) as { width: number };
+	const at = { x: edge.x + 6, y: edge.y + edge.height / 2 };
+	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+	await browser.call("Input.dispatchMouseEvent", {
+		type: "mousePressed",
+		...at,
+		button: "left",
+		buttons: 1,
+		clickCount: 1,
+	});
+	for (const step of [10, 20, 30, 40])
+		await browser.call("Input.dispatchMouseEvent", {
+			type: "mouseMoved",
+			x: at.x - step,
+			y: at.y,
+			button: "left",
+			buttons: 1,
+		});
+	await browser.call("Input.dispatchMouseEvent", {
+		type: "mouseReleased",
+		x: at.x - 40,
+		y: at.y,
+		button: "left",
+		buttons: 1,
+		clickCount: 1,
+	});
+	await browser.wait(
+		`document.querySelector("[data-coding-sidebar]").getBoundingClientRect().width < ${wide.width} - 20`,
+	);
+	await unhover(browser);
+	await settle();
 
 	// Under the pointer: a project's header (its new thread, count and chevron), a row (its buttons, then its card).
 	const head = '[data-amp-place="project"] [aria-expanded]';
@@ -198,6 +249,56 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, "[data-coding-drawer] [data-amp-rail]");
 	await settle();
 	await browser.screenshot(shot("phone-drawer-dark"));
+
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+/** The macOS app's own controls, drawn over the page where the host stub says they are, for the pictures alone. */
+const NATIVE_CONTROLS = `(() => {
+	const shown = document.createElement("div");
+	shown.setAttribute("data-native-controls", "");
+	shown.style.cssText = "position:fixed;z-index:9999;top:0;left:0;width:236px;height:44px;display:flex;align-items:center;gap:8px;padding-left:14px;box-sizing:border-box;pointer-events:none;font:13px system-ui;color:#999";
+	shown.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="margin-left:10px">‹ ›</span><span style="margin-left:8px;border:1px solid #555;border-radius:12px;padding:2px 8px">π ● default ⌄</span>';
+	document.body.append(shown);
+})()`;
+
+it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi([LOOK, HOST_STUB]);
+	test.after(() => pi.close());
+	const { browser } = pi.page;
+	await seed(pi.page.server);
+
+	await pi.page.open("/?app=pi.coding.app");
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.evaluate("history.back()");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
+	// The frame's desktop form, as in the app, and no bar of its own drawn.
+	await browser.wait(`document.querySelector("[data-frame]:not([data-bar])") !== null`);
+	await browser.wait(`document.querySelector("[data-title-bar]") === null`);
+	await browser.evaluate(NATIVE_CONTROLS);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("mac-window-dark"));
+	await closeUp(browser, "mac-window-top-dark", 0, 0, 640, 160);
+
+	await browser.click("[data-amp-toggle]");
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("mac-window-folded-dark"));
+	await closeUp(browser, "mac-window-folded-top-dark", 0, 0, 640, 160);
+	await browser.click("[data-amp-toggle]");
+
+	// Full screen with the bar away: the host reports no titlebar area, and its controls are gone.
+	await browser.evaluate(
+		`(() => { const root = document.documentElement.style; for (const [name, value] of [["x", "0px"], ["width", "100vw"], ["height", "0px"]]) root.setProperty("--titlebar-area-" + name, value); document.querySelector("[data-native-controls]").remove(); })()`,
+	);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("mac-fullscreen-dark"));
+	await closeUp(browser, "mac-fullscreen-top-dark", 0, 0, 640, 160);
 
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });

@@ -26,6 +26,7 @@ import { messages } from "./messages.ts";
 import { SnoozeSheet } from "./snooze-sheet.tsx";
 import styles from "./threads.module.css";
 import { Threads } from "./threads.tsx";
+import { useShareRoot } from "./title-bar.tsx";
 import { Shown } from "./view.ts";
 
 /** The coding app's own Search section: the toolbar draws it as an icon on a desktop. */
@@ -36,6 +37,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 	const [view] = usePageSlot(Shown);
 	const narrow = useNarrowViewport();
 	const { root, sections } = model;
+	useShareRoot(root);
 	// On a phone the drawer's Search closes the drawer before the menu opens, which only the coding app's section knows.
 	const header = sections
 		.filter(({ slot, part }) => slot === "header" && (narrow || part !== SEARCH))

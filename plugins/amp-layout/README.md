@@ -1,7 +1,7 @@
 # Amp layout
 
 Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
-and the main area as a panel. Turn the plugin off to get Pi's own sidebar back.
+and the main area as a panel, with no title bar above them. Turn the plugin off to get Pi's own sidebar and bar back.
 
 ## The rail
 
@@ -9,10 +9,25 @@ and the main area as a panel. Turn the plugin off to get Pi's own sidebar back.
 - **Activity:** Pi's Inbox, with a dot while a request waits.
 - **Projects:** the sidebar lists the project tree, and what other plugins add to it.
 - **More:** which things the sidebar lists with the sessions.
-- **Settings** and the **Pi mark** (Home) at the bottom.
+- At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
+  it for a card with this device, the connection and your account (a link to your settings). Then the **Plugins status**
+  (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red while
+  one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
 
 The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
 Picking Threads or Projects while the sidebar is folded opens it.
+
+## No title bar
+
+Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the
+Pi Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher)
+are the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand
+beside them; drag the window by that strip or the tabs' row. When the app shows no bar (full screen with its bar away)
+everything reaches the top. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at
+its end. On a phone, and in Pi's other apps, Pi's own bar stays.
+
+If the window's top looks wrong in the app, run **Amp layout: Window measures** from the command menu (⌘K) and send what
+it lists: a pick copies it.
 
 ## The sidebar
 
@@ -48,6 +63,8 @@ Under the pointer a row offers Snooze, Settle and Archive, small icons with thei
 half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
 the machine it runs on and its folder.
 Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
+
+Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none shows between chat panes.
 
 A session's subagents stand under it, joined by a line; press one to open its tab in the session. The small button at
 the row's end folds them.

@@ -1,8 +1,8 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "fbraza.amplayout",
-	"version": "0.3.3",
+	"version": "0.4.0",
 	"title": "Amp layout",
 	"icon": "dock_to_right",
-	"description": "Lays out Pi Roam's coding app as Amp does: a rail of Threads, Activity and Projects, a sidebar that folds under a toggle at the top, and the main area as a panel. Sessions group by project and machine, with their subagents nested, their status and pull requests as in dbachelder.threads."
+	"description": "Lays out Pi Roam's coding app as Amp does: a rail of Threads, Activity and Projects, a sidebar that folds under a toggle at the top, and the main area as a panel, with no title bar above them. Sessions group by project and machine, with their subagents nested, their status and pull requests as in dbachelder.threads."
 }
