@@ -1,5 +1,5 @@
-// The line a picker shows (`weeklyUsage`): the family's weekly window, else the account's, else the credits, else none;
-// of several that fit, the most used.
+// The line a picker shows (`weeklyUsage`): the most used of the weekly windows that limit the model (its family's and
+// the account's), else the credits, else none.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -22,8 +22,14 @@ const FIVE = window({ label: "5-hour limit", period: "five_hours", used: 0.9 });
 const CREDITS = { remaining: 12.4, currency: "USD" };
 
 describe("weeklyUsage", () => {
-	it("picks the family's weekly window", () => {
+	it("picks the family's weekly window when it is the most used", () => {
 		assert.deepEqual(weeklyUsage(usage([FIVE, ACCOUNT, OPUS]), "opus"), { kind: "window", window: OPUS });
+	});
+
+	it("lets a family's untouched window never hide the account's spent one", () => {
+		const spent = window({ used: 1 });
+		const untouched = window({ label: "Weekly limit · Sonnet", model: "sonnet", used: 0, resetsAt: null });
+		assert.deepEqual(weeklyUsage(usage([spent, untouched]), "sonnet"), { kind: "window", window: spent });
 	});
 
 	it("falls back to the account's weekly window for another family, or none named", () => {

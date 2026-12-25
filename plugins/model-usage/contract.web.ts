@@ -18,8 +18,9 @@ export function useProviderUsage(provider: ProviderId | undefined): Usage | null
 }
 
 /**
- * The usage line for a model of family `family` ("opus", "sonnet"…; none: the account's) of provider `provider`: its
- * weekly window, else the account's, else the credits left, else `undefined` (no line), as `weeklyUsage` picks.
+ * The usage line for a model of family `family` ("opus", "sonnet"…; none: the account's) of provider `provider`: the
+ * most used of its family's and the account's weekly windows, else the credits left, else `undefined` (no line), as
+ * `weeklyUsage` picks.
  */
 export function useWeeklyUsage(provider: ProviderId | undefined, family?: string): UsageLine | undefined {
 	return weeklyUsage(useProviderUsage(provider), family);

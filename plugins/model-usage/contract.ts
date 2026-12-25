@@ -71,15 +71,16 @@ export type UsageLine =
 	| { readonly kind: "credits"; readonly credits: Credits };
 
 /**
- * The line to show for a model of family `family` (none: the account) in `usage`: the weekly window for that family,
- * else the account's weekly window, else the credits, else `undefined` (no line). Of several windows that fit, the
- * most used: it is the one that stops the account first.
+ * The line to show for a model of family `family` (none: the account) in `usage`: the most used of the weekly windows
+ * that limit it, its family's and the account's (an account's week stops every model, a family's only its own: a
+ * family's untouched window never hides an account's spent one); else the credits; else `undefined` (no line).
  */
 export function weeklyUsage(usage: Usage | null | undefined, family?: string): UsageLine | undefined {
 	if (usage === null || usage === undefined) return undefined;
 	const weekly = usage.windows.filter((window) => window.period === "week");
-	const forFamily = family === undefined ? [] : weekly.filter((window) => window.model === family);
-	const window = mostUsed(forFamily.length > 0 ? forFamily : weekly.filter((window) => window.model === undefined));
+	const window = mostUsed(
+		weekly.filter((window) => window.model === undefined || (family !== undefined && window.model === family)),
+	);
 	if (window !== undefined) return { kind: "window", window };
 	return usage.credits === null ? undefined : { kind: "credits", credits: usage.credits };
 }

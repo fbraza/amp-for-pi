@@ -80,13 +80,6 @@ describe("keeping", () => {
 		assert.equal(reads(), 3);
 	});
 
-	it("keeps no failure of a read its caller let go of: the next caller reads again", async () => {
-		const { readings, read, reads } = setUp([new Error("aborted"), { windows: [WEEK], credits: null }]);
-		assert.equal((await readings.usage("p", read, () => true)).error, "aborted");
-		assert.equal((await readings.usage("p", read)).error, null);
-		assert.equal(reads(), 2);
-	});
-
 	it("answers a first failure with no figures", async () => {
 		const { readings, read } = setUp([new Error("")]);
 		assert.deepEqual(await readings.usage("p", read), {

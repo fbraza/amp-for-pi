@@ -1,6 +1,6 @@
 {
 	"name": "@fbraza/model-usage",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"type": "module",
 	"license": "MIT",
 	"description": "Model usage for Pi Roam: the core (fbraza.modelusage) and one source plugin per kind of account.",
