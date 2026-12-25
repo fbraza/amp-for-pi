@@ -7,6 +7,7 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { ModelInfo, ProviderRows } from "@earendil-works/pi-roam/v1/providers";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { RowList } from "@earendil-works/pi-roam/v1/web";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { waitFor } from "@testing-library/dom";
 import web from "../web.tsx";
@@ -197,4 +198,40 @@ it("shows a read-only choice as text, and nothing in a toolbar with no models", 
 		</div>,
 	);
 	await waitFor(() => assert.equal(document.querySelector("[data-empty]")?.childElementCount, 0));
+});
+
+it("draws Settings' rows: Model opening the card, Thinking while the model thinks, No model first", async () => {
+	const changes: ModelChoice[] = [];
+	const nones: number[] = [];
+	page.render(
+		<RowList>
+			<ModelPicker
+				models={ROWS}
+				onChange={(next) => changes.push(next)}
+				onNone={() => nones.push(1)}
+				value={OPUS}
+				variant="rows"
+			/>
+		</RowList>,
+	);
+	const model = await page.screen.findByRole("button", { name: "Model: Opus 5.5, high" });
+	assert.match(model.textContent ?? "", /Opus 5\.5\(Anthropic\)/);
+	await page.screen.findByRole("combobox", { name: "Thinking level" });
+	await page.user.click(model);
+	const none = await waitFor(() => {
+		const row = document.querySelector<HTMLElement>("[data-amp-model-card] [data-providers-no-model]");
+		assert.ok(row !== null, "No model in the card");
+		return row;
+	});
+	assert.equal(none.getAttribute("aria-checked"), "false");
+	await page.user.click(none);
+	assert.deepEqual(nones, [1]);
+	assert.deepEqual(changes, []);
+
+	page.render(
+		<RowList>
+			<ModelPicker models={ROWS} value={OPUS} variant="rows" />
+		</RowList>,
+	);
+	await waitFor(() => assert.ok(document.querySelector("[data-providers-model-trigger]") === null, "read only"));
 });
