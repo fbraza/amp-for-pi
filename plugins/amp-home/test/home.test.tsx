@@ -1,9 +1,9 @@
 // The home page on a page, over the server's own sessions: the greeting and its summary, Needs you empty (All caught
-// up), Earlier's latest sessions with their projects, Working now hidden while nothing works; New session making a
-// session and opening it, or the start screen where no model can start one; Your Pi's rows; Start Pi here setting the
-// Pi's default app for its owner, and absent for everyone else; a reader not in Pi gets the greeting alone; a failed
-// session in Needs you and a working one in Working now (their facts set as the sessions plugin sets them), counted;
-// no Plan limits without Model usage (`plan-limits.test.tsx` has them with it).
+// up), Earlier's latest sessions with their projects, Working now hidden while nothing works; New session opening the
+// start screen; Your Pi's rows; Start Pi here setting the Pi's default app for its owner, and absent for everyone else;
+// a reader not in Pi gets the greeting alone; a failed session in Needs you and a working one in Working now (their
+// facts set as the sessions plugin sets them), counted; no Plan limits without Model usage (`plan-limits.test.tsx` has
+// them with it).
 // roam-test: plugins plugins/amp-layout node_modules/@earendil-works/pi-roam/src/api/v1/testing/faux-model-provider
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
@@ -73,29 +73,18 @@ it("shows only the latest few sessions in Earlier", async () => {
 	assert.equal(document.querySelectorAll("[data-amp-home-earlier]").length, EARLIER);
 });
 
-it("makes a session with the default model and opens it", async () => {
+it("opens the start screen for a new session", async () => {
 	const page = await componentPage({ as: "owner" });
 	await madeProvider(page.pi);
 	page.render(<Home />);
-	await waitFor(() => assert.equal(text('[data-amp-home-link="models"]'), "Models1 provider"));
 	await page.loaded();
 	const makes = page.calls.log.length;
 	await page.user.click(await page.screen.findByRole("button", { name: "New session" }));
-	await waitFor(() => assert.ok(page.moves.length > 0, "a move"));
-	const to = page.moves.at(-1)?.to ?? "";
-	assert.doesNotMatch(to, /~new/, "the session, not the start screen");
-	assert.ok(
-		page.calls.log.slice(makes).some((call) => JSON.stringify(call).includes("makeWorkspace")),
-		"made",
-	);
-});
-
-it("opens the start screen where no model can start a session", async () => {
-	const page = await componentPage({ as: "owner" });
-	page.render(<Home />);
-	await page.loaded();
-	await page.user.click(await page.screen.findByRole("button", { name: "New session" }));
 	await waitFor(() => assert.match(page.moves.at(-1)?.to ?? "", /~new/));
+	assert.ok(
+		!page.calls.log.slice(makes).some((call) => JSON.stringify(call).includes("makeWorkspace")),
+		"no session made",
+	);
 });
 
 /** The Pi's default app as the server has it. */

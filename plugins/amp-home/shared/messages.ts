@@ -10,7 +10,6 @@ export const messages = homePlugin.messages({
 		waitCount: (count: number) => (count === 1 ? "One session waits for you." : `${count} sessions wait for you.`),
 		workCount: (count: number) => (count === 1 ? "One session is working." : `${count} sessions are working.`),
 		newSession: "New session",
-		newSessionName: "New thread",
 		needsYou: "Needs you",
 		caughtUp: "All caught up",
 		caughtUpLine: "What finishes next shows up here.",

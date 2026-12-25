@@ -8,8 +8,8 @@ app); make it what your Pi opens on with **Start Pi here**. It needs the Amp lay
 
 - **The greeting:** good morning, afternoon or evening, with your first name, and one sentence saying how many
   sessions wait for you and how many are working.
-- **New session** (top right): starts a session with your default model, in the project of the last session you
-  made (else Global), and opens it. Its name comes from your first message.
+- **New session** (top right): opens the start screen ("What do you want to do?"), where you choose the project and
+  write your first message; the project of your last session is chosen to begin with.
 - **Needs you:** the sessions asking you something and those whose run failed, the newest first, each with its project,
   why it is there and how long ago. Press one to open it. When nothing waits: "All caught up".
 - **Working now:** the sessions at work, each with its project, what it is doing ("Running bash") and how long it has
