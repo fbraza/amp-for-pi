@@ -265,6 +265,7 @@ it("offers Amp's entries in the + menu, their keys in caps, Open on one open, an
 		return found;
 	});
 	assert.equal(add.getAttribute("aria-label"), "Open Tab");
+	assert.equal(add.querySelector("svg") !== null, true, "its + drawn");
 	fireEvent.click(add);
 	const item = (part: string) => document.querySelector(`[data-amp-add-item="${CSS.escape(part)}"]`);
 	await waitFor(() => assert.equal(item(AmpFilesPane.part) !== null, true, "the Files row"));

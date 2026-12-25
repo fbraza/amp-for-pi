@@ -50,19 +50,16 @@ export function CommandsMenu({
 		}),
 		[popup, at],
 	);
-	const triggerOf = (content?: ReactNode) => (
-		<Menu.Trigger render={<button aria-label={label} className={className} ref={trigger} type="button" {...data} />}>
-			{content}
-		</Menu.Trigger>
-	);
+	const render = <button aria-label={label} className={className} ref={trigger} type="button" {...data} />;
 	return (
 		<Menu.Root popup={reading}>
+			{/* With a tip, the tip's trigger holds the icon and hands it on: the menu's trigger takes no children of its own. */}
 			{tip === true ? (
-				<Tip label={label} side="bottom" trigger={triggerOf()}>
+				<Tip label={label} side="bottom" trigger={<Menu.Trigger render={render} />}>
 					{icon}
 				</Tip>
 			) : (
-				triggerOf(icon)
+				<Menu.Trigger render={render}>{icon}</Menu.Trigger>
 			)}
 			<Menu.Portal>
 				<Menu.Positioner align="start" sideOffset={4}>
