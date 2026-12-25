@@ -11,12 +11,14 @@
 // asks to draw in the window's top row (`extendIntoTitleBar`), the strip goes up as Pi's top bands do (`top-band.ts`).
 // Each view's content has a command scope of its own (`useKeyedCommandScopes`), on the view's own element, the shown
 // one's also on the card and its header (a key pressed there, or with the card focused, starts in it, as in Pi's grid),
-// the shown one the default, and says whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
-// card, hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
-// changes from inside it (or from nothing). The grid's commands it handles in the grid's place (`commands.ts`): Close
-// pane, Previous and Next tab, Go to tab… (`go-to-tab.tsx`), and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
-// Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
-// end is Amp's menu over the same model (`add-menu.tsx`); outside a session's area, the host's own `groupEnd`.
+// the shown one the default, and says whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`:
+// Files, Changes, Terminals) stays in the card, hidden, while another shows, never moved (`Strip.mounted`), so its state
+// lives on. The order the tabs opened in is kept per session (`order.ts`). The DOM's focus follows into the card when
+// the shown view changes from inside it (or from nothing). The grid's commands it handles in the grid's place
+// (`commands.ts`): Close pane, Previous and Next tab, Go to tab… (`go-to-tab.tsx`), and Select all in a view's
+// selectable region; and Amp's Open Files, Open Changes and Open Terminal with their keys, over the session's tabs
+// (`useSessionTabs`, the area's model): the "+" at the strip's end is Amp's menu over the same model (`add-menu.tsx`);
+// outside a session's area, the host's own `groupEnd`.
 import { useCommand, useNarrowViewport, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
