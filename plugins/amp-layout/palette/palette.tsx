@@ -1,14 +1,14 @@
 // Amp's search palette (its command palette's root layer, the sidebar's search and ⌘K): a panel over the page with the
-// search row (a magnifier, the field, the four filter chips), the results by group, and a footer of key hints. Elanor's
+// search row (a magnifier, the field, the three filter chips), the results by group, and a footer of key hints. Elanor's
 // `Modal` (Base UI's dialog) with no backdrop drawn, Amp's overlay being invisible; its popup is the palette's modal
 // command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the view
 // under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the places
 // (`places.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
-// landed. "Search Threads… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
+// landed. "Search Messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
 // search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
 //
 // Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C (Ctrl+C off a Mac) on a
-// session copies its link when the field has no selection, Search Threads… (⇧⌘K) searches the messages for the field's
+// session copies its link when the field has no selection, Search Messages… (⇧⌘K) searches the messages for the field's
 // words, Backspace in the empty field leaves the hits for the root. A leading ">" in the field is a Commands query, as
 // in Amp. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused composer's handle:
 // `ComposerHandle` is its placing view's) and a view's "Open as Tab" (Pi's views choose no tab or split).
@@ -31,13 +31,13 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { CommandIcon, GitFolderIcon, GripIcon, MessagesIcon, SearchIcon } from "../shared/icons.tsx";
+import { CommandIcon, GripIcon, MessagesIcon, SearchIcon } from "../shared/icons.tsx";
 import { WrittenKey } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
 import { useMachineNames } from "../threads/machines.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
-import { type PaletteStart, SearchThreads } from "./opener.ts";
+import { type PaletteStart, SearchMessages } from "./opener.ts";
 import { usePlaces } from "./places.ts";
 import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";
 import { CommandRow, HitRows, PlaceRow, SearchRow, type ShownRow } from "./rows.tsx";
@@ -58,7 +58,7 @@ export type PaletteProps = {
 	/** The close's motion ended: the hold drops the palette. */
 	readonly gone: () => void;
 	readonly pick: Pick;
-	/** What it starts on: the root, or the message search (Search Threads…). */
+	/** What it starts on: the root, or the message search (Search Messages…). */
 	readonly start: PaletteStart;
 };
 
@@ -131,7 +131,6 @@ function Body({
 						commands: [...commands.values()].map((each) => each.item),
 						sessions: places.sessions,
 						spaces: places.spaces,
-						projects: places.projects,
 						current,
 					}),
 		[mode, filter, query, commands, places, current],
@@ -150,9 +149,9 @@ function Body({
 	const fades = useFades(list, rows);
 	const shown = mode.kind === "hits" ? undefined : rows[at];
 	const session = shown?.item.kind === "session" ? shown.item.key : undefined;
-	// Search Threads… pressed in the palette: the message search for what the field holds.
-	const searchThreads = () => setMode((now) => (now.kind === "hits" ? now : { kind: "hits", query }));
-	useCommand(SearchThreads, searchThreads);
+	// Search Messages… pressed in the palette: the message search for what the field holds.
+	const searchMessages = () => setMode((now) => (now.kind === "hits" ? now : { kind: "hits", query }));
+	useCommand(SearchMessages, searchMessages);
 	const apple = appleDevice();
 	const copy = (workspace: WorkspaceId) => {
 		const href = links.href({ kind: "workspace", workspace });
@@ -201,7 +200,7 @@ function Body({
 	);
 	const placeholder =
 		mode.kind === "hits"
-			? t("searchThreads")
+			? t("searchMessages")
 			: filter === "all"
 				? t("searchEverything")
 				: t("searchIn", t(FILTER_WORDS[filter]));
@@ -260,9 +259,7 @@ function Body({
 						select={setSelected}
 					/>
 				) : rows.length === 0 ? (
-					<output className={styles.empty}>
-						{t(filter === "threads" ? "noThreads" : filter === "projects" ? "noProjects" : "noCommands")}
-					</output>
+					<output className={styles.empty}>{t(filter === "sessions" ? "noSessions" : "noCommands")}</output>
 				) : (
 					<Rows rows={rows} showHeadings={filter === "all" || filter === "commands"}>
 						{(row, index) => {
@@ -284,8 +281,8 @@ function Body({
 										key={item.key}
 										offered={offered}
 										onPick={() =>
-											item.key === SearchThreads.id
-												? searchThreads()
+											item.key === SearchMessages.id
+												? searchMessages()
 												: pick(item.key, () => offered.handled.handler.run(undefined), item.title)
 										}
 										shown={shownRow}
@@ -393,27 +390,25 @@ function Chip({
 const FILTER_ICONS: Readonly<Record<Filter, ComponentType>> = {
 	all: GripIcon,
 	commands: CommandIcon,
-	threads: MessagesIcon,
-	projects: GitFolderIcon,
+	sessions: MessagesIcon,
 };
 
 const FILTER_WORDS = {
 	all: "filterAll",
 	commands: "filterCommands",
-	threads: "filterThreads",
-	projects: "filterProjects",
+	sessions: "filterSessions",
 } as const satisfies Readonly<Record<Filter, string>>;
 
 const HEADING_WORDS = {
 	recent: "sectionRecent",
 	views: "sectionViews",
 	global: "sectionGlobal",
-	thread: "sectionThread",
+	session: "sectionSession",
 	panes: "sectionPanes",
 	navigation: "sectionNavigation",
 	plugins: "sectionPlugins",
 	commands: "sectionCommands",
-	threads: "sectionThreads",
+	sessions: "sectionSessions",
 	prompt: "sectionPrompt",
 } as const satisfies Readonly<Record<Heading, string>>;
 

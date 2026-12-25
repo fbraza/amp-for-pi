@@ -49,7 +49,7 @@ const commands = defineFacet((_host, self) => {
 	});
 });
 
-/** One project right below the root, as the rail's level answers it. */
+/** A project right below the root, as the rail's level answers it: the palette lists none. */
 const CITE: ChildRow = {
 	workspace: "01cite" as WorkspaceId,
 	kind: Project.name,
@@ -58,8 +58,16 @@ const CITE: ChildRow = {
 	presence: { kind: "inert" },
 };
 
+/** A workspace right below the root, neither a session nor a project. */
+const RESEARCH: ChildRow = {
+	...CITE,
+	workspace: "01research" as WorkspaceId,
+	kind: "test.workspace",
+	name: "Research",
+};
+
 /** The root's level and a place's name, each one answer for the test's life, as a hold keeps its value. */
-const LEVEL = { kind: "ready", value: { path: [PI_WORKSPACE], present: true, children: [CITE] } } as const;
+const LEVEL = { kind: "ready", value: { path: [PI_WORKSPACE], present: true, children: [CITE, RESEARCH] } } as const;
 const NAME = { kind: "ready", value: "Cite" } as const;
 
 /** The rail's model as far as the palette reads it: its root, its level, a place's name. */
@@ -129,14 +137,14 @@ it("searches everything, the field focused, the commands by group", async () => 
 
 it("keeps one type per chip, and says so in the field", async () => {
 	await openPalette();
-	await page.user.click(await page.screen.findByRole("button", { name: "Projects" }));
-	assert.equal(pressed(), "projects");
-	assert.equal(field()?.placeholder, "Search Projects…");
-	await waitFor(() => assert.deepEqual(rowTitles(), ["CiteView Project"]));
+	await page.user.click(await page.screen.findByRole("button", { name: "Sessions" }));
+	assert.equal(pressed(), "sessions");
+	assert.equal(field()?.placeholder, "Search Sessions…");
+	await waitFor(() => assert.deepEqual(rowTitles(), ["Research"]));
 	await page.user.click(await page.screen.findByRole("button", { name: "Commands" }));
 	assert.equal(field()?.placeholder, "Search Commands…");
 	await waitFor(() => assert.ok(rowTitles().includes("Alpha thing"), "the commands"));
-	assert.ok(!rowTitles().some((title) => title.startsWith("Cite")), "no project");
+	assert.ok(!rowTitles().includes("Research"), "no workspace");
 	assert.ok(document.activeElement === field(), "the field keeps the focus");
 });
 

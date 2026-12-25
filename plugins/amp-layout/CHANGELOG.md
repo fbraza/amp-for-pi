@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- **The search palette in smaller type**, the sidebar's: titles 13px (were 18px), the field 15px, the filters and what
+  stands at the right 12px, the rows and icons in proportion, so more results show at once.
+- **The search speaks of sessions:** the filter Threads And Spaces is now Sessions (your workspaces still in it), its
+  groups Session and Session Panes. Search Threads… is now Search Messages…, which is what it searches; a key you gave
+  it stays.
+- The search's Projects filter is gone; projects stay in the sidebar.
+
 ## [0.6.1] - 2026-12-25
 
 - The tab in use's outline bends into the panel's edge in one line: its sides no longer run down past its rounded
