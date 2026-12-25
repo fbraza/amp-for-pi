@@ -83,8 +83,7 @@ pull requests' `gh` (`threads/pulls-server.ts`) and the Files view's git (`files
 Files (`files/`, each head): Pi's own Files pane can't be replaced (a part's first registration wins), so ours is a
 side entry of its own and the "+" menu lists it in Pi's place. Its parts follow Amp's file tree, its colours Amp's
 terminal colours, its icons Lucide's nearest to Amp's own (Amp's artwork never ships). `test/files-view.test.tsx`
-draws the view over stand-ins (`test-kit/stand-ins.ts`), `test/files-uploads.test.tsx` the writes; the rail's and
-the rows' page tests load the `transcript` and `preferences` built-ins, as `web.tsx` contributes a side entry.
+draws the view over a real repository (`test-kit/device.node.ts`), `test/files-uploads.test.tsx` the writes.
 
 Tabs (`tabs/`, each head): the host's pane tree stays the host's; the strip is drawn with the grid's attributes so the
 frame, the Amp look and the fold find it, and each view's command scope is on its element and the card, as the grid's.
@@ -92,7 +91,7 @@ The "+" and the thread tab's ⋯ read the commands handled where they open (`sha
 card). `test/tabs-model.test.tsx` tests the pure parts (run by the page runner: they import the icons),
 `test/tabs.test.tsx` the strip and the menus over the coding app's context by its name, both over `test-kit/panes.ts`.
 
-The palette (`palette/`, each head; ⌘K's precedence in `opener.ts`'s): the page stand-ins don't order plugins as a Pi
+The palette (`palette/`, each head; ⌘K's precedence in `opener.ts`'s): a page test doesn't order plugins as a Pi
 does (there Pi's menu wins ⌘K), so the pictures check ⌘K and the page test opens the hold through its channel.
 
 The model picker (`picker/`, each head): `ProviderRows` carries no kind, so a maker or an account maps to a built-in

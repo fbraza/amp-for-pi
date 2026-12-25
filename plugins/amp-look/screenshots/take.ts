@@ -1,6 +1,6 @@
 // Pictures of Pi Roam wearing the look, in a test Pi (never yours): the settings, a session, the agent working with a
-// message queued and a second pane, in dark, light and on a phone. Look at them after a change, and after an update of
-// Pi Roam.
+// message queued and a second pane, in dark, light and on a phone; an answer's bold, with and without the look. Look at
+// them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-look
 //
@@ -19,6 +19,39 @@ import { SWITCHES } from "../look/preferences.ts";
 import { THEME_IDS } from "../look/themes.ts";
 
 const OTHER_PLUGINS = (process.env.AMP_LOOK_WITH ?? "").split(delimiter).filter((folder) => folder !== "");
+
+/** An answer with bold as answers write it: a line of its own over a table, a list or a text, in items and cells. */
+const BOLD = `Two parts, with **bold words**, *slanted ones* and **\`code\` in bold** in a sentence.
+
+**1. Rename the screen**
+
+| Where | Now | After |
+| --- | --- | --- |
+| Rail | Threads | **Sessions** |
+
+**2. Remove Projects**
+- The Projects chip goes, along with its list.
+- The project name at the right of each session stays.
+
+**3. Keep the rest**
+
+The palette opens as it did, with the same keys, and its rows keep their order, their icons and what they say at the right.
+
+**Two questions for you:**
+1. **Should workspaces still be listed under Sessions?** They're the "Spaces" part of the old name.
+2. **Should the rest of the UI say "Sessions" too?** The sidebar still says "Threads".
+
+# A first heading
+
+A text under it.
+
+## A second heading
+
+- An item under it.
+
+### A third heading
+
+A text under it.`;
 
 const shot = (name: string): string => fileURLToPath(new URL(`../shots/${name}.png`, import.meta.url));
 
@@ -72,5 +105,31 @@ it("takes pictures of the look", { skip: BROWSER_SKIP }, async (test) => {
 	await settle();
 	await browser.screenshot(shot("working-phone"));
 
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+// Asterisks shown in it are the parser's, not the look's: with `marked-cjk-friendly` 0.1.4, Elanor's Markdown 0.3.0
+// (Pi Roam 1.11.0) reads no bold nor italics. 0.3.1 (Pi Roam 1.12.0) keeps to 0.1.3.
+it("takes pictures of an answer's bold", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi({ plugins: ["plugins/amp-look"], script: [BOLD] });
+	test.after(() => pi.close());
+	const { browser } = pi.page;
+	await browser.size({ width: 1100, height: 1200, phone: false });
+	await pi.page.open("/?app=pi.coding.app");
+	await send(browser, "What would you change?");
+	await shown(browser, '[data-transcript-answer="final"]');
+	await unhover(browser);
+	// Set on `<html>` as the hold does, and without the look, to tell Pi's own from the look's.
+	for (const [name, looks] of [
+		["pi", ""],
+		["look", LOOKS.join(" ")],
+	] as const) {
+		await browser.evaluate(`document.documentElement.dataset.ampLook = ${JSON.stringify(looks)}`);
+		for (const scheme of ["dark", "light"] as const) {
+			await browser.colorScheme(scheme);
+			await settle();
+			await browser.screenshot(shot(`bold-${name}-${scheme}`));
+		}
+	}
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });

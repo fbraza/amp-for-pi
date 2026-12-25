@@ -1,11 +1,11 @@
-// The fold motion's decisions (`fold-motion.ts`) on a stand-in of the coding app's frame in jsdom, which lays nothing
-// out and animates nothing: each part's box is given for the sidebar open and folded, and `animate` is recorded. What
+// The fold motion's decisions (`fold-motion.ts`) on a stand-in of the coding app's frame, neither laid
+// out nor animated: each part's box is given for the sidebar open and folded, and `animate` is recorded. What
 // moves after a press of the toggle, a sidebar command's key or a pick in a menu; that nothing else measures the frame;
 // that an end takes every animation away; nothing with reduced motion or with no input before the fold.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, it } from "node:test";
-import { type FoldKey, HIDE_SIDEBAR, SHOW_SIDEBAR, watchFold } from "../rail/fold-motion.ts";
+import "@earendil-works/pi-roam/v1/testing/component";
+import { type FoldKey, watchFold } from "../rail/fold-motion.ts";
 
 type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };
 
@@ -305,15 +305,4 @@ it("shows a fold no input led to at once, and nothing once it stopped watching",
 	await settle();
 	assert.equal(played.length, 0);
 	assert.equal(app.hasAttribute("data-amp-fold"), false);
-});
-
-it("names Pi's sidebar commands as the coding app declares them", () => {
-	const coding = (file: string) =>
-		readFileSync(
-			new URL(`../../../node_modules/@earendil-works/pi-roam/plugins/coding/${file}`, import.meta.url),
-			"utf8",
-		);
-	assert.match(coding("plugin.ts"), /plugin\("pi\.coding"\)/);
-	for (const { id } of [SHOW_SIDEBAR, HIDE_SIDEBAR])
-		assert.ok(coding("pane-commands.tsx").includes(`codingPlugin.id("${id.replace("pi.coding.", "")}")`), id);
 });

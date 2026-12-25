@@ -2,13 +2,15 @@
 // opened in), the one shown, the views kept mounted, the pending one, the step to the next tab; the "+" menu's rows
 // (Amp's entries first, Pi's Files left out for Amp's, open ones marked, Amp's names), Amp's look of its tabs, and the
 // thread tab's ⋯'s filing actions (the sidebar row menu's, those that apply, in the ⋯'s order).
-// Plain functions, run by the page tests' runner: the strip's module imports the icons (`.tsx`).
+// Plain functions, in a page all the same (the import of `/v1/testing/component`): the strip's module imports the icons
+// (`.tsx`), which only the page tests' bundle loads.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import "@earendil-works/pi-roam/v1/testing/component";
 import { paneTree } from "@earendil-works/pi-roam/v1/web/layout";
 import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CHAT, FILES, pane, panesOf, README, TERMINAL, TREE } from "../../../test-kit/panes.ts";
-import { sessionRow } from "../../../test-kit/sessions.ts";
+import { sessionRow } from "../../../test-kit/session-row.ts";
 import { Filed, Pinned, SnoozedUntil } from "../contract.ts";
 import { AmpFilesPane } from "../contract.web.ts";
 import { FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";

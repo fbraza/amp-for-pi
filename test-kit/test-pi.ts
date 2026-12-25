@@ -45,7 +45,7 @@ const SCRIPT: readonly string[] = [
 ];
 
 /** A test server with the plugins, its model, and the browser signed in as the owner. */
-function opened(plugin: string, others: readonly string[]): Promise<OpenedPage> {
+function opened(plugin: string, others: readonly string[], script: readonly string[]): Promise<OpenedPage> {
 	return openPage(
 		{
 			plugins: [plugin, TEST_MODEL_PROVIDER, ...others],
@@ -54,7 +54,7 @@ function opened(plugin: string, others: readonly string[]): Promise<OpenedPage> 
 			as: async (server, ctx) => {
 				const person = await owner(server, ctx);
 				const workspace: WorkspaceId = (await thingsStore(server.host, ctx)).pi;
-				await testModelProvider(server, { workspace, by: person, script: SCRIPT }, ctx);
+				await testModelProvider(server, { workspace, by: person, script }, ctx);
 				return person;
 			},
 		},
@@ -75,10 +75,17 @@ export type TestPiOptions = CopyOptions & {
 	 * Plugin folders from outside this repository (dbachelder.threads), each copied without `node_modules` and `.git`.
 	 */
 	readonly others?: readonly string[];
+	/** The model's answers in turn, in place of `SCRIPT`'s. */
+	readonly script?: readonly string[];
 };
 
 /** Starts the test Pi with a copy of `plugins` and the options' others. */
-export async function startTestPi({ plugins, others = [], ...options }: TestPiOptions): Promise<TestPi> {
+export async function startTestPi({
+	plugins,
+	others = [],
+	script = SCRIPT,
+	...options
+}: TestPiOptions): Promise<TestPi> {
 	const repository = await copiedRepository(plugins, options);
 	const remove = () => repository.remove();
 	let page: OpenedPage;
@@ -91,7 +98,7 @@ export async function startTestPi({ plugins, others = [], ...options }: TestPiOp
 				return each;
 			}),
 		);
-		page = await opened(repository.dir, copies);
+		page = await opened(repository.dir, copies, script);
 	} catch (error) {
 		await remove();
 		throw error;

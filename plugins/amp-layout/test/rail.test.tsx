@@ -1,28 +1,22 @@
-// The rail on page stand-ins, over a model of the coding app's foot: which tile is current, and what each one does.
+// The rail on a page, over a model of the coding app's foot: which tile is current, and what each one does; and Pi's
+// sidebar commands, which the fold's motion follows by their ids.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
+import { beforeEach, it } from "node:test";
 import { Sidebar } from "@earendil-works/elanor-react";
-import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
+import { useRegistry } from "@earendil-works/pi-roam/v1/web";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
+import { Commands } from "@earendil-works/pi-roam/v1/web/kit";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
+import { HIDE_SIDEBAR, SHOW_SIDEBAR } from "../rail/fold-motion.ts";
 import { AmpRail } from "../rail/rail-foot.tsx";
-import web from "../web.tsx";
 
-let page: PageStandIns;
+let page: ComponentPage;
 
 beforeEach(async () => {
-	localStorage.clear();
-	page = await pageStandIns(
-		{
-			builtIns: ["coding", "preferences", "things", "transcript"],
-			facets: [{ name: "fbraza.amplayout", facet: web }],
-		},
-		context,
-	);
+	page = await componentPage();
 });
-afterEach(() => page.close(context));
 
 /** What the rail did: the inbox's and Settings' toggles, the things shown, the sidebar's folds. */
 type Calls = { inbox: number; settings: number; things: string[]; folds: boolean[] };
@@ -107,4 +101,16 @@ it("chooses which things the sidebar lists from More", async () => {
 	await page.user.click(await page.screen.findByRole("button", { name: "More" }));
 	await page.user.click(await page.screen.findByRole("menuitem", { name: "Sessions and all things" }));
 	assert.deepEqual(calls.things, ["all"]);
+});
+
+it("names Pi's sidebar commands as the coding app declares them", async () => {
+	let declared: readonly string[] = [];
+	function Declared() {
+		const commands = useRegistry(Commands);
+		declared = commands === undefined ? [] : [...commands.keys()];
+		return null;
+	}
+	page.render(<Declared />);
+	await waitFor(() => assert.ok(declared.length > 0, "the page's commands"));
+	for (const { id } of [SHOW_SIDEBAR, HIDE_SIDEBAR]) assert.ok(declared.includes(id), id);
 });

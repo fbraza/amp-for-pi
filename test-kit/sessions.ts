@@ -1,47 +1,20 @@
-// Sessions for the layout's tests and pictures: a session's row as the Threads list's selections give it (page tests),
-// and on a test server this device's machine and a session working in a folder of it, made in the store as a test
-// plugin's maker (no worker: it shows as idle), and a person's hold of an object while a test uses it. One place for
-// the store's input cast: its type names every kind's input.
+// Sessions for the layout's tests and pictures, on a test server: this device's machine and a session working in a
+// folder of it, made in the store as a test plugin's maker (no worker: it shows as idle), and a person's hold of an
+// object while a test uses it. One place for the store's input cast: its type names every kind's input. A page test
+// makes them through `device.node.ts`: this module is the test process's.
 
 import type {
 	Context,
 	Contract,
-	EpochMs,
 	ParamsOf,
 	PiRoamPrincipal,
 	PluginName,
 	Reference,
-	SelectionRow,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing";
-
-/**
- * A session's row as the Threads list's selections give it: at rest, unfiled, five minutes old, unless `fields` say.
- */
-export function sessionRow(fields: Partial<SelectionRow<WorkspaceId>> = {}): SelectionRow<WorkspaceId> {
-	return {
-		row: "01s" as WorkspaceId,
-		kind: SessionWorkspace.name as SelectionRow["kind"],
-		name: "Fix the build",
-		parent: "p1" as WorkspaceId,
-		touchedAt: (Date.now() - 5 * 60_000) as EpochMs,
-		attention: "none",
-		summary: null,
-		marks: {},
-		g: "",
-		m1: false,
-		n1: 0,
-		s1: "",
-		m2: false,
-		n2: 0,
-		s2: "",
-		t: "",
-		...fields,
-	};
-}
 
 /** Who makes the tests' workspaces: a plugin of the tests' own. */
 export const TEST_MAKER = { kind: "plugin", plugin: "test.maker" as PluginName } as const;

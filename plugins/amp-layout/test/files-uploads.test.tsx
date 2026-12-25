@@ -1,11 +1,11 @@
-// The Files view's writes (`files/uploads.ts`) on page stand-ins, over a fake of the files plugin's `Files` and of the
+// The Files view's writes (`files/uploads.ts`) on a page, over a fake of the files plugin's `Files` and of the
 // bytes' sending (`PutFile`): an upload checks its name, asks before replacing one taken, sends with its progress and
 // leaves once it landed; a refusal and a call's failure are told by kind; Cancel drops one; a byte sent changes the
 // states alone, never the uploads' list. New File and New Folder refuse a name taken and make the entry otherwise.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
+import { beforeEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, type FolderPath } from "@earendil-works/pi-roam/v1";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
 import { useEffect, useState } from "react";
 import { type FilesAccess, makeEntry, type PutFile, type Uploads, useUploads } from "../files/uploads.ts";
@@ -53,17 +53,14 @@ function land(): void {
 	for (const answer of landing.splice(0)) answer();
 }
 
-let page: PageStandIns;
+let page: ComponentPage;
 
 beforeEach(async () => {
 	there = new Set(["/work/taken.txt"]);
 	routeAnswers = 200;
 	calls = [];
 	landing = [];
-	page = await pageStandIns({}, context);
-});
-afterEach(async () => {
-	await page.close(context);
+	page = await componentPage();
 });
 
 /** The hook's answers as rendered, the last one kept. */

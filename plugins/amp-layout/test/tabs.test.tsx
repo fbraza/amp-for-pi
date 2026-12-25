@@ -1,12 +1,11 @@
-// Amp's tabs on page stand-ins (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): one strip, the thread's tab first,
+// Amp's tabs on a page (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): one strip, the thread's tab first,
 // one view shown in the card, those kept mounted staying there hidden; a tab's press, its ×, a middle click and a
 // pending tab's double-click handed to the host; the "+" menu's rows over the session's tabs: Amp's entries first with
 // their keys, a muted "Open" on one open, New Terminal once a terminal is open. Strings and attributes only.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context, defineFacet } from "@earendil-works/pi-roam/v1";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
-import { command, namedContext, useCommand } from "@earendil-works/pi-roam/v1/web";
+import { beforeEach, it } from "node:test";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
+import { namedContext, useCommand } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { commandsAt } from "@earendil-works/pi-roam/v1/web/kit";
 import {
@@ -23,31 +22,12 @@ import { CHAT, FILES, panesOf, README, TERMINAL, TREE } from "../../../test-kit/
 import { AmpFilesPane } from "../contract.web.ts";
 import { messages } from "../shared/messages.ts";
 import { AmpTabs } from "../tabs/amp-tabs.tsx";
-import web from "../web.tsx";
 
-let page: PageStandIns;
-
-/** The session commands the thread's ⋯ lists, declared by id; their words are borrowed. */
-const sessionCommands = defineFacet((_host, self) => {
-	for (const id of ["pi.sessions.rename", "pi.sessions.change-location", "pi.sessions.archive"])
-		command(self, { id, title: messages.message("threadActions") });
-});
+let page: ComponentPage;
 
 beforeEach(async () => {
-	localStorage.clear();
-	page = await pageStandIns(
-		{
-			builtIns: ["coding", "preferences", "things", "transcript", "layout", "commands", "environments", "terminals"],
-			facets: [
-				{ name: "fbraza.amplayout", facet: web },
-				// Pi's session commands as the sessions plugin declares them (its page facet needs more of Pi than this).
-				{ name: "test.sessions", facet: sessionCommands },
-			],
-		},
-		context,
-	);
+	page = await componentPage();
 });
-afterEach(() => page.close(context));
 
 /** The coding app's session tabs' context, by its name (its provider is the area's). */
 const SessionTabsContext = namedContext<SessionTabs | undefined>("pi.coding.session-tabs", undefined);
@@ -210,6 +190,7 @@ it("keeps the order the views opened in, also once the strip is drawn again", as
 	page.render(strip(README, calls));
 	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md", "new ones after"));
 	page.render(<p>elsewhere</p>);
+	await page.screen.findByText("elsewhere");
 	page.render(strip(README, calls));
 	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md", "kept on the page"));
 	const stored = () => Object.entries(localStorage).some(([key, value]) => key.includes("tab-order") && value !== "");

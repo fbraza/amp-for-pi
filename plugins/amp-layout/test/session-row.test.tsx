@@ -1,30 +1,21 @@
-// A thread's row on page stand-ins, as Amp marks a working thread: its lead's icon pulses (`data-working`, which the
+// A thread's row on a page, as Amp marks a working thread: its lead's icon pulses (`data-working`, which the
 // row's stylesheet animates) and its status draws no word, a screen reader's alone; an idle row has neither.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context, type SelectionRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { beforeEach, it } from "node:test";
+import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import { sessionRow } from "../../../test-kit/sessions.ts";
+import { sessionRow } from "../../../test-kit/session-row.ts";
 import shared from "../styles/shared.module.css";
 import { type Machines, RowLead } from "../threads/machines.tsx";
 import { Status, Subagent } from "../threads/session-row.tsx";
-import web from "../web.tsx";
 
-let page: PageStandIns;
+let page: ComponentPage;
 
 beforeEach(async () => {
-	localStorage.clear();
-	page = await pageStandIns(
-		{
-			builtIns: ["coding", "preferences", "things", "transcript"],
-			facets: [{ name: "fbraza.amplayout", facet: web }],
-		},
-		context,
-	);
+	page = await componentPage();
 });
-afterEach(() => page.close(context));
 
 const MACHINES: Machines = {
 	names: new Map([["mac", "MacBook"]]),
