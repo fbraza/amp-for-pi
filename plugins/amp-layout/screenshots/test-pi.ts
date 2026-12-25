@@ -1,7 +1,7 @@
 // A throwaway Pi to look at the plugin in: a test server on a temporary data directory (never your Pi), headless
 // Chromium signed in to it as its owner, and a model that answers from a script.
 
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,6 +85,9 @@ export async function startTestPi(others: readonly string[]): Promise<TestPi> {
 		return path.length === 1 || path[1] === "@fbraza";
 	};
 	await cp(PLUGIN, copy, { recursive: true, filter: own });
+	// The pictures' preview over the shipped one, which answers nothing (`preview.ts`).
+	const pictures = await readFile(fileURLToPath(new URL("./preview.pictures.ts", import.meta.url)), "utf8");
+	await writeFile(join(copy, "preview.ts"), pictures.replaceAll('from "../', 'from "./'));
 	// The other plugins' copies, each without what is no part of it (its `node_modules` above all).
 	const copies = await Promise.all(
 		others.map(async (folder) => {
