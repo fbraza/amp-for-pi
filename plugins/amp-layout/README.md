@@ -59,8 +59,9 @@ folder, a machine's on that machine, and No Project's without a project. Press t
 fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.
 
 A row starts with the icon of the machine the session works on: a laptop for this device, a runner for an SSH host,
-an orb for any other kind (a VM, a cloud machine). Then its name and its status in color (Working, Done, Needs you,
-Failed), or how long ago it was active. A second line shows only what the group doesn't: a session's own folder outside
+an orb for any other kind (a VM, a cloud machine). Then its name and its status in color (Done, Needs you, Failed), or
+how long ago it was active. While a session works its icon pulses instead, as in Amp, and its status stays empty (a
+screen reader still says it is running). A second line shows only what the group doesn't: a session's own folder outside
 a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.
 
 Under the pointer a row offers Snooze, Settle and Archive, small icons with their tips. Keep the pointer on a row for
@@ -70,8 +71,8 @@ Pull request titles and states need the GitHub CLI, signed in on the machines yo
 
 Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none shows between chat panes.
 
-A session's subagents stand under it, joined by a line; press one to open its tab in the session. The small button at
-the row's end folds them.
+A session's subagents stand under it, joined by a line; press one to open its tab in the session. A working subagent's
+icon pulses too. The small button at the row's end folds them.
 
 ## The model picker
 

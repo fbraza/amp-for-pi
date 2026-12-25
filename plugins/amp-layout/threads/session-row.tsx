@@ -1,7 +1,8 @@
-// A session's row as Amp draws a thread: the icon of the machine it works on, its name and status (colored as the
-// threads plugin has it), and a second line only for what the group doesn't say already: outside a project its own
-// folder, and its pull requests. Under a pointer Snooze and Settle take the status's place. Its subagents' conversations
-// stand nested under it, as Amp nests a thread's children, behind a fold of their own.
+// A session's row as Amp draws a thread: the icon of the machine it works on (pulsing while the thread works, Amp's
+// running icon), its name and status (colored as the threads plugin has it; none drawn while it works), and a second
+// line only for what the group doesn't say already: outside a project its own folder, and its pull requests. Under a
+// pointer Snooze and Settle take the status's place. Its subagents' conversations stand nested under it, as Amp nests a
+// thread's children, behind a fold of their own.
 //
 // The first line is Pi Roam's own `RailRowView`, so opening, renaming, dragging, the right-click menu and the focus
 // after a move stay the coding app's; `session-row.module.css` stretches its link over the whole row and hides the
@@ -55,6 +56,7 @@ import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/session-row.module.css";
+import threadsStyles from "../styles/threads.module.css";
 import { askAfterMenu } from "./asking.ts";
 import { Collapse } from "./collapse.tsx";
 import { giveBack, settle, snooze } from "./filing.ts";
@@ -69,6 +71,7 @@ import { PullLinks } from "./pull-links.tsx";
 import { railRowOf } from "./rail-rows.ts";
 import { language } from "./snooze-choices.ts";
 import { SnoozeMenu } from "./snooze-menu.tsx";
+import { useWorkingSubagents } from "./working-subagents.ts";
 
 type Row = SelectionRow<WorkspaceId>;
 
@@ -126,6 +129,30 @@ export function MachineIcon({
 
 const KIND_ICONS = { device: DeviceIcon, runner: RunnerIcon, orb: OrbIcon } as const;
 
+/**
+ * A row's lead: the icon of the machine it works on (none while that isn't known), which pulses while the row works as
+ * Amp's running icon does (`data-working`, Amp's mark too, which `session-row.module.css` animates), whether the row is
+ * open or not. A session's and a subagent's alike.
+ */
+export function RowLead({
+	machine,
+	machines,
+	working,
+	decorative = false,
+}: {
+	readonly machine: string | undefined;
+	readonly machines: Machines;
+	readonly working: boolean;
+	/** As `MachineIcon`'s: inside a control already named. */
+	readonly decorative?: boolean;
+}) {
+	return (
+		<span className={styles.lead} data-working={working ? "" : undefined}>
+			{machine === undefined ? null : <MachineIcon decorative={decorative} machine={machine} machines={machines} />}
+		</span>
+	);
+}
+
 /** A machine's kind, as its icon shows it. */
 export function kindOf(machine: string, machines: Machines): "device" | "runner" | "orb" {
 	return machines.here.has(machine) ? "device" : machines.ssh.has(machine) ? "runner" : "orb";
@@ -168,9 +195,7 @@ export const SessionRow = memo(function SessionRow({
 				row={row}
 				trigger={<div className={styles.row} data-amp-row={row.row} ref={line} />}
 			>
-				<span className={styles.lead}>
-					{location === null ? null : <MachineIcon machine={location.machine} machines={machines} />}
-				</span>
+				<RowLead machine={location?.machine} machines={machines} working={row.attention === "working"} />
 				<div className={styles.main}>
 					<RailRowView model={model} row={railRow} />
 				</div>
@@ -252,6 +277,7 @@ function SubagentFold({
 /** The session's subagents, each a row joined to it by Amp's tree line. */
 function Subagents({ session, machines }: { readonly session: WorkspaceId; readonly machines: Machines }) {
 	const subagents = useSubagents(session);
+	const working = useWorkingSubagents(session);
 	if (subagents.length === 0) return null;
 	return (
 		<ul className={styles.children} data-amp-subagents={session}>
@@ -262,6 +288,7 @@ function Subagents({ session, machines }: { readonly session: WorkspaceId; reado
 					machines={machines}
 					name={name}
 					session={session}
+					working={working.has(conversation)}
 				/>
 			))}
 		</ul>
@@ -269,20 +296,24 @@ function Subagents({ session, machines }: { readonly session: WorkspaceId; reado
 }
 
 /**
- * A subagent's row: the icon of the machine it works on, its name; a link to its tab in the session's area (the coding
- * app's side entry `~side/<part>/<conversation>`), so a press opens it and a modified one opens it elsewhere.
+ * A subagent's row: the icon of the machine it works on (pulsing while it works), its name; a link to its tab in the
+ * session's area (the coding app's side entry `~side/<part>/<conversation>`), so a press opens it and a modified one
+ * opens it elsewhere. Made again only when what it shows changes: its session's reports come at nearly every step.
  */
-function Subagent({
+export const Subagent = memo(function Subagent({
 	session,
 	conversation,
 	name,
 	machines,
+	working,
 }: {
 	readonly session: WorkspaceId;
 	readonly conversation: ConversationKey;
 	readonly name: string;
 	readonly machines: Machines;
+	readonly working: boolean;
 }) {
+	const { t } = useMessages(messages);
 	const links = useLinks();
 	const where = useConversationLocation(sessionOf(session), conversation);
 	const machine = where.kind === "ready" ? where.chosen?.machine : undefined;
@@ -291,6 +322,8 @@ function Subagent({
 	return (
 		<li className={styles.child}>
 			<a
+				// Amp names a working thread "<name>, running": its pulse says it to the eye alone.
+				aria-label={working ? t("runningNamed", name) : undefined}
 				className={styles.childLine}
 				data-amp-subagent={conversation}
 				href={links.href(target, to)}
@@ -300,14 +333,12 @@ function Subagent({
 					links.open(target, to);
 				}}
 			>
-				<span className={styles.lead}>
-					{machine === undefined ? null : <MachineIcon decorative machine={machine} machines={machines} />}
-				</span>
+				<RowLead decorative machine={machine} machines={machines} working={working} />
 				<span className={styles.childName}>{name}</span>
 			</a>
 		</li>
 	);
-}
+});
 
 /** A side entry's segment in a session's area, before its part. */
 const SIDE = "~side";
@@ -333,8 +364,11 @@ function ProjectLabel({ project, model }: { readonly project: WorkspaceId; reado
 	);
 }
 
-/** What the session is at, or how long ago it last was at something. */
-function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
+/**
+ * What the session is at, or how long ago it last was at something. Working, as Amp's row, it draws nothing (the
+ * lead's icon pulses): a screen reader alone reads the word.
+ */
+export function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
 	const { t } = useMessages(messages);
 	if (group === "snoozed") {
 		const at = wakeLabel(filingOf(row).until, Date.now(), language());
@@ -359,11 +393,7 @@ function Status({ row, group, asks }: { readonly row: Row; readonly group: Group
 				</span>
 			);
 		case "working":
-			return (
-				<span className={styles.word} data-tone="information">
-					{t("working")}
-				</span>
-			);
+			return <span className={threadsStyles.hidden}>{t("running")}</span>;
 		case "unread":
 			return (
 				<span className={styles.word} data-tone="positive">

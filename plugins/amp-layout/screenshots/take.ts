@@ -1,6 +1,6 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
 // switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
-// drawer; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
+// drawer; a working thread's row, its icon pulsing; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -46,6 +46,8 @@ async function closeUp(browser: Browser, name: string, x: number, y: number, wid
 		format: "png",
 		clip: { x, y, width, height, scale: 2 },
 	})) as { readonly data: string };
+	// A case taking close-ups alone may be the first to write in the folder.
+	await mkdir(new URL("../shots/", import.meta.url), { recursive: true });
 	await writeFile(shot(name), Buffer.from(data, "base64"));
 }
 
@@ -265,6 +267,59 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, "[data-coding-drawer] [data-amp-rail]");
 	await settle();
 	await browser.screenshot(shot("phone-drawer-dark"));
+
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi(LOADED);
+	test.after(() => pi.close());
+	const { browser } = pi.page;
+	await seed(pi.page.server);
+
+	await pi.page.open("/?app=pi.coding.app");
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.evaluate("history.back()");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
+	// The script's second turn runs a command that keeps the agent at work for a while.
+	await send(browser, "Now run the checks.");
+	const lead = "[data-amp-row] [data-working]";
+	await shown(browser, lead);
+	// No word in the status: a screen reader's alone.
+	await browser.wait(
+		`document.querySelector("[data-amp-row]:has([data-working])").textContent.includes("Working") === false`,
+	);
+	await browser.wait(
+		`getComputedStyle(document.querySelector(${JSON.stringify(lead)})).animationName.endsWith("running-icon-pulse")`,
+	);
+	await unhover(browser);
+	// Amp's pulse held at its two ends: the icon whole, then faded and shrunk.
+	const at = (ms: number) =>
+		browser.evaluate(
+			`document.getAnimations().filter((a) => a.animationName?.endsWith("running-icon-pulse")).forEach((a) => { a.pause(); a.currentTime = ${ms}; })`,
+		);
+	await at(0);
+	await closeUpOf(browser, "working-row-dark", ["[data-amp-row]:has([data-working])"]);
+	await at(1000);
+	await closeUpOf(browser, "working-row-mid-dark", ["[data-amp-row]:has([data-working])"]);
+	// Reduced motion: the fade alone.
+	await browser.call("Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "prefers-reduced-motion", value: "reduce" },
+			{ name: "prefers-color-scheme", value: "dark" },
+		],
+	});
+	await browser.wait(
+		`getComputedStyle(document.querySelector(${JSON.stringify(lead)})).animationName.endsWith("reduced-running-icon-pulse")`,
+	);
+	await browser.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+	// The pulse stops the moment the work ends.
+	await browser.wait(`document.querySelector(${JSON.stringify(lead)}) === null`);
+	await settle();
+	await closeUpOf(browser, "worked-row-dark", ["[data-amp-row]:has([data-active])"]);
 
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });
