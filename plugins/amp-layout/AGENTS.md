@@ -179,7 +179,8 @@ band `--app-region: drag` (Pi marks it only in the row form). The tab band's con
 grid's) is what the folded rules place and the fold's motion moves: a tab strip drawn in its place keeps both by
 keeping the attribute. No right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
-folded (the Inbox, Settings, the start) are gone with it.
+folded (the Inbox, Settings, the start, a session) are gone with it, and the shared row (a browser, the shell) gets
+`title={null}`: Pi names the screen there because a folded sidebar hides its rail, while ours stays.
 
 The fold's motion (`fold-motion.ts`) copies Amp's (its app's sidebar FLIP, `PW`/`FW`: 300 ms on
 `cubic-bezier(0.32, 0.72, 0, 1)`, the sidebar's content fading in 150 ms, `fill: backwards`). Pi folds the sidebar

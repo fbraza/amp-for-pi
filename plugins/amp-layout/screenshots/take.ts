@@ -914,7 +914,9 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 	await settle();
 	await browser.screenshot(shot("radius-folded-dark"));
 	await closeUp(browser, "radius-folded-top-dark", 0, 0, 640, 160);
-	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it.
+	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it. The
+	// row names no screen: the rail stays in view (`title-bar.tsx`).
+	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
 	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
 	await browser.wait(TABS_ON_TOGGLE_ROW);
 	await foldedInbox(browser, "radius-folded-inbox-dark");
