@@ -30,7 +30,7 @@
 	overflow: hidden;
 	border: 0;
 	border-radius: 18px;
-	outline: 1px solid rgb(0 0 0 / 0.05);
+	outline: 1px solid light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
 	/* Amp's `--app-surface-background`: the Amp look's panel, else Pi's canvas. */
 	background: var(--amp-look-panel, var(--semantic-color-background-canvas));
 	box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
@@ -81,7 +81,7 @@
 .top {
 	flex: none;
 	padding: 0.5rem 1rem;
-	border-block-end: 1px solid rgb(0 0 0 / 0.05);
+	border-block-end: 1px solid light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
 }
 
 .searchLine {
@@ -166,51 +166,20 @@
 	cursor: pointer;
 }
 
+.chip:is([data-amp-filter="commands"], [data-amp-filter="threads"], [data-amp-filter="projects"]) {
+	--filter-ink: light-dark(#fff, #0b0d0b);
+}
+
 .chip[data-amp-filter="commands"] {
-	--filter: oklch(55% 0.16 300);
-	--filter-ink: #fff;
+	--filter: light-dark(oklch(55% 0.16 300), oklch(70% 0.1 300));
 }
 
 .chip[data-amp-filter="threads"] {
-	--filter: oklch(55% 0.16 250);
-	--filter-ink: #fff;
+	--filter: light-dark(oklch(55% 0.16 250), oklch(70% 0.1 250));
 }
 
 .chip[data-amp-filter="projects"] {
-	--filter: oklch(55% 0.16 60);
-	--filter-ink: #fff;
-}
-
-:root[data-color-scheme="dark"] .chip[data-amp-filter="commands"] {
-	--filter: oklch(70% 0.1 300);
-	--filter-ink: #0b0d0b;
-}
-
-:root[data-color-scheme="dark"] .chip[data-amp-filter="threads"] {
-	--filter: oklch(70% 0.1 250);
-	--filter-ink: #0b0d0b;
-}
-
-:root[data-color-scheme="dark"] .chip[data-amp-filter="projects"] {
-	--filter: oklch(70% 0.1 60);
-	--filter-ink: #0b0d0b;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme="light"]) .chip[data-amp-filter="commands"] {
-		--filter: oklch(70% 0.1 300);
-		--filter-ink: #0b0d0b;
-	}
-
-	:root:not([data-color-scheme="light"]) .chip[data-amp-filter="threads"] {
-		--filter: oklch(70% 0.1 250);
-		--filter-ink: #0b0d0b;
-	}
-
-	:root:not([data-color-scheme="light"]) .chip[data-amp-filter="projects"] {
-		--filter: oklch(70% 0.1 60);
-		--filter-ink: #0b0d0b;
-	}
+	--filter: light-dark(oklch(55% 0.16 60), oklch(70% 0.1 60));
 }
 
 .chipFace {
@@ -305,36 +274,8 @@
 }
 
 .row[data-selected] {
-	background: rgb(0 0 0 / 0.06);
-	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
-}
-
-:root[data-color-scheme="dark"] .top {
-	border-block-end-color: rgb(255 255 255 / 0.1);
-}
-
-:root[data-color-scheme="dark"] .panel.panel {
-	outline-color: rgb(255 255 255 / 0.1);
-}
-
-:root[data-color-scheme="dark"] .row[data-selected] {
-	background: rgb(255 255 255 / 0.1);
-	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme="light"]) .top {
-		border-block-end-color: rgb(255 255 255 / 0.1);
-	}
-
-	:root:not([data-color-scheme="light"]) .panel.panel {
-		outline-color: rgb(255 255 255 / 0.1);
-	}
-
-	:root:not([data-color-scheme="light"]) .row[data-selected] {
-		background: rgb(255 255 255 / 0.1);
-		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-	}
+	background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+	box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
 }
 
 /* A session's machine icon in Amp's `size-5` box, the icon 16px (outweighing the sidebar's lead). */

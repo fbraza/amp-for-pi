@@ -12,7 +12,7 @@
 	border-radius: 0.25rem;
 	background: transparent;
 	box-shadow:
-		0 0 0 1px rgb(0 0 0 / 0.1),
+		0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)),
 		0 1px 3px 0 rgb(0 0 0 / 0.1),
 		0 1px 2px -1px rgb(0 0 0 / 0.1);
 	color: var(--semantic-color-text-secondary);
@@ -21,22 +21,6 @@
 	font-weight: 400;
 	line-height: 1rem;
 	white-space: nowrap;
-}
-
-:root[data-color-scheme="dark"] .cap {
-	box-shadow:
-		0 0 0 1px rgb(255 255 255 / 0.1),
-		0 1px 3px 0 rgb(0 0 0 / 0.1),
-		0 1px 2px -1px rgb(0 0 0 / 0.1);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme="light"]) .cap {
-		box-shadow:
-			0 0 0 1px rgb(255 255 255 / 0.1),
-			0 1px 3px 0 rgb(0 0 0 / 0.1),
-			0 1px 2px -1px rgb(0 0 0 / 0.1);
-	}
 }
 
 .keys {
