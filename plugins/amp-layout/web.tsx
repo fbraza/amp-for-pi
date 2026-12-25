@@ -1,9 +1,9 @@
 // The page's part: the coding app's rail and its foot replaced by Amp's sidebar and rail, the window's title bar by none
 // beside them, Pi's model picker by Amp's, the frame laid out as Amp's (`layout.css`), Amp's Files as a side entry of a
 // session's area (beside Pi's own Files, which can't be replaced), the sessions' menu items, the window measures'
-// command, the texts.
+// command, Amp's search palette (⌘K and the sidebar's search, `palette/`), the texts.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { Components, command, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingRailActions, RailFootView, RailView } from "@earendil-works/pi-roam/v1/web/coding";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
@@ -12,6 +12,8 @@ import { ACTIONS } from "./threads/actions.ts";
 import "./styles/layout.css";
 import { AmpFilesPane } from "./contract.web.ts";
 import { AmpFilesPaneView } from "./files/files-pane.tsx";
+import { PaletteHold } from "./palette/hold.tsx";
+import { OpenPalette, PaletteOpener, paletteChannel } from "./palette/opener.ts";
 import { AmpModelPicker } from "./picker/model-picker.tsx";
 import { MeasuresHold, measuresCommand } from "./rail/measures.tsx";
 import { AmpSidebar } from "./rail/rail.tsx";
@@ -20,7 +22,7 @@ import { AmpTitleBar } from "./rail/title-bar.tsx";
 import { FilesTabIcon } from "./shared/icons.tsx";
 import { messages } from "./shared/messages.ts";
 
-export default defineFacet((_host, self) => {
+export default defineFacet((host, self) => {
 	self.contribute(Components, [
 		componentOf(RailView, AmpSidebar, { replaces: true }),
 		componentOf(RailFootView, AmpRail, { replaces: true }),
@@ -41,4 +43,12 @@ export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 	measuresCommand(self);
 	pageHold(self, MeasuresHold);
+	// The palette's command, its hold and the sidebar's search button meet through one channel, the facet's.
+	const palette = paletteChannel();
+	command(self, OpenPalette);
+	host.serve(PaletteOpener, { compose: (table) => table[0]?.value });
+	self.contribute(PaletteOpener, palette.ask);
+	pageHold(self, function AmpPaletteHold() {
+		return <PaletteHold channel={palette} />;
+	});
 });

@@ -266,3 +266,29 @@ export const CopyIcon = lucide(
 
 /** Download: Lucide's `download`. */
 export const DownloadIcon = lucide(<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5" />);
+
+/** The palette's All filter: Lucide's `grip`, nine dots. */
+export const GripIcon = lucide(
+	<>
+		<circle cx="12" cy="5" r="1" />
+		<circle cx="19" cy="5" r="1" />
+		<circle cx="5" cy="5" r="1" />
+		<circle cx="12" cy="12" r="1" />
+		<circle cx="19" cy="12" r="1" />
+		<circle cx="5" cy="12" r="1" />
+		<circle cx="12" cy="19" r="1" />
+		<circle cx="19" cy="19" r="1" />
+		<circle cx="5" cy="19" r="1" />
+	</>,
+);
+
+/** The palette's Commands filter: Lucide's `command`. */
+export const CommandIcon = lucide(<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />);
+
+/** The palette's Threads And Spaces filter: Lucide's `messages-square`. */
+export const MessagesIcon = lucide(
+	<>
+		<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+		<path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+	</>,
+);

@@ -49,8 +49,7 @@
 	margin-inline-end: 0.375rem;
 }
 
-.tool,
-.search [data-icon-button] {
+.tool {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -75,8 +74,7 @@
 }
 
 @media (hover: hover) {
-	.tool:hover:not(:disabled),
-	.search [data-icon-button]:hover {
+	.tool:hover:not(:disabled) {
 		background: var(--amp-hover);
 		color: var(--semantic-color-text-primary);
 	}
@@ -94,8 +92,7 @@
 	cursor: default;
 }
 
-.tool:focus-visible,
-.search [data-icon-button]:focus-visible {
+.tool:focus-visible {
 	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
 }
 
@@ -117,46 +114,6 @@
 .primary:active:not(:disabled) {
 	background: var(--semantic-color-background-fill-primary-active);
 	color: var(--semantic-color-text-on-primary-fill);
-}
-
-/* Search: the command menu's own icon button, drawn as Amp's with Amp's glyph. */
-.search {
-	position: relative;
-	display: inline-flex;
-}
-
-/* Without the command menu (its plugin off) the button is none, and its glyph goes too. */
-.search:not(:has([data-icon-button])) {
-	display: none;
-}
-
-.search [data-icon-button]::before {
-	display: none;
-}
-
-.search [data-icon-button] svg {
-	visibility: hidden;
-}
-
-/* Amp's glyph over the button's own, which stays for its size; under the pointer it brightens with the button. */
-.searchGlyph {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	color: var(--semantic-color-text-secondary);
-	pointer-events: none;
-}
-
-.searchGlyph > svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-}
-
-@media (hover: hover) {
-	.search:hover .searchGlyph {
-		color: var(--semantic-color-text-primary);
-	}
 }
 
 /* What other plugins add to the rail's header, and on a phone the coding app's Search: a row each under the toolbar,

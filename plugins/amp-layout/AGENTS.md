@@ -15,7 +15,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar, in place of `RailView`: the toolbar, then the Threads list or the project tree |
 | `rail/view.ts` | which list the sidebar shows, a page slot the rail sets and the sidebar reads |
 | `rail/history.ts` | Back and Forward through the pages this tab showed (the Navigation API), a closed sheet's entry left out |
-| `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
+| `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and model (its root), shared |
 | `rail/rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
 | `rail/measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
 | `rail/fold-motion.ts`, `rail/fold-geometry.ts` | the sidebar's fold in Amp's motion: what moves and when (`useFoldMotion`, mounted by the rail), and the arithmetic of where each part starts, tested alone |
@@ -37,6 +37,12 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `shared/repository.ts` | `useIsRepository`, `useRepositories`: whether folders are git repositories (hold `.git`), asked through the files plugin's `Files` once per place, machine and folder |
 | `shared/tool.tsx` | Amp's toolbar button (26 px, ghost, a tip below): the sidebar's toolbar and the Files view's |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller (the pull requests' `gh`, the Files view's git): the machine rule or Files' rule from the place, Pi's refusal, then the machine's host |
+| `palette/hold.tsx`, `palette/opener.ts` | Amp's search palette's page hold: its command (⌘K) at the page level, the sidebar search's channel (`PaletteOpener`), its sheet, a pick run once it closed |
+| `palette/palette.tsx`, `palette/rows.tsx`, `styles/palette.module.css` | the palette: the panel (Elanor's `Modal`, its own modal command scope), the search row and its filter chips, the rows, the footer's hints, the close's motion |
+| `palette/results.ts`, `palette/sections.ts` | what the palette lists for a filter and a query, in Amp's order (pure, Pi's `rankLabel`), and the group of each command (Views, Global, Thread, Thread Panes, Navigation, Plugins) |
+| `palette/commands.ts`, `palette/places.ts`, `palette/message-search.ts` | what it offers: the commands where the focus was (`commandsAt`), the sessions, workspaces and projects as the sidebar reads them, the message search (`SessionSearch`) |
+| `threads/session-lists.ts` | the Threads list's selections at the rail's root (one per filing, the rail's screen), shared by the sidebar and the palette |
+| `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps (one cap per step, "or" between keys): a command's keys in effect, the palette's and the "+" menu's |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `contract.web.ts`, `files/files-pane.tsx` | Amp's Files, a side entry of a session's area (`AmpFilesPane`, registered in `web.tsx`), over the folder the view's conversation works in |
@@ -231,6 +237,30 @@ answers nothing and reads nothing; `screenshots/take.ts` has the repository's co
 `screenshots/preview.pictures.ts` in its place (its `../picker/` imports resolve from either folder), writes that file's
 local storage key and reloads the page, so the picker shows those rows and that usage. The copy carries
 `plugins/model-usage` alongside, unloaded: the usage contract the picker imports.
+
+The search palette (`palette/`) is Amp's command palette's root layer, its measures and order from Amp's app (each file's
+head names them). Its hold is a page hold, so its command's handler stands in the page-level scope; it mounts it only
+while the palette can open (a desktop, this plugin's rail on the page: `useShareRail` shares the rail's model, which
+the palette reads the root's level and the places' names through), so elsewhere ⌘K is Pi's menu's. ⌘K: Pi's
+dispatcher runs, at each scope from the focus's outwards, the first bound command handled there, the bound keys in the
+index's order (the person's, the Pi's file's, the device policy's, then the plugins' defaults in plugin order, by
+name): both `mod+k` defaults are handled at the page level and `fbraza.amplayout` comes before `pi.commands`, so the
+palette's wins with no key change asked of the person; a key the person gives Pi's menu comes first and takes ⌘K back.
+The page stand-ins don't order plugins as a Pi does (there Pi's menu wins), so the pictures check ⌘K, and the page test
+draws the palette itself. The commands are `commandsAt` beneath the palette's own overlay (Pi's menu's way), less the
+palette's own, Pi's message search (`pi.search.messages`: "Search Threads…" stands in for it) and those taking args; a
+pick runs `runCommand` once the sheet closed, a `{ page }` answer opening Pi's menu on it (`useOpenCommandMenu`), titled
+by the row. Amp draws no icon on a command's row: neither do we. The sessions are the Threads list's own selections
+(`threads/session-lists.ts`: same params, same holds), every filing but Archived; a session's place at the right is the
+sidebar's (`placeOf`, over the row's `useConversationLocation`, a hold shared with its sidebar row). The spaces and the
+projects are the root's children in the rail's level (`source.useLevel`): the coding app's `Project` kind, and every
+other workspace not a session. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused
+composer's handle: `ComposerHandle` is its placing view's), a view's "Open as Tab" (Pi's views don't choose a tab or a
+split), and the keys Amp gives Search Threads… (no command of Pi's). The panel is Elanor's `Modal` without a backdrop
+(Amp's overlay is invisible), held drawn through its close (`onOpenChangeComplete`) for Amp's `.15s` exit; its focus
+comes back where it was before the pick runs (`finalFocus={false}`). The list's top and bottom fade where rows go on
+past them. Chips keep the focus in the field (their press is prevented); the rows too: the field drives the list
+(`aria-activedescendant`).
 
 ## Check it
 
