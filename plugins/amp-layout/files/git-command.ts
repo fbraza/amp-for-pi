@@ -3,7 +3,8 @@
 // shell), in a repository whose configuration is untrusted. No optional locks (the agent's own git never waits on a
 // reader), no prompts, no pager, no system configuration, no fsmonitor, filters turned off where the configuration
 // names any, so reading a status runs no program of the repository's choosing. Stdout is kept to a bound: past it the
-// command is stopped, its output answered cut.
+// command is stopped, its output answered cut. One `Git` per read, as Pi's `git-run.ts` keeps one per review: the
+// configuration's filter drivers are read once, at its first command, for every command of the read.
 
 import { type Context, invalid, withCancel } from "@earendil-works/pi-roam/v1";
 import type { ExecutionEnv } from "@earendil-works/pi-roam/v1/server";
@@ -46,16 +47,21 @@ const HARDENED = [
 	"color.ui=false",
 ];
 
-/** Runs `git <args>` hardened in folder `cwd` on `env`, its stdout kept to `limit` characters. */
-export async function runGit(
-	env: ExecutionEnv,
-	cwd: string,
-	args: readonly string[],
-	limit: number,
-	context: Context,
-): Promise<GitOutput> {
-	const filters = await filterOverrides(env, cwd, context);
-	return capture(env, cwd, ["git", ...HARDENED, ...filters, ...args], limit, context);
+/** Git on one machine for one read: each command hardened, the filter drivers turned off as read at the first. */
+export type Git = {
+	/** Runs `git <args>` in folder `cwd`, its stdout kept to `limit` characters. */
+	run(cwd: string, args: readonly string[], limit: number): Promise<GitOutput>;
+};
+
+/** Git on `env` for one read in `context` (see the file's head). */
+export function gitOn(env: ExecutionEnv, context: Context): Git {
+	let filters: Promise<string[]> | undefined;
+	return {
+		run: async (cwd, args, limit) => {
+			filters ??= filterOverrides(env, cwd, context);
+			return capture(env, cwd, ["git", ...HARDENED, ...(await filters), ...args], limit, context);
+		},
+	};
 }
 
 /**
