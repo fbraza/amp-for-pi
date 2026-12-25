@@ -105,6 +105,7 @@ export function AmpTabs(props: PaneLayoutProps) {
 					<TabStrip
 						actions={actions}
 						band={band}
+						card={body}
 						end={tabs === undefined ? props.groupEnd?.(GROUP) : <AddTab tabs={tabs} />}
 						session={session}
 						tabs={strip.tabs}

@@ -4,9 +4,9 @@
 // their keys, a muted "Open" on one open, New Terminal once a terminal is open. Strings and attributes only.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, defineFacet } from "@earendil-works/pi-roam/v1";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
-import { namedContext, useCommand } from "@earendil-works/pi-roam/v1/web";
+import { command, namedContext, useCommand } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { commandsAt } from "@earendil-works/pi-roam/v1/web/kit";
 import {
@@ -27,12 +27,22 @@ import web from "../web.tsx";
 
 let page: PageStandIns;
 
+/** The session commands the thread's ⋯ lists, declared by id; their words are borrowed. */
+const sessionCommands = defineFacet((_host, self) => {
+	for (const id of ["pi.sessions.rename", "pi.sessions.change-location", "pi.sessions.archive"])
+		command(self, { id, title: messages.message("threadActions") });
+});
+
 beforeEach(async () => {
 	localStorage.clear();
 	page = await pageStandIns(
 		{
 			builtIns: ["coding", "preferences", "things", "transcript", "layout", "commands", "environments", "terminals"],
-			facets: [{ name: "fbraza.amplayout", facet: web }],
+			facets: [
+				{ name: "fbraza.amplayout", facet: web },
+				// Pi's session commands as the sessions plugin declares them (its page facet needs more of Pi than this).
+				{ name: "test.sessions", facet: sessionCommands },
+			],
 		},
 		context,
 	);
@@ -263,7 +273,7 @@ it("reads New Terminal once a terminal is open, no caps, and makes another", asy
 		assert.ok(found !== null);
 		return found;
 	});
-	fireEvent.pointerDown(add);
+	// A click alone, as assistive technology presses: the commands are read as the menu opens.
 	fireEvent.click(add);
 	const terminal = await waitFor(() => {
 		const found = document.querySelector(`[data-amp-add-item="${CSS.escape(TerminalsPane.part)}"]`);
@@ -275,5 +285,53 @@ it("reads New Terminal once a terminal is open, no caps, and makes another", asy
 	fireEvent.click(terminal);
 	await waitFor(() => assert.equal(made.join(","), "pi.terminals.new"));
 	assert.equal(opened.length, 0, "nothing opened");
+	assert.deepEqual(page.errors, []);
+});
+
+it("offers in the thread's ⋯ the session's commands where the card is, the transcript's own among them", async () => {
+	const calls: Calls = { focus: [], close: [], edits: [] };
+	const made: string[] = [];
+	// As Pi has them: Rename handled by the session view, Change location by the composer in the transcript.
+	const panes = panesOf((title) =>
+		title === "Chat" ? (
+			<Handles ids={["pi.sessions.change-location"]} made={made}>
+				<p>{title}</p>
+			</Handles>
+		) : null,
+	);
+	page.render(
+		<Handles ids={["pi.sessions.rename", "pi.sessions.archive"]} made={made}>
+			<AmpTabs
+				focused={CHAT}
+				onChange={() => undefined}
+				onClose={() => undefined}
+				onFocus={() => undefined}
+				panes={panes}
+				tree={paneTree([CHAT, FILES])}
+			/>
+		</Handles>,
+	);
+	const more = await waitFor(() => {
+		const found = document.querySelector("[data-amp-thread-menu]");
+		assert.ok(found !== null);
+		return found;
+	});
+	assert.equal(calls.focus.length, 0);
+	fireEvent.click(more);
+	await waitFor(() => assert.equal(document.querySelector("[data-amp-thread-item]") !== null, true));
+	const items = [...document.querySelectorAll("[data-amp-thread-item]")].map((each) =>
+		each.getAttribute("data-amp-thread-item"),
+	);
+	assert.equal(items.join(","), "pi.sessions.rename,pi.sessions.change-location,pi.sessions.archive");
+	assert.equal(
+		document
+			.querySelector('[data-amp-thread-item="pi.sessions.rename"] svg path')
+			?.getAttribute("d")
+			?.startsWith("M21.174"),
+		true,
+		"Amp's Lucide pencil",
+	);
+	fireEvent.click(document.querySelector('[data-amp-thread-item="pi.sessions.change-location"]') as Element);
+	await waitFor(() => assert.equal(made.join(","), "pi.sessions.change-location"));
 	assert.deepEqual(page.errors, []);
 });

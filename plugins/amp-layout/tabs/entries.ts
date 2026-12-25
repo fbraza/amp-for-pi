@@ -14,7 +14,21 @@ import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
 import { threadsPlugin } from "../plugin.ts";
-import { ChangesIcon, FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
+import {
+	ArchiveIcon,
+	ChangesIcon,
+	CheckLineIcon,
+	ClockLineIcon,
+	FilesTabIcon,
+	FolderInputIcon,
+	InboxLineIcon,
+	MapPinIcon,
+	PencilIcon,
+	PinIcon,
+	PinOffIcon,
+	SquareTerminalIcon,
+	TrashIcon,
+} from "../shared/icons.tsx";
 
 /** A side entry of `SessionParts`. */
 export type SideEntry = Extract<SessionPart, { readonly slot: "side" }>;
@@ -69,6 +83,24 @@ export const THREAD_COMMANDS: readonly string[] = [
 export const THREAD_FILING: readonly string[] = ["wake", "unsettle", "snooze", "settle", "pin", "unpin"].map((short) =>
 	threadsPlugin.id(short),
 );
+
+/**
+ * The ⋯ items' icons, Lucide's as Amp draws its menus' (Pi's commands carry Material icons): by item id; an item
+ * missing here keeps its own.
+ */
+export const THREAD_ICONS: ReadonlyMap<string, ComponentType> = new Map<string, ComponentType>([
+	["pi.sessions.rename", PencilIcon],
+	["pi.sessions.move", FolderInputIcon],
+	["pi.sessions.change-location", MapPinIcon],
+	["pi.sessions.archive", ArchiveIcon],
+	["pi.sessions.delete", TrashIcon],
+	[threadsPlugin.id("wake"), InboxLineIcon],
+	[threadsPlugin.id("unsettle"), InboxLineIcon],
+	[threadsPlugin.id("snooze"), ClockLineIcon],
+	[threadsPlugin.id("settle"), CheckLineIcon],
+	[threadsPlugin.id("pin"), PinIcon],
+	[threadsPlugin.id("unpin"), PinOffIcon],
+]);
 
 /** The thread tab's ⋯ items that take the thread away, apart and last (Archive, Delete…), as Pi's row menu has them. */
 export const THREAD_END_COMMANDS: readonly string[] = ["pi.sessions.archive", "pi.sessions.delete"];
