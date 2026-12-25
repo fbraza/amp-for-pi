@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.1] - 2026-12-25
+
+- Files: a change made just as a repository begins to be followed no longer leaves git's colours out of date until the
+  next change.
+
 ## [0.7.0] - 2026-12-25
 
 - **The search palette in smaller type**, the sidebar's: titles 13px (were 18px), the field 15px, the filters and what

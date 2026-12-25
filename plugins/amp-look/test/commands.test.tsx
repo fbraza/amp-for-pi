@@ -11,7 +11,16 @@ let page: ComponentPage;
 beforeEach(async () => {
 	page = await componentPage();
 	page.render(<main />);
+	await page.loaded();
 });
+
+/** Opens Cmd+K, the last pick's menu gone, and types `query` once its field takes the keys. */
+async function searched(query: string): Promise<void> {
+	await waitFor(() => assert.ok(page.screen.queryByRole("combobox") === null, "no menu open"));
+	await page.user.keyboard(`${MOD.down}k${MOD.up}`);
+	await waitFor(() => assert.ok(document.activeElement?.matches("[role=combobox]"), "the menu's field focused"));
+	await page.user.keyboard(query);
+}
 
 const look = (): string | undefined => document.documentElement.dataset.ampLook;
 
@@ -21,14 +30,12 @@ it("turns each part on and off from Cmd+K", async () => {
 		["Amp shapes", "shapes"],
 		["Amp colors and type", "skin shapes"],
 	] as const) {
-		await user.keyboard(`${MOD.down}k${MOD.up}`);
-		await user.keyboard(title);
+		await searched(title);
 		await user.click(await screen.findByRole("option", { name: title }));
 		await user.click(await screen.findByRole("option", { name: "On" }));
 		await waitFor(() => assert.equal(look(), word));
 	}
-	await user.keyboard(`${MOD.down}k${MOD.up}`);
-	await user.keyboard("Amp look");
+	await searched("Amp look");
 	await user.click(await screen.findByRole("option", { name: "Amp shapes" }));
 	await user.click(await screen.findByRole("option", { name: "Off" }));
 	await waitFor(() => assert.equal(look(), "skin"));

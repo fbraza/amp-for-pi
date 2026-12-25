@@ -2,7 +2,8 @@
 // a read is sent only when it says something new or a change was seen on disk; a change below a quiet path reads
 // nothing; without a watch (none made, a failed one, a failed read) the status is polled, a folder in no repository is
 // not, a refresh then sent whatever it says; a watch that failed is tried again later and later, from the first once
-// one is made, one that failed while it ran after the longest wait; one too big to watch is never tried again.
+// one is made, one that failed while it ran after the longest wait; one too big to watch is never tried again; a watch
+// made reads once more, for what changed before it.
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
@@ -18,11 +19,14 @@ class FakeWatch {
 	stopped = 0;
 	/** What the next calls answer: a watch, or a failure of that code. */
 	answers: ("made" | "unknown" | "invalid")[] = [];
+	/** Runs as a watch is being made. */
+	whileMade: () => void = () => {};
 	onChange: ((change: Parameters<Parameters<WatchPlan["env"]["watch"]>[1]>[0]) => void) | undefined;
 	readonly env: WatchPlan["env"] = {
 		watch: async (_targets, onChange) => {
 			const answer = this.answers.shift() ?? "made";
 			if (answer !== "made") return { ok: false, error: new FileError(answer, `watch: ${answer}`) };
+			this.whileMade();
 			this.made++;
 			this.onChange = onChange;
 			return { ok: true, value: { mode: "native", stop: async () => void this.stopped++ } };
@@ -71,9 +75,11 @@ describe("follow", () => {
 		const sent: RepoRead[] = [];
 		follower = await follow(from, context, (read) => sent.push(read), TIMING);
 		assert.equal(fake.made, 1);
+		await pause(30);
+		assert.equal(counted.reads, 2, "read again once the watch is made");
 		follower.readNow();
 		await pause(10);
-		assert.equal(counted.reads, 2);
+		assert.equal(counted.reads, 3);
 		assert.equal(sent.length, 0, "a refresh finding nothing new sends nothing");
 		fake.onChange?.({ kind: "paths", paths: ["/r/src/a.ts"] });
 		await pause(30);
@@ -87,6 +93,23 @@ describe("follow", () => {
 		await pause(30);
 		assert.equal(counted.reads, reads, "a change below a quiet path reads nothing");
 		assert.equal(fake.made, 1, "one watch while the plan is the same");
+	});
+
+	it("reads again once a watch is made: a change between the read and the watch is seen by neither", async () => {
+		const fake = new FakeWatch();
+		const changed: RepoRead = { ...REPOSITORY, entries: [{ path: "a.ts", change: "modified", staged: false }] };
+		let now = REPOSITORY;
+		const { source: from, counted } = source(fake, () => now);
+		fake.whileMade = () => {
+			now = changed;
+		};
+		const sent: RepoRead[] = [];
+		follower = await follow(from, context, (read) => sent.push(read), TIMING);
+		assert.deepEqual(follower.first, REPOSITORY);
+		await pause(30);
+		assert.deepEqual(sent, [changed]);
+		assert.equal(counted.reads, 2, "once for a watch made");
+		assert.equal(fake.made, 1);
 	});
 
 	it("polls while no watch can be made, tries again later and later, and stops polling once one is made", async () => {

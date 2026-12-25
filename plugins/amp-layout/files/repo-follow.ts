@@ -7,14 +7,14 @@
 //
 // What a read names to watch (`WatchPlan`) is watched while it stays the same (`key`), and a burst of changes reads
 // again once it settles (`settleMs`), never later than `settleMaxMs` after its first change; changes only below a
-// quiet path (an ignored folder, a repository of its own) read nothing. Without a watch (none could be made, it failed,
-// the read failed or found nothing to watch) the status is read every `pollMs`, but for a folder in no repository,
-// which a refresh reads again. A watch that couldn't be made is tried again after `watchRetryMs`, twice as long after
-// each failure up to `watchRetryMaxMs`, from the first again once one is made; one that failed while it ran is tried
-// again after `watchRetryMaxMs` (a running watcher reports most errors as `invalid`); a repository too big to watch
-// (Pi's watcher refuses past 10,000 folders: `TOO_MANY_FOLDERS`) is never tried again while it is the same, polled
-// alone. A change of Read's
-// place folders reads again.
+// quiet path (an ignored folder, a repository of its own) read nothing. A watch just made reads once more, for what
+// changed between the read naming it and the watch. Without a watch (none could be made, it failed, the read failed
+// or found nothing to watch) the status is read every `pollMs`, but for a folder in no repository, which a refresh
+// reads again. A watch that couldn't be made is tried again after `watchRetryMs`, twice as long after each failure
+// up to `watchRetryMaxMs`, from the first again once one is made; one that failed while it ran is tried again after
+// `watchRetryMaxMs` (a running watcher reports most errors as `invalid`); a repository too big to watch (Pi's
+// watcher refuses past 10,000 folders: `TOO_MANY_FOLDERS`) is never tried again while it is the same, polled alone.
+// A change of Read's place folders reads again.
 
 import { BACKGROUND_CONTEXT, type Context, pathBelow, type Reference, withCancel } from "@earendil-works/pi-roam/v1";
 import type { ExecutionEnv, FileError } from "@earendil-works/pi-roam/v1/server";
@@ -168,6 +168,8 @@ export async function follow(
 		retryAt = 0;
 		retryWait = timing.watchRetryMs;
 		tooBig = undefined;
+		// What changed since the read, before the watch was made, is seen by neither: read again, sent if it says so.
+		settle();
 	};
 	// Read's place folders: a change reads again (a folder given or taken changes what may be read).
 	const placeWatch = source.place === undefined ? undefined : await source.place.folders.watch(life.context);
