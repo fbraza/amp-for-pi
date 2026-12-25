@@ -41,7 +41,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `contract.web.ts`, `files/files-pane.tsx` | Amp's Files, a side entry of a session's area (`AmpFilesPane`, registered in `web.tsx`), over the folder the view's conversation works in |
 | `files/files-view.tsx`, `files/toolbar.tsx`, `files/tree.tsx`, `styles/files.module.css` | the view: its state, Amp's toolbar, Amp's rows over Elanor's `FileTree` (menus, the new entry's name, uploads, the drag) |
-| `files/roots.ts`, `files/listings.ts`, `files/nodes.ts` | its roots (the folder, then each repository in it) and their statuses, the folders' `FolderListing`s, the rows made of them (pure) |
+| `files/roots.ts`, `files/listings.ts`, `files/nodes.ts` | its roots (the folder and each repository in it, by name) and their statuses, the folders' `FolderListing`s, the rows made of them (pure) |
 | `files/row-status.ts`, `files/git-status.ts` | a row's git state as Amp draws it, and `git status --porcelain=v2 -z` read (both pure) |
 | `files/repo-status.ts`, `files/git-command.ts` | `RepoStatus` (`contract.ts`) on the server: the repository holding a folder, followed on disk, through the shared machine check; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads, new files and folders through `Files`; Pi's file mention, a copy by name |
@@ -100,18 +100,31 @@ menu. It shows the folder the view's conversation works in (`useConversationLoca
 access rule applies: with Use the person writes (`Files.makeFolder`, an empty upload for New File, uploads by
 `Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does), with Read (a session's Viewer) the tree reads
 the session's folders only and the writing tools are left out. Its parts follow Amp's file tree (`3b69712302da7c61.js`
-in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar): the roots are rows when there are several (Amp's
-`rootIsVirtual`), else the one root's entries are the top rows; a row's id is its root's and its path's (`rowId`),
-as a repository's folder shows both as a root and in the session's folder; rows are Elanor's `FileTree` (keys,
+in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar, `33861e9535edd7b1.js` for the roots): the roots are rows when
+there are several (Amp's `rootIsVirtual`), else the one root's entries are the top rows. Amp makes its trees (the
+thread's repository, then the others its git status names, `n$`) the folders of a root no one sees, which its tree
+sorts as any folder's entries (`ei`: names by `localeCompare`): so the roots stand by name, the session's folder among
+the repositories (`amp-for-pi`, `Main Repo`, `pi-cite` in the person's screenshot; Amp names the folder `Main Repo`
+where its tree has no repository name, we by its folder's name). A row's id is its root's and its path's (`rowId`), as
+a repository's folder shows both as a root and in the session's folder; rows are Elanor's `FileTree` (keys,
 type-ahead, the tip for a cut name) drawn with Amp's measures (`files.module.css`: Elanor's guides and inset fill left
-out); New File and New Folder go to the folder picked last, off while none is picked among several roots
-(`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
+out). The row pressed last, file or folder, is Amp's selection (`data-file-tree-active-row`): filled with the accent
+whole (`data-amp-selected`), its ⋮ shown while it holds the focus; Elanor's current row (`currentId`) stays the open
+file, which it reveals. An open folder listing one folder alone (ignored entries left out as shown, no ghost) is one row
+with it, `a / b`, at most 16 deep (Amp's `qr` and the effect that opens that folder): the row's id is the first
+folder's (folding it folds the row), its path, git state, menu and drag the last one's, and `treeOf` names the next
+folder to open (`opening`), which the view adds to the open ones. New File and New Folder go to the folder picked last,
+off while none is picked among several roots (`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
 no folder open. Every folder is listed with `hidden: true` (Amp shows `.git`, `.DS_Store`) on a screen of the view's own
 (`useViewScreen`). The git state (`row-status.ts`) is Amp's: four kinds (`Qs`: added, copied and untracked are added;
 deleted; renamed; else modified), a folder taking the kind its changes share (`Ha`), a deleted file listed in its
 folder struck through and a folder of deleted files listed shut (`pr`, `_r`), ignored rows at 60% and hidden but for a
 folder's only entries and the folders holding the open file. Its colours are Amp's terminal colours (`--terminal-*`,
-light and dark), in `files.module.css`, so they hold without the Amp look. Its stylesheet takes the coding app's side
+light and dark), in `files.module.css`, so they hold without the Amp look. The person's screenshot draws deletions
+orange: Amp's colour filters (`data-amp-color-filters=on`: removals `#b8641f`, additions blue), a setting of theirs;
+we draw Amp's standard colours. Its icons are Lucide's nearest to Amp's own (`file-code`, `folder`, `folder-open`,
+`file-plus`, `folder-plus`, `upload`, `eye`, `eye-off`, `chevrons-down-up`, `ellipsis-vertical`, `list-tree`): Amp's own
+artwork never ships in the package. Its stylesheet takes the coding app's side
 view padding off around it (`[data-coding-view]:has(> .pane)`): its toolbar's line runs across the card.
 
 `RepoStatus { workspace, machine, folder }` (`contract.ts`, `files/repo-status.ts`) is admitted with the shared
@@ -126,8 +139,9 @@ ms after a burst; the object lingers 30 s. A failure is its value (`ReadFailure`
 untracked files in 200 folders read as 4 records in 90 ms). `test/repo-status.test.ts` runs it against a real temporary repository; `test/files-view.test.tsx` draws the view over
 stand-ins of `Files`, `FolderListing` and `RepoStatus`; the rail's and the rows' page tests load the `transcript` and
 `preferences` built-ins, as `web.tsx` contributes a side entry. `screenshots/take.ts` opens the tab over a temporary
-repository holding two of its own (a modified, an added, a deleted, an untracked and two ignored entries), checks a
-row's drag and New File, and is the one to compare with Amp's.
+folder after the person's screenshot (`Main Repo`, a repository holding repositories of its own; compare
+`files-pane-light` with it side by side; a modified, an added, a deleted, an untracked and two ignored entries, a
+compacted folder), checks a row's drag and New File, and is the one to compare with Amp's.
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
 the row menu's Archive does; the session open leaves for its place first. The thread card is Elanor's tooltip with the
