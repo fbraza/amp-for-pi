@@ -1,4 +1,5 @@
-// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written,
+// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins (the picker's and the
+// Activity page's previews in place of their shipped files), where a picture is written,
 // a picture at rest (`still`, whole or a part close up), the fold held in its middle, a host's window folded and opened
 // (`hostedFold`, its checks of the toggle and the tabs), the Amp look turned on, the seeded projects and sessions, the
 // Files pictures' folder, ⌘K, and the page's errors.
@@ -18,12 +19,16 @@ import { sessionIn, TEST_MAKER } from "../../../test-kit/sessions.ts";
 import type { TestPi, TestPiOptions } from "../../../test-kit/test-pi.ts";
 import { FOLD_EASING } from "../rail/fold-geometry.ts";
 
-/** What every picture's Pi loads: the layout and the look, the picker's usage contract, the pictures' preview. */
+/** What every picture's Pi loads: the layout and the look, the picker's usage contract, the pictures' previews. */
 export const LOADED: TestPiOptions = {
 	plugins: ["plugins/amp-layout", "plugins/amp-look"],
 	alongside: ["plugins/model-usage"],
 	overlays: {
 		"plugins/amp-layout/picker/preview.ts": readFileSync(new URL("./preview.pictures.ts", import.meta.url), "utf8"),
+		"plugins/amp-layout/activity/preview.ts": readFileSync(
+			new URL("./activity-preview.pictures.ts", import.meta.url),
+			"utf8",
+		),
 	},
 };
 
@@ -87,7 +92,7 @@ const isBox = (part: Part): part is Box => typeof part[0] === "number";
 /**
  * A host's window drawn over (its controls in already, `prefix` naming its pictures): open and its top, folding (held
  * in its middle), folded and its top, the toggle where it was open and no screen named in the top row, the tabs on the
- * toggle's row, the Inbox below it, then opening again.
+ * toggle's row, the Activity page below it, then opening again.
  */
 export async function hostedFold(browser: Browser, prefix: string): Promise<void> {
 	await still(browser, `${prefix}-dark`);
@@ -100,7 +105,7 @@ export async function hostedFold(browser: Browser, prefix: string): Promise<void
 	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
 	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
 	await browser.wait(TABS_ON_TOGGLE_ROW);
-	await foldedInbox(browser, `${prefix}-folded-inbox-dark`);
+	await foldedActivity(browser, `${prefix}-folded-activity-dark`);
 	await midFold(browser, `${prefix}-opening-dark`);
 	await unhover(browser);
 	await settle();
@@ -113,17 +118,18 @@ const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]
 const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
- * Folded, a screen with no tabs (the Inbox, from Activity) starts below the toggle's row: a picture of the window's
- * top, then back to the session.
+ * Folded, the Activity page (a screen with no tabs, over the session's) starts below the toggle's row: a picture of the
+ * window's top, then back to the session.
  */
-async function foldedInbox(browser: Browser, name: string) {
-	await browser.click("[data-coding-inbox-entry]");
-	await browser.wait(`document.querySelector("[data-coding-app] > main [data-pane-tabs]") === null`);
+async function foldedActivity(browser: Browser, name: string) {
+	await browser.click("[data-amp-activity-entry]");
+	await shown(browser, "[data-coding-app] > main > [data-amp-activity] [data-amp-activity-session]");
 	await still(browser, name, [0, 0, 640, 200]);
 	await browser.wait(
-		`document.querySelector("[data-coding-app] > main [data-coding-title-row]").getBoundingClientRect().bottom >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().bottom`,
+		`document.querySelector("[data-amp-activity] h1").getBoundingClientRect().top >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().bottom`,
 	);
-	await browser.click("[data-coding-inbox-entry]");
+	await browser.click("[data-amp-activity-entry]");
+	await browser.wait(`document.querySelector("[data-amp-activity]") === null`);
 	await shown(browser, "[data-coding-app] > main [data-pane-tabs]");
 	await unhover(browser);
 	await settle();

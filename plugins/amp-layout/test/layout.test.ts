@@ -52,7 +52,7 @@ const FROM_STATE: ReadonlyMap<string, { readonly types: string; readonly state: 
 ]);
 
 /** The plugin's folders of code, beside its root's entry files. */
-const FOLDERS = ["rail", "threads", "picker", "shared", "tabs"];
+const FOLDERS = ["rail", "threads", "picker", "shared", "tabs", "activity"];
 
 const STYLESHEETS = ["layout.css", "threads.module.css", "session-row.module.css", "rail-foot.module.css"];
 

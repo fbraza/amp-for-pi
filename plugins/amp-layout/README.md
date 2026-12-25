@@ -7,7 +7,8 @@ off to get Pi's own sidebar, bar, picker and side-by-side panes back.
 ## The rail
 
 - **Threads:** the sidebar lists your sessions by what they need from you.
-- **Activity:** Pi's Inbox, with a dot while a request waits.
+- **Activity:** your usage over time, Amp's Usage page (below). Pi's Inbox has no tile here: **Open Inbox** in the
+  search (⌘K) still opens it.
 - **Projects:** the sidebar lists the project tree, and what other plugins add to it.
 - **More:** which things the sidebar lists with the sessions.
 - At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
@@ -20,6 +21,30 @@ Picking Threads or Projects while the sidebar is folded opens it. The sidebar fo
 slides under the rail and fades while the chat's panel grows to the left (or shrinks back), its text never rewrapping on
 the way, and the tabs move along. With reduced motion asked (your system's setting) it folds at once; dragging the
 sidebar's edge never animates.
+
+## Activity
+
+Activity shows what your sessions spent, as Amp's Usage page does. At the top right, **Tokens** or **Cost** (dollars),
+and the window: **7d**, **14d**, **30d** or **90d**.
+
+- **The chart:** one column a day (over 7 and 14 days with the weekday and the date; over 30 and 90 days with the months
+  and the weeks), each session a lane of dots: a dot for each time it worked (every 4 hours over a week, 8 over two,
+  each day beyond), bigger for more tokens or more dollars, a thin line through a session's dots. A session's subagents
+  count with it. Point at a session, or reach it with Tab, to see its name, what it spent and when ("56M tokens ·
+  $3.15", "Oct 20 at 11 AM – Oct 21 at 12 PM").
+- **Below:** the window's total, then what it spent **From** each provider and on each **Model**, the most first. A
+  provider is named by your account when you have one account of its kind, else by the kind: two Anthropic accounts
+  show as one "Anthropic" line, as Pi records which kind of provider answered, not which account. What a tool spent on
+  its own (an image made) shows under **Tools**.
+
+It shows the sessions you may read now. Pi counts usage as each answer comes, while a session runs; to show sessions
+you haven't opened since this plugin was installed, Pi reads their history once, in the background, one session at a
+time (those active in the last 90 days, the most recent first): "Gathering history… 12 of 80 sessions" says how far it
+is, and their usage fills in as each is read. Archived sessions don't show (their usage comes back if you restore
+them); sessions deleted for good are forgotten. A compaction's summary and a prompt cache refresh cost a little too but
+leave no answer to count, so the totals can be slightly below the cost Pi shows under a session's composer.
+
+Activity opens over whatever the panel shows; Threads, Projects, Back or Activity again close it.
 
 ## No title bar
 

@@ -1,5 +1,5 @@
 // The layout in the Radius shell's frame (its titlebar area and controls drawn in, the frame's `row` form): open,
-// folding, folded (no screen named, the toggle in place, the tabs on its row, the Inbox below it), opening.
+// folding, folded (no screen named, the toggle in place, the tabs on its row, the Activity page below it), opening.
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";

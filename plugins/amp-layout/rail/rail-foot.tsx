@@ -1,8 +1,10 @@
-// The coding app's rail foot replaced by Amp's rail: Threads, Activity (Pi's Inbox) and Projects at the top, More
-// (which things the sidebar lists) under them; at the bottom the Pi's status and the owner's Plugins status (in a
-// sidebar, where the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home). Threads and Projects
-// choose what the sidebar lists (`view.ts`); one of them is current while the main area shows a session, Activity while
-// it shows the Inbox, Settings while it shows Pi's Settings. The rail also draws the sidebar's toggle, Elanor's
+// The coding app's rail foot replaced by Amp's rail: Threads, Activity (the person's usage, `activity/`) and Projects
+// at the top, More (which things the sidebar lists) under them; at the bottom the Pi's status and the owner's Plugins
+// status (in a sidebar, where the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home). Threads and
+// Projects choose what the sidebar lists (`view.ts`); one of them is current while the main area shows a session,
+// Activity while its page shows (a modal route over the page, `activity/route.ts`), Settings while it shows Pi's
+// Settings. Pi's Inbox has no tile: Cmd+K's Open Inbox still opens it, and Threads or Projects go back from it as from
+// Settings. The rail also draws the sidebar's toggle, Elanor's
 // trigger, which the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put, and has
 // the sidebar fold and open in Amp's motion (`fold-motion.ts`).
 import { Sidebar } from "@earendil-works/elanor-react";
@@ -17,7 +19,9 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
+import { closeModalRoute, openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ComponentType, useRef, useState } from "react";
+import { ActivityRoute, useActivityShown } from "../activity/route.ts";
 import {
 	ActivityIcon,
 	EllipsisIcon,
@@ -56,9 +60,12 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const { frame, settings, inbox, things } = model;
 	const drawer = frame.kind === "drawer";
 	const collapsed = frame.kind === "sidebar" && frame.collapsed;
-	// The main area shows the Inbox or Settings. In a phone's drawer the list shows above the rail whatever the main area
-	// shows, and the Inbox's and Settings' toggles close the drawer first: there a pick only changes the list.
-	const away = !drawer && (inbox?.pressed === true || settings?.pressed === true);
+	// The Activity page over the main area: it is the current tile, whatever shows under it.
+	const activity = useActivityShown();
+	// The main area shows Activity, the Inbox or Settings. In a phone's drawer the list shows above the rail whatever the
+	// main area shows, and Activity's, the Inbox's and Settings' toggles close the drawer first: there a pick only
+	// changes the list.
+	const away = !drawer && (activity || inbox?.pressed === true || settings?.pressed === true);
 	const side = drawer ? "top" : "inline-end";
 	useTitleRowRegion(collapsed ? room : null);
 	// In a sidebar the window's bar is none (`title-bar.tsx`): the rail shows its Plugins status, the Pi's and the
@@ -66,13 +73,25 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const sidebar = frame.kind === "sidebar";
 	useRailMark(sidebar);
 	useFoldMotion(rail, sidebar);
-	// Threads or Projects: what the sidebar lists, back from the Inbox or Settings, the sidebar open to show it.
+	// Threads or Projects: what the sidebar lists, back from Activity, the Inbox or Settings, the sidebar open to show it.
 	const show = (next: View) => {
 		setView(next);
 		if (drawer) return;
-		if (inbox?.pressed === true) inbox.toggle();
+		if (activity) closeModalRoute();
+		else if (inbox?.pressed === true) inbox.toggle();
 		else if (settings?.pressed === true) settings.toggle();
 		if (collapsed) toggle.current?.click();
+	};
+	// Activity opens its page over the main area, or closes it while it shows (a phone's drawer closing first).
+	const showActivity = () => {
+		if (frame.kind === "drawer") frame.close();
+		if (activity) closeModalRoute();
+		else openModalRoute(ActivityRoute);
+	};
+	// Settings over which Activity shows: closing Activity shows them again.
+	const showSettings = (toggleSettings: () => void) => {
+		if (activity && settings?.pressed === true) closeModalRoute();
+		else toggleSettings();
 	};
 	return (
 		<nav aria-label={t("navigation")} className={styles.rail} data-amp-rail={frame.kind} ref={rail}>
@@ -84,18 +103,14 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 					onClick={() => show("threads")}
 					side={side}
 				/>
-				{inbox === undefined ? null : (
-					<Tile
-						current={inbox.pressed}
-						data={{ "data-coding-inbox-entry": "" }}
-						dot={inbox.waiting}
-						icon={ActivityIcon}
-						label={inbox.waiting ? t("activityWaiting") : t("activity")}
-						onClick={inbox.toggle}
-						side={side}
-						tip={t("activity")}
-					/>
-				)}
+				<Tile
+					current={activity}
+					data={{ "data-amp-activity-entry": "" }}
+					icon={ActivityIcon}
+					label={t("activity")}
+					onClick={showActivity}
+					side={side}
+				/>
 				<Tile
 					current={!away && view === "tree"}
 					icon={ProjectsIcon}
@@ -141,11 +156,11 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 				{sidebar ? <PluginsTile side={side} /> : null}
 				{settings === undefined ? null : (
 					<Tile
-						current={settings.pressed}
+						current={settings.pressed && !activity}
 						data={{ "data-coding-pi-settings": settings.pressed ? "on" : "off" }}
 						icon={SettingsIcon}
 						label={t("settings")}
-						onClick={settings.toggle}
+						onClick={() => showSettings(settings.toggle)}
 						side={side}
 					/>
 				)}
@@ -192,7 +207,6 @@ function Tile({
 	tip = label,
 	icon: Icon,
 	current,
-	dot = false,
 	onClick,
 	side,
 	data,
@@ -201,7 +215,6 @@ function Tile({
 	readonly tip?: string;
 	readonly icon: ComponentType;
 	readonly current: boolean;
-	readonly dot?: boolean;
 	readonly onClick: () => void;
 	readonly side: "inline-end" | "top";
 	readonly data?: Readonly<Record<`data-${string}`, string>>;
@@ -225,7 +238,6 @@ function Tile({
 			>
 				<span className={styles.glyph}>
 					<Icon />
-					{dot ? <span aria-hidden="true" className={styles.dot} data-coding-inbox-badge="" /> : null}
 				</span>
 			</Tip>
 		</li>

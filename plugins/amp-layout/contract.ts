@@ -1,7 +1,8 @@
 // What the plugin stores and lists. A person files a session with four private marks; each Selection is one slice of
 // the sessions below the rail's root. The page pools the slices and decides each row's group (`grouping.ts`): a server
 // condition can't read the clock, nor the person's open requests. The Files view's git status (`RepoStatus`) is
-// served here too.
+// served here too, and the person's activity: what the sessions' workers feed the server (`ActivityFeed`) and what a
+// page reads of it (`UsageActivity`, `activity/`).
 import {
 	allOf,
 	arr,
@@ -14,8 +15,11 @@ import {
 	lit,
 	marked,
 	method,
+	nul,
+	num,
 	obj,
 	oneOf,
+	PersonId,
 	type SelectionDefinition,
 	Server,
 	SessionId,
@@ -29,6 +33,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { FilesAdmitted, ReadFailure } from "@earendil-works/pi-roam/v1/files";
+import { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { threadsPlugin } from "./plugin.ts";
 
@@ -235,4 +240,98 @@ export const RepoStatus = threadsPlugin.remote("repo-status", {
 		/** Reads the repository again (a Retry, a folder made a repository). */
 		refresh: method(obj({})),
 	},
+});
+
+/**
+ * One answer's usage as a worker reads it off its entry (`activity/usage-rows.ts`): when it was answered, by which
+ * provider (pi-ai's id, as the answer names it: `anthropic`, `radius`; a tool's own usage `tools`) and model (a tool's:
+ * its name), its tokens by kind and its cost in dollars.
+ */
+export const UsageRow = obj({
+	at: EpochMs,
+	provider: str({ max: 200 }),
+	model: str({ max: 200 }),
+	input: num({ min: 0 }),
+	output: num({ min: 0 }),
+	cacheRead: num({ min: 0 }),
+	cacheWrite: num({ min: 0 }),
+	cost: num({ min: 0 }),
+});
+export type UsageRow = Static<typeof UsageRow>;
+
+/** The most rows one batch of the feed carries. */
+export const FEED_ROWS = 200;
+
+/** Where a conversation's feed is: the last entry read (0: none yet), or `null` for a session removed for good. */
+export const Bookmark = union([int({ min: 0 }), nul()]);
+
+/**
+ * A batch of a conversation's usage: the entries after `after` through `through` were read, and these are their rows.
+ * The session comes from the worker's identity, never from the batch.
+ */
+export const FeedBatch = obj({
+	conversation: ConversationKey,
+	after: int({ min: 0 }),
+	through: int({ min: 0 }),
+	rows: arr(UsageRow, { max: FEED_ROWS }),
+});
+export type FeedBatch = Static<typeof FeedBatch>;
+
+/**
+ * A session's worker's write-only way into the activity index (`activity/index-server.ts`): where each conversation's
+ * feed is, a batch read since (acknowledged with the new bookmark; another one, the batch was refused: the worker asks
+ * again), and that every conversation is read through (`caughtUp`), which the history's gathering waits for.
+ */
+export const ActivityFeed = threadsPlugin.remote("activity-feed", {
+	version: 1,
+	params: {},
+	hostAddress: () => Server(),
+	admission: obj({ session: SessionId }),
+	methods: {
+		bookmark: method(obj({ conversation: ConversationKey }), Bookmark),
+		add: method(FeedBatch, Bookmark),
+		caughtUp: method(obj({})),
+	},
+});
+
+/** Usage summed: tokens of every kind, and dollars. */
+export const Spent = obj({ tokens: num({ min: 0 }), cost: num({ min: 0 }) });
+export type Spent = Static<typeof Spent>;
+
+/** One hour of a session's activity (`hour`: its start), its subagents' with its own. */
+export const ActivityHour = obj({ hour: EpochMs, tokens: num({ min: 0 }), cost: num({ min: 0 }) });
+export type ActivityHour = Static<typeof ActivityHour>;
+
+/** A session the person may read, its name now, and its hours of activity in the window, oldest first. */
+export const ActivitySession = obj({ session: SessionId, name: str(), hours: arr(ActivityHour) });
+export type ActivitySession = Static<typeof ActivitySession>;
+
+/** A model's usage in the window, over the sessions the person may read: its provider, its id, what it spent. */
+export const ModelSpent = obj({
+	provider: str(),
+	model: str(),
+	tokens: num({ min: 0 }),
+	cost: num({ min: 0 }),
+});
+export type ModelSpent = Static<typeof ModelSpent>;
+
+/** The person's activity since a time: their sessions' hours, and every model's usage. */
+export const ActivityRead = obj({ sessions: arr(ActivitySession), models: arr(ModelSpent) });
+export type ActivityRead = Static<typeof ActivityRead>;
+
+/** The history's gathering under way: how many of the recent sessions are read through, of how many. */
+export const Gathering = obj({ done: int({ min: 0 }), total: int({ min: 0 }) });
+export type Gathering = Static<typeof Gathering>;
+
+/**
+ * The person's activity (the rail's Activity page): `read` answers the usage of the sessions they may read now, from
+ * `since` on; `gathering`, while the server still reads older sessions' history (`null`: done).
+ */
+export const UsageActivity = threadsPlugin.remote("activity", {
+	version: 1,
+	params: {},
+	hostAddress: () => Server(),
+	admission: obj({ person: PersonId }),
+	state: { gathering: union([Gathering, nul()]) },
+	methods: { read: method(obj({ since: EpochMs }), ActivityRead) },
 });

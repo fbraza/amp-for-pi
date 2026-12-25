@@ -4,5 +4,5 @@
 	"version": "0.7.1",
 	"title": "Amp layout",
 	"icon": "dock_to_right",
-	"description": "Lays out Pi Roam's coding app as Amp does: a rail of Threads, Activity and Projects, a sidebar that folds under a toggle with Amp's motion, the main area as a panel with no title bar, a session's views as tabs in one strip, Amp's search palette (⌘K), Amp's Files with git's colours, and Amp's model picker. Sessions group by project and machine, with their subagents nested, their status and pull requests as in dbachelder.threads."
+	"description": "Lays out Pi Roam's coding app as Amp does: a rail of Threads, Activity and Projects, a sidebar that folds under a toggle with Amp's motion, the main area as a panel with no title bar, a session's views as tabs in one strip, Amp's search palette (⌘K), Amp's Files with git's colours, Amp's model picker, and Amp's usage page under Activity: your sessions' tokens and cost over time. Sessions group by project and machine, with their subagents nested, their status and pull requests as in dbachelder.threads."
 }

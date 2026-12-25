@@ -1,4 +1,5 @@
-// The texts people read: the rail's and the toolbar's, the groups', the rows' and the snooze's, the Files view's.
+// The texts people read: the rail's and the toolbar's, the groups', the rows' and the snooze's, the Files view's, the
+// Activity page's.
 import { threadsPlugin } from "../plugin.ts";
 
 export const messages = threadsPlugin.messages({
@@ -6,7 +7,6 @@ export const messages = threadsPlugin.messages({
 		rail: "Sessions",
 		navigation: "Primary navigation",
 		activity: "Activity",
-		activityWaiting: "Activity, requests waiting",
 		moreNav: "More",
 		showSidebar: "Show sidebar",
 		hideSidebar: "Hide sidebar",
@@ -200,5 +200,27 @@ export const messages = threadsPlugin.messages({
 		noHits: "No messages match.",
 		searching: "Searching messages",
 		untitled: "New session",
+		activityMeasure: "Measure",
+		activityTokens: "Tokens",
+		activityCost: "Cost",
+		activityRange: "Window",
+		activityDays: (days: number) => `${days}d`,
+		activityDaysLong: (days: number) => `Last ${days} days`,
+		activityChart: (days: number) => `Sessions' activity in the last ${days} days`,
+		activityTotalTokens: (amount: string) => `${amount} Total Tokens`,
+		activityTotalCost: (amount: string) => `${amount} Total Cost`,
+		activityInLast: (days: number) => `in the last ${days} days`,
+		activityFrom: "From",
+		activityModels: "Models",
+		activityTokenCount: (amount: string) => `${amount} tokens`,
+		activitySpent: (tokens: string, cost: string) => `${tokens} tokens · ${cost}`,
+		activityAt: (day: string, hour: string) => `${day} at ${hour}`,
+		activitySpan: (from: string, to: string) => `${from} – ${to}`,
+		activityTools: "Tools",
+		activityNone: (days: number) => `No activity in the last ${days} days.`,
+		activityLoading: "Reading activity…",
+		activityGathering: (done: number, total: number) => `Gathering history… ${done} of ${total} sessions`,
+		activityGatheringTip: "Sessions not opened lately are read one at a time; their usage shows as each is read.",
+		activityFailed: "Activity couldn't be read.",
 	},
 });

@@ -1,6 +1,6 @@
 // The worker's part: it tells the server which pull requests the session is about, from the shell commands its agents
-// ran (a script's nested ones too) and the links its people sent, and when a wait of its agent is over. It changes
-// nothing the agents see.
+// ran (a script's nested ones too) and the links its people sent, when a wait of its agent is over, and what its
+// conversations spent (`activity/indexer.ts`). It changes nothing the agents see.
 import { type Context, contribute, defineFacet } from "@earendil-works/pi-roam/v1";
 import { conversationKey } from "@earendil-works/pi-roam/v1/harness";
 import {
@@ -13,6 +13,7 @@ import {
 	WorkerRuntime,
 } from "@earendil-works/pi-roam/v1/worker";
 import { HarnessPlugins, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
+import { feedActivity } from "./activity/indexer.ts";
 import { SessionPulls, SessionWaits } from "./contract.ts";
 import { threadsPlugin } from "./plugin.ts";
 import { pullsNamed, pullsRun } from "./threads/pulls.ts";
@@ -21,6 +22,7 @@ import { waitIsOver } from "./threads/waits.ts";
 const SHELLS: ReadonlySet<string> = new Set(["bash", "powershell"]);
 
 export default defineFacet((host) => {
+	feedActivity(host);
 	contribute(host, threadsPlugin.id("agent"), (part) => {
 		const { session } = part.registry(WorkerRuntime).value;
 		const harness = part.registry(SessionHarness);

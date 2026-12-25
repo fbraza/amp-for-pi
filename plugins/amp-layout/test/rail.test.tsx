@@ -1,5 +1,6 @@
-// The rail on a page, over a model of the coding app's foot: which tile is current, and what each one does; and Pi's
-// sidebar commands, which the fold's motion follows by their ids.
+// The rail on a page, over a model of the coding app's foot: which tile is current, and what each one does (Activity
+// opens its page as a modal route over the page, Pi's Inbox has no tile); and Pi's sidebar commands, which the fold's
+// motion follows by their ids.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { Sidebar } from "@earendil-works/elanor-react";
@@ -61,13 +62,25 @@ const fresh = (): Calls => ({ inbox: 0, settings: 0, things: [], folds: [] });
 const current = (): string[] =>
 	[...document.querySelectorAll("[data-amp-rail] [aria-current='page']")].map((tile) => tile.ariaLabel ?? "");
 
-it("marks Threads current while the main area shows a session, and Activity while it shows the Inbox", async () => {
+it("marks Threads current while the main area shows a session, and has no tile for Pi's Inbox", async () => {
 	page.render(<Harness calls={fresh()} />);
 	await waitFor(() => assert.deepEqual(current(), ["Threads"]));
-	assert.ok(document.querySelector("[data-coding-inbox-badge]"), "the waiting request's dot");
-	page.render(<Harness calls={fresh()} pressed="inbox" />);
-	await waitFor(() => assert.deepEqual(current(), ["Activity, requests waiting"]));
+	assert.equal(document.querySelector("[data-coding-inbox-entry], [data-coding-inbox-badge]"), null);
 	assert.deepEqual(page.errors, []);
+});
+
+it("opens the Activity page over the page, current while it shows, and goes back to the list from it", async () => {
+	const calls = fresh();
+	page.render(<Harness calls={calls} />);
+	await page.loaded();
+	await page.user.click(await page.screen.findByRole("button", { name: "Activity" }));
+	await waitFor(() => assert.match(location.search, /modal=fbraza\.amplayout\.activity/));
+	await waitFor(() => assert.deepEqual(current(), ["Activity"]));
+	await page.user.click(await page.screen.findByRole("button", { name: "Projects" }));
+	await waitFor(() => assert.doesNotMatch(location.search, /modal=/));
+	await waitFor(() => assert.deepEqual(current(), ["Projects"]));
+	// Closing Activity touched neither the Inbox nor Settings.
+	assert.deepEqual([calls.inbox, calls.settings], [0, 0]);
 });
 
 it("goes back from the Inbox or Settings to the list it shows", async () => {
