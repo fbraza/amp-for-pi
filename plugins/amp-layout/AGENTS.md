@@ -24,8 +24,8 @@ no relative image links). Everything about how it is built belongs here.
 | `short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
 | `other-models.ts` | every model grouped by account, and the search |
 | `makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
-| `usage.ts` | `useWeeklyUsage`, answering nothing until the usage plugins are wired (`USAGE-CONTRACT.md`) |
-| `preview.ts` | test-only: models and a usage line for the pictures, read from local storage |
+| `usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`@fbraza/model-usage`, `USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
+| `preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
 | `threads.tsx`, `session-row.*`, `grouping.ts`, `filing.ts`, `snooze-*`, `pulls*`, `waits*`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
 | `screenshots/` | pictures of the layout in a throwaway Pi, beside the Amp look |
@@ -84,12 +84,18 @@ popup of its own to nest), its `isItemEqualToValue` a stable function. The short
 roving Tab stop (`rove`); the highlighted row (pointer, else focus) drives the side panel and is filled.
 `ProviderRows` carries no kind: a maker maps to the pi-ai provider that sells its models (`builtInKindOf`), an account
 to the built-in provider of its `providerName` (Radius's draws Radius's symbol); anything else gets a kind no plugin
-declares, which `ProviderMark` draws as a letter. The account's mark is greyed (`filter: grayscale(1)`), as Amp's are.
+declares, which `ProviderMark` draws as a letter. An account's mark has one treatment wherever it stands
+(`AccountMark`): the text's one colour by a filter (`brightness(0)`, then `invert(1)` in dark, by `data-color-scheme`
+else the device's scheme), faded. While Effort's or Other Models' panel is open the side panel is `visibility: hidden`,
+its place kept. Other Models' search keeps Elanor's magnifier while typing and starts the caret after it; its line is
+the card's hairline, never the focus colour. Its rows are memoized: a keystroke renders only the rows that came or went.
 Pi's `useReturnFocus` is private: `useFocusBack` does the same with the Popover, whose wrapper hands no close reason,
 so Escape is caught on the card (not in a panel: React bubbles a portal's keys), the trigger's press on its click.
 
-The pictures' short list needs accounts the test Pi doesn't have (its faux provider only): `screenshots/take.ts`
-writes `preview.ts`'s local storage key and reloads the page, and the picker shows those rows and that usage.
+The pictures' short list needs accounts the test Pi doesn't have (its faux provider only). The shipped `preview.ts`
+answers nothing and reads nothing; `screenshots/test-pi.ts` writes `screenshots/preview.pictures.ts` over it in the
+plugin's copy, and `screenshots/take.ts` writes that file's local storage key and reloads the page, so the picker shows
+those rows and that usage. The copy keeps `node_modules/@fbraza` (the usage contract's copy).
 
 ## Check it
 
