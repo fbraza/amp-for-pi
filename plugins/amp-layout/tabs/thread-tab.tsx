@@ -5,23 +5,17 @@
 // is (`commandsAt` from its trigger, read as it is pressed, before the menu's own scope opens over the page): Rename,
 // Move, Change location, then apart Archive and Delete… (`entries.ts`), each run as Cmd+K runs it (`runCommand`: a
 // command answering a page opens it in Cmd+K), so the session's actions stay Pi's own.
-import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { Menu, useMessages, useMessageText, useRegistry, useWorkspace } from "@earendil-works/pi-roam/v1/web";
-import {
-	CommandMenu,
-	Commands,
-	commandsAt,
-	type HandledCommand,
-	runCommand,
-	useRoute,
-} from "@earendil-works/pi-roam/v1/web/kit";
-import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type ReactNode, useRef, useState } from "react";
+import { CommandMenu, Commands, type HandledCommand, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
+import type { ReactNode } from "react";
 import { useSharedRoot } from "../rail/shared-rail.ts";
+import { handledRun, useCommandsAtPress } from "../shared/commands-at.ts";
 import { EllipsisIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
+import { useLocation } from "../threads/location.ts";
 import { MachineIcon, useMachineNames } from "../threads/machines.tsx";
 import { THREAD_COMMANDS, THREAD_END_COMMANDS } from "./entries.ts";
 
@@ -46,8 +40,7 @@ export function useShownSession(): ShownSession | undefined {
 export function ThreadLead({ session }: { readonly session: WorkspaceId }) {
 	const root = useSharedRoot();
 	const machines = useMachineNames(root ?? session);
-	const where = useConversationLocation(sessionOf(session), undefined);
-	const machine = where.kind === "ready" ? where.chosen?.machine : undefined;
+	const machine = useLocation(session)?.machine;
 	if (machine === undefined) return null;
 	return <MachineIcon decorative machine={machine} machines={machines} />;
 }
@@ -55,10 +48,7 @@ export function ThreadLead({ session }: { readonly session: WorkspaceId }) {
 /** The thread tab's ⋯: the session's actions (see the file's head). */
 export function ThreadMenu() {
 	const { t } = useMessages(messages);
-	const trigger = useRef<HTMLButtonElement>(null);
-	const [handled, setHandled] = useState<readonly HandledCommand[]>([]);
-	// Read as it is pressed: once open, the menu's own scope stands over the page's.
-	const take = () => setHandled(commandsAt(trigger.current));
+	const { trigger, handled, take } = useCommandsAtPress<HTMLButtonElement>();
 	return (
 		<Menu.Root>
 			<Menu.Trigger
@@ -94,16 +84,16 @@ function ThreadItems({ handled }: { readonly handled: readonly HandledCommand[] 
 	const text = useMessageText();
 	const itemsOf = (ids: readonly string[]): ReactNode[] =>
 		ids.flatMap((id) => {
-			const found = handled.find((each) => each.command === id);
+			const run = handledRun(handled, id, menu);
 			const command = declared?.get(id)?.value;
-			if (found === undefined || command === undefined) return [];
+			if (run === undefined || command === undefined) return [];
 			const Icon = command.icon;
 			return [
 				<Menu.Item
 					data-amp-thread-item={id}
 					icon={Icon === undefined ? undefined : <Icon />}
 					key={id}
-					onClick={() => runCommand(id, () => found.handler.run(undefined), menu)}
+					onClick={run}
 				>
 					{text(command.title)}
 				</Menu.Item>,

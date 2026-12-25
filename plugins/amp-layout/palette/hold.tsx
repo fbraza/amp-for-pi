@@ -19,6 +19,7 @@ import { OpenMenu, useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/com
 import { CommandMenu, commandsAt, runCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedRail } from "../rail/shared-rail.ts";
+import { handledRun } from "../shared/commands-at.ts";
 import { OpenPalette, type PaletteChannel, type PaletteStart, SearchThreads } from "./opener.ts";
 import { Palette, type Pick } from "./palette.tsx";
 
@@ -118,8 +119,7 @@ export function PaletteHold({ channel }: { readonly channel: PaletteChannel }) {
 
 /** Pi's own menu, where the palette can't open (a phone): its command's handler where the focus was. */
 function openPiMenu(focused: Element | null): void {
-	const menu = commandsAt(focused).find((handled) => handled.command === OpenMenu.id);
-	if (menu !== undefined) runCommand(OpenMenu.id, () => menu.handler.run(undefined), undefined);
+	handledRun(commandsAt(focused), OpenMenu.id, undefined)?.();
 }
 
 /** The element focused now; `null` for none (the page's body). */

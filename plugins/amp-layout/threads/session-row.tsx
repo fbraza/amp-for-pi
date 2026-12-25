@@ -29,13 +29,7 @@ import {
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
-import {
-	markOf,
-	reasonOf,
-	TimeAgo,
-	useConversationLocation,
-	usePaneConversations,
-} from "@earendil-works/pi-roam/v1/web/sessions";
+import { markOf, reasonOf, TimeAgo, usePaneConversations } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SubagentPane } from "@earendil-works/pi-roam/v1/web/subagents";
 import { type CSSProperties, memo, type ReactElement, type ReactNode, type RefObject, useMemo, useRef } from "react";
 import type { Location } from "../shared/at.ts";
@@ -51,6 +45,7 @@ import { Collapse } from "./collapse.tsx";
 import { giveBack, settle, snooze } from "./filing.ts";
 import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
+import { useLocation } from "./location.ts";
 import { MachineIcon, type Machines, RowLead, useMachineName } from "./machines.tsx";
 import { heldMarks } from "./marks-held.ts";
 import { PlaceName } from "./place-name.tsx";
@@ -88,8 +83,7 @@ export const SessionRow = memo(function SessionRow({
 	const railRow = useMemo(() => railRowOf(row), [row]);
 	const action = useAction();
 	const run = (work: (ctx: Context) => Promise<void>) => void action.run(work);
-	const where = useConversationLocation(sessionOf(row.row), undefined);
-	const location = where.kind === "ready" ? where.chosen : null;
+	const location = useLocation(row.row) ?? null;
 	const [open, setOpen] = usePageSlot(SubagentFolds, row.row);
 	const unfolded = open ?? true;
 	const line = useRef<HTMLDivElement>(null);
@@ -222,8 +216,7 @@ export const Subagent = memo(function Subagent({
 }) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
-	const where = useConversationLocation(sessionOf(session), conversation);
-	const machine = where.kind === "ready" ? where.chosen?.machine : undefined;
+	const machine = useLocation(session, conversation)?.machine;
 	const target = { kind: "workspace", workspace: session } as const;
 	const to = { kind: "piece", piece: [SIDE, SubagentPane.part, conversation] } as const;
 	return (

@@ -10,7 +10,6 @@ import {
 	MyMarks,
 	nullable,
 	type SelectionRow,
-	sessionOf,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { type LocationChoiceInput, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -28,7 +27,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
-import { markOf, TimeAgo, useConversationLocation, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
+import { markOf, TimeAgo, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Location } from "../shared/at.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
@@ -40,6 +39,7 @@ import styles from "../styles/threads.module.css";
 import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
+import { useLocation } from "./location.ts";
 import { type Machines, useMachineNames } from "./machines.tsx";
 import { PlaceIcon } from "./place-icon.tsx";
 import { usePlaceName } from "./place-name.tsx";
@@ -203,8 +203,7 @@ function Locate({
 	readonly session: WorkspaceId;
 	readonly locate: (session: WorkspaceId, location: Location | null) => void;
 }) {
-	const where = useConversationLocation(sessionOf(session), undefined);
-	const chosen = where.kind === "ready" ? where.chosen : undefined;
+	const chosen = useLocation(session);
 	const machine = chosen === undefined ? undefined : (chosen?.machine ?? null);
 	const folder = chosen?.folder;
 	useEffect(() => {

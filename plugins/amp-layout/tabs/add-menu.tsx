@@ -8,9 +8,10 @@
 // the reader may make a thing in the session.
 import { AddIcon, Menu, useKindIcon, useMessages, useMessageText, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { CommandMenu, commandsAt, type HandledCommand, runCommand } from "@earendil-works/pi-roam/v1/web/kit";
+import { CommandMenu, type HandledCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
+import { handledRun, useCommandsAtPress } from "../shared/commands-at.ts";
 import { PlusIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
@@ -23,9 +24,7 @@ import { type MenuRow, menuRowsOf } from "./strip.ts";
 /** The "+" over the session's tabs `tabs`. */
 export function AddTab({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t } = useMessages(messages);
-	const trigger = useRef<HTMLButtonElement>(null);
-	const [handled, setHandled] = useState<readonly HandledCommand[]>([]);
-	const take = () => setHandled(commandsAt(trigger.current));
+	const { trigger, handled, take } = useCommandsAtPress<HTMLButtonElement>();
 	return (
 		<Menu.Root>
 			<Tip
@@ -66,7 +65,7 @@ function AddRows({ tabs, handled }: { readonly tabs: SessionTabs; readonly handl
 	const iconOf = useKindIcon();
 	const commandMenu = useRegistry(CommandMenu);
 	const rows = useMenuRows(tabs);
-	const newTerminal = handled.find((each) => each.command === NEW_TERMINAL);
+	const newTerminal = handledRun(handled, NEW_TERMINAL, commandMenu);
 	const { things, make } = tabs;
 	const hasThings = things.kind === "failed" || (things.kind === "ready" && things.rows.length > 0);
 	return (
@@ -74,9 +73,7 @@ function AddRows({ tabs, handled }: { readonly tabs: SessionTabs; readonly handl
 			{rows.map((row) => {
 				const terminal = row.part === TERMINALS_PART && row.open;
 				const pick =
-					terminal && newTerminal !== undefined
-						? () => runCommand(NEW_TERMINAL, () => newTerminal.handler.run(undefined), commandMenu)
-						: () => tabs.open({ kind: "part", part: row.part });
+					terminal && newTerminal !== undefined ? newTerminal : () => tabs.open({ kind: "part", part: row.part });
 				return (
 					<MenuRowItem
 						key={row.part}

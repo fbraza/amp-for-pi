@@ -4,10 +4,10 @@
 // groups it; a session in a workspace reads "Workspace › title"), a workspace, a project (its name, its folder muted,
 // "View Project", its machine as a tag), "Search Threads… <query>", and the message search's hits. A row is an option
 // of the list: the pointer moving over it selects it, a press picks it (the field keeps the focus).
-import { type SessionId, sessionOf } from "@earendil-works/pi-roam/v1";
+import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { markOf, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
+import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect } from "react";
 import type { Location } from "../shared/at.ts";
@@ -16,6 +16,7 @@ import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
+import { useLocation } from "../threads/location.ts";
 import { type Machines, RowLead } from "../threads/machines.tsx";
 import { usePlaceName } from "../threads/place-name.tsx";
 import { placeOf } from "../threads/places.ts";
@@ -123,8 +124,7 @@ const isSession = (place: PlaceItem | SessionPlace): place is SessionPlace => "r
 function SessionRowLine({ session, ...context }: RowContext & { readonly session: SessionPlace }) {
 	const { t } = useMessages(messages);
 	const { row } = session;
-	const where = useConversationLocation(sessionOf(row.row), undefined);
-	const location = where.kind === "ready" ? (where.chosen ?? undefined) : undefined;
+	const location = useLocation(row.row) ?? undefined;
 	const space = context.places.byKey.get(row.parent);
 	const unread = markOf(row) === "unread";
 	return (

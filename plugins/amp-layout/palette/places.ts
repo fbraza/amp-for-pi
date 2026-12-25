@@ -6,10 +6,9 @@
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import type { PagedHold } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useMemo } from "react";
-import { useSessionLists } from "../threads/session-lists.ts";
+import { useListedSessions } from "../threads/session-lists.ts";
 import type { PlaceItem } from "./results.ts";
 
 /** A session the palette offers: its item, and its row (its place, its attention). */
@@ -23,20 +22,18 @@ export type Places = {
 	readonly byKey: ReadonlyMap<WorkspaceId, PlaceItem | SessionPlace>;
 };
 
-const rowsOf = <Of>(list: PagedHold<Of>): readonly Of[] => (list.kind === "ready" ? list.rows : []);
-
 /** The places at `model`'s root. */
 export function usePlaces(model: RailModel): Places {
-	const lists = useSessionLists(model.root);
+	const listed = useListedSessions(model.root);
 	const level = model.source.useLevel(model.root, model.rootPath);
-	const { unfiled, returned, revived, pinned, working, snoozed, settled } = lists;
 	const children = level.kind === "ready" ? level.value.children : undefined;
 	return useMemo(() => {
-		const sessions = new Map<WorkspaceId, SessionPlace>();
-		for (const list of [unfiled, returned, revived, pinned, working, snoozed, settled])
-			for (const row of rowsOf(list))
-				if (row.kind === SessionWorkspace.name && !sessions.has(row.row))
-					sessions.set(row.row, { kind: "session", key: row.row, title: row.name, touchedAt: row.touchedAt, row });
+		const sessions = new Map<WorkspaceId, SessionPlace>(
+			listed.map((row) => [
+				row.row,
+				{ kind: "session", key: row.row, title: row.name, touchedAt: row.touchedAt, row },
+			]),
+		);
 		const spaces: PlaceItem[] = [];
 		const projects: PlaceItem[] = [];
 		for (const child of children ?? []) {
@@ -50,5 +47,5 @@ export function usePlaces(model: RailModel): Places {
 			...[...spaces, ...projects].map((each) => [each.key, each] as const),
 		]);
 		return { sessions: [...sessions.values()], spaces, projects, byKey };
-	}, [unfiled, returned, revived, pinned, working, snoozed, settled, children]);
+	}, [listed, children]);
 }
