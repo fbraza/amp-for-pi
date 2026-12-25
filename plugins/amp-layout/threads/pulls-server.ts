@@ -25,9 +25,9 @@ import {
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { callerOfPrincipal, type ExecutionEnv, givesTo, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections, reachMachine } from "@earendil-works/pi-roam/v1/server/environments";
-import { Pull, PullState, SessionPulls } from "./contract.ts";
-import { messages } from "./messages.ts";
-import { threadsPlugin } from "./plugin.ts";
+import { Pull, PullState, SessionPulls } from "../contract.ts";
+import { threadsPlugin } from "../plugin.ts";
+import { messages } from "../shared/messages.ts";
 import { dueAt, pullsNamed } from "./pulls.ts";
 
 const Due = obj({ url: str(), machine: MachineId });

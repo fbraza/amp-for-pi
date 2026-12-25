@@ -2,7 +2,7 @@
 import { MyMarks, type SelectionRow, type SessionId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef } from "react";
-import { SessionWaits } from "./contract.ts";
+import { SessionWaits } from "../contract.ts";
 import { giveBack } from "./filing.ts";
 import { wokenAt } from "./grouping.ts";
 

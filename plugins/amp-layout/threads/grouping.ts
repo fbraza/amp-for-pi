@@ -1,6 +1,6 @@
 // Which group a session is in, as T3 Code sorts its threads: snoozed, settled, pinned, working, else the Inbox.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "./contract.ts";
+import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "../contract.ts";
 
 export type Group = "pinned" | "inbox" | "working" | "snoozed" | "settled";
 

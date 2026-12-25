@@ -41,10 +41,6 @@ import {
 } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SubagentPane } from "@earendil-works/pi-roam/v1/web/subagents";
 import { type CSSProperties, memo, type ReactElement, type ReactNode, type RefObject, useMemo, useRef } from "react";
-import { askAfterMenu } from "./asking.ts";
-import { Collapse } from "./collapse.tsx";
-import { giveBack, settle, snooze } from "./filing.ts";
-import { filingOf, type Group } from "./grouping.ts";
 import {
 	ArchiveIcon,
 	CheckLineIcon,
@@ -54,21 +50,25 @@ import {
 	FolderIcon,
 	OrbIcon,
 	RunnerIcon,
-} from "./icons.tsx";
+} from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import { Tip } from "../shared/tip.tsx";
+import { threadsWeb } from "../shared/web-plugin.ts";
+import styles from "../styles/session-row.module.css";
+import { askAfterMenu } from "./asking.ts";
+import { Collapse } from "./collapse.tsx";
+import { giveBack, settle, snooze } from "./filing.ts";
+import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { heldMarks } from "./marks-held.ts";
-import { messages } from "./messages.ts";
 import { folderName, isHome, isScratch } from "./places.ts";
 import { endOf, wakeLabel } from "./presets.ts";
 import { hue, initials } from "./project-badge.ts";
 import { useProjectName } from "./project-name.ts";
 import { PullLinks } from "./pull-links.tsx";
 import { railRowOf } from "./rail-rows.ts";
-import styles from "./session-row.module.css";
 import { language } from "./snooze-choices.ts";
 import { SnoozeMenu } from "./snooze-menu.tsx";
-import { Tip } from "./tip.tsx";
-import { threadsWeb } from "./web-plugin.ts";
 
 type Row = SelectionRow<WorkspaceId>;
 

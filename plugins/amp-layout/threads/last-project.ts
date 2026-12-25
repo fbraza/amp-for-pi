@@ -3,7 +3,7 @@
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useMe, usePeople, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
-import { MadeSessions } from "./contract.ts";
+import { MadeSessions } from "../contract.ts";
 import { SCREEN } from "./threads.tsx";
 
 const NONE: ReadonlySet<WorkspaceId> = new Set();

@@ -1,7 +1,7 @@
 // Filing a session: its marks, written one after another (`MyMarks` sets one a call). `Filed` goes first, so a write
 // that stops halfway leaves the session in a list that shows it (see `groupOf` for a snooze with no time yet).
 import type { Context, WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "./contract.ts";
+import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "../contract.ts";
 import type { SessionFacts } from "./grouping.ts";
 
 /** The one call of `MyMarks` used here. */

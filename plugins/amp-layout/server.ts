@@ -4,8 +4,8 @@ import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { serveMarks, serveSelections } from "@earendil-works/pi-roam/v1/server";
 import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { MARKS, SELECTIONS } from "./contract.ts";
-import { PullStore, servePulls } from "./pulls-server.ts";
-import { serveWaits, WaitStore } from "./waits-server.ts";
+import { PullStore, servePulls } from "./threads/pulls-server.ts";
+import { serveWaits, WaitStore } from "./threads/waits-server.ts";
 
 export default defineFacet((host, self) => {
 	serveMarks(host, MARKS);

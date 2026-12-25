@@ -85,9 +85,10 @@ export async function startTestPi(others: readonly string[]): Promise<TestPi> {
 		return path.length === 1 || path[1] === "@fbraza";
 	};
 	await cp(PLUGIN, copy, { recursive: true, filter: own });
-	// The pictures' preview over the shipped one, which answers nothing (`preview.ts`).
+	// The pictures' preview over the shipped one, which answers nothing (`picker/preview.ts`). Its `../picker/` imports
+	// resolve from either folder.
 	const pictures = await readFile(fileURLToPath(new URL("./preview.pictures.ts", import.meta.url)), "utf8");
-	await writeFile(join(copy, "preview.ts"), pictures.replaceAll('from "../', 'from "./'));
+	await writeFile(join(copy, "picker", "preview.ts"), pictures);
 	// The other plugins' copies, each without what is no part of it (its `node_modules` above all).
 	const copies = await Promise.all(
 		others.map(async (folder) => {

@@ -18,14 +18,14 @@ import {
 import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
 import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/threads.module.css";
+import { useLastProject } from "../threads/last-project.ts";
+import { useMarksForMenus } from "../threads/marks-held.ts";
+import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
+import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
-import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "./icons.tsx";
-import { useLastProject } from "./last-project.ts";
-import { useMarksForMenus } from "./marks-held.ts";
-import { messages } from "./messages.ts";
-import { SnoozeSheet } from "./snooze-sheet.tsx";
-import styles from "./threads.module.css";
-import { Threads } from "./threads.tsx";
 import { useShareRoot } from "./title-bar.tsx";
 import { Shown } from "./view.ts";
 

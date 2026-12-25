@@ -5,8 +5,8 @@
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { type Command, command, InfoIcon, useAction, useCommand } from "@earendil-works/pi-roam/v1/web";
 import { CommandGroup, CommandItem } from "@earendil-works/pi-roam/v1/web/commands";
-import { messages } from "./messages.ts";
-import { threadsPlugin } from "./plugin.ts";
+import { threadsPlugin } from "../plugin.ts";
+import { messages } from "../shared/messages.ts";
 
 export const MEASURES_COMMAND: Command = {
 	id: threadsPlugin.id("window-measures"),

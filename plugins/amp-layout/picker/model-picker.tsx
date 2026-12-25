@@ -26,9 +26,9 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { ModelPickerHandle, ModelPickerProps, ModelPickerVariant } from "@earendil-works/pi-roam/v1/web/providers";
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronDownIcon } from "./icons.tsx";
+import { ChevronDownIcon } from "../shared/icons.tsx";
+import styles from "../styles/model-picker.module.css";
 import { Mark, ModelCard, ModelSearch, type ThinkingLevel } from "./model-card.tsx";
-import styles from "./model-picker.module.css";
 import { preview } from "./preview.ts";
 import { type ListedModel, labelOf, listedOf } from "./short-list.ts";
 

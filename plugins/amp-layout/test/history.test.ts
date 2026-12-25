@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { forwardOpen, isSheetState, SHEET_STATE } from "../history.ts";
+import { forwardOpen, isSheetState, SHEET_STATE } from "../rail/history.ts";
 
 const entries = ["a", "b", "c"].map((key) => ({ key }));
 

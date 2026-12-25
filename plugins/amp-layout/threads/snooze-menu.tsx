@@ -6,11 +6,11 @@
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { IconButton, Menu as PlainMenu, Tooltip } from "@earendil-works/elanor-react";
 import { ChevronRightIcon, Menu, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
-import { ClockLineIcon } from "./icons.tsx";
-import { messages } from "./messages.ts";
+import { ClockLineIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/snooze-menu.module.css";
 import type { Time } from "./presets.ts";
 import { type Branch, type Choice, useSnoozeChoices } from "./snooze-choices.ts";
-import styles from "./snooze-menu.module.css";
 
 type Choose = { readonly choose: (time: Time) => void };
 

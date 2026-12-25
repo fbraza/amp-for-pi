@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { byPlace, folderName, isHome, isScratch, placeKey, placeOf } from "../places.ts";
+import { byPlace, folderName, isHome, isScratch, placeKey, placeOf } from "../threads/places.ts";
 
 const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;

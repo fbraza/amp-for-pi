@@ -2,7 +2,7 @@
 // folded they are not drawn; while folding they stay, inert, until the motion is over. Clipped only while it moves: at
 // rest what reaches outside its rows (a ring, a subagent's tree line up into its parent's row) shows.
 import { type ReactNode, useEffect, useState } from "react";
-import styles from "./collapse.module.css";
+import styles from "../styles/collapse.module.css";
 
 /** How long the motion lasts, a little over: the rows stay drawn that long after a fold, clipped after an opening. */
 const MOTION_MS = 260;

@@ -1,5 +1,5 @@
 // The texts people read: the rail's and the toolbar's, the groups', the rows' and the snooze's.
-import { threadsPlugin } from "./plugin.ts";
+import { threadsPlugin } from "../plugin.ts";
 
 export const messages = threadsPlugin.messages({
 	en: {

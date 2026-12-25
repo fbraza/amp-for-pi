@@ -13,13 +13,13 @@ import {
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useId, useState } from "react";
+import { ClockIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/snooze-sheet.module.css";
 import { type Asking, ask, useAsking } from "./asking.ts";
 import { snooze } from "./filing.ts";
-import { ClockIcon } from "./icons.tsx";
-import { messages } from "./messages.ts";
 import { endOf, fieldValue, presetsAt, type Time } from "./presets.ts";
 import { type Branch, type Choice, useSnoozeChoices } from "./snooze-choices.ts";
-import styles from "./snooze-sheet.module.css";
 
 export function SnoozeSheet() {
 	const asking = useAsking();

@@ -2,13 +2,13 @@
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { InboxIcon, KeepIcon, KeepOffIcon, TaskAltIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
+import { threadsPlugin } from "../plugin.ts";
+import { ClockIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
 import { askAfterMenu } from "./asking.ts";
 import { giveBack, pin, settle } from "./filing.ts";
 import { type Group, groupOf, type SessionFacts } from "./grouping.ts";
-import { ClockIcon } from "./icons.tsx";
 import { heldMarks } from "./marks-held.ts";
-import { messages } from "./messages.ts";
-import { threadsPlugin } from "./plugin.ts";
 import { drawnInThreads, sessionFacts } from "./rail-rows.ts";
 
 type SessionRow = RailRow & { readonly kind: "workspace" };

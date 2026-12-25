@@ -15,8 +15,8 @@ import {
 import { HarnessPlugins, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { SessionPulls, SessionWaits } from "./contract.ts";
 import { threadsPlugin } from "./plugin.ts";
-import { pullsNamed, pullsRun } from "./pulls.ts";
-import { waitIsOver } from "./waits.ts";
+import { pullsNamed, pullsRun } from "./threads/pulls.ts";
+import { waitIsOver } from "./threads/waits.ts";
 
 const SHELLS: ReadonlySet<string> = new Set(["bash", "powershell"]);
 

@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { builtInKindOf, type ModelInfo, type ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import { accountKind, makerOf } from "../makers.ts";
-import { groupsOf, searched } from "../other-models.ts";
-import { contextWords, familyOf, labelOf, shortListOf } from "../short-list.ts";
-import { untilWords } from "../usage.ts";
+import { accountKind, makerOf } from "../picker/makers.ts";
+import { groupsOf, searched } from "../picker/other-models.ts";
+import { contextWords, familyOf, labelOf, shortListOf } from "../picker/short-list.ts";
+import { untilWords } from "../picker/usage.ts";
 
 const COST = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 };
 

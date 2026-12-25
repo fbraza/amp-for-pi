@@ -17,11 +17,18 @@ import {
 import { useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { type ComponentType, useRef, useState } from "react";
-import { ActivityIcon, EllipsisIcon, PanelLeftIcon, ProjectsIcon, SettingsIcon, ThreadsIcon } from "./icons.tsx";
-import { messages } from "./messages.ts";
-import styles from "./rail-foot.module.css";
+import {
+	ActivityIcon,
+	EllipsisIcon,
+	PanelLeftIcon,
+	ProjectsIcon,
+	SettingsIcon,
+	ThreadsIcon,
+} from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import { Tip } from "../shared/tip.tsx";
+import styles from "../styles/rail-foot.module.css";
 import { PluginsTile, StatusTile } from "./rail-status.tsx";
-import { Tip } from "./tip.tsx";
 import { useRailMark } from "./title-bar.tsx";
 import { Shown, type View } from "./view.ts";
 

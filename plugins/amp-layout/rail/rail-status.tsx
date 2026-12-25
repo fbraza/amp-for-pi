@@ -26,9 +26,9 @@ import {
 	PluginsApp,
 } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useModalRouteHref } from "@earendil-works/pi-roam/v1/web/kit";
-import { messages } from "./messages.ts";
-import styles from "./rail-foot.module.css";
-import { Tip } from "./tip.tsx";
+import { messages } from "../shared/messages.ts";
+import { Tip } from "../shared/tip.tsx";
+import styles from "../styles/rail-foot.module.css";
 import { useSharedRoot } from "./title-bar.tsx";
 
 type Side = "inline-end" | "top";

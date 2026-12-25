@@ -32,7 +32,6 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { markOf, TimeAgo, useConversationLocation, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
-import { Collapse } from "./collapse.tsx";
 import {
 	PinnedSessions,
 	ReturnedSessions,
@@ -41,21 +40,22 @@ import {
 	SnoozedSessions,
 	UnfiledSessions,
 	WorkingSessions,
-} from "./contract.ts";
+} from "../contract.ts";
+import { threadsPlugin } from "../plugin.ts";
+import { ChevronDownIcon, FolderIcon, NoProjectIcon, SquarePenIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import { Tip } from "../shared/tip.tsx";
+import { threadsWeb } from "../shared/web-plugin.ts";
+import styles from "../styles/threads.module.css";
+import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
-import { ChevronDownIcon, FolderIcon, NoProjectIcon, SquarePenIcon } from "./icons.tsx";
-import { messages } from "./messages.ts";
 import { byPlace, folderName, type Location, type Place, type PlaceGroup, placeOf } from "./places.ts";
-import { threadsPlugin } from "./plugin.ts";
 import { useProjectName } from "./project-name.ts";
 import { MachineIcon, type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
-import styles from "./threads.module.css";
-import { Tip } from "./tip.tsx";
 import { useNow } from "./use-now.ts";
 import { useWaiting } from "./use-waiting.ts";
 import { WaitOver } from "./wait-over.tsx";
-import { threadsWeb } from "./web-plugin.ts";
 
 type Row = SelectionRow<WorkspaceId>;
 type List<Of = Row> = PagedHold<Of>;

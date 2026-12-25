@@ -38,7 +38,7 @@ function selectors(list: string): string[] {
 }
 
 /** A stylesheet's text, its comments left out. */
-const sheet = (name: string): string => readFileSync(here(name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const sheet = (name: string): string => readFileSync(here(`styles/${name}`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 /**
  * Attributes Base UI writes from a component's state, so no source names them: `data-collapsed` is Elanor's sidebar's
@@ -51,11 +51,14 @@ const FROM_STATE: ReadonlyMap<string, { readonly types: string; readonly state: 
 	],
 ]);
 
+/** The plugin's folders of code, beside its root's entry files. */
+const FOLDERS = ["rail", "threads", "picker", "shared"];
+
 const STYLESHEETS = ["layout.css", "threads.module.css", "session-row.module.css", "rail-foot.module.css"];
 
 it("anchors only on attributes Pi Roam's pages still write", () => {
 	const written = sources(installed("pi-roam/plugins"), /\.tsx?$/) + sources(installed("elanor-react/dist"), /\.js$/);
-	const own = sources(here("."), /^[^/]*\.tsx$/);
+	const own = [".", ...FOLDERS].map((folder) => sources(here(folder), /^[^/]*\.tsx$/)).join("\n");
 	const anchors = new Set(
 		STYLESHEETS.flatMap((name) => [...sheet(name).matchAll(/\[(data-[a-z-]+)/g)].map(([, a = ""]) => a)),
 	);

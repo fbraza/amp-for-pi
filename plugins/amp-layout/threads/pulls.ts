@@ -1,6 +1,6 @@
 // Which pull requests a session is about, read from what its agents ran and what its people wrote, and when one's
 // state is worth asking GitHub for again. Plain functions: the worker finds, the page and the server refresh.
-import type { Pull } from "./contract.ts";
+import type { Pull } from "../contract.ts";
 
 const URL = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)\b/g;
 const URL_LINE = /^\s*(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+)\s*$/gm;

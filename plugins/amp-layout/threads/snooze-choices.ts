@@ -2,7 +2,7 @@
 // (`snooze-sheet.tsx`).
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useMemo, useState } from "react";
-import { messages } from "./messages.ts";
+import { messages } from "../shared/messages.ts";
 import {
 	dayLabel,
 	daysAfter,

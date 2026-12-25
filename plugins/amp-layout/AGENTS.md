@@ -5,29 +5,35 @@ no relative image links). Everything about how it is built belongs here.
 
 ## How it is put together
 
+Pi finds a plugin's facets by their file names at its root: `plugin.json`, `plugin.ts`, `web.tsx`, `server.ts`,
+`worker.ts` and `contract.ts` stay there. Everything else lives in a folder by the part of the page it draws, and every
+stylesheet in `styles/` (several are shared across folders: the rail's sidebar uses `threads.module.css`).
+
 | Where | What |
 | --- | --- |
-| `rail-foot.tsx`, `rail-foot.module.css` | Amp's rail, in place of the coding app's `RailFootView`: Threads, Activity, Projects, More, Settings, the Pi mark, and the sidebar's toggle |
-| `rail.tsx`, `threads.module.css` | Amp's sidebar, in place of `RailView`: the toolbar, then the Threads list or the project tree |
-| `view.ts` | which list the sidebar shows, a page slot the rail sets and the sidebar reads |
-| `places.ts` | the Threads list's groups by where a session works: its project, a remote machine, No Project |
-| `layout.css` | the frame: the rail beside the sidebar, the toggle's place, the main area's cards and tabs |
-| `icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
-| `tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
-| `collapse.tsx`, `collapse.module.css` | Amp's fold motion: a group's rows slide up under its header and fade |
-| `project-name.ts` | a project's name as the list shows it, its folder's last part |
-| `title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
-| `rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
-| `measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
-| `model-picker.tsx`, `model-picker.module.css` | Amp's model picker in place of Pi's `ModelPicker` token (all three variants): the triggers, read-only and loading states, Settings' rows, the phone's sheet, the focus rules |
-| `model-card.tsx` | the picker's card: the short list as a menu, Effort and Other Models as nested popovers, the detail panel, the usage line |
-| `short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
-| `other-models.ts` | every model grouped by account, and the search |
-| `makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
-| `usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`@fbraza/model-usage`, `USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
-| `preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
+| `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail, in place of the coding app's `RailFootView`: Threads, Activity, Projects, More, Settings, the Pi mark, and the sidebar's toggle |
+| `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar, in place of `RailView`: the toolbar, then the Threads list or the project tree |
+| `rail/view.ts` | which list the sidebar shows, a page slot the rail sets and the sidebar reads |
+| `rail/history.ts` | Back and Forward through the pages this tab showed (the Navigation API), a closed sheet's entry left out |
+| `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
+| `rail/rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
+| `rail/measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
+| `styles/layout.css` | the frame: the rail beside the sidebar, the toggle's place, the main area's cards and tabs |
+| `threads/places.ts` | the Threads list's groups by where a session works: its project, a remote machine, No Project |
+| `threads/project-name.ts` | a project's name as the list shows it, its folder's last part |
+| `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold motion: a group's rows slide up under its header and fade |
+| `threads/threads.tsx`, `threads/session-row.tsx`, `threads/grouping.ts`, `threads/filing.ts`, `threads/snooze-*`, `threads/pull*`, `threads/wait*`, the rest of `threads/`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
+| `picker/model-picker.tsx`, `styles/model-picker.module.css` | Amp's model picker in place of Pi's `ModelPicker` token (all three variants): the triggers, read-only and loading states, Settings' rows, the phone's sheet, the focus rules |
+| `picker/model-card.tsx` | the picker's card: the short list as a menu, Effort and Other Models as nested popovers, the detail panel, the usage line |
+| `picker/short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
+| `picker/other-models.ts` | every model grouped by account, and the search |
+| `picker/makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
+| `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`@fbraza/model-usage`, `USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
+| `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
+| `shared/icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
+| `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
+| `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
-| `threads.tsx`, `session-row.*`, `grouping.ts`, `filing.ts`, `snooze-*`, `pulls*`, `waits*`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
 | `screenshots/` | pictures of the layout in a throwaway Pi, beside the Amp look |
 
 Amp's measures come from its app (`app-primary-navigation`, `sidebar-toolbar`, `amp-btn-size-icon-sm`,
@@ -35,7 +41,7 @@ Amp's measures come from its app (`app-primary-navigation`, `sidebar-toolbar`, `
 row corners, the accent fill (`--accent`, the Amp look's ghost neutral fill) in view and under the pointer. Amp draws no
 line between the rail, the sidebar and its toolbar: the only lines are the cards' and the tab in use's.
 
-`layout.css` finds the coding app's and the pane grid's parts by their data attributes, as their stylesheets are
+`styles/layout.css` finds the coding app's and the pane grid's parts by their data attributes, as their stylesheets are
 private, and needs this plugin's rail on the page for every rule. Where one of their rules ties with ours on
 specificity theirs wins on order, so ours start at `[data-coding-app]`. A module stylesheet draws no `url()`: Chord's
 bundler takes one for a module to import, and the plugin fails on the page.

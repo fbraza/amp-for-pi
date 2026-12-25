@@ -17,14 +17,14 @@ import { type ModelInfo, type ProviderRows, messages as providerMessages } from 
 import { Popover, type Popup, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { ProviderMark } from "@earendil-works/pi-roam/v1/web/providers";
 import { type KeyboardEvent, memo, type ReactNode, useMemo, useState } from "react";
-import { CheckLineIcon, ChevronRightIcon } from "./icons.tsx";
+import { CheckLineIcon, ChevronRightIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/model-picker.module.css";
+import { useNow } from "../threads/use-now.ts";
 import { accountKind, makerKind, makerOf } from "./makers.ts";
-import { messages } from "./messages.ts";
-import styles from "./model-picker.module.css";
 import { groupsOf, searched } from "./other-models.ts";
 import { contextWords, familyOf, type ListedModel, labelOf, listedOf, shortListOf } from "./short-list.ts";
 import { moneyWords, untilWords, useWeeklyUsage } from "./usage.ts";
-import { useNow } from "./use-now.ts";
 
 /** A thinking level (the harness's). */
 export type ThinkingLevel = ModelChoice["thinking"];

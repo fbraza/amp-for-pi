@@ -12,8 +12,8 @@ import {
 	query,
 	SessionId,
 } from "@earendil-works/pi-roam/v1";
-import { SessionWaits, WaitEnded } from "./contract.ts";
-import { threadsPlugin } from "./plugin.ts";
+import { SessionWaits, WaitEnded } from "../contract.ts";
+import { threadsPlugin } from "../plugin.ts";
 import { admitPresent } from "./pulls-server.ts";
 
 /** Every session's last finished wait. It checks no caller: `SessionWaits` does. */

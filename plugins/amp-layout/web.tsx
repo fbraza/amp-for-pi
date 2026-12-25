@@ -6,14 +6,14 @@ import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/we
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingRailActions, RailFootView, RailView } from "@earendil-works/pi-roam/v1/web/coding";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
-import { ACTIONS } from "./actions.ts";
-import "./layout.css";
-import { MeasuresHold, measuresCommand } from "./measures.tsx";
-import { messages } from "./messages.ts";
-import { AmpModelPicker } from "./model-picker.tsx";
-import { AmpSidebar } from "./rail.tsx";
-import { AmpRail } from "./rail-foot.tsx";
-import { AmpTitleBar } from "./title-bar.tsx";
+import { ACTIONS } from "./threads/actions.ts";
+import "./styles/layout.css";
+import { AmpModelPicker } from "./picker/model-picker.tsx";
+import { MeasuresHold, measuresCommand } from "./rail/measures.tsx";
+import { AmpSidebar } from "./rail/rail.tsx";
+import { AmpRail } from "./rail/rail-foot.tsx";
+import { AmpTitleBar } from "./rail/title-bar.tsx";
+import { messages } from "./shared/messages.ts";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [

@@ -1,10 +1,10 @@
-// `preview.ts` as the pictures' copy of the plugin has it (`test-pi.ts` writes this file over the shipped one, which
+// `picker/preview.ts` as the pictures' copy of the plugin has it (`test-pi.ts` writes this file over the shipped one, which
 // answers nothing): models and a usage line to show where the test Pi has only its faux model provider's models and no
 // usage plugin, read from the page's local storage under `PREVIEW_KEY` (the pictures write it, then load the page). A
-// value that doesn't parse is none. Its `../` imports become `./` in the copy, at the plugin's root.
+// value that doesn't parse is none. Its `../picker/` imports resolve from `screenshots/` and from `picker/` alike.
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import type { WeeklyUsage } from "../usage.ts";
+import type { WeeklyUsage } from "../picker/usage.ts";
 
 export const PREVIEW_KEY = "fbraza.amplayout.picker-preview";
 

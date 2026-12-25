@@ -3,11 +3,11 @@
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { Popover, useAction, useHeld, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useEffect } from "react";
-import { type Pull, type PullState, SessionPulls } from "./contract.ts";
-import { PullIcon } from "./icons.tsx";
-import { messages } from "./messages.ts";
+import { type Pull, type PullState, SessionPulls } from "../contract.ts";
+import { PullIcon } from "../shared/icons.tsx";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/session-row.module.css";
 import { dueAt } from "./pulls.ts";
-import styles from "./session-row.module.css";
 
 const READ = ["pulls"] as const;
 const NONE: readonly Pull[] = [];

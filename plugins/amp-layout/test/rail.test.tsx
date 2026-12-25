@@ -7,7 +7,7 @@ import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/test
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
-import { AmpRail } from "../rail-foot.tsx";
+import { AmpRail } from "../rail/rail-foot.tsx";
 import web from "../web.tsx";
 
 let page: PageStandIns;
