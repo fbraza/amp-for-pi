@@ -2,14 +2,18 @@
 // none beside them, Pi's model picker by Amp's, Pi's pane grid by Amp's tabs (one strip, one view at a time, Amp's "+"
 // menu and its keys: `tabs/`), the frame laid out as Amp's (`layout.css`), Amp's Files as a side entry of a session's
 // area (beside Pi's own Files, which can't be replaced), the sessions' menu items, the window measures' command, Amp's
-// search palette (⌘K and the sidebar's search, `palette/`), the texts.
+// search palette (⌘K and the sidebar's search, `palette/`), the Activity page (a modal route the rail opens,
+// `activity/`), the texts.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Components, command, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingRailActions, RailFootView, RailView } from "@earendil-works/pi-roam/v1/web/coding";
+import { modalRouteView } from "@earendil-works/pi-roam/v1/web/kit";
 import { PaneLayout } from "@earendil-works/pi-roam/v1/web/layout";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
+import { ActivityModal } from "./activity/activity-page.tsx";
+import { ActivityRoute, activityRoute } from "./activity/route.ts";
 import { ACTIONS } from "./threads/actions.ts";
 import "./styles/layout.css";
 import { AmpFilesPane } from "./contract.web.ts";
@@ -46,6 +50,7 @@ export default defineFacet((host, self) => {
 		}),
 	]);
 	self.contribute(Translations, messages.translations);
+	modalRouteView(self, { id: ActivityRoute, component: ActivityModal, route: activityRoute });
 	measuresCommand(self);
 	tabCommands(self);
 	pageHold(self, MeasuresHold);

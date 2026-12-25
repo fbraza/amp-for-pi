@@ -473,3 +473,16 @@
 		border-color: CanvasText;
 	}
 }
+
+/* The Activity page (`activity/activity-page.tsx`, its own module draws it): a panel over whatever the main area shows,
+ * filling it, stacked within the main area alone, so the folded toggle and the sliding list stay over it as over the
+ * tabs. Folded, its heading starts below the toggle's row, as a screen with no tabs does (it has no title row of its
+ * own to take the window's top row). */
+[data-coding-app]:has([data-amp-rail]) > main:has(> [data-amp-activity]) {
+	position: relative;
+	isolation: isolate;
+}
+
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main > [data-amp-activity] {
+	padding-block-start: calc(var(--amp-toolbar-row) + var(--amp-bar));
+}

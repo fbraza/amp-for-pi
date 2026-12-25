@@ -12,7 +12,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 
 | Where | What |
 | --- | --- |
-| `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail in place of `RailFootView`: its tiles, the Pi's status, Settings, the sidebar's toggle |
+| `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail in place of `RailFootView`: its tiles (Activity opens its page), the Pi's status, Settings, the sidebar's toggle |
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar in place of `RailView`: the toolbar over the Threads list or the project tree |
 | `rail/view.ts`, `rail/history.ts` | which list the sidebar shows; Back and Forward through the tab's pages |
 | `rail/root-things.ts` | the project tree's model without the root's own things (Pi's "Global" under all things) |
@@ -47,6 +47,12 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `files/roots.ts`, `files/listings.ts`, `files/nodes.ts`, `files/row-status.ts`, `files/git-status.ts` | its roots, listings, rows and git states (the last three pure) |
 | `files/repo-status.ts`, `files/repo-follow.ts`, `files/git-command.ts` | `RepoStatus` on the server: a folder's repository, followed as the disk changes; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads and new entries through `Files`; Pi's file mention, a copy by name |
+| `activity/route.ts`, `activity/activity-page.tsx`, `styles/activity.module.css` | the Activity page: a modal route drawn in the coding app's main area, its chart, tip and totals |
+| `activity/use-activity.ts`, `activity/chart.ts`, `activity/format.ts` | its data per window; the chart's days, slots, lanes, sizes and totals, its numbers and times (both pure) |
+| `activity/usage-rows.ts`, `activity/indexer.ts`, `worker.ts` | the worker's feed: each conversation's entries after its bookmark, as usage rows (the first pure) |
+| `activity/buckets.ts`, `activity/index-server.ts` | the server's index: hourly buckets per session, conversation, provider and model (the arithmetic pure); `ActivityFeed`, `UsageActivity` |
+| `activity/gathering-server.ts`, `activity/pacing.ts` | the history's gathering: the recent sessions' workers woken one at a time, paced (the pace pure) |
+| `activity/preview.ts`, `screenshots/activity-preview.pictures.ts` | the pictures' made-up 90 days: none as shipped; the pictures' copy takes the second file in its place |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller |
 | `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a place, `MachineId`); a folder's name |
 | `shared/repository.ts`, `shared/stable.ts` | whether folders are git repositories, asked once per page; the same array while its content is |
@@ -110,6 +116,25 @@ coding app drew the root's things under "Global" in the app alone. The sidebar h
 root level answers its content alone; `test/root-things.test.ts` checks that the coding app still draws the group from
 that answer only (read again after an update of Pi Roam), the `projects-things.ts` pictures the tree in the app's
 window.
+
+Activity (`activity/`, each head): Pi keeps no summary of usage by time, model or account (`SessionSpend` is a session's
+dollars), but each answer's entry carries pi-ai's message with its provider, model, usage and time. So the plugin keeps
+an index of its own, as Pi's search does: a worker feeds it while it runs (`indexer.ts`, a bookmark per conversation,
+taken in the same commit as the batch's buckets, so a batch sent twice counts once), and a person reads it through
+`UsageActivity`, which keeps the sessions they may read now (`SessionAccess`'s Read, the name from `Locate`, as
+`SessionSearch` does). Usage only comes while a worker runs, so one pass reads a session through for good; the gathering
+(`gathering-server.ts`, after Pi's backup catch-up) does that pass for the sessions of the last 90 days nobody opened,
+holding one worker at a time (`SessionStart`) and waking no more than three within a worker's idle time. A message's
+`provider` is pi-ai's (`anthropic`), not the account: the page names it by the one account of that kind
+(`useSessionModels` at Pi) or by the kind. A compaction's summary, a prompt cache refresh and a nested tool call's usage
+write no entry: the index can't count them. Archived sessions keep their rows, unseen (no `SessionAccess` answer);
+`SessionRemoved` forgets a session and refuses its late batches. The page is a modal route (`?modal=`, its piece the
+window and the measure), so Back, a reload and a link keep it: it portals into the coding app's `<main>`, which
+`layout.css` makes its stacking context so the folded toggle and the sliding list stay over it; elsewhere it shows in
+Pi's sheet. Pi's Inbox lost its tile: Cmd+K's Open Inbox still opens it, and the rail still goes back from it.
+`test/activity-model.test.ts` covers the pure parts and the gathering over stand-ins, `test/activity-index.test.ts` the
+index with a real worker, `test/activity.test.tsx` the page (its read answered by the test; the gathering's line set on
+the server through `test-kit/activity.node.ts`), `test/rail.test.tsx` the tile.
 
 The title bar and the window's top (`rail/title-bar.tsx`, `styles/layout.css`): the hosts' forms (`desktop` in the
 apps, `row` in a browser and the Radius shell) and their controls over the top-start are told by the titlebar area

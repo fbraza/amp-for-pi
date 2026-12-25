@@ -1,5 +1,6 @@
 // The layout in the macOS app's window (the host stub asks for a separate bar; its controls drawn in): open, folding,
-// folded (the toggle in place, the tabs on its row, the Inbox below it), opening, full screen with the bar away.
+// folded (the toggle in place, the tabs on its row, the Activity page below it), opening, full screen with the bar
+// away.
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";

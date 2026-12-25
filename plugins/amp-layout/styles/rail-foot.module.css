@@ -85,17 +85,6 @@
 	display: inline-flex;
 }
 
-/* What waits for the person: Amp's "needs you" dot, at the icon's corner. */
-.dot {
-	position: absolute;
-	inset-block-start: -1px;
-	inset-inline-end: -2px;
-	inline-size: 6px;
-	block-size: 6px;
-	border-radius: 50%;
-	background: var(--semantic-color-icon-information);
-}
-
 /* The Pi mark in Amp's workspace square: 24 px, a hairline round it. */
 .mark::before {
 	position: absolute;
