@@ -10,11 +10,13 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { markOf, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect } from "react";
+import type { Location } from "../shared/at.ts";
+import { folderName, folderTail } from "../shared/folder-name.ts";
 import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
-import { folderName, folderTail, placeOf } from "../threads/places.ts";
+import { placeOf } from "../threads/places.ts";
 import { useProjectFolder, useProjectName } from "../threads/project-name.ts";
 import { type Machines, RowLead } from "../threads/session-row.tsx";
 import type { OfferedCommand } from "./commands.ts";
@@ -160,7 +162,7 @@ function PlaceLabel({
 	machines,
 }: {
 	readonly session: SessionPlace;
-	readonly location: { readonly machine: string; readonly folder: string } | undefined;
+	readonly location: Location | undefined;
 	readonly model: RailModel;
 	readonly machines: Machines;
 }) {

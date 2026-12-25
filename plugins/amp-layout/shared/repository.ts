@@ -5,18 +5,12 @@
 // (the Threads list's groups, the Files view's roots); a refusal or a failure is no repository. Never asked again: a
 // folder made a repository meanwhile shows at the next page. The `Files` hold is Pi's, one per place and machine
 // whatever the folder, and let go once the answer is known.
-import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { slotOf, useHeld, useHost } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import type { FolderAt, MachineAt } from "./at.ts";
 import { threadsWeb } from "./web-plugin.ts";
-
-/** A folder on a machine as a person reaches it from a place: the place whose access to the machine applies. */
-export type FolderAt = { readonly workspace: WorkspaceId; readonly machine: string; readonly folder: string };
-
-/** A machine as a person reaches it from a place. */
-export type MachineAt = Omit<FolderAt, "folder">;
 
 /** What the page knows of a folder: nothing yet (`null`), asked, or the answer. */
 type Known = null | "asking" | "repository" | "plain";
@@ -81,13 +75,9 @@ export function useRepositories(at: MachineAt | undefined, folders: readonly str
 	);
 	const known = useSyncExternalStore(subscribe, snapshot, snapshot);
 	const answers = parts.length === 0 ? NONE : known.split("\n");
-	// Held while an answer is unknown or on its way (the call goes through the hold); a folder's machine as the files
-	// plugin names it: the places' and the locations' machines are its ids, untyped.
+	// Held while an answer is unknown or on its way (the call goes through the hold).
 	const unanswered = answers.some((answer) => answer !== "repository" && answer !== "plain");
-	const params =
-		workspace === undefined || machine === undefined || !unanswered
-			? undefined
-			: { workspace, machine: machine as MachineId };
+	const params = workspace === undefined || machine === undefined || !unanswered ? undefined : { workspace, machine };
 	const held = useHeld(Files, params, NO_READ);
 	const files = held.kind === "ready" ? held.held.plain : undefined;
 	useEffect(() => {

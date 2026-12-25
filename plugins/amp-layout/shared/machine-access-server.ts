@@ -39,12 +39,9 @@ import {
 	type PlaceReach,
 	placeAccess,
 	placeReachNow,
-	type ReachAt,
 } from "@earendil-works/pi-roam/v1/server/files";
+import type { MachineAt } from "./at.ts";
 import { messages } from "./messages.ts";
-
-/** Where a machine is used from: a place (a session, a project, Pi) and the machine (`ReachAt`, Files'). */
-export type MachineAt = ReachAt;
 
 /**
  * What the caller is about to do: `command`, run a program (the machine rule: Use, Work for an agent); `read`, read

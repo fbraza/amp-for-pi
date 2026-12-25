@@ -1,10 +1,12 @@
 // The Threads list's groups by where a session works.
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { folderName } from "../shared/folder-name.ts";
 import {
 	byPlace,
-	folderName,
 	folderOfPlace,
 	isHome,
 	isScratch,
@@ -18,7 +20,9 @@ const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;
 const session = "01s" as WorkspaceId;
 const here = new Set(["mac"]);
-const at = (machine: string, folder: string) => ({ machine, folder });
+const mac = "mac" as MachineId;
+const steamos = "steamos" as MachineId;
+const at = (machine: string, folder: string) => ({ machine: machine as MachineId, folder });
 
 it("puts a session in its project, whatever folder it works in", () => {
 	assert.deepEqual(placeOf(session, project, root, at("mac", "/Users/me/pi-cite"), here), {
@@ -62,7 +66,7 @@ it("orders the groups by their newest session, No Project last", () => {
 	const rows = [
 		{ id: "a", place: { kind: "none" } },
 		{ id: "b", place: { kind: "project", project } },
-		{ id: "c", place: { kind: "machine", machine: "steamos" } },
+		{ id: "c", place: { kind: "machine", machine: steamos } },
 		{ id: "d", place: { kind: "project", project } },
 	] as const;
 	assert.deepEqual(
@@ -78,7 +82,7 @@ it("orders the groups by their newest session, No Project last", () => {
 });
 
 it("asks about a project's own folder from the project, a folder's from the root, nothing else", () => {
-	const folder: Place = { kind: "folder", machine: "mac", folder: "/Users/me/dev/amp" };
+	const folder: Place = { kind: "folder", machine: mac, folder: "/Users/me/dev/amp" };
 	assert.deepEqual(folderOfPlace(folder, root, undefined), {
 		workspace: root,
 		machine: "mac",
@@ -91,15 +95,15 @@ it("asks about a project's own folder from the project, a folder's from the root
 		folder: "/Users/me/pi-cite",
 	});
 	assert.equal(folderOfPlace(inProject, root, undefined), undefined, "a project without a folder of its own");
-	assert.equal(folderOfPlace({ kind: "machine", machine: "steamos" }, root, at("steamos", "/srv")), undefined);
+	assert.equal(folderOfPlace({ kind: "machine", machine: steamos }, root, at("steamos", "/srv")), undefined);
 	assert.equal(folderOfPlace({ kind: "none" }, root, undefined), undefined);
 });
 
 it("marks a project's or a folder's group as a repository's only when its folder is one", () => {
 	const places: readonly Place[] = [
 		{ kind: "project", project },
-		{ kind: "folder", machine: "mac", folder: "/Users/me/dev/amp" },
-		{ kind: "machine", machine: "steamos" },
+		{ kind: "folder", machine: mac, folder: "/Users/me/dev/amp" },
+		{ kind: "machine", machine: steamos },
 		{ kind: "none" },
 	];
 	assert.deepEqual(

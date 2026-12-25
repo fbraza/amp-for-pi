@@ -2,7 +2,8 @@
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
-import { folderName, type Location } from "./places.ts";
+import type { Location } from "../shared/at.ts";
+import { folderName } from "../shared/folder-name.ts";
 
 /**
  * A project's folder: the folder of the place's own session defaults (a project's); none for a place inheriting

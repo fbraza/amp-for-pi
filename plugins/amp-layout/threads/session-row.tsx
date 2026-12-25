@@ -42,6 +42,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SubagentPane } from "@earendil-works/pi-roam/v1/web/subagents";
 import { type CSSProperties, memo, type ReactElement, type ReactNode, type RefObject, useMemo, useRef } from "react";
+import type { Location } from "../shared/at.ts";
+import { folderLabel, folderName } from "../shared/folder-name.ts";
 import {
 	ArchiveIcon,
 	CheckLineIcon,
@@ -63,7 +65,7 @@ import { giveBack, settle, snooze } from "./filing.ts";
 import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { heldMarks } from "./marks-held.ts";
-import { folderName, isHome, isScratch } from "./places.ts";
+import { isHome, isScratch } from "./places.ts";
 import { endOf, wakeLabel } from "./presets.ts";
 import { hue, initials } from "./project-badge.ts";
 import { useProjectName } from "./project-name.ts";
@@ -567,7 +569,7 @@ function ThreadCard({
 	readonly row: Row;
 	readonly model: RailModel;
 	readonly machines: Machines;
-	readonly location: { readonly machine: string; readonly folder: string } | null;
+	readonly location: Location | null;
 	readonly trigger: ReactElement;
 	readonly children: ReactNode;
 }) {
@@ -608,11 +610,11 @@ function CardBody({
 	readonly row: Row;
 	readonly model: RailModel;
 	readonly machines: Machines;
-	readonly location: { readonly machine: string; readonly folder: string } | null;
+	readonly location: Location | null;
 }) {
 	const { t } = useMessages(messages);
 	const project = row.parent === model.root ? undefined : row.parent;
-	const folder = location === null ? undefined : (folderName(location.folder) ?? location.folder);
+	const folder = location === null ? undefined : folderLabel(location.folder);
 	const ago = agoOf(row.touchedAt, Date.now());
 	return (
 		<>

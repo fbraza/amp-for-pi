@@ -4,17 +4,16 @@
 // its machine's group when that machine isn't this device, else in No Project. Groups stand in the order of their
 // newest session (the rows come newest first), No Project last.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import type { FolderAt } from "../shared/repository.ts";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import type { FolderAt, Location } from "../shared/at.ts";
+import { folderName } from "../shared/folder-name.ts";
 
 /** Where a session works, as the list groups it. */
 export type Place =
 	| { readonly kind: "project"; readonly project: WorkspaceId }
-	| { readonly kind: "folder"; readonly machine: string; readonly folder: string }
-	| { readonly kind: "machine"; readonly machine: string }
+	| { readonly kind: "folder"; readonly machine: MachineId; readonly folder: string }
+	| { readonly kind: "machine"; readonly machine: MachineId }
 	| { readonly kind: "none" };
-
-/** Where a conversation works: a machine and a full path on it. */
-export type Location = { readonly machine: string; readonly folder: string };
 
 /** A place's key: its group's, and its fold's. */
 export function placeKey(place: Place): string {
@@ -87,20 +86,6 @@ export function byPlace<R>(rows: readonly R[], placeOfRow: (row: R) => Place): r
 	}
 	const all = [...groups.values()];
 	return [...all.filter(({ key }) => key !== "none"), ...all.filter(({ key }) => key === "none")];
-}
-
-/** A folder's last part: what the list names a folder by (`/work/AGENTS_STUFF/` → `AGENTS_STUFF`). */
-export function folderName(folder: string): string | undefined {
-	return folder.split(/[/\\]/).findLast((part) => part !== "");
-}
-
-/** A folder's last two parts (`parent/name`), as Amp names a repository by its owner and name. */
-export function folderTail(folder: string): string {
-	return folder
-		.split(/[/\\]/)
-		.filter((part) => part !== "")
-		.slice(-2)
-		.join("/");
 }
 
 /** A path without its trailing separators, so `/a/b/` and `/a/b` are one folder. */

@@ -7,12 +7,13 @@
 // read, `indexRepo`), read again when the view shows again or the window regains the focus; a root in no repository is
 // drawn without colours, one whose read failed too, its words and Retry above the tree.
 
-import { BACKGROUND_CONTEXT, lastName, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { type PlainAccess, useHeldEach } from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import { useEffect, useMemo, useRef } from "react";
 import { type RepoRead, RepoStatus } from "../contract.ts";
+import { folderLabel } from "../shared/folder-name.ts";
 import { useRepositories } from "../shared/repository.ts";
 import { type FolderView, useFailureText } from "./listings.ts";
 import type { Root, RootGit } from "./nodes.ts";
@@ -36,10 +37,10 @@ export function useRoots(
 	const at = useMemo(() => ({ workspace, machine }), [workspace, machine]);
 	const repositories = useRepositories(at, folders);
 	return useMemo(() => {
-		const main: Root = { path: folder, name: lastName(folder) || folder };
+		const main: Root = { path: folder, name: folderLabel(folder) };
 		const nested = folders
 			.filter((each) => repositories.has(each))
-			.map((each) => ({ path: each, name: lastName(each) }));
+			.map((each) => ({ path: each, name: folderLabel(each) }));
 		return [main, ...nested].sort((a, b) => a.name.localeCompare(b.name));
 	}, [folder, folders, repositories]);
 }

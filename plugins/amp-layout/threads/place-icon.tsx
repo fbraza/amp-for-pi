@@ -4,8 +4,9 @@
 // folder group's from the rail's root, where its sessions are (`folderOfPlace`).
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ReactNode } from "react";
+import type { FolderAt } from "../shared/at.ts";
 import { FolderIcon, GitFolderIcon, NoProjectIcon } from "../shared/icons.tsx";
-import { type FolderAt, useIsRepository } from "../shared/repository.ts";
+import { useIsRepository } from "../shared/repository.ts";
 import styles from "../styles/threads.module.css";
 import { folderOfPlace, type Place, type PlaceMark, placeMark } from "./places.ts";
 import { useProjectFolder } from "./project-name.ts";

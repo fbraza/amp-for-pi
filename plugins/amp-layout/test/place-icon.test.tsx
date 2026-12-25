@@ -1,8 +1,10 @@
 // A group's place icon on page stand-ins, over a stand-in of the files plugin's `Files`: `folder-git` for a folder
 // holding `.git`, the plain folder for one without, refused or failing; each folder asked once for the page's life.
+
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { allow, constant, BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
@@ -84,7 +86,11 @@ function Groups({ folders, twice = false }: { readonly folders: readonly string[
 		<>
 			{groups.map((folder, index) => (
 				<span data-folder={folder} key={index === folders.length ? `${folder} again` : folder}>
-					<PlaceIcon machines={machines} place={{ kind: "folder", machine: "mac", folder }} root={root} />
+					<PlaceIcon
+						machines={machines}
+						place={{ kind: "folder", machine: "mac" as MachineId, folder }}
+						root={root}
+					/>
 				</span>
 			))}
 		</>
@@ -113,7 +119,7 @@ it("asks about a folder once for the page's life, whoever draws it", async () =>
 it("draws the machine's and No Project's icons without asking", async () => {
 	page.render(
 		<>
-			<PlaceIcon machines={machines} place={{ kind: "machine", machine: "steamos" }} root={root} />
+			<PlaceIcon machines={machines} place={{ kind: "machine", machine: "steamos" as MachineId }} root={root} />
 			<PlaceIcon machines={machines} place={{ kind: "none" }} root={root} />
 		</>,
 	);

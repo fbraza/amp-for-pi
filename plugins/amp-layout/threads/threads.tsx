@@ -13,7 +13,6 @@ import {
 	sessionOf,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { type LocationChoiceInput, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
@@ -31,6 +30,8 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { markOf, TimeAgo, useConversationLocation, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import type { Location } from "../shared/at.ts";
+import { folderLabel } from "../shared/folder-name.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
@@ -40,7 +41,7 @@ import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
 import { PlaceIcon } from "./place-icon.tsx";
-import { byPlace, folderName, type Location, type PlaceGroup, placeOf } from "./places.ts";
+import { byPlace, type PlaceGroup, placeOf } from "./places.ts";
 import { useProjectName } from "./project-name.ts";
 import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
@@ -249,7 +250,7 @@ function PlaceFold({
 						{place.kind === "project" ? (
 							<ProjectName model={model} project={place.project} />
 						) : place.kind === "folder" ? (
-							(folderName(place.folder) ?? place.folder)
+							folderLabel(place.folder)
 						) : place.kind === "machine" ? (
 							(machines.names.get(place.machine) ?? place.machine)
 						) : (
@@ -266,13 +267,13 @@ function PlaceFold({
 					<NewThreadThere
 						at={
 							place.kind === "folder"
-								? { kind: "folder", location: { machine: place.machine as MachineId, folder: place.folder } }
-								: { kind: "scratch", machine: place.machine as MachineId }
+								? { kind: "folder", location: { machine: place.machine, folder: place.folder } }
+								: { kind: "scratch", machine: place.machine }
 						}
 						model={model}
 						name={
 							place.kind === "folder"
-								? (folderName(place.folder) ?? place.folder)
+								? folderLabel(place.folder)
 								: (machines.names.get(place.machine) ?? place.machine)
 						}
 					/>
