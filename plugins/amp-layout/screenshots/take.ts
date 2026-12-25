@@ -1,6 +1,6 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
-// switches on: the sidebar open, folding (held in the middle of its motion), folded, the Projects view, two panes open
-// and folded, in dark and light, and the phone's drawer; a working thread's row, its icon pulsing; Amp's Files tab over
+// switches on: the sidebar open, folding (held in the middle of its motion), folded, the Projects view, Files opened as a
+// tab (open and folded), in dark and light, and the phone's drawer; a working thread's row, its icon pulsing; Amp's Files tab over
 // git repositories; the search palette (empty, typing, each filter, dark, ⌘K); then in the macOS app's window and in the
 // Radius shell's frame, each with the host's controls drawn in, open, folding, folded and opening; Amp's tabs: the
 // thread's, Files, a terminal and a file in one strip, the "+" menu with an open entry and New Terminal, the thread's ⋯.
