@@ -18,7 +18,9 @@ import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environme
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 
-/** A session's row as the Threads list's selections give it: at rest, unfiled, five minutes old, unless `fields` say. */
+/**
+ * A session's row as the Threads list's selections give it: at rest, unfiled, five minutes old, unless `fields` say.
+ */
 export function sessionRow(fields: Partial<SelectionRow<WorkspaceId>> = {}): SelectionRow<WorkspaceId> {
 	return {
 		row: "01s" as WorkspaceId,
@@ -56,7 +58,9 @@ export async function thisDevice(
 	return { pi: store.pi, device: found.thing as string as MachineId };
 }
 
-/** A session named `name` in `workspace` (left out: the Pi), working in `folder` of `machine` (left out: this device). */
+/**
+ * A session named `name` in `workspace` (left out: the Pi), working in `folder` of `machine` (left out: this device).
+ */
 export async function sessionIn(
 	server: TestServer,
 	{

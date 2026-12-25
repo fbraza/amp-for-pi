@@ -1,14 +1,15 @@
-// How the palette is opened: its commands (⌘K, as Amp's; Search Threads…, ⇧⌘K on a Mac), handled at the page level by the palette's hold (`hold.tsx`),
-// and its opener for the sidebar's search button (`PaletteOpener`, the facet's one channel to the hold, as Pi's own
-// `CommandMenuOpener`). Both hand the hold where the focus was, which decides the commands it lists (`commandsAt`).
+// How the palette is opened: its commands (⌘K, as Amp's; Search Threads…, ⇧⌘K on a Mac), handled at the page level by
+// the palette's hold (`hold.tsx`), and its opener for the sidebar's search button (`PaletteOpener`, the facet's one
+// channel to the hold, as Pi's own `CommandMenuOpener`). Both hand the hold where the focus was, which decides the
+// commands it lists (`commandsAt`).
 //
-// ⌘K: Pi's command menu (`pi.commands.open`) has `mod+k` too. Pi's dispatcher (`key-dispatch.ts`) walks from the focus's
-// scope outwards and, at each scope, runs the first bound command it has a handler for, the bound keys in the index's
-// order: the person's, the Pi's file's, the device policy's, then the plugins' defaults, those in plugin order (by
-// plugin name: `fbraza.amplayout` before `pi.commands`). Both handlers stand in the page-level scope, so this command
-// wins there with no key change asked of the person; the hold mounts its handler only while the palette can open (a
-// desktop with this plugin's rail on the page), so elsewhere ⌘K is Pi's menu's again. A key the person gives Pi's
-// menu (Keyboard shortcuts) comes first in the index and takes ⌘K back.
+// ⌘K: Pi's command menu (`pi.commands.open`) has `mod+k` too. Pi's dispatcher (`key-dispatch.ts`) walks from the
+// focus's scope outwards and, at each scope, runs the first bound command it has a handler for, the bound keys in the
+// index's order: the person's, the Pi's file's, the device policy's, then the plugins' defaults, those in plugin order
+// (by plugin name: `fbraza.amplayout` before `pi.commands`). Both handlers stand in the page-level scope, so this
+// command wins there with no key change asked of the person; the hold mounts its handler only while the palette can
+// open (a desktop with this plugin's rail on the page), so elsewhere ⌘K is Pi's menu's again. A key the person gives
+// Pi's menu (Keyboard shortcuts) comes first in the index and takes ⌘K back.
 import { type Command, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { threadsPlugin } from "../plugin.ts";
 import { MessagesIcon, SearchIcon } from "../shared/icons.tsx";

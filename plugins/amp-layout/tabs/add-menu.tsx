@@ -5,7 +5,8 @@
 // the keys in effect). Once a terminal is open its row reads New Terminal, no caps, and makes another (Pi's New
 // terminal, as the session view handles it where the "+" is, read as the "+" is pressed: once open, the menu's own
 // scope stands over the page's). Then, after a line, the session's things not open, as Pi offers them, and New… where
-// the reader may make a thing in the session.
+// the reader may make a thing in the session. Amp's Desktop, Mac and Artifacts rows have nothing in Pi to open: left
+// out.
 import { AddIcon, Menu, useKindIcon, useMessages, useMessageText, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenu, type HandledCommand } from "@earendil-works/pi-roam/v1/web/kit";

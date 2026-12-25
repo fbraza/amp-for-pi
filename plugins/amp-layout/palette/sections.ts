@@ -1,6 +1,6 @@
-// Where each command stands in the palette, as Amp groups its own: Views (what opens a pane or a tab of its own), Global
-// (what acts on the whole Pi: making, switching, the look), Thread (what acts on the session in view and its agent),
-// Thread Panes (the panes, the tabs and the sidebar around it), Navigation (moving between places, tabs and
+// Where each command stands in the palette, as Amp groups its own: Views (what opens a pane or a tab of its own),
+// Global (what acts on the whole Pi: making, switching, the look), Thread (what acts on the session in view and its
+// agent), Thread Panes (the panes, the tabs and the sidebar around it), Navigation (moving between places, tabs and
 // conversations), Plugins (managing plugins, and every command of a plugin not Pi's own). Pi's commands are named
 // `pi.<plugin>.<short>` (target §2); a command is placed by its full id first, then by its plugin's prefix, and any
 // other `pi.` command falls in Global. The order of `SECTIONS` is the palette's order of the groups, Amp's. Pure.

@@ -1,6 +1,6 @@
 // The worker's part: it tells the server which pull requests the session is about, from the shell commands its agents
-// ran (a script's nested ones too) and the links its people sent, and when a wait of its agent is over. It changes nothing
-// the agents see.
+// ran (a script's nested ones too) and the links its people sent, and when a wait of its agent is over. It changes
+// nothing the agents see.
 import { type Context, contribute, defineFacet } from "@earendil-works/pi-roam/v1";
 import { conversationKey } from "@earendil-works/pi-roam/v1/harness";
 import {

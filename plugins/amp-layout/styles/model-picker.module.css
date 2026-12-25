@@ -573,8 +573,8 @@
 
 /*
  * Other Models' search: the card's hairline under it, never Elanor's focus colour (its focus is the caret); the
- * magnifier stays and the caret and the words start after it (Elanor draws both over the input's start, the caret
- * under the magnifier). The classes are repeated to outweigh Elanor's rules, which hide the magnifier once a word is in.
+ * magnifier stays and the caret and the words start after it (Elanor draws both over the input's start, the caret under
+ * the magnifier). The classes are repeated to outweigh Elanor's rules, which hide the magnifier once a word is in.
  */
 .searchGroup.searchGroup,
 .searchGroup.searchGroup:focus-within {

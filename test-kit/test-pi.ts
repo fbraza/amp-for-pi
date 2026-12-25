@@ -71,7 +71,9 @@ export type TestPi = {
 /** What the test Pi loads: this repository's `plugins` (`plugins/<name>`), as `copiedRepository` copies them. */
 export type TestPiOptions = CopyOptions & {
 	readonly plugins: readonly string[];
-	/** Plugin folders from outside this repository (dbachelder.threads), each copied without `node_modules` and `.git`. */
+	/**
+	 * Plugin folders from outside this repository (dbachelder.threads), each copied without `node_modules` and `.git`.
+	 */
 	readonly others?: readonly string[];
 };
 

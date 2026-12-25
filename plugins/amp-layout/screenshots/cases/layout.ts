@@ -1,7 +1,7 @@
 // The layout alone in Pi's colours, then beside the Amp look: the sidebar open (the status card, the splitter, a
-// group's header, a row and its card under the pointer, the repositories' groups, a folder's new thread, a fold, Archive),
-// light, folding (held in its middle), folded, the Projects view, Files opened as a tab (open and folded), the phone's
-// drawer. Over the seeded projects and sessions (`kit.ts`'s `seed`).
+// group's header, a row and its card under the pointer, the repositories' groups, a folder's new thread, a fold,
+// Archive), light, folding (held in its middle), folded, the Projects view, Files opened as a tab (open and folded),
+// the phone's drawer. Over the seeded projects and sessions (`kit.ts`'s `seed`).
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";

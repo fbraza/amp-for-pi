@@ -1,7 +1,8 @@
 // `SessionPulls` on a real server: reading a pull request runs `gh` on the machine the session worked on, so only for a
-// caller the machine rule lets use that machine from the session. A session's Viewer (Read on This device through
-// the session's folder) is answered `refused` and nothing runs, the pull request left due; an Editor (Use) and the
-// owner read it. A pull request is stored only on one of the session's machines: another is refused, nothing stored. `gh` is a stand-in on the server's `PATH` that logs its arguments and answers one pull request.
+// caller the machine rule lets use that machine from the session. A session's Viewer (Read on This device through the
+// session's folder) is answered `refused` and nothing runs, the pull request left due; an Editor (Use) and the owner
+// read it. A pull request is stored only on one of the session's machines: another is refused, nothing stored. `gh` is
+// a stand-in on the server's `PATH` that logs its arguments and answers one pull request.
 //
 // The layout is loaded from a copy of the repository (`repository.ts` says why). One server for the file; the cases run
 // in order, the Viewer's first while the pull request is still due.

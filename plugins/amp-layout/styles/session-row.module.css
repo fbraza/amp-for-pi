@@ -1,8 +1,9 @@
-/* A session's row, Amp's thread row (6 px corners, 6 px above and below, the accent fill in view and under the pointer):
- * its machine's icon, its name and status, a second line only for what its group doesn't say (a folder outside a
- * project, its project outside a place's group, pull requests), its subagents nested under it. Over the coding app's
- * one-line `RailRowView` (`.main`). That view's class names are private, so its parts are found by its data attributes and
- * order: its line is `.main`'s child, its link `[data-coding-row]`, and its end (time, status, ⋯) the line's last span. */
+/* A session's row, Amp's thread row (6 px corners, 6 px above and below, the accent fill in view and under the
+ * pointer): its machine's icon, its name and status, a second line only for what its group doesn't say (a folder
+ * outside a project, its project outside a place's group, pull requests), its subagents nested under it. Over the
+ * coding app's one-line `RailRowView` (`.main`). That view's class names are private, so its parts are found by its
+ * data attributes and order: its line is `.main`'s child, its link `[data-coding-row]`, and its end (time, status, ⋯)
+ * the line's last span. */
 .row {
 	position: relative;
 	display: grid;
@@ -491,7 +492,8 @@
 	--amp-collapse-reach: 1.75rem;
 }
 
-/* A session's subagents, joined to its icon by Amp's tree line: down from the icon, a rounded turn into each child's. */
+/* A session's subagents, joined to its icon by Amp's tree line: down from the icon, a rounded turn into each
+ * child's. */
 .children {
 	margin: 0;
 	padding: 0;

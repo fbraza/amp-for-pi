@@ -1,5 +1,5 @@
-// What the plugin adds to a session's row menu, in the groups and in the project tree; the thread tab's ⋯ lists the same
-// (`actionsFor`).
+// What the plugin adds to a session's row menu, in the groups and in the project tree; the thread tab's ⋯ lists the
+// same (`actionsFor`).
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { InboxIcon, KeepIcon, KeepOffIcon, TaskAltIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";

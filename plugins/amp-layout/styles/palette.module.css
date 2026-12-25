@@ -3,12 +3,13 @@
  * the panel `w-[min(52rem,calc(100%-3rem))]`, `max-h-[calc(shell-height-2rem)]`, at the shell's 14% from its top and
  * centred (both rounded to device pixels), `rounded-[18px] shadow-2xl outline-1 outline-black/5`; the body
  * `h-[min(shell-height*0.7,48rem)]`; the search row `border-b border-black/5 px-4 py-2` around an `h-12 py-1` line, the
- * field `text-lg` after a `pl-1.5` magnifier; the chips `h-6 rounded-full px-2 gap-1`, `text-sm font-medium`, 14px icons,
- * the filter's colour at 8% (16% under the pointer), filled while chosen; the list `px-3 py-3`, rows `gap-0.5`, each
- * `rounded-xl px-3.5 py-2.5 gap-3`, the title `text-lg` (medium, a read session's normal), the end `text-sm` muted, the
- * selected row `bg-black/6` with an inset hairline; headings `px-3 pt-2 pb-1 text-[0.68rem]` muted; the footer
- * `h-9 border-t px-4 gap-4 text-xs` muted. Its close: `.15s ease-out`, opacity 1 → 0 and scale 1 → .985; it opens at
- * once (`transition: none`). The classes are repeated to outweigh Elanor's modal rules, which come in any order.
+ * field `text-lg` after a `pl-1.5` magnifier; the chips `h-6 rounded-full px-2 gap-1`, `text-sm font-medium`, 14px
+ * icons, the filter's colour at 8% (16% under the pointer), filled while chosen; the list `px-3 py-3`, rows `gap-0.5`,
+ * each `rounded-xl px-3.5 py-2.5 gap-3`, the title `text-lg` (medium, a read session's normal), the end `text-sm`
+ * muted, the selected row `bg-black/6` with an inset hairline; headings `px-3 pt-2 pb-1 text-[0.68rem]` muted; the
+ * footer `h-9 border-t px-4 gap-4 text-xs` muted. Its close: `.15s ease-out`, opacity 1 → 0 and scale 1 → .985; it
+ * opens at once (`transition: none`). The classes are repeated to outweigh Elanor's modal rules, which come in any
+ * order.
  */
 
 .panel.panel {

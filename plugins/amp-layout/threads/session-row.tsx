@@ -243,7 +243,9 @@ export const Subagent = memo(function Subagent({
 /** A side entry's segment in a session's area, before its part. */
 const SIDE = "~side";
 
-/** A session's project, outside its place's group (Pinned, Inactive): its badge and name, as the threads plugin had it. */
+/**
+ * A session's project, outside its place's group (Pinned, Inactive): its badge and name, as the threads plugin had it.
+ */
 function ProjectLabel({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
 	const name = model.source.useName(project);
 	if (name.kind !== "ready") return null;

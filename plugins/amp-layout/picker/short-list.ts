@@ -89,7 +89,9 @@ export type ListedModel = {
 /** The card's list: the short list's models found, or every model (`all`) when none of them is offered. */
 export type ShortList = { readonly models: readonly ListedModel[]; readonly all: boolean };
 
-/** The short list among `rows` (nearest last, as the hooks answer them), with the model `value` names (see the head). */
+/**
+ * The short list among `rows` (nearest last, as the hooks answer them), with the model `value` names (see the head).
+ */
 export function shortListOf(rows: readonly ProviderRows[], value: ModelChoice | null): ShortList {
 	const found: ListedModel[] = [];
 	for (const short of SHORT_MODELS) {
@@ -117,7 +119,10 @@ export function findShort(rows: readonly ProviderRows[], short: ShortModel): Lis
 	return undefined;
 }
 
-/** Whether folded `text` holds the folded `words` as whole words in a row: "opus 5 5" in "claude opus 5 5", not "opus 5 50". */
+/**
+ * Whether folded `text` holds the folded `words` as whole words in a row: "opus 5 5" in "claude opus 5 5", not
+ * "opus 5 50".
+ */
 function holds(text: string, words: string): boolean {
 	return ` ${text} `.includes(` ${words} `);
 }

@@ -84,7 +84,9 @@ const TREE = {
 	],
 } as unknown as PaneNode;
 
-/** The session's tabs as the area gives them: `open` the parts not offered any more (open), `opened` what `open` got. */
+/**
+ * The session's tabs as the area gives them: `open` the parts not offered any more (open), `opened` what `open` got.
+ */
 function tabsOf(open: readonly string[], opened: string[]): SessionTabs {
 	const entries = [AmpFilesPane.part, TerminalsPane.part]
 		.filter((part) => !open.includes(part))

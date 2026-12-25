@@ -5,7 +5,9 @@ import { allow, type Context, constant, type JsonValue } from "@earendil-works/p
 import { Files, type FilesReach } from "@earendil-works/pi-roam/v1/files";
 import type { StandIn } from "@earendil-works/pi-roam/v1/testing/page";
 
-/** What `entry` asked: the object's params, and the page's answers (`calls.answer`, logged), as a stand-in gets them. */
+/**
+ * What `entry` asked: the object's params, and the page's answers (`calls.answer`, logged), as a stand-in gets them.
+ */
 export type FilesAsked = {
 	readonly params: Readonly<Record<string, JsonValue>>;
 	readonly calls: Parameters<StandIn["serve"]>[1];

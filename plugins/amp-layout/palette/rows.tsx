@@ -172,7 +172,9 @@ function PlaceLabel({
 	return <span className={styles.aside}>{usePlaceName(place, model, machines)}</span>;
 }
 
-/** A project: its name, its folder muted (its last two parts), "View Project", its machine as a tag (Amp's source tag). */
+/**
+ * A project: its name, its folder muted (its last two parts), "View Project", its machine as a tag (Amp's source tag).
+ */
 function ProjectRow({ item, ...context }: RowContext & { readonly item: PlaceItem }) {
 	const { t } = useMessages(messages);
 	const folder = useProjectFolder(item.key);

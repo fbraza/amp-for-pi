@@ -305,9 +305,9 @@ function NewThreadIn({
 }
 
 /**
- * A new thread working where a folder's or a machine's group works (`at`: the folder on its machine, or a scratch folder
- * on the machine), at the rail's root: Pi's start screen takes a place from its address, never a location, so the
- * session is made here, as the start screen makes one (the Defaults' model, Private as they say, named by its first
+ * A new thread working where a folder's or a machine's group works (`at`: the folder on its machine, or a scratch
+ * folder on the machine), at the rail's root: Pi's start screen takes a place from its address, never a location, so
+ * the session is made here, as the start screen makes one (the Defaults' model, Private as they say, named by its first
  * message), and opens, its composer waiting for that message. Until it can be made here (still loading, no right to
  * make, no model yet), the press opens the start screen, which says why.
  */
@@ -398,7 +398,9 @@ function NewThreadButton({
 
 const useWords = () => useMessages(messages);
 
-/** Stores each snooze that is over as a return, once: the group already shows it, and a refused write isn't repeated. */
+/**
+ * Stores each snooze that is over as a return, once: the group already shows it, and a refused write isn't repeated.
+ */
 function useReturns(rows: readonly Row[], waiting: Waiting, now: number): void {
 	const hold = useHeld(MyMarks, {}, NO_READ);
 	const marks = hold.kind === "ready" ? hold.held : undefined;

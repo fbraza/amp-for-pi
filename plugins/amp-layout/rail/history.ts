@@ -3,7 +3,9 @@
 // back, so the entry ahead of a closed sheet is that sheet's, stale: going forward there only comes back. Forward is
 // open only while an entry ahead is no sheet's.
 
-/** What a stack of sheets marks its entry with in `history.state` (Pi Roam's `SHEET_STATE`, which it doesn't export). */
+/**
+ * What a stack of sheets marks its entry with in `history.state` (Pi Roam's `SHEET_STATE`, which it doesn't export).
+ */
 export const SHEET_STATE = "roamSheet";
 
 /** Whether `state`, an entry's `history.state`, is a sheet's. */

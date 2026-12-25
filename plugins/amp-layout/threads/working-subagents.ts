@@ -1,6 +1,7 @@
 // Which of a session's subagents are at work, for their rows' pulsing icon. The sessions plugin's agent thing reports
-// each subagent's run (`SubagentRow.run`, `busy` while it works), as Pi's own subagent list reads it; its hold is the one
-// `usePaneConversations` already keeps for the row's subagents (`useSessionAgent`: one per page, whatever each reads).
+// each subagent's run (`SubagentRow.run`, `busy` while it works), as Pi's own subagent list reads it; its hold is the
+// one `usePaneConversations` already keeps for the row's subagents (`useSessionAgent`: one per page, whatever each
+// reads).
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useMemo } from "react";

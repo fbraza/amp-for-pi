@@ -7,11 +7,11 @@
 //
 // The strip and the card are drawn as Pi's grid draws one group, with its attributes (`data-pane-layout`,
 // `data-title-row` on the root, `data-pane-group`, `data-pane-tabs`, `data-pane-header`, `data-pane-body`), so the
-// frame's rules and the fold's motion (`styles/layout.css`, `rail/fold-motion.ts`) keep finding them; where the app asks
-// to draw in the window's top row (`extendIntoTitleBar`), the strip goes up as Pi's top bands do (`top-band.ts`). Each
-// view's content has a command scope of its own (`useKeyedCommandScopes`), the shown one the default, and says whether
-// it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the card,
-// hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
+// frame's rules and the fold's motion (`styles/layout.css`, `rail/fold-motion.ts`) keep finding them; where the app
+// asks to draw in the window's top row (`extendIntoTitleBar`), the strip goes up as Pi's top bands do (`top-band.ts`).
+// Each view's content has a command scope of its own (`useKeyedCommandScopes`), the shown one the default, and says
+// whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
+// card, hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
 // changes from inside it (or from nothing). The grid's commands it handles in the grid's place (`commands.ts`): Close
 // pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
 // Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
@@ -184,8 +184,8 @@ function View({
 
 /**
  * Amp's Open Files, Open Changes and Open Terminal over the session's tabs (none outside a session's area): each opens
- * its side entry where it is registered (shown where it is open already), Terminal a new terminal once one is open (Pi's
- * New terminal, handled by the session view around `at`; where there is none, the open one shown).
+ * its side entry where it is registered (shown where it is open already), Terminal a new terminal once one is open
+ * (Pi's New terminal, handled by the session view around `at`; where there is none, the open one shown).
  */
 function useTabCommands(tabs: SessionTabs | undefined, at: RefObject<HTMLElement | null>): void {
 	const parts = useRegistry(SessionParts);

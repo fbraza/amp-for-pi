@@ -1,7 +1,7 @@
 // Amp's one strip of tabs over a pane layout's tree, as plain data: every pane the host lists, in one row, those that
-// never close first (a session's transcript, Amp's thread tab), then the others in the order they opened: the order
-// the strip drew them in before (`known`), each new one after them (in the tree's order, `panesOf`, where several
-// came at once: as the strip first draws a session); the one shown, full width (the host's focused pane, else the first); which
+// never close first (a session's transcript, Amp's thread tab), then the others in the order they opened: the order the
+// strip drew them in before (`known`), each new one after them (in the tree's order, `panesOf`, where several came at
+// once: as the strip first draws a session); the one shown, full width (the host's focused pane, else the first); which
 // stay mounted (the shown one, then each other the host keeps mounted, `Pane.keepMounted`), and which tab is pending
 // (`PaneGroup.pending`). And the "+" menu's rows: the session's side entries offered from a menu (`opens: "menu"`),
 // Amp's first (`entries.ts`), Pi's that ours replace left out, each marked open where the area has it already (the
@@ -75,7 +75,9 @@ export function stripOf(
 	return { tabs, shown, mounted };
 }
 
-/** The tab `step` places from the shown one (-1 the previous, 1 the next), round the strip; none with fewer than two. */
+/**
+ * The tab `step` places from the shown one (-1 the previous, 1 the next), round the strip; none with fewer than two.
+ */
 export function stepTab(strip: Strip, step: -1 | 1): PaneId | undefined {
 	const { tabs, shown } = strip;
 	if (tabs.length < 2) return undefined;
@@ -126,9 +128,9 @@ export function menuRowsOf(
 }
 
 /**
- * A tab as Amp draws it where its pane is one of Amp's entries (found by the entry's icon, which the pane carries): Amp's
- * icon, and Amp's name where the tab has its entry's own (`text`: an entry's title in the reader's words, `amp`: Amp's
- * name of one of its tabs). Any other tab as it is.
+ * A tab as Amp draws it where its pane is one of Amp's entries (found by the entry's icon, which the pane carries):
+ * Amp's icon, and Amp's name where the tab has its entry's own (`text`: an entry's title in the reader's words, `amp`:
+ * Amp's name of one of its tabs). Any other tab as it is.
  */
 export function ampTabOf(
 	tab: StripTab,

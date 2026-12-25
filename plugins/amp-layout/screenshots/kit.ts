@@ -1,6 +1,6 @@
-// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written and
-// how a close-up is taken, the fold held in its middle, the toggle's and the tabs' checks under a host's controls, the
-// Amp look turned on, the seeded projects and sessions, the Files pictures' folder, ⌘K, and the page's errors.
+// What every picture case shares (`cases/*.ts`, run by `take.ts`): the test Pi's plugins, where a picture is written
+// and how a close-up is taken, the fold held in its middle, the toggle's and the tabs' checks under a host's controls,
+// the Amp look turned on, the seeded projects and sessions, the Files pictures' folder, ⌘K, and the page's errors.
 
 import { readFileSync } from "node:fs";
 import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
@@ -70,8 +70,8 @@ export const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-
 export const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
- * Folded, a screen with no tabs (the Inbox, from Activity) starts below the toggle's row: a picture of the window's top,
- * then back to the session.
+ * Folded, a screen with no tabs (the Inbox, from Activity) starts below the toggle's row: a picture of the window's
+ * top, then back to the session.
  */
 export async function foldedInbox(browser: Browser, name: string) {
 	await browser.click("[data-coding-inbox-entry]");
@@ -196,7 +196,9 @@ export async function filesFolder(): Promise<string> {
 	return main;
 }
 
-/** ⌘K (⇧⌘K with `shift`), as Chromium on a Mac sends it: the page's key dispatcher reads `metaKey` and the key's place. */
+/**
+ * ⌘K (⇧⌘K with `shift`), as Chromium on a Mac sends it: the page's key dispatcher reads `metaKey` and the key's place.
+ */
 export async function commandK(browser: Browser, shift = false): Promise<void> {
 	const key = { key: shift ? "K" : "k", code: "KeyK", windowsVirtualKeyCode: 75, modifiers: shift ? 12 : 4 } as const;
 	await browser.call("Input.dispatchKeyEvent", { type: "keyDown", ...key });

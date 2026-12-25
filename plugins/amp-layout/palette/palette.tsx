@@ -9,8 +9,9 @@
 //
 // Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C (Ctrl+C off a Mac) on a
 // session copies its link when the field has no selection, Search Threads… (⇧⌘K) searches the messages for the field's
-// words, Backspace in the empty field leaves the hits for the root. A leading ">" in the
-// field is a Commands query, as in Amp.
+// words, Backspace in the empty field leaves the hits for the root. A leading ">" in the field is a Commands query, as
+// in Amp. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused composer's handle:
+// `ComposerHandle` is its placing view's) and a view's "Open as Tab" (Pi's views choose no tab or split).
 import { Modal } from "@earendil-works/elanor-react";
 import { reportError, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { navigate, useCommand, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";

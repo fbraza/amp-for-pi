@@ -1,7 +1,7 @@
-// The fold motion's decisions (`fold-motion.ts`) on a stand-in of the coding app's frame in jsdom, which lays nothing out
-// and animates nothing: each part's box is given for the sidebar open and folded, and `animate` is recorded. What moves
-// after a press of the toggle, a sidebar command's key or a pick in a menu; that nothing else measures the frame; that
-// an end takes every animation away; nothing with reduced motion or with no input before the fold.
+// The fold motion's decisions (`fold-motion.ts`) on a stand-in of the coding app's frame in jsdom, which lays nothing
+// out and animates nothing: each part's box is given for the sidebar open and folded, and `animate` is recorded. What
+// moves after a press of the toggle, a sidebar command's key or a pick in a menu; that nothing else measures the frame;
+// that an end takes every animation away; nothing with reduced motion or with no input before the fold.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, it } from "node:test";
@@ -9,7 +9,9 @@ import { type FoldKey, HIDE_SIDEBAR, SHOW_SIDEBAR, watchFold } from "../rail/fol
 
 type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };
 
-/** One recorded `animate`: what it moved (its marking attribute), the first keyframe, its options, whether cancelled. */
+/**
+ * One recorded `animate`: what it moved (its marking attribute), the first keyframe, its options, whether cancelled.
+ */
 type Played = {
 	readonly part: string;
 	readonly from: Keyframe;

@@ -98,7 +98,8 @@ function addGhosts(ghosts: Map<string, Map<string, Ghost["kind"]>>, path: string
 			ghosts.set(folder, listed);
 		}
 		const kind = at === names.length - 1 ? "file" : "directory";
-		// A folder of deleted files may share its name with a deleted file's record only in a broken status: keep the first.
+		// A folder of deleted files may share its name with a deleted file's record only in a broken status: keep the
+		// first.
 		if (!listed.has(name)) listed.set(name, kind);
 	});
 }

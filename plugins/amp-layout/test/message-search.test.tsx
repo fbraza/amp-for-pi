@@ -1,6 +1,6 @@
 // "Search Threads…"' message search (`palette/message-search.ts`) on page stand-ins, over a stand-in of Pi's
-// `SessionSearch`: idle with no words, the hits of a query once its debounce passed, only the last of quick queries asked,
-// a failure as failed.
+// `SessionSearch`: idle with no words, the hits of a query once its debounce passed, only the last of quick queries
+// asked, a failure as failed.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { allow, constant, BACKGROUND_CONTEXT as context, type PersonId } from "@earendil-works/pi-roam/v1";

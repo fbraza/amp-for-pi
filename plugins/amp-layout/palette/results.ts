@@ -1,8 +1,8 @@
-// What the palette lists for a filter and a query, in Amp's order (its command palette's root layer), over what the page
-// offers: the commands handled where the focus was, the sessions (Amp's threads), the workspaces (its spaces) and the
-// projects. Matching is Pi's own scale (`rankLabel`, the command menu's and the mentions'): exact 100, a prefix 80, the
-// query's words starting the label's 60, a substring 50, the characters in order 1 to 20. A command matches by its title
-// or a search term, ties going to the title, then to the higher priority, then by title, as Pi's menu ranks them.
+// What the palette lists for a filter and a query, in Amp's order (its command palette's root layer), over what the
+// page offers: the commands handled where the focus was, the sessions (Amp's threads), the workspaces (its spaces) and
+// the projects. Matching is Pi's own scale (`rankLabel`, the command menu's and the mentions'): exact 100, a prefix 80,
+// the query's words starting the label's 60, a substring 50, the characters in order 1 to 20. A command matches by its
+// title or a search term, ties going to the title, then to the higher priority, then by title, as Pi's menu ranks them.
 //
 // - All, no query: Recent (the six sessions touched last, the one in view left out), then the commands by group
 //   (`sections.ts`), each group in the walk's order (the nearest scope's first).
@@ -11,10 +11,11 @@
 //   commands matching weakly, then the other sessions and spaces matching. With no title holding the query and no weak
 //   command, the matching sessions follow the commands and "Search Threads…" stands alone in Prompt. At most 20
 //   sessions and spaces. Amp's Prompt also offers commands taking the query ("New Thread… rem"); a plugin's command
-//   taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds Search Threads….
+//   taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds Search
+//   Threads….
 // - Commands: their groups, a query ranking them (each keeps its group). A query starting with ">" is a Commands query.
-// - Threads And Spaces: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no match
-//   offers "Search Threads… <query>".
+// - Threads And Spaces: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no
+//   match offers "Search Threads… <query>".
 // - Projects: the projects, a query ranking them, no headings.
 //
 // Pure: the palette (`palette.tsx`) draws what this answers.

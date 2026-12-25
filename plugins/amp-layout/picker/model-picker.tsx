@@ -1,10 +1,10 @@
 // Amp's model picker in place of Pi's (`ModelPicker`, `/v1/web/providers`), wherever a model is chosen: in a composer's
 // footer (`ghost`) one trigger, the model's maker, its name and its thinking level ("DeepSeek V4.1 Flash 1214 · max"),
 // opening Amp's card above it (`model-card.tsx`); in a form (`field`) the same in a field's look; in Settings (`rows`)
-// Pi's two rows, Model opening the card (on a phone the plain list, searched, in a sheet) and Thinking a short list.
-// Pi offers no built-in to fall back on, so all three are this plugin's, keeping the token's contract: read only
-// without `onChange` (nothing for a read-only ghost with no models), a skeleton while the models load, "No model" first
-// with `onNone`, "Add a model provider" in an empty card with `addProvidersAt`, the focus to `returnFocus` after a pick,
+// Pi's two rows, Model opening the card (on a phone the plain list, searched, in a sheet) and Thinking a short list. Pi
+// offers no built-in to fall back on, so all three are this plugin's, keeping the token's contract: read only without
+// `onChange` (nothing for a read-only ghost with no models), a skeleton while the models load, "No model" first with
+// `onNone`, "Add a model provider" in an empty card with `addProvidersAt`, the focus to `returnFocus` after a pick,
 // Escape or a press on the trigger (the pick said from the trigger), `ref.open()` as a press opens it, the level shown
 // while the model reasons or is no longer offered, a new choice at `medium`, and the model in use picked again written
 // never. The words are Pi's own where Pi has them (the providers plugin's messages).
@@ -129,9 +129,9 @@ function Group({
 
 /**
  * The choice as the trigger and a read-only picker show it: the maker's mark, the name, and " · level" while the model
- * reasons or is no longer offered; "Choose a model" (or "No model chosen" read only) for none. A model no longer offered
- * shows its id: plainly in a toolbar (its composer says why above its field), marked "Not available here" elsewhere.
- * In Settings' rows the account follows the name, as Pi's rows show it, and the level has a row of its own.
+ * reasons or is no longer offered; "Choose a model" (or "No model chosen" read only) for none. A model no longer
+ * offered shows its id: plainly in a toolbar (its composer says why above its field), marked "Not available here"
+ * elsewhere. In Settings' rows the account follows the name, as Pi's rows show it, and the level has a row of its own.
  */
 function Choice({
 	value,
@@ -275,7 +275,8 @@ function PickModel({
 	const popup = usePopup();
 	const narrow = useNarrowViewport();
 	const focus = useFocusBack(returnFocus);
-	// Opened from code on a touch screen: the card takes the focus, as after a tap, so no row is ringed. Set by each open.
+	// Opened from code on a touch screen: the card takes the focus, as after a tap, so no row is ringed. Set by each
+	// open.
 	const [asTap, setAsTap] = useState(false);
 	useImperativeHandle(
 		handle,

@@ -4,7 +4,9 @@
  * pointer), filled with the accent at 70% under the pointer and whole for the row picked last, rounded; git's colours
  * and letters (`W_`: added green, deleted red and struck through, modified Amp's yellow, renamed muted; `font-medium`),
  * the letter in a 16 px square (`h-4 min-w-4 rounded border border-current/40 px-1 text-xxs font-semibold`), ignored
- * rows at 60%. Elanor's `FileTree` draws the rows' frame: ours start at `.tree` to outweigh its module's rules. */
+ * rows at 60%. Elanor's `FileTree` draws the rows' frame: ours start at `.tree` to outweigh its module's rules. The
+ * person's screenshot draws deletions orange: Amp's colour filters (`data-amp-color-filters=on`), a setting of theirs;
+ * these are Amp's standard colours. */
 .pane {
 	/* Amp's terminal colours (`--terminal-green`, `--terminal-red`, `--terminal-yellow`), light and dark. */
 	--amp-git-added: light-dark(#2f8052, #54b879);
@@ -137,7 +139,8 @@
 	color: var(--amp-git-renamed);
 }
 
-/* A deleted file is struck through, and an entry no longer on disk, folder or file; a folder holding deletions is not. */
+/* A deleted file is struck through, and an entry no longer on disk, folder or file; a folder holding deletions is
+ * not. */
 .tree .row[data-amp-ghost] .name {
 	text-decoration: line-through;
 }

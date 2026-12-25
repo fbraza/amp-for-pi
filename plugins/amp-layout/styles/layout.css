@@ -196,8 +196,8 @@
 
 /* The tab in use: the card's fill and its hairline, open to it, as Amp's card tab. The card rises 1px under the strip
  * (below), so the tab's fill covers the card's top line where it stands; its feet turn out into that line, Amp's
- * `radius-md` fillets (its `[data-card-tab]::before` and `::after`): the card's fill under a quarter circle of its line.
- * One weight of line everywhere. */
+ * `radius-md` fillets (its `[data-card-tab]::before` and `::after`): the card's fill under a quarter circle of its
+ * line. One weight of line everywhere. */
 [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] {
 	--amp-foot: calc(var(--amp-radius) - 2px);
 
@@ -336,7 +336,8 @@
  * narrower than the controls, so no tab goes under them. Folded, the toggle stays where it is, below the strip, and
  * the cards' top edge drops so that their tabs run on the toggle's row, the top-start band starting after it (above):
  * the strip stays empty over the whole window, the window dragging from it. Where the host reports no area (full
- * screen with its bar away) all of this is none: the toggle and the tabs share the window's top. */
+ * screen with its bar away) all of this is none: the toggle and the tabs share the window's top. No room is kept at
+ * the right for the Windows app's caption buttons. */
 [data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
 	--amp-host-row: var(--titlebar-area-height, 0px);
 	--amp-host-start: var(--titlebar-area-x, 0px);
