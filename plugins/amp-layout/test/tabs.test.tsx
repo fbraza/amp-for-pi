@@ -20,6 +20,7 @@ import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import type { ReactNode } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
+import { messages } from "../shared/messages.ts";
 import { AmpTabs } from "../tabs/amp-tabs.tsx";
 import web from "../web.tsx";
 
@@ -106,7 +107,7 @@ function tabsOf(open: readonly string[], opened: string[]): SessionTabs {
 
 /** Pi's New terminal, handled where the strip is, as the session view handles it. */
 function NewTerminalHandler({ made, children }: { readonly made: string[]; readonly children: ReactNode }) {
-	useCommand({ id: "pi.terminals.new", title: "New terminal" }, () => {
+	useCommand({ id: "pi.terminals.new", title: messages.message("newTerminal") }, () => {
 		made.push("terminal");
 	});
 	return <>{children}</>;
