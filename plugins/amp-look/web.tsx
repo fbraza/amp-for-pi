@@ -8,6 +8,7 @@ import { LookHold } from "./look/hold.tsx";
 import { lookRows } from "./look/rows.tsx";
 import { messages } from "./messages.ts";
 import "./styles/skin/colors.css";
+import "./styles/skin/themes.css";
 import "./styles/skin/corners.css";
 import "./styles/skin/tooltips.css";
 import "./styles/skin/type.css";

@@ -1,6 +1,6 @@
 # Amp look
 
-Gives Pi Roam the look of Amp's theme-6, in two parts that each have a switch. Both are personal settings, **off until
+Gives Pi Roam the look of Amp, in two parts that each have a switch. Both are personal settings, **off until
 you turn them on**, and change only your own pages.
 
 ## Turn it on
@@ -8,10 +8,13 @@ you turn them on**, and change only your own pages.
 Open your settings (the account at the end of the title bar), then Preferences → Appearance. Or press ⌘K (Ctrl+K) and
 type **Amp look**.
 
-- **Amp colors and type:** black or white surfaces, neutral greys, a monochrome accent, the system font, a denser type
+- **Amp colors and type:** Amp's colors (black or white surfaces and neutral greys unless you pick another theme), the system font, a denser type
   scale, tighter corners and Amp's small tips. The browser's bar on a phone or an installed app turns black or white to match.
 - **Amp shapes:** the composer and its round Send button, message bubbles, a narrower column, rounded tabs, and the
   sidebar's New button and group rules.
+
+**Amp color theme** picks among Daydream, Deadpan, Reibey Red, Remarkable Dusk, Downtown, Glass-Steagall Blue and
+Lights Out (the default). It applies while Amp colors and type is on.
 
 Light, Dark or System follows Pi's own Theme setting. The denser type applies with a mouse in a window 48rem wide or
 wider; phones keep Pi's sizes. Your own message bubble takes Amp's colors only with both switches on.

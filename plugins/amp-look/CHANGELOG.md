@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-24
+
+- **Amp color theme**, a new setting (also in ⌘K) with Amp's seven themes: Daydream, Deadpan, Reibey Red, Remarkable
+  Dusk, Downtown, Glass-Steagall Blue and Lights Out. Lights Out is the default, so the look stays as it was.
+
 ## [0.3.0] - 2026-12-24
 
 - The switches in ⌘K: **Amp colors and type** and **Amp shapes**, each with Off and On.

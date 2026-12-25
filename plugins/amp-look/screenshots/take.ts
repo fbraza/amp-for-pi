@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
 import { LOOKS } from "../look/looks.ts";
 import { SWITCHES } from "../look/preferences.ts";
+import { THEME_IDS } from "../look/themes.ts";
 import { pick, send, settle, shown, turnOn, unhover } from "./actions.ts";
 import { startTestPi } from "./test-pi.ts";
 
@@ -37,6 +38,18 @@ it("takes pictures of the look", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, '[data-transcript-answer="final"]');
 	await settle();
 	await browser.screenshot(shot("session-dark"));
+
+	// Each theme on the same session, dark and light. Set on `<html>` as the hold does, the page left open: that the
+	// person's preference gets it there is `test/hold.test.tsx`'s to show.
+	for (const theme of THEME_IDS) {
+		await browser.evaluate(`document.documentElement.dataset.ampLookTheme = ${JSON.stringify(theme)}`);
+		for (const scheme of ["dark", "light"] as const) {
+			await browser.colorScheme(scheme);
+			await settle();
+			await browser.screenshot(shot(`theme-${theme}-${scheme}`));
+		}
+	}
+	await browser.colorScheme("dark");
 
 	await send(browser, "Now widen the Pay button.");
 	await shown(browser, "[data-composer-stop]");

@@ -2,17 +2,32 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
+import { DEFAULT_THEME, THEME_IDS, THEMES, type ThemeId } from "../look/themes.ts";
 
 type Scheme = "light" | "dark";
 
-const SHEET = readFileSync(new URL("../styles/skin/colors.css", import.meta.url), "utf8");
+const read = (name: string): string => readFileSync(new URL(`../styles/skin/${name}`, import.meta.url), "utf8");
+
+type Tokens = ReadonlyMap<string, Readonly<Record<Scheme, string>>>;
 
 /** Each token's opaque `light-dark()` pair; the translucent ones are no text and no fill under text. */
-const TOKENS: ReadonlyMap<string, Readonly<Record<Scheme, string>>> = new Map(
-	[...SHEET.matchAll(/--semantic-color-([a-z0-9-]+): light-dark\((#[0-9a-f]{3,6}), (#[0-9a-f]{3,6})\);/g)].map(
-		([, name = "", light = "", dark = ""]) => [name, { light, dark }],
+const tokens = (css: string): Tokens =>
+	new Map(
+		[...css.matchAll(/--semantic-color-([a-z0-9-]+): light-dark\((#[0-9a-f]{3,6}), (#[0-9a-f]{3,6})\);/g)].map(
+			([, name = "", light = "", dark = ""]) => [name, { light, dark }],
+		),
+	);
+
+const BASE = tokens(read("colors.css"));
+
+const BLOCKS: ReadonlyMap<string, string> = new Map(
+	[...read("themes.css").matchAll(/\[data-amp-look-theme="([a-z-]+)"\] \{([^}]*)\}/g)].map(
+		([, id = "", body = ""]) => [id, body],
 	),
 );
+
+/** What a page wearing `theme` sees: `colors.css`, and what the theme's block sets over it. */
+const themeTokens = (theme: ThemeId): Tokens => new Map([...BASE, ...tokens(BLOCKS.get(theme) ?? "")]);
 
 /** A `#rgb` or `#rrggbb` color's relative luminance (WCAG 2). */
 function luminance(hex: string): number {
@@ -24,9 +39,9 @@ function luminance(hex: string): number {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(text: string, fill: string, scheme: Scheme): number {
+function contrast(all: Tokens, text: string, fill: string, scheme: Scheme): number {
 	const [a, b] = [text, fill].map((name) => {
-		const color = TOKENS.get(name);
+		const color = all.get(name);
 		assert.ok(color, `no opaque token ${name}`);
 		return luminance(color[scheme]);
 	}) as [number, number];
@@ -51,11 +66,28 @@ const PAIRS: readonly (readonly [text: string, fill: string])[] = [
 	["text-link", "background-canvas"],
 ];
 
-it("keeps text on fills at 4.5:1 or better", () => {
-	const low = PAIRS.flatMap(([text, fill]) =>
-		(["light", "dark"] as const)
-			.map((scheme) => ({ text, fill, scheme, ratio: contrast(text, fill, scheme) }))
-			.filter(({ ratio }) => ratio < 4.5),
+for (const theme of THEME_IDS) {
+	it(`keeps text on fills at 4.5:1 or better: ${theme}`, () => {
+		const all = themeTokens(theme);
+		const low = PAIRS.flatMap(([text, fill]) =>
+			(["light", "dark"] as const)
+				.map((scheme) => ({ text, fill, scheme, ratio: contrast(all, text, fill, scheme) }))
+				.filter(({ ratio }) => ratio < 4.5),
+		);
+		assert.deepEqual(low, []);
+	});
+}
+
+it("has a block for every theme but the default, its canvas the one the browser's bar wears", () => {
+	assert.deepEqual(
+		[...BLOCKS.keys()],
+		THEME_IDS.filter((id) => id !== DEFAULT_THEME),
 	);
-	assert.deepEqual(low, []);
+	for (const theme of THEME_IDS) {
+		const canvas = themeTokens(theme).get("background-canvas");
+		assert.ok(canvas);
+		// `colors.css` writes white and black short.
+		const long = (hex: string) => (hex.length === 4 ? hex.replace(/[0-9a-f]/g, "$&$&") : hex);
+		assert.deepEqual({ light: long(canvas.light), dark: long(canvas.dark) }, THEMES[theme].canvas, theme);
+	}
 });

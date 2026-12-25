@@ -11,11 +11,19 @@ import {
 } from "@earendil-works/pi-roam/v1/web/preferences";
 import { messages } from "../messages.ts";
 import { type Look, SWITCH_VALUES, type Switch } from "./looks.ts";
-import { SWITCHES } from "./preferences.ts";
+import { SWITCHES, THEME } from "./preferences.ts";
+import { THEME_IDS, THEMES } from "./themes.ts";
 
-/** Adds one row per part of the look. */
+/** Adds one row per part of the look, and the color theme's after the colors'. */
 export function lookRows(self: FacetSelf): void {
 	lookRow(self, "skin", messages.message("colors"), messages.message("colorsMeaning"));
+	preferenceView(self, {
+		preference: THEME,
+		title: messages.message("theme"),
+		description: messages.message("themeMeaning"),
+		group: chromeMessages.message("appearance"),
+		component: (named) => <ThemeChoice {...named} />,
+	});
 	lookRow(self, "shapes", messages.message("shapes"), messages.message("shapesMeaning"));
 }
 
@@ -38,6 +46,19 @@ function SwitchChoice({ preference, ...named }: PreferenceControlProps & { reado
 			data={{ "data-preference-choice": preference.name }}
 			onPick={set}
 			options={SWITCH_VALUES.map((option) => ({ value: option, label: t(option) }))}
+			value={value}
+			{...named}
+		/>
+	);
+}
+
+function ThemeChoice(named: PreferenceControlProps) {
+	const [value, set] = usePreference(THEME);
+	return (
+		<PreferenceChoice
+			data={{ "data-preference-choice": THEME.name }}
+			onPick={set}
+			options={THEME_IDS.map((option) => ({ value: option, label: THEMES[option].name }))}
 			value={value}
 			{...named}
 		/>

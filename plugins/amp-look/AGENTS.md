@@ -7,8 +7,8 @@ no relative image links). Everything about how it is built belongs here.
 
 | Where | What |
 | --- | --- |
-| `look/` | the switches: their preferences, the `data-amp-look` attribute, the hold, the head script, the settings rows, the Cmd+K commands, the browser's bar color and the terminals' repaint |
-| `styles/skin/` | colors, type, corners and tips, set on Pi's design tokens: `colors.css`, `type.css`, `corners.css`, `tooltips.css` (Elanor's tip has no attribute of its own: its module class is matched by its stable part) |
+| `look/` | the switches and the color theme (`themes.ts`): their preferences, the `data-amp-look` and `data-amp-look-theme` attributes, the hold, the head script, the settings rows, the Cmd+K commands, the browser's bar color and the terminals' repaint |
+| `styles/skin/` | colors, type, corners and tips, set on Pi's design tokens: `colors.css` (Lights Out), `themes.css` (what the other themes change), `type.css`, `corners.css`, `tooltips.css` (Elanor's tip has no attribute of its own: its module class is matched by its stable part) |
 | `styles/shapes/` | one file per part of the page, anchored on `data-*` attributes |
 | `screenshots/` | pictures of the look in a throwaway Pi |
 

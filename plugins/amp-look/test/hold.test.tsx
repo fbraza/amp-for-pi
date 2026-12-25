@@ -6,10 +6,13 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { waitFor } from "@testing-library/dom";
-import { BAR_COLOR, BAR_COLORS } from "../look/browser-bar.ts";
-import { SWITCHES } from "../look/preferences.ts";
-import { REMEMBERED_LOOKS } from "../look/remembered.ts";
+import { BAR_COLOR } from "../look/browser-bar.ts";
+import { SWITCHES, THEME } from "../look/preferences.ts";
+import { REMEMBERED_LOOKS, REMEMBERED_THEME } from "../look/remembered.ts";
+import { THEMES } from "../look/themes.ts";
 import web from "../web.tsx";
+
+const BAR_COLORS = THEMES["lights-out"].canvas;
 
 let page: PageStandIns;
 async function opened(): Promise<PageStandIns> {
@@ -48,6 +51,25 @@ it("wears each part only while the person has it on", async () => {
 	await waitFor(() => assert.equal(look(), "shapes"));
 	page.behavior.setPreference(SWITCHES.shapes, "off");
 	await waitFor(() => assert.equal(look(), undefined));
+	assert.deepEqual(page.errors, []);
+});
+
+it("wears the person's theme while Amp's colors are on, the bar with it", async () => {
+	const theme = (): string | undefined => document.documentElement.dataset.ampLookTheme;
+	page.behavior.setPreference(THEME, "reibey-red");
+	page.behavior.setPreference(SWITCHES.shapes, "on");
+	await waitFor(() => assert.equal(look(), "shapes"));
+	assert.equal(theme(), undefined);
+	page.behavior.setPreference(SWITCHES.skin, "on");
+	await waitFor(() => assert.equal(theme(), "reibey-red"));
+	await waitFor(() => assert.match(ampTags().join(), new RegExp(THEMES["reibey-red"].canvas.dark)));
+	await waitFor(() => assert.equal(localStorage.getItem(REMEMBERED_THEME), "reibey-red"));
+	page.behavior.setPreference(THEME, "downtown");
+	await waitFor(() => assert.equal(theme(), "downtown"));
+	await waitFor(() => assert.match(ampTags().join(), new RegExp(THEMES.downtown.canvas.dark)));
+	assert.equal(ampTags().length, 2);
+	page.behavior.setPreference(SWITCHES.skin, "off");
+	await waitFor(() => assert.equal(theme(), undefined));
 	assert.deepEqual(page.errors, []);
 });
 

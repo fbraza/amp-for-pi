@@ -11,11 +11,11 @@ html[data-amp-look~="shapes"] [data-transcript-user] > div:first-child {
 }
 
 /* The person's own message: Amp's grey bubble with a pale green text on dark, and a faint ring. Its colors are Amp's,
- * so only with the skin on too. */
+ * so only with the skin on too. A theme other than Lights Out sets its own (`skin/themes.css`). */
 html[data-amp-look~="shapes"][data-amp-look~="skin"] [data-transcript-user="own"] > div:first-child {
-	background: light-dark(#e6e6e6, #2e2e2e);
+	background: var(--amp-look-bubble, light-dark(#e6e6e6, #2e2e2e));
 	box-shadow: 0 0 0 1px rgb(163 163 163 / 0.4);
-	color: light-dark(#1c1c1c, #d4edd4);
+	color: var(--amp-look-bubble-text, light-dark(#1c1c1c, #d4edd4));
 }
 
 html[data-amp-look~="shapes"] [data-transcript-edge="start"]::before,

@@ -5,29 +5,32 @@
 import type { Preference } from "@earendil-works/pi-roam/v1";
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
-import { rememberedTheme, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
+import { rememberedTheme as rememberedPiTheme, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useLayoutEffect, useState } from "react";
 import { type PiTheme, showBarColor } from "./browser-bar.ts";
 import { type Looks, looksOn, type Switch } from "./looks.ts";
-import { SWITCHES } from "./preferences.ts";
-import { rememberedLooks, rememberLooks } from "./remembered.ts";
+import { SWITCHES, THEME } from "./preferences.ts";
+import { rememberedLooks, rememberedTheme, rememberLooks, rememberTheme } from "./remembered.ts";
 import { repaintTerminals } from "./terminals.ts";
+import { THEMES, type ThemeId } from "./themes.ts";
 
 export function LookHold(): null {
-	const skin = useSavedSwitch(SWITCHES.skin);
-	const shapes = useSavedSwitch(SWITCHES.shapes);
+	const skin = useSaved(SWITCHES.skin);
+	const shapes = useSaved(SWITCHES.shapes);
 	const live = skin === undefined || shapes === undefined ? undefined : looksOn({ skin, shapes });
 	const looks = useLastSeenLooks(live);
-	useLooksOnRoot(looks);
-	useBarColor(looks.split(" ").includes("skin"));
+	const theme = useLastSeenTheme(useSaved(THEME));
+	const skinned = looks.split(" ").includes("skin");
+	useLooksOnRoot(looks, skinned ? theme : undefined);
+	useBarColor(skinned ? theme : undefined);
 	return null;
 }
 
 /** What a preference's hold reads: its current value. */
 const CURRENT = ["current"] as const;
 
-/** The person's stored switch, or `undefined` until it answers. */
-function useSavedSwitch(preference: Preference<Switch>): Switch | undefined {
+/** The person's stored value, or `undefined` until it answers. */
+function useSaved<T extends Switch | ThemeId>(preference: Preference<T>): T | undefined {
 	const hold = useHeld(MyPreferences, { key: preference.name }, CURRENT);
 	const current = hold.kind === "ready" ? hold.held.data.current : undefined;
 	return current === undefined ? undefined : readPreferenceValue(preference, current);
@@ -43,27 +46,44 @@ function useLastSeenLooks(live: Looks | undefined): Looks {
 	return live ?? known;
 }
 
-function useLooksOnRoot(looks: Looks): void {
+/** `live` when known, else the theme last seen, kept like the looks. */
+function useLastSeenTheme(live: ThemeId | undefined): ThemeId {
+	const [known, setKnown] = useState(rememberedTheme);
+	if (live !== undefined && live !== known) setKnown(live);
+	useLayoutEffect(() => {
+		if (live !== undefined) rememberTheme(live);
+	}, [live]);
+	return live ?? known;
+}
+
+/** `theme` is the one to wear, `undefined` while Amp's colors are off. */
+function useLooksOnRoot(looks: Looks, theme: ThemeId | undefined): void {
 	useLayoutEffect(() => {
 		const root = document.documentElement;
 		if (looks === "") delete root.dataset.ampLook;
 		else root.dataset.ampLook = looks;
+		if (theme === undefined) delete root.dataset.ampLookTheme;
+		else root.dataset.ampLookTheme = theme;
 		repaintTerminals();
 		return () => {
 			delete root.dataset.ampLook;
+			delete root.dataset.ampLookTheme;
 			repaintTerminals();
 		};
-	}, [looks]);
+	}, [looks, theme]);
 }
 
-/** Amp's bar color while `on`, by Pi's theme (the chrome's, as this browser last saw it until it answers). */
-function useBarColor(on: boolean): void {
-	const theme = usePiTheme();
-	useLayoutEffect(() => (on ? showBarColor(theme) : undefined), [on, theme]);
+/** The bar color of Amp's `theme` (none: Amp's colors are off), by Pi's theme (the chrome's, as last seen here). */
+function useBarColor(theme: ThemeId | undefined): void {
+	const piTheme = usePiTheme();
+	useLayoutEffect(
+		() => (theme === undefined ? undefined : showBarColor(piTheme, THEMES[theme].canvas)),
+		[theme, piTheme],
+	);
 }
 
 function usePiTheme(): PiTheme {
 	const hold = useHeld(MyPreferences, { key: Theme.name }, CURRENT);
 	const current = hold.kind === "ready" ? hold.held.data.current : undefined;
-	return current === undefined ? rememberedTheme() : readPreferenceValue(Theme, current);
+	return current === undefined ? rememberedPiTheme() : readPreferenceValue(Theme, current);
 }
