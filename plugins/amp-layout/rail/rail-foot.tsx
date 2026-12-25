@@ -1,6 +1,7 @@
 // The coding app's rail foot replaced by Amp's rail: Threads, Activity (the person's usage, `activity/`) and Projects
 // at the top, More (which things the sidebar lists) under them; at the bottom the Pi's status and the owner's Plugins
-// status (in a sidebar, where the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home). Threads and
+// status (in a sidebar, where the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home: Amp home's app
+// while that plugin is on, else what the Pi opens on; `homeApp`). Threads and
 // Projects choose what the sidebar lists (`view.ts`); one of them is current while the main area shows a session,
 // Activity while its page shows (a modal route over the page, `activity/route.ts`), Settings while it shows Pi's
 // Settings. Pi's Inbox has no tile: Cmd+K's Open Inbox still opens it, and Threads or Projects go back from it as from
@@ -9,6 +10,7 @@
 // the sidebar fold and open in Amp's motion (`fold-motion.ts`).
 import { Sidebar } from "@earendil-works/elanor-react";
 import {
+	Apps,
 	CheckIcon,
 	homePath,
 	Menu,
@@ -16,6 +18,7 @@ import {
 	useLinkHref,
 	useMessages,
 	usePageSlot,
+	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
@@ -34,6 +37,7 @@ import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
 import { useFoldMotion } from "./fold-motion.ts";
+import { homeApp } from "./home-app.ts";
 import { PluginsTile, StatusTile } from "./rail-status.tsx";
 import { useRailMark } from "./shared-rail.ts";
 import { Shown, type View } from "./view.ts";
@@ -50,6 +54,7 @@ const THINGS: readonly { readonly shown: Things; readonly label: "thingsNone" | 
 export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
+	const apps = useRegistry(Apps);
 	const [view, setView] = usePageSlot(Shown);
 	const toggle = useRef<HTMLButtonElement>(null);
 	const rail = useRef<HTMLElement>(null);
@@ -174,7 +179,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 								aria-label={t("home")}
 								className={styles.mark}
 								data-coding-pi-mark=""
-								href={href(homePath([]))}
+								href={href(homePath([], homeApp(apps)))}
 							/>
 						}
 					>

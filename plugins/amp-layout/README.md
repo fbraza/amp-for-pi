@@ -17,7 +17,8 @@ off to get Pi's own sidebar, bar, picker and side-by-side panes back.
 - At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
   it for a card with this device, the connection and your account (a link to your settings). Then the **Plugins status**
   (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red
-  while one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
+  while one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home: Amp home's page while
+  that plugin is on, else what your Pi opens on).
 
 The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
 Picking Threads or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list

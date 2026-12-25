@@ -15,6 +15,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail in place of `RailFootView`: its tiles (Activity opens its page), the Pi's status, Settings, the sidebar's toggle |
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar in place of `RailView`: the toolbar over the Threads list or the project tree |
 | `rail/view.ts`, `rail/history.ts` | which list the sidebar shows; Back and Forward through the tab's pages |
+| `rail/home-app.ts` | the app the Pi mark opens: Amp home's while that plugin is on, by its id |
 | `rail/root-things.ts` | the project tree's model without the root's own things (Pi's "Global" under all things) |
 | `rail/shared-rail.ts` | the rail's presence and model (its root), for the parts outside it: the title bar, the palette, the thread tab |
 | `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none, or the shared row without its end pieces |

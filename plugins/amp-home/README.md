@@ -1,8 +1,8 @@
 # Amp home
 
 A home page in Amp's style: what needs you, what is at work, the latest sessions, your Claude plan's limits and your
-Pi's settings, on one page. It is an app called **Home**: open it from the app switcher (⌘K, Switch app), or make it
-what your Pi opens on with **Start Pi here**. It needs the Amp layout plugin.
+Pi's settings, on one page. It is an app called **Home**: the Pi mark at the bottom of Amp's rail opens it, as does the app switcher (⌘K, Switch
+app); make it what your Pi opens on with **Start Pi here**. It needs the Amp layout plugin.
 
 ## The page
 
