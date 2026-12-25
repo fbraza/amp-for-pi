@@ -4,21 +4,22 @@
 // groups it; a session in a workspace reads "Workspace › title"), a workspace, a project (its name, its folder muted,
 // "View Project", its machine as a tag), "Search Threads… <query>", and the message search's hits. A row is an option
 // of the list: the pointer moving over it selects it, a press picks it (the field keeps the focus).
-import { type SessionId, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { type SessionId, sessionOf } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { markOf, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect } from "react";
 import type { Location } from "../shared/at.ts";
-import { folderName, folderTail } from "../shared/folder-name.ts";
+import { folderTail } from "../shared/folder-name.ts";
 import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
 import { type Machines, RowLead } from "../threads/machines.tsx";
+import { usePlaceName } from "../threads/place-name.tsx";
 import { placeOf } from "../threads/places.ts";
-import { useProjectFolder, useProjectName } from "../threads/project-name.ts";
+import { useProjectFolder } from "../threads/project-name.ts";
 import type { OfferedCommand } from "./commands.ts";
 import { type Hits, useMessageHits } from "./message-search.ts";
 import { SearchThreads } from "./opener.ts";
@@ -166,23 +167,9 @@ function PlaceLabel({
 	readonly model: RailModel;
 	readonly machines: Machines;
 }) {
-	const { t } = useMessages(messages);
 	const { row } = session;
 	const place = placeOf(row.row, row.parent, model.root, machines.ready ? location : undefined, machines.here);
-	switch (place.kind) {
-		case "project":
-			return <ProjectName model={model} project={place.project} />;
-		case "folder":
-			return <span className={styles.aside}>{folderName(place.folder)}</span>;
-		case "machine":
-			return <span className={styles.aside}>{machines.names.get(place.machine) ?? t("otherMachine")}</span>;
-		case "none":
-			return <span className={styles.aside}>{t("noProject")}</span>;
-	}
-}
-
-function ProjectName({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
-	return <span className={styles.aside}>{useProjectName(project, model)}</span>;
+	return <span className={styles.aside}>{usePlaceName(place, model, machines)}</span>;
 }
 
 /** A project: its name, its folder muted (its last two parts), "View Project", its machine as a tag (Amp's source tag). */

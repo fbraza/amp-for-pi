@@ -39,6 +39,12 @@ export function useMachineNames(root: WorkspaceId): Machines {
 	);
 }
 
+/** A machine's name as the layout says it: its own, else "Another machine" (also while the names load). */
+export function useMachineName(machine: string, machines: Machines): string {
+	const { t } = useMessages(messages);
+	return machines.names.get(machine) ?? t("otherMachine");
+}
+
 /**
  * A machine's icon by its kind, as Amp marks a thread's executor: this device a laptop, an SSH host a runner, any other
  * kind (a VM, a cloud machine) an orb. A machine named with a leading emoji shows the emoji instead.
@@ -53,8 +59,7 @@ export function MachineIcon({
 	/** Inside a control already named (a group's header, a subagent's row): no name of its own. */
 	readonly decorative?: boolean;
 }) {
-	const { t } = useMessages(messages);
-	const name = machines.names.get(machine) ?? t("otherMachine");
+	const name = useMachineName(machine, machines);
 	const kind = kindOf(machine, machines);
 	const Icon = KIND_ICONS[kind];
 	const named = decorative ? { "aria-hidden": true } : { "aria-label": name, role: "img", title: name };

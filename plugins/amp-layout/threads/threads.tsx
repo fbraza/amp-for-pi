@@ -31,7 +31,6 @@ import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/p
 import { markOf, TimeAgo, useConversationLocation, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Location } from "../shared/at.ts";
-import { folderLabel } from "../shared/folder-name.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
@@ -42,8 +41,8 @@ import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
 import { type Machines, useMachineNames } from "./machines.tsx";
 import { PlaceIcon } from "./place-icon.tsx";
+import { usePlaceName } from "./place-name.tsx";
 import { byPlace, type PlaceGroup, placeOf } from "./places.ts";
-import { useProjectName } from "./project-name.ts";
 import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { SessionRow } from "./session-row.tsx";
 import { useNow } from "./use-now.ts";
@@ -231,11 +230,11 @@ function PlaceFold({
 	readonly machines: Machines;
 	readonly children: ReactNode;
 }) {
-	const { t } = useWords();
 	const label = useId();
 	const [chosen, setChosen] = usePageSlot(Folds, `${model.root} ${group.key}`);
 	const open = chosen ?? true;
 	const { place } = group;
+	const name = usePlaceName(place, model, machines);
 	return (
 		<section aria-labelledby={label} data-amp-group={group.key} data-amp-place={place.kind}>
 			<div className={styles.placeHead}>
@@ -248,22 +247,16 @@ function PlaceFold({
 				>
 					<PlaceIcon machines={machines} place={place} root={model.root} />
 					<span className={styles.placeName} id={label}>
-						{place.kind === "project" ? (
-							<ProjectName model={model} project={place.project} />
-						) : place.kind === "folder" ? (
-							folderLabel(place.folder)
-						) : place.kind === "machine" ? (
-							(machines.names.get(place.machine) ?? place.machine)
-						) : (
-							t("noProject")
-						)}
+						{name}
 					</span>
 					<span className={styles.hidden}>{group.rows.length}</span>
 				</Button>
-				{place.kind === "project" ? (
-					<NewInProject model={model} project={place.project} />
-				) : place.kind === "none" ? (
-					<NewThreadIn model={model} name={t("noProject")} place={model.root} />
+				{place.kind === "project" || place.kind === "none" ? (
+					<NewThreadIn
+						model={model}
+						name={name === "" ? undefined : name}
+						place={place.kind === "project" ? place.project : model.root}
+					/>
 				) : (
 					<NewThreadThere
 						at={
@@ -272,11 +265,7 @@ function PlaceFold({
 								: { kind: "scratch", machine: place.machine }
 						}
 						model={model}
-						name={
-							place.kind === "folder"
-								? folderLabel(place.folder)
-								: (machines.names.get(place.machine) ?? place.machine)
-						}
+						name={name}
 					/>
 				)}
 				<span aria-hidden="true" className={styles.placeEnd} data-amp-open={open ? "" : undefined}>
@@ -291,16 +280,6 @@ function PlaceFold({
 			<Collapse open={open}>{children}</Collapse>
 		</section>
 	);
-}
-
-function ProjectName({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
-	return <>{useProjectName(project, model)}</>;
-}
-
-/** A new thread in a project: its start screen there, named by the project. */
-function NewInProject({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
-	const name = useProjectName(project, model);
-	return <NewThreadIn model={model} name={name === "" ? undefined : name} place={project} />;
 }
 
 /** A new thread in a group's place (a project, or the rail's root for No Project): the start screen there. */

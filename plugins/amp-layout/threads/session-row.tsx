@@ -51,12 +51,12 @@ import { Collapse } from "./collapse.tsx";
 import { giveBack, settle, snooze } from "./filing.ts";
 import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
-import { MachineIcon, type Machines, RowLead } from "./machines.tsx";
+import { MachineIcon, type Machines, RowLead, useMachineName } from "./machines.tsx";
 import { heldMarks } from "./marks-held.ts";
+import { PlaceName } from "./place-name.tsx";
 import { isHome, isScratch } from "./places.ts";
 import { endOf, wakeLabel } from "./presets.ts";
 import { hue, initials } from "./project-badge.ts";
-import { useProjectName } from "./project-name.ts";
 import { PullLinks } from "./pull-links.tsx";
 import { railRowOf } from "./rail-rows.ts";
 import { language } from "./snooze-choices.ts";
@@ -521,6 +521,7 @@ function CardBody({
 	const project = row.parent === model.root ? undefined : row.parent;
 	const folder = location === null ? undefined : folderLabel(location.folder);
 	const ago = agoOf(row.touchedAt, Date.now());
+	const machineName = useMachineName(location?.machine ?? "", machines);
 	return (
 		<>
 			<div className={styles.cardHead}>
@@ -535,7 +536,7 @@ function CardBody({
 							<dd>
 								<FolderIcon />
 								<strong>
-									<CardProject model={model} project={project} />
+									<PlaceName machines={machines} model={model} place={{ kind: "project", project }} />
 								</strong>
 							</dd>
 						</div>
@@ -546,7 +547,7 @@ function CardBody({
 								<dt>{t("cardRunner")}</dt>
 								<dd>
 									<MachineIcon decorative machine={location.machine} machines={machines} />
-									<strong>{machines.names.get(location.machine) ?? t("otherMachine")}</strong>
+									<strong>{machineName}</strong>
 								</dd>
 							</div>
 							<div className={styles.cardFact}>
@@ -562,10 +563,6 @@ function CardBody({
 			)}
 		</>
 	);
-}
-
-function CardProject({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
-	return <>{useProjectName(project, model)}</>;
 }
 
 /** How long ago `at` was, as Amp's card says it ("just now", "6m ago", "3h ago", "2d ago"); none for no time. */
