@@ -18,7 +18,7 @@ import {
 import { OpenMenu, useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/commands";
 import { CommandMenu, commandsAt, runCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSharedRail } from "../rail/title-bar.tsx";
+import { useSharedRail } from "../rail/shared-rail.ts";
 import { OpenPalette, type PaletteChannel, type PaletteStart, SearchThreads } from "./opener.ts";
 import { Palette, type Pick } from "./palette.tsx";
 

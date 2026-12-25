@@ -31,7 +31,7 @@ import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
 import { useFoldMotion } from "./fold-motion.ts";
 import { PluginsTile, StatusTile } from "./rail-status.tsx";
-import { useRailMark } from "./title-bar.tsx";
+import { useRailMark } from "./shared-rail.ts";
 import { Shown, type View } from "./view.ts";
 
 type Things = RailFootModel["things"]["shown"];

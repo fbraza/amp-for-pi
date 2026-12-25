@@ -18,7 +18,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/kit";
 import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useRef, useState } from "react";
-import { useSharedRoot } from "../rail/title-bar.tsx";
+import { useSharedRoot } from "../rail/shared-rail.ts";
 import { EllipsisIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";

@@ -29,7 +29,7 @@ import { useModalRouteHref } from "@earendil-works/pi-roam/v1/web/kit";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
-import { useSharedRoot } from "./title-bar.tsx";
+import { useSharedRoot } from "./shared-rail.ts";
 
 type Side = "inline-end" | "top";
 

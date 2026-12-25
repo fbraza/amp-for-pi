@@ -22,7 +22,7 @@ import { waitFor } from "@testing-library/dom";
 import { PaletteHold } from "../palette/hold.tsx";
 import { type PaletteChannel, paletteChannel } from "../palette/opener.ts";
 import { Palette } from "../palette/palette.tsx";
-import { useShareRail } from "../rail/title-bar.tsx";
+import { useShareRail } from "../rail/shared-rail.ts";
 import web from "../web.tsx";
 
 const testPlugin = plugin("test.palette");

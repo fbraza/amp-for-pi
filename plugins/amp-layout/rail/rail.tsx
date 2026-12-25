@@ -28,7 +28,7 @@ import { useMarksForMenus } from "../threads/marks-held.ts";
 import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
 import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
-import { useShareRail } from "./title-bar.tsx";
+import { useShareRail } from "./shared-rail.ts";
 import { Shown } from "./view.ts";
 
 /** The coding app's own Search section: the toolbar draws it as an icon on a desktop. */
