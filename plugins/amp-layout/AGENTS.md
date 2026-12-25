@@ -42,7 +42,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `contract.web.ts`, `files/files-pane.tsx`, `files/files-view.tsx` | Amp's Files, a side entry of a session's area, and the view |
 | `files/toolbar.tsx`, `files/tree.tsx`, `styles/files.module.css` | its toolbar and its rows over Elanor's `FileTree` |
 | `files/roots.ts`, `files/listings.ts`, `files/nodes.ts`, `files/row-status.ts`, `files/git-status.ts` | its roots, listings, rows and git states (the last three pure) |
-| `files/repo-status.ts`, `files/git-command.ts` | `RepoStatus` on the server: a folder's repository, followed; hardened git |
+| `files/repo-status.ts`, `files/repo-follow.ts`, `files/git-command.ts` | `RepoStatus` on the server: a folder's repository, followed as the disk changes; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads and new entries through `Files`; Pi's file mention, a copy by name |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller |
 | `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a place, `MachineId`); a folder's name |
@@ -76,7 +76,8 @@ them; to take a change of the threads plugin, compare its release with 0.6.0 and
 The machine check (`shared/machine-access-server.ts`'s head): Pi keeps its own copies private, so this one serves the
 pull requests' `gh` (`threads/pulls-server.ts`) and the Files view's git (`files/repo-status.ts`).
 `test/machine-access.test.ts` serves a probe over it from a test plugin, `test/pulls-server.test.ts` puts a stand-in
-`gh` on the server's `PATH`, `test/repo-status.test.ts` runs against a real temporary repository.
+`gh` on the server's `PATH`, `test/repo-status.test.ts` runs against a real temporary repository, and
+`test/repo-follow.test.ts` drives the follower (sending, polling, watch retries) with a watch of its own.
 
 Files (`files/`, each head): Pi's own Files pane can't be replaced (a part's first registration wins), so ours is a
 side entry of its own and the "+" menu lists it in Pi's place. Its parts follow Amp's file tree, its colours Amp's
