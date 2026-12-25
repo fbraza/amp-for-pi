@@ -51,6 +51,11 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `files/row-status.ts`, `files/git-status.ts` | a row's git state as Amp draws it, and `git status --porcelain=v2 -z` read (both pure) |
 | `files/repo-status.ts`, `files/git-command.ts` | `RepoStatus` (`contract.ts`) on the server: the repository holding a folder, followed on disk, through the shared machine check; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads, new files and folders through `Files`; Pi's file mention, a copy by name |
+| `tabs/amp-tabs.tsx`, `styles/tabs.module.css` | Amp's tabs in place of Pi's pane grid (`PaneLayout`, replaced): one strip, one view shown full width, the others kept mounted hidden where the host asks; command scopes, the top row, the grid's commands |
+| `tabs/tab-strip.tsx`, `tabs/thread-tab.tsx` | the strip and its tabs (Pi's band's and tabs' attributes), the thread's tab (the session's name and machine, its ⋯ of the session's commands) |
+| `tabs/add-menu.tsx`, `tabs/commands.ts` | Amp's "+" menu over the session's tabs (`useSessionTabs`), and Open Files, Open Changes, Open Terminal with Amp's keys (⌃⇧F, ⌃⇧G, ⌃⇧T) |
+| `tabs/entries.ts` | the data: Pi's entries ours replace (Pi's Files), Amp's entries first with their commands, icons and names, the thread ⋯'s commands |
+| `tabs/strip.ts`, `tabs/top-band.ts`, `tabs/select-all.tsx` | the strip's order, shown and mounted views, the menu's rows (pure); the strip's place in the window's top row; Select all in a view |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
 | `screenshots/` | pictures of the layout in a throwaway Pi, beside the Amp look |
 
@@ -100,9 +105,42 @@ machine. `SessionPulls`' `refresh` runs `gh` only on the machines its caller may
 leaves the rest due for someone who may and ends in the first refusal. `test/pulls-server.test.ts` puts a stand-in
 `gh` on the server's `PATH`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
 
+Amp's tabs (`tabs/`) replace Pi's pane grid, the layout plugin's `PaneLayout` token (`{ replaces: true }`; only a
+session's area draws it, on a desktop: a phone keeps the area's own strip). The host's tree stays the host's and is never
+changed but by a pending tab kept (`onChange` with `keep`): every pane it lists stands in one strip (`stripOf`), the one
+that never closes first (the transcript, Amp's thread tab), the others in the order the strip first drew them (a ref,
+new ones last, in the tree's order when several come at once), and the focused one shows, full width; a tab's press is
+`onFocus(pane, { by: "tab" })`, × and a middle click `onClose`, a press in the card while the host focuses none of the
+strip's `onFocus(…, { by: "press" })`. Turned off, Pi's grid draws the same tree, arranged as it was. The DOM is Pi's
+one group's (`data-pane-layout` › root, `data-title-row` › `data-pane-group` › `data-pane-tabs`, `data-pane-header`,
+`data-pane-body` › `data-pane-element`, `data-pane-kept` on a hidden one), so `layout.css`, the Amp look and the fold
+find it unchanged; `extendIntoTitleBar` places the strip up or down as Pi's top bands are (`top-band.ts`: the same
+attribute and `--band-clear-*`). Each mounted view has its command scope (`useKeyedCommandScopes`), the shown one the
+default, and `PaneShown`; Pi's grid's commands are private, so the strip handles Close pane, Previous and Next tab and
+Select all by Pi's ids (`commands.ts`, `select-all.tsx`); the others (focus or move to a neighbour, split, zoom, Go to
+tab) have nothing to act on. The strip's tabs are ours (Elanor's `Tabs` for the keys) with Pi's attributes; Amp's
+measures in `tabs.module.css`'s head; the tab in use joins the card in `layout.css`, its feet Amp's `radius-md` fillets
+(two radial gradients drawing the card's line round each), the left one dropped where the first tab meets the card's
+square corner (the sidebar open). Amp's entries' tabs take Amp's icon and name (`ampTabOf`, matched by the entry's
+icon, the only link from a pane to its entry; a tab named otherwise, a terminal's own name, keeps it).
+
+The "+" menu reads the session's tabs model (`useSessionTabs`, the coding app's named context) and the registry
+(`SessionParts`): `SessionTabs.entries` lists only the entries not open, so an entry of the registry offered from a menu
+and missing there is open ("Open"; a pick is the model's `open`, which shows one open already). Once a terminal is open
+its row runs Pi's New terminal (`pi.terminals.new`) as the session view handles it: the handlers are read with
+`commandsAt` from the "+" as it is pressed (`pointerdown`, `keydown`), before the menu's own modal scope opens over the
+page (a walk from inside an open overlay starts there); the thread tab's ⋯ reads the session's commands the same way
+and runs them as Cmd+K does (`runCommand`, so a page they answer opens in Cmd+K). Pi's own Pin is left out of the ⋯ (our
+Pinned group is ours). The keys: Open Files ⌃⇧F, Open Changes ⌃⇧G (Control on a Mac too, as Amp's), Open Terminal ⌃⇧T
+on a Mac alone (elsewhere Pi's New terminal has Ctrl+Shift+T); the menu shows each command's keys in effect
+(`CommandKeys`). Amp's Desktop, Mac and Artifacts rows have nothing in Pi to open and are left out.
+`test/tabs-model.test.tsx` tests the pure parts (run by the page runner: they import the icons),
+`test/tabs.test.tsx` the strip and the menu over the coding app's context by its name; `screenshots/take.ts`'s tabs
+case draws a session with Files, a terminal and a file, the menu with an open entry and New Terminal, the ⋯, folded.
+
 Amp's Files (`files/`) is a side entry of a session's area of our own (`sidePart` with `AmpFilesPane`, `keepMounted`,
-no piece): Pi's own Files pane can't be replaced (a part's first registration wins), so it stands beside it in the "+"
-menu. It shows the folder the view's conversation works in (`useConversationLocation`), from the session, so Files'
+no piece): Pi's own Files pane can't be replaced (a part's first registration wins), so Amp's "+" menu leaves Pi's
+out (`tabs/entries.ts`) and lists ours, which ⌃⇧F opens. It shows the folder the view's conversation works in (`useConversationLocation`), from the session, so Files'
 access rule applies: with Use the person writes (`Files.makeFolder`, an empty upload for New File, uploads by
 `Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does), with Read (a session's Viewer) the tree reads
 the session's folders only and the writing tools are left out. Its parts follow Amp's file tree (`3b69712302da7c61.js`
@@ -176,8 +214,7 @@ top padding is the toolbar's row. A region counts only where it crosses the row 
 and the tabs going up keep out of it, as before. Only the apps' own form, `[data-frame]:not([data-bar])`, reuses the
 spacer for the strip, centres the open tabs on it, keeps the open sidebar wider than the controls, and marks the tab
 band `--app-region: drag` (Pi marks it only in the row form). The tab band's container (`[data-pane-tabs]`, the pane
-grid's) is what the folded rules place and the fold's motion moves: a tab strip drawn in its place keeps both by
-keeping the attribute. No right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
+grid's, which Amp's strip carries) is what the folded rules place and the fold's motion moves. No right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
 folded (the Inbox, Settings, the start) are gone with it.
 

@@ -267,6 +267,20 @@ export const CopyIcon = lucide(
 /** Download: Lucide's `download`. */
 export const DownloadIcon = lucide(<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5" />);
 
+/** The Terminal tab: Lucide's `square-terminal`, as Amp's "+" menu draws it. */
+export const SquareTerminalIcon = lucide(
+	<>
+		<path d="m7 11 2-2-2-2M11 13h4" />
+		<rect height="18" rx="2" width="18" x="3" y="3" />
+	</>,
+);
+
+/** The Changes tab: Amp's plus, slash and minus (its `alt-changes` pane's icon, drawn from its "+" menu). */
+export const ChangesIcon = lucide(<path d="M4 7h6M7 4v6M14 18h6M19 4 5 20" />);
+
+/** A tab's close: Lucide's `x`. */
+export const XIcon = lucide(<path d="M18 6 6 18M6 6l12 12" />);
+
 /** The palette's All filter: Lucide's `grip`, nine dots. */
 export const GripIcon = lucide(
 	<>

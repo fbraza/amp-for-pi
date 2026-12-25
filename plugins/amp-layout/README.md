@@ -1,8 +1,8 @@
 # Amp layout
 
 Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
-the main area as a panel with no title bar above them, and Amp's model picker. Turn the plugin off to get Pi's own
-sidebar, bar and picker back.
+the main area as a panel with no title bar above them, Amp's tabs in a session, and Amp's model picker. Turn the plugin
+off to get Pi's own sidebar, bar, picker and side-by-side panes back.
 
 ## The rail
 
@@ -98,6 +98,23 @@ Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none
 A session's subagents stand under it, joined by a line; press one to open its tab in the session. A working subagent's
 icon pulses too. The small button at the row's end folds them.
 
+## Tabs
+
+In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the thread's tab first (the
+icon of the machine the session works on, its name, and a **⋯** with Rename, Move, Change location, Archive and
+Delete), then Files, Changes, Terminal, a file… in the order you opened them. The view you pick takes the whole panel:
+views never stand side by side while this plugin is on (turn it off and Pi's panes come back as you left them). Files,
+Changes and the terminal keep their state while another tab shows.
+
+The tab in use joins the panel; the others show their icon and name. Press **×** on the tab in use, or under the
+pointer, or middle-click a tab, to close it. A file you tap opens as a tab in italics, replaced by the next one; double-
+click it to keep it. A tab marked with a dot opened without you (an agent showed it).
+
+**+** at the strip's end (**Open Tab**) lists what you can open: **Files** (⌃⇧F), **Changes** (⌃⇧G), **Terminal**
+(⌃⇧T on a Mac), then what other plugins add, the session's things and **New…**. A view already open says **Open**:
+picking it shows its tab. Once a terminal is open its row reads **New Terminal** and makes another. The keys work
+anywhere in the session; change them in Pi's keys settings.
+
 ## The model picker
 
 Under the composer one button names the model and its thinking level, with its maker's logo: "DeepSeek V4.1 Flash 1214
@@ -122,8 +139,7 @@ the list of every model in a sheet) and Thinking its own short list.
 
 ## Files
 
-A session's area offers **Files** in its "+" menu, beside Pi's own Files: Amp's file tree of the folder the thread works
-in.
+A session's **+** offers **Files** (⌃⇧F) in place of Pi's own Files: Amp's file tree of the folder the thread works in.
 
 - **Roots:** the thread's folder, and each git repository in it as a root of its own, all in the order of their names.
   With a single root its entries are the top rows.
