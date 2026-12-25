@@ -15,7 +15,8 @@ the usage plugins (folder `../model-usage`): a core plugin `fbraza.modelusage` a
   nullable(str()) })`
 - `ProviderUsage`: a holdable object hosted on the server, params `{ provider: ProviderId }` (Pi's model provider thing
   id, as `ProviderRows.provider`), state `{ usage: nullable(Usage) }` (`null`: no source for that account). Read only
-  while held (the picker holds it while its card is open), cached a few minutes per provider. Its server checks that
+  while held (the picker holds it while its card is open), cached a few minutes per provider; a read under way
+  survives its holder letting go, so the next hold gets it. Its server checks that
   the caller may read the provider.
 - Server registry `UsageSources` (contract.server.ts): each source `{ id: string; matches(provider: { kind: KindName;
   providerType: string | undefined; method: "api_key" | "oauth" | undefined }): boolean; read(provider: ProviderId,
@@ -23,6 +24,9 @@ the usage plugins (folder `../model-usage`): a core plugin `fbraza.modelusage` a
 
 ## What the picker asks
 
-`useWeeklyUsage(provider: ProviderId, family?: string)` in amp-layout's `usage.ts`: the window of period `week` for
-that model family if there is one, else the account's weekly window, else the credits, else `undefined` (no line).
-Until the usage plugins are wired in, it answers `undefined`.
+`useWeeklyUsage(provider: ProviderId, family?: string)` in amp-layout's `usage.ts` (over the core contract's
+`useWeeklyUsage` / `weeklyUsage`, `@fbraza/model-usage` v0.1.1): the most used of the weekly windows that limit the
+model, its family's (`model` equal to `family`) and the account's (no `model`), since an account's week stops every
+model and a family's only its own, so a family's untouched window never hides an account's spent one; else the
+credits; else `undefined` (no line). amp-layout shows no line for credits of zero or less. A reading outlives its
+holder letting go (cached per provider), so a card opened again shows the line at once.
