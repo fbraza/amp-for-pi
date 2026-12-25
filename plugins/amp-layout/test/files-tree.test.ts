@@ -40,7 +40,8 @@ function lines(nodes: readonly FilesNode[], depth = 0): string[] {
 		const pad = "  ".repeat(depth);
 		if (node.kind !== "entry") return [`${pad}${node.kind}`];
 		const git = node.git.ignored ? " ignored" : node.git.mark === undefined ? "" : ` ${node.git.mark}`;
-		const own = `${pad}${node.name}${git}${node.ghost ? " ghost" : ""}${node.children === undefined && node.type === "directory" ? " shut" : ""}`;
+		const shut = node.children === undefined && node.type === "directory" ? " shut" : "";
+		const own = `${pad}${node.name}${git}${node.ghost ? " ghost" : ""}${shut}`;
 		return [own, ...lines(node.children ?? [], depth + 1)];
 	});
 }
@@ -189,12 +190,44 @@ describe("treeOf", () => {
 		assert.deepEqual(tree.opening, []);
 	});
 
+	it("sorts every folder as Amp does, folders first then names in the locale's order, a ghost or not", () => {
+		// Pi's listing sorts by code unit: capitals before small letters.
+		const tree = treeOf({
+			...base,
+			listings: new Map([
+				[
+					"/r",
+					listed(
+						entry("/r/Zeta", "directory"),
+						entry("/r/beta", "directory"),
+						entry("/r/.gitignore"),
+						entry("/r/AGENTS.md"),
+						entry("/r/LICENSE"),
+						entry("/r/README.md"),
+						entry("/r/a.ts"),
+						entry("/r/biome.json"),
+					),
+				],
+			]),
+		});
+		assert.deepEqual(lines(tree.nodes), [
+			"beta",
+			"Zeta",
+			".gitignore",
+			"a.ts",
+			"AGENTS.md",
+			"biome.json",
+			"LICENSE",
+			"README.md",
+		]);
+	});
+
 	it("puts the new entry's row, then the uploads, first in their folder", () => {
 		const tree = treeOf({
 			...base,
 			listings: new Map([["/r", listed(entry("/r/a.ts"))]]),
 			creating: { folder: "/r", root: "/r", type: "file" },
-			uploads: [{ id: 1, folder: "/r", name: "up.png", size: 3, state: { kind: "checking" } }],
+			uploads: [{ id: 1, folder: "/r", name: "up.png", size: 3 }],
 		});
 		assert.deepEqual(lines(tree.nodes), ["new", "upload", "a.ts"]);
 	});

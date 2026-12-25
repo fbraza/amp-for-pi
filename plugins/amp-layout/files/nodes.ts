@@ -203,16 +203,16 @@ export function treeOf(input: TreeInput): Tree {
 		}));
 		const git = gits.get(root);
 		const relative = git === undefined ? undefined : pathBelow(git.root, folder);
-		if (git === undefined || relative === undefined) return listed;
-		const names = new Set(rows.map((row) => row.name));
-		let added = false;
-		for (const [name, kind] of ghostsIn(git.index, relative.join("/"))) {
-			const path = appendedPath(folder, name);
-			if (names.has(name) || path === undefined) continue;
-			listed.push({ name, path, type: kind, ghost: true, git: gitOf(root, path, kind === "directory") });
-			added = true;
+		if (git !== undefined && relative !== undefined) {
+			const names = new Set(rows.map((row) => row.name));
+			for (const [name, kind] of ghostsIn(git.index, relative.join("/"))) {
+				const path = appendedPath(folder, name);
+				if (names.has(name) || path === undefined) continue;
+				listed.push({ name, path, type: kind, ghost: true, git: gitOf(root, path, kind === "directory") });
+			}
 		}
-		return added ? listed.sort(byAmpOrder) : listed;
+		// Amp's order, not the listing's (Pi's sorts names by code unit: `README.md` before `a.ts`).
+		return listed.sort(byAmpOrder);
 	};
 	/** What folder `folder` lists of `rows` as the person shows them (ignored entries left out or not). */
 	const shownIn = (folder: string, rows: readonly FolderEntry[], root: string): readonly Listed[] => {
@@ -300,5 +300,8 @@ function byAmpOrder(a: Listed, b: Listed): number {
 	const folderA = a.type === "directory";
 	const folderB = b.type === "directory";
 	if (folderA !== folderB) return folderA ? -1 : 1;
-	return a.name.localeCompare(b.name);
+	return NAMES.compare(a.name, b.name);
 }
+
+/** Names in the locale's order, as `localeCompare` sorts them (Amp's `ei`), one collator for every sort. */
+const NAMES = new Intl.Collator();

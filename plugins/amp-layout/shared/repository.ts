@@ -35,7 +35,9 @@ const partOf = ({ workspace, machine, folder }: FolderAt): string => `${workspac
 /** No folders. */
 const NONE: readonly string[] = [];
 
-/** Whether `at`'s folder is a git repository; `false` while unknown, for none (`undefined`), and where it can't tell. */
+/**
+ * Whether `at`'s folder is a git repository; `false` while unknown, for none (`undefined`), and where it can't tell.
+ */
 export function useIsRepository(at: FolderAt | undefined): boolean {
 	const folder = at?.folder;
 	const folders = useMemo(() => (folder === undefined ? NONE : [folder]), [folder]);
@@ -98,9 +100,11 @@ export function useRepositories(at: MachineAt | undefined, folders: readonly str
 			answer.set("asking");
 			// The page's context, not the reader's: the answer is kept for every reader to come, whether or not this one
 			// stays.
-			files.entry({ folder, name: GIT }, BACKGROUND_CONTEXT).then(
-				(found) => answer.set(found.kind === "present" ? "repository" : "plain"),
-				() => answer.set("plain"),
+			queued(() =>
+				files.entry({ folder, name: GIT }, BACKGROUND_CONTEXT).then(
+					(found) => answer.set(found.kind === "present" ? "repository" : "plain"),
+					() => answer.set("plain"),
+				),
 			);
 		});
 	}, [files, folders, host, parts]);
@@ -108,4 +112,30 @@ export function useRepositories(at: MachineAt | undefined, folders: readonly str
 		() => new Set(folders.filter((_folder, at) => known.split("\n")[at] === "repository")),
 		[folders, known],
 	);
+}
+
+/** The most `.git` questions on their way at once, for the page: a folder of 200 folders asks 8 at a time. */
+const ASKED_AT_ONCE = 8;
+
+/** The questions on their way, and those waiting their turn. */
+let asking = 0;
+const waiting: (() => Promise<unknown>)[] = [];
+
+/** Runs `ask` once fewer than `ASKED_AT_ONCE` are on their way, in the order asked. */
+function queued(ask: () => Promise<unknown>): void {
+	waiting.push(ask);
+	pump();
+}
+
+/** Starts the waiting questions while there is room. */
+function pump(): void {
+	while (asking < ASKED_AT_ONCE) {
+		const next = waiting.shift();
+		if (next === undefined) return;
+		asking++;
+		void next().finally(() => {
+			asking--;
+			pump();
+		});
+	}
 }

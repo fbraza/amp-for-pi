@@ -189,6 +189,34 @@ describe("RepoStatus", () => {
 		});
 	});
 
+	it("reads again during a long burst of writes, never later than the burst's wait allows", async () => {
+		const owner = await machineOwner(t, context);
+		await holding(owner, pi, repo, async (ref) => {
+			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
+			const seen = (r: RepoRead) => r.kind === "repository" && r.entries.some((e) => e.path === "burst-0.txt");
+			// A file every 150 ms for 6 s: a trailing wait of 300 ms alone would read only after the last.
+			let writing = true;
+			const started = Date.now();
+			const writes = (async () => {
+				for (let at = 0; writing && at < 40; at++) {
+					await writeFile(join(repo, `burst-${at}.txt`), "x\n");
+					await new Promise((resolve) => setTimeout(resolve, 150));
+				}
+			})();
+			await statusWhen(ref, seen, "the burst's first file");
+			const took = Date.now() - started;
+			writing = false;
+			await writes;
+			assert.ok(took < 4_000, `read after ${took} ms of writes`);
+			for (let at = 0; at < 40; at++) await rm(join(repo, `burst-${at}.txt`), { force: true });
+			await statusWhen(
+				ref,
+				(r) => r.kind === "repository" && !r.entries.some((e) => e.path.startsWith("burst-")),
+				"the burst's files gone",
+			);
+		});
+	});
+
 	it("answers none for a folder in no repository, and reads again at refresh", async () => {
 		const owner = await machineOwner(t, context);
 		const plain = join(scratch, "plain");

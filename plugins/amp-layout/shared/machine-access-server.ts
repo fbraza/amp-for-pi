@@ -5,7 +5,9 @@
 // `/v1/server/environments`: Use of a person, Work of an agent, the server always) for a command, Files' rule
 // (`placeReachNow`, `placeAccess`, `/v1/server/files`: Use anywhere, Read inside the place's folders) for a read, and
 // Pi's own words for a refusal. The machine is reached through the keeper (`reachMachine`, `MachineConnections`) only
-// once the caller passed, and again at each use: a host is valid only while its connection lasts.
+// once the caller passed, and again at each use: a host is valid only while its connection lasts. An object admitted
+// with `admitMachine` that reads for its followers (no caller's context) takes its reach from the place's folders it
+// holds (`reachOfFolders`).
 
 import {
 	type Admission,
@@ -31,7 +33,14 @@ import {
 	machineAnswer,
 	reachMachine,
 } from "@earendil-works/pi-roam/v1/server/environments";
-import { type PlaceReach, placeAccess, placeReachNow, type ReachAt } from "@earendil-works/pi-roam/v1/server/files";
+import {
+	foldersNow,
+	type PlaceFoldersOf,
+	type PlaceReach,
+	placeAccess,
+	placeReachNow,
+	type ReachAt,
+} from "@earendil-works/pi-roam/v1/server/files";
 import { messages } from "./messages.ts";
 
 /** Where a machine is used from: a place (a session, a project, Pi) and the machine (`ReachAt`, Files'). */
@@ -45,9 +54,6 @@ export type MachineNeed = "command" | "read";
 
 /** What a caller passed with: all of the machine (`use`), or only the place's folders (`read`, full paths). */
 export type CallerReach = Exclude<PlaceReach, { readonly kind: "none" }>;
-
-/** A caller's reach on a machine and the machine's host, for one use (never keep a host). */
-export type MachineReach = { readonly reach: CallerReach; readonly host: MachineHost };
 
 /**
  * What `caller` reaches on `at.machine` from `at.workspace` now for `need`; refused with Pi's own words and code
@@ -91,17 +97,15 @@ export async function reachedMachine(
 	return host;
 }
 
-/** `callerReach`, then, only once the caller passed, `reachedMachine`: the check and the host for one use. */
-export async function machineFor(
-	things: Reference<typeof Things>,
-	keep: MachineKeep,
-	at: MachineAt,
-	caller: Caller,
-	need: MachineNeed,
-	ctx: Ctx,
-): Promise<MachineReach> {
-	const reach = await callerReach(things, at, caller, need, ctx);
-	return { reach, host: await reachedMachine(things, keep, at, ctx) };
+/**
+ * What an object admitted with `admitMachine` reaches for its follower now: all of the machine with Use (no `place`),
+ * else the place's folders it holds (`place`, `PlaceFoldersOf`), as they are now.
+ */
+export async function reachOfFolders(
+	place: Reference<typeof PlaceFoldersOf> | undefined,
+	context: Context,
+): Promise<CallerReach> {
+	return place === undefined ? USE : { kind: "read", folders: await foldersNow(place, context) };
 }
 
 /**
@@ -135,8 +139,10 @@ function unreachable(at: MachineAt, why: string) {
 	});
 }
 
+/** Use's reach: all of the machine; one value. */
+export const USE: CallerReach = { kind: "use" };
+
 /** One value each, so an unchanged access re-admits nobody. */
-const USE: CallerReach = { kind: "use" };
 const USE_ADMITTED: Admission<FilesAdmitted> = allow({ access: "use" });
 const READ_ADMITTED: Admission<FilesAdmitted> = allow({ access: "read" });
 const NOT_A_PERSON: Admission<never> = deny("amp layout: a machine's files are for people");

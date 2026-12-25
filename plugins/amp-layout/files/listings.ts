@@ -37,7 +37,9 @@ export function useViewScreen(part: string): string {
 	return screen;
 }
 
-/** Folders `paths` of machine `machine` from `workspace` as screen `screen` lists them: one map while all are the same. */
+/**
+ * Folders `paths` of machine `machine` from `workspace` as screen `screen` lists them: one map while all are the same.
+ */
 export function useFolderViews(
 	workspace: WorkspaceId,
 	machine: MachineId,

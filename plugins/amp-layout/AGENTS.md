@@ -98,16 +98,17 @@ Whoever makes the server run something on a machine must be let use it from that
 `callerReach(things, at, caller, need, ctx)` reads it now: `"command"` is the machine rule (`checkMachine` over
 `machineAnswer`: a person's Use, an agent's Work, the server always), `"read"` Files' rule (`placeReachNow`: Use, or
 Read with the place's folders, each path then through `reachablePath`); a refusal is Pi's `forbidden` with Pi's
-message. `reachedMachine` reaches the machine only after that (our `unreachable` words), `machineFor` does both, and
-`admitMachine` is Files' own admission (a person's Use or Read, live, as `FilesAdmitted`) for an object reading a
-machine. `SessionPulls`' `refresh` runs `gh` only on the machines its caller may use from the session: the store's
+message. `reachedMachine` reaches the machine only after that (our `unreachable` words), `admitMachine` is Files' own
+admission (a person's Use or Read, live, as `FilesAdmitted`) for an object reading a machine, and `reachOfFolders` that
+object's reach for a follower (`USE`, or Read's place folders now). `SessionPulls`' `refresh` runs `gh` only on the machines its caller may use from the session: the store's
 `due` names the due pull requests' machines, `claim` stamps only those on the usable ones, so a Viewer's refresh
 leaves the rest due for someone who may and answers `{ refused: true }`, a value: the page (`pull-links.tsx`) asks no
 more while the rows it was refused at stay. `found` stores a pull request only on one of the session's machines (a
 folder of the session's there, `PlaceFoldersOf`: its location's and its subagents'), else Pi's `forbidden`, so nobody
 present points a later reader's `gh` elsewhere; the worker drops a refusal, never failing the agent's tool.
 `test/pulls-server.test.ts` puts a stand-in `gh` on the server's `PATH`, `test/pull-links.test.tsx` stands in
-`SessionPulls`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
+`SessionPulls`; `test/machine-access.test.ts` serves a probe over the module from a test plugin and calls
+`callerReach` for a session's agent (Work) in its own process.
 
 Amp's tabs (`tabs/`) replace Pi's pane grid, the layout plugin's `PaneLayout` token (`{ replaces: true }`; only a
 session's area draws it, on a desktop: a phone keeps the area's own strip). The host's tree stays the host's and is never
@@ -146,7 +147,8 @@ Amp's Files (`files/`) is a side entry of a session's area of our own (`sidePart
 no piece): Pi's own Files pane can't be replaced (a part's first registration wins), so Amp's "+" menu leaves Pi's
 out (`tabs/entries.ts`) and lists ours, which ⌃⇧F opens. It shows the folder the view's conversation works in (`useConversationLocation`), from the session, so Files'
 access rule applies: with Use the person writes (`Files.makeFolder`, an empty upload for New File, uploads by
-`Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does), with Read (a session's Viewer) the tree reads
+`Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does, the `PUT` a seam a test fakes: `PutFile`; the
+uploads' list apart from their states, so a byte sent renders only its row), with Read (a session's Viewer) the tree reads
 the session's folders only and the writing tools are left out. Its parts follow Amp's file tree (`3b69712302da7c61.js`
 in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar, `33861e9535edd7b1.js` for the roots): the roots are rows when
 there are several (Amp's `rootIsVirtual`), else the one root's entries are the top rows. Amp makes its trees (the
@@ -162,8 +164,13 @@ file, which it reveals. An open folder listing one folder alone (ignored entries
 with it, `a / b`, at most 16 deep (Amp's `qr` and the effect that opens that folder): the row's id is the first
 folder's (folding it folds the row), its path, git state, menu and drag the last one's, and `treeOf` names the next
 folder to open (`opening`), which the view adds to the open ones. New File and New Folder go to the folder picked last,
-off while none is picked among several roots (`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
-no folder open. Every folder is listed with `hidden: true` (Amp shows `.git`, `.DS_Store`) on a screen of the view's own
+off while none is picked among several roots (`canCreateHere`), a picked row that is no longer drawn forgotten; Upload
+File goes to the one root and is left out among several (`canUpload`); Show Ignored Files shows only while a listed
+folder holds an ignored entry; Collapse All is off with no folder open. Every folder is sorted in Amp's order (folders
+first, names by an `Intl.Collator`, as `localeCompare`), never the listing's (Pi's sorts by code unit). A root's new
+read (the disk changed) reads its shown folders again, as Pi's `FolderListing` reads once; the statuses are read again
+when the tab shows again (`usePaneShown`) and when the window regains the focus; a read that failed is said above the
+tree with Retry. `useRepositories` asks at most 8 `.git` questions at once. Every folder is listed with `hidden: true` (Amp shows `.git`, `.DS_Store`) on a screen of the view's own
 (`useViewScreen`). The git state (`row-status.ts`) is Amp's: four kinds (`Qs`: added, copied and untracked are added;
 deleted; renamed; else modified), a folder taking the kind its changes share (`Ha`), a deleted file listed in its
 folder struck through and a folder of deleted files listed shut (`pr`, `_r`), ignored rows at 60% and hidden but for a
@@ -177,15 +184,20 @@ view padding off around it (`[data-coding-view]:has(> .pane)`): its toolbar's li
 
 `RepoStatus { workspace, machine, folder }` (`contract.ts`, `files/repo-status.ts`) is admitted with the shared
 module's `admitMachine`; a followed member has no caller's context, so each read takes Read's folders itself
-(`PlaceFoldersOf`, `foldersNow`), reaches the machine (`reachedMachine`), places the folder (`reachablePath`) and with
-Read refuses a root outside the folders (`inFolders`, `outsideFolders`), as `Vcs` does. Git runs hardened
-(`git-command.ts`, Pi's `git-run.ts` rules: no optional locks, prompts, system configuration, fsmonitor or filters),
-4 MiB of output and 15 s a command at most, `--ignored=matching --untracked-files=normal` so an untracked or ignored
-folder is one entry; such a folder holding `.git` is `nested`, drawn plain. While followed the machine's watch over the
-work tree (its ignored folders' names and `.git` left out) and the git folder's `index` and `HEAD` reads it again 300
-ms after a burst; the object lingers 30 s. A failure is its value (`ReadFailure`), drawn as no colours (20,000
-untracked files in 200 folders read as 4 records in 90 ms). `test/repo-status.test.ts` runs it against a real temporary repository; `test/files-view.test.tsx` draws the view over
-stand-ins of `Files`, `FolderListing` and `RepoStatus`; the rail's and the rows' page tests load the `transcript` and
+(`reachOfFolders` over `PlaceFoldersOf`, whose changes it follows), reaches the machine (`reachedMachine`), places the folder (`reachablePath`) and with
+Read refuses a root outside the folders (`inFolders`, `outsideFolders`), as `Vcs` does. Git runs hardened through one
+`Git` per read (`git-command.ts`, Pi's `git-run.ts` rules: no optional locks, prompts, system configuration, fsmonitor
+or filters, the filter drivers read once), 4 MiB of output and 15 s a command at most, `--ignored=matching
+--untracked-files=normal` so an untracked or ignored folder is one entry, `--ignore-submodules=dirty` so no
+submodule's work tree (and its filters) is walked; such a folder holding `.git` is `nested`, drawn plain. While
+followed the machine's watch over the work tree (`.git`, its ignored folders' and nested repositories' names left out:
+each nested one is a root followed on its own) and the git folder's `index` and `HEAD` reads it again 300 ms after a
+burst, never more than 2 s after its first change. A watch that can't start or fails (Pi's watcher gives up past
+10,000 folders) leaves it read every 10 s, a new watch tried at most every minute; `refresh` reads at once without
+dropping the watch; the object lingers 30 s. A failure is its value (`ReadFailure`), drawn as no colours (20,000
+untracked files in 200 folders read as 4 records in 90 ms). `test/repo-status.test.ts` runs it against a real
+temporary repository (a long burst of writes included); `test/files-view.test.tsx` draws the view over stand-ins of
+`Files`, `FolderListing` and `RepoStatus`, `test/files-uploads.test.tsx` the writes over a fake `Files` and `PutFile`; the rail's and the rows' page tests load the `transcript` and
 `preferences` built-ins, as `web.tsx` contributes a side entry. `screenshots/take.ts` opens the tab over a temporary
 folder after the person's screenshot (`Main Repo`, a repository holding repositories of its own; compare
 `files-pane-light` with it side by side; a modified, an added, a deleted, an untracked and two ignored entries, a

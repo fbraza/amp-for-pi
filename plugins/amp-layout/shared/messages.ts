@@ -173,6 +173,8 @@ export const messages = threadsPlugin.messages({
 		uploadFailed: "The upload failed.",
 		uploadRefused: "The upload was refused.",
 		dismiss: "Dismiss",
+		gitFailed: (root: string, text: string) => `Git's status of ${root} couldn't be read: ${text}`,
+		retry: "Retry",
 		paletteLabel: "Search",
 		searchEverything: "Search Everything…",
 		searchIn: (filter: string) => `Search ${filter}…`,
