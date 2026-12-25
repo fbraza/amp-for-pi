@@ -1,6 +1,6 @@
-// The layout in the macOS app's window (the host stub asks for a separate bar; its controls drawn in): open, folding,
-// folded (the toggle in place, the tabs on its row, the Activity page below it), opening, full screen with the bar
-// away.
+// The layout in the macOS app's window (the host stub asks for a separate bar; its controls drawn in): the start screen
+// folded, then a session open, folding, folded (the toggle in place, the tabs on its row, the Activity page below it),
+// opening, full screen with the bar away.
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
@@ -8,6 +8,7 @@ import { send, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
 import {
 	closeUp,
+	foldedStart,
 	HOST_STUB,
 	hostedFold,
 	LOADED,
@@ -26,12 +27,14 @@ it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKI
 
 	await pi.page.open("/?app=pi.coding.app");
 	await withLook(pi, true);
-	await send(browser, "Speed up the checkout page's first load on mobile.");
-	await shown(browser, '[data-transcript-answer="final"]');
 	// The frame's desktop form, as in the app, and no bar of its own drawn.
 	await browser.wait(`document.querySelector("[data-frame]:not([data-bar])") !== null`);
 	await browser.wait(`document.querySelector("[data-title-bar]") === null`);
 	await browser.evaluate(NATIVE_CONTROLS);
+	// The start screen folded: the controls on the frame's tone, not on the panel.
+	await foldedStart(browser, "mac-window");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
 	// Open, folding, folded (the toggle where it was, below the controls, the tabs down to its row), opening.
 	await hostedFold(browser, "mac-window");
 

@@ -1,11 +1,12 @@
-// The layout in the Radius shell's frame (its titlebar area and controls drawn in, the frame's `row` form): open,
-// folding, folded (no screen named, the toggle in place, the tabs on its row, the Activity page below it), opening.
+// The layout in the Radius shell's frame (its titlebar area and controls drawn in, the frame's `row` form): the start
+// screen folded, then a session open, folding, folded (no screen named, the toggle in place, the tabs on its row, the
+// Activity page below it), opening.
 
 import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
 import { send, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { hostedFold, LOADED, noPageErrors, seed, withLook } from "../kit.ts";
+import { foldedStart, hostedFold, LOADED, noPageErrors, seed, withLook } from "../kit.ts";
 
 /**
  * The Radius shell's titlebar area and its own controls (Radius home, the Pi switcher, home) drawn over the page's
@@ -33,11 +34,13 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 
 	await pi.page.open("/?app=pi.coding.app");
 	await withLook(pi, true);
-	await send(browser, "Speed up the checkout page's first load on mobile.");
-	await shown(browser, '[data-transcript-answer="final"]');
 	// The frame shares the row, as in the shell.
 	await browser.wait(`document.querySelector('[data-frame][data-bar="row"]') !== null`);
 	await browser.evaluate(SHELL_CONTROLS);
+	// The start screen folded: the shell's controls on the frame's tone, not on the panel.
+	await foldedStart(browser, "radius");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
 	// Open, folding, folded (the toggle where it was, below the shell's controls, the tabs down to its row), opening.
 	await hostedFold(browser, "radius");
 	// Open, the rail's first tile starts below the shell's row.

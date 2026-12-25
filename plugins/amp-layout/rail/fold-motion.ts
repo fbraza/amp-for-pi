@@ -14,7 +14,9 @@
 //
 // The parts, by Pi's attributes: the list (the sidebar's child holding `[data-coding-rail-scroll]`), each card (a pane
 // group's `[data-pane-body]`, its surface drawn by the group while it moves, `data-amp-fold-card`), each child of a tab
-// band (`[data-pane-tabs]`) and a pane's header; with no card (the Inbox, Settings, the start), the main area's screen.
+// band (`[data-pane-tabs]`) and a pane's header; with no card (the Inbox, Settings, the start), the main area's screen;
+// and the main area's strip over a panel with no tabs (a `::before`; the Activity page's too), which a host's controls
+// stand on folded and which folds away open (`layout.css`).
 // A tab strip drawn in the band's place keeps moving as long as it keeps the band's attribute.
 
 import { type Command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
@@ -41,6 +43,8 @@ const LIST = "[data-coding-rail-scroll]";
 const BODY = "[data-pane-body]";
 const GROUP = "[data-pane-group]";
 const MOVING = "[data-pane-tabs] > *, [data-pane-header]";
+/** The main area with a strip (`layout.css`): showing a panel with no tabs, its own or the Activity page. */
+const STRIPPED = ":is(:not(:has([data-pane-tabs])), :has(> [data-amp-activity]))";
 /** What a card's content moves as: the transcript's column, centred in its pane, at its foot. */
 const ANCHOR = "[data-composer]";
 
@@ -84,6 +88,8 @@ type Frame = {
 	readonly at: number;
 	readonly boxes: ReadonlyMap<Element, Box>;
 	readonly corners: ReadonlyMap<Element, string>;
+	/** Each panel's strip's transform: folded away, or not. */
+	readonly strips: ReadonlyMap<Element, string>;
 };
 
 /** The parts of the frame that move, found afresh each time (a session's panes come and go). */
@@ -92,6 +98,7 @@ type Parts = {
 	readonly cards: readonly HTMLElement[];
 	readonly screens: readonly HTMLElement[];
 	readonly moving: readonly HTMLElement[];
+	readonly stripped: readonly HTMLElement[];
 };
 
 /** Whether `element` stands in no card: a layout nested in a pane moves with its pane. */
@@ -111,6 +118,7 @@ function partsOf(app: HTMLElement, sidebar: HTMLElement): Parts {
 		cards,
 		screens: main === undefined || cards.length > 0 ? [] : [...main.children].filter(isHTML),
 		moving: within(MOVING),
+		stripped: main !== undefined && isHTML(main) && main.matches(STRIPPED) ? [main] : [],
 	};
 }
 
@@ -135,8 +143,12 @@ function measure(app: HTMLElement, sidebar: HTMLElement): Frame {
 		if (anchor !== null) boxes.set(anchor, boxOf(anchor));
 	}
 	for (const card of parts.cards) corners.set(card, getComputedStyle(card).borderRadius);
-	return { collapsed: sidebar.hasAttribute("data-collapsed"), at: performance.now(), boxes, corners };
+	const strips = new Map(parts.stripped.map((panel) => [panel, stripOf(panel)] as const));
+	return { collapsed: sidebar.hasAttribute("data-collapsed"), at: performance.now(), boxes, corners, strips };
 }
+
+/** A panel's strip's transform (`layout.css`). */
+const stripOf = (panel: Element): string => getComputedStyle(panel, "::before").transform;
 
 /** Whether a pseudo-element can be animated (`KeyframeEffect.pseudoElement`): a card's surface is its group's. */
 function surfacesMove(): boolean {
@@ -231,6 +243,17 @@ function animate(
 					timing,
 				),
 			);
+		}
+	}
+	// A panel's strip folds or unfolds from its top.
+	if (surfacesMove()) {
+		for (const panel of parts.stripped) {
+			const was = before.strips.get(panel);
+			const now = stripOf(panel);
+			if (was !== undefined && was !== now)
+				animations.push(
+					panel.animate([{ transform: was }, { transform: now }], { ...timing, pseudoElement: "::before" }),
+				);
 		}
 	}
 	// A screen moves within the main area, which cuts it while it does (`layout.css`).

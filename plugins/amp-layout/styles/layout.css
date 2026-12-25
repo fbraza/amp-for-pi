@@ -44,6 +44,11 @@
 	/* The sidebar toolbar's row, where the toggle stands open and folded: the bar at the window's top row's foot in a
 	 * browser; below the row where a host draws its controls over it, so that folded the tabs come down to it there. */
 	--amp-toolbar-row: max(var(--amp-bar-top), var(--amp-hosted-title, 0px));
+	/* Where a host draws its controls, the strip over a folded panel that has no tabs (`.panel strip`, below): down to
+	 * the toggle's row. Invalid in a browser, like the other hosted lengths. */
+	--amp-hosted-strip: calc(var(--amp-toolbar-row) + 0 * var(--titlebar-area-height));
+	/* The frame's own tone, read here before a panel (`main` with no tabs, the Activity page) takes its lighter one. */
+	--amp-frame: var(--semantic-color-background-canvas);
 }
 
 /* The sidebar: the rail's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list.
@@ -297,6 +302,37 @@
  * title row's room (in a browser that row is the room, where it is tall enough). */
 [data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main:not(:has([data-pane-tabs])) {
 	padding-block-start: max(0px, var(--amp-toolbar-row) + var(--amp-bar) - var(--app-title-row, 0px));
+}
+
+/* A panel with no tabs (`main` with none, all panel; the Activity page over the main area) reaches the window's top.
+ * Folded where a host draws its controls over the window's top-start (the apps, the Radius shell), the main area's strip
+ * down to the toggle's row keeps the frame's tone, over that panel, so the host's controls stand on it as on a
+ * session's empty row; open, the strip is folded away to none (the controls stand over the sidebar), and in a browser
+ * it has no height. It keeps its height and only folds (`scaleY`, from its top), so nothing is laid out anew; the fold
+ * motion unfolds and folds it (`fold-motion.ts`). Over the Activity page (`z-index` 3, below) what scrolls passes under
+ * it. */
+[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main:not(:has([data-pane-tabs])) {
+	position: relative;
+}
+
+[data-coding-app="desktop"]:has([data-amp-rail="sidebar"])
+	> main:is(:not(:has([data-pane-tabs])), :has(> [data-amp-activity]))::before {
+	display: block;
+	position: absolute;
+	z-index: 4;
+	inset-block-start: 0;
+	inset-inline: 0;
+	block-size: var(--amp-hosted-strip, 0px);
+	background: var(--amp-frame);
+	transform: scaleY(0);
+	transform-origin: top;
+	pointer-events: none;
+	content: "";
+}
+
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+	> main:is(:not(:has([data-pane-tabs])), :has(> [data-amp-activity]))::before {
+	transform: none;
 }
 
 /* A pane group's content: the card. Its top-start corner is square where the first tab, in use, joins it. */

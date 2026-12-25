@@ -120,6 +120,31 @@ export async function hostedFold(browser: Browser, prefix: string): Promise<void
 	await settle();
 }
 
+/**
+ * The start screen (no tabs) folded under a host's controls: the main area's strip, in the frame's tone, unfolding
+ * (held in its motion's middle) down to the toggle's row (the controls standing on it, not on the panel), pictures,
+ * then open again, the strip folded away.
+ */
+export async function foldedStart(browser: Browser, prefix: string): Promise<void> {
+	const main = "[data-coding-app] > main";
+	await midFold(browser, `${prefix}-start-folding-top-dark`, [0, 0, 640, 160]);
+	await browser.wait(STRIP_DOWN_TO_TOGGLE(main));
+	await still(browser, `${prefix}-start-folded-dark`);
+	await closeUp(browser, `${prefix}-start-folded-top-dark`, 0, 0, 640, 160);
+	await browser.click("[data-amp-toggle]");
+	await browser.wait(STRIP_AWAY(main));
+	await unhover(browser);
+	await settle();
+}
+
+/** A panel's strip (`layout.css`), unfolded, ends at the toggle's row: below the host's controls, above the toggle. */
+const STRIP_DOWN_TO_TOGGLE = (panel: string) =>
+	`(() => { const panel = document.querySelector(${JSON.stringify(panel)}); const strip = getComputedStyle(panel, "::before"); const end = panel.getBoundingClientRect().top + parseFloat(strip.height); const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); return strip.transform === "none" && end > 0 && end <= toggle.top && toggle.top - end <= 8; })()`;
+
+/** A panel's strip folded away (open: the host's controls stand over the sidebar). */
+const STRIP_AWAY = (panel: string) =>
+	`getComputedStyle(document.querySelector(${JSON.stringify(panel)}), "::before").transform === "matrix(1, 0, 0, 0, 0, 0)"`;
+
 /** The toggle's box, rounded: the same open and folded, as it never moves. */
 const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(" "); })()`;
 
@@ -127,8 +152,8 @@ const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]
 const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
- * Folded, the Activity page (a screen with no tabs, over the session's) starts below the toggle's row: a picture of the
- * window's top, then back to the session.
+ * Folded, the Activity page (a screen with no tabs, over the session's) starts below the toggle's row, its strip down
+ * to that row: a picture of the window's top, then back to the session.
  */
 async function foldedActivity(browser: Browser, name: string) {
 	await browser.click("[data-amp-activity-entry]");
@@ -137,6 +162,7 @@ async function foldedActivity(browser: Browser, name: string) {
 	await browser.wait(
 		`document.querySelector("[data-amp-activity] h1").getBoundingClientRect().top >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().bottom`,
 	);
+	await browser.wait(STRIP_DOWN_TO_TOGGLE("[data-coding-app] > main"));
 	await browser.click("[data-amp-activity-entry]");
 	await browser.wait(`document.querySelector("[data-amp-activity]") === null`);
 	await shown(browser, "[data-coding-app] > main [data-pane-tabs]");
