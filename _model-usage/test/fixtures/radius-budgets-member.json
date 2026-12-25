@@ -1,0 +1,57 @@
+{
+	"ok": true,
+	"currency": "USD",
+	"overview": {
+		"asOf": "2026-12-25T10:30:11.196Z",
+		"selection": { "kind": "principal", "principalId": "user_me" },
+		"budgets": [
+			{
+				"budget": {
+					"id": "bud_1",
+					"name": "Engineering",
+					"enabled": true,
+					"group": { "id": "grp_1", "name": "Eng" }
+				},
+				"limits": [
+					{
+						"period": "week",
+						"perMember": { "limit": 50, "used": 10, "resetAt": "2026-12-28T00:00:00.000Z", "kind": "principal" },
+						"shared": { "limit": 1000, "used": 400, "resetAt": "2026-12-28T00:00:00.000Z" }
+					},
+					{
+						"period": "five_hours",
+						"perMember": { "limit": 10, "used": 2.5, "resetAt": "2026-12-25T13:00:00.000Z", "kind": "principal" },
+						"shared": null
+					},
+					{
+						"period": "fortnight",
+						"perMember": { "limit": 1, "used": 1, "resetAt": null, "kind": "principal" },
+						"shared": null
+					}
+				]
+			},
+			{
+				"budget": { "id": "bud_2", "name": "Paused", "enabled": false, "group": null },
+				"limits": [{ "period": "week", "perMember": null, "shared": { "limit": 10, "used": 10, "resetAt": null } }]
+			},
+			{
+				"budget": { "id": "bud_3", "name": "Company", "enabled": true, "group": null },
+				"limits": [
+					{
+						"period": "month",
+						"perMember": {
+							"limit": 200,
+							"used": null,
+							"resetAt": "2027-01-01T00:00:00.000Z",
+							"kind": "average",
+							"memberCount": 12,
+							"atLimitCount": 0
+						},
+						"shared": { "limit": 0, "used": 3, "resetAt": "2027-01-01T00:00:00.000Z" }
+					}
+				]
+			}
+		]
+	},
+	"canManageBudgets": false
+}

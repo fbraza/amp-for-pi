@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "fbraza.usage-anthropic",
+	"version": "0.1.1",
+	"title": "Anthropic usage",
+	"icon": "monitoring",
+	"description": "Reads a Claude subscription's limits from Anthropic for Model usage: the weekly limit, the per-model weekly limits and the five-hour limit of an Anthropic model provider signed in with a Claude account."
+}
