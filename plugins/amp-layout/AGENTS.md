@@ -42,7 +42,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `palette/results.ts`, `palette/sections.ts` | what the palette lists for a filter and a query, in Amp's order (pure, Pi's `rankLabel`), and the group of each command (Views, Global, Thread, Thread Panes, Navigation, Plugins) |
 | `palette/commands.ts`, `palette/places.ts`, `palette/message-search.ts` | what it offers: the commands where the focus was (`commandsAt`), the sessions, workspaces and projects as the sidebar reads them, the message search (`SessionSearch`) |
 | `threads/session-lists.ts` | the Threads list's selections at the rail's root (one per filing, the rail's screen), shared by the sidebar and the palette |
-| `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps (one cap per step, "or" between keys): a command's keys in effect, the palette's and the "+" menu's |
+| `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps (one cap per step, "or" between keys): a command's keys in effect, or a key written as Pi writes keys (`WrittenKey`); the plugin's one key cap |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `contract.web.ts`, `files/files-pane.tsx` | Amp's Files, a side entry of a session's area (`AmpFilesPane`, registered in `web.tsx`), over the folder the view's conversation works in |
@@ -287,17 +287,26 @@ dispatcher runs, at each scope from the focus's outwards, the first bound comman
 index's order (the person's, the Pi's file's, the device policy's, then the plugins' defaults in plugin order, by
 name): both `mod+k` defaults are handled at the page level and `fbraza.amplayout` comes before `pi.commands`, so the
 palette's wins with no key change asked of the person; a key the person gives Pi's menu comes first and takes ⌘K back.
-The page stand-ins don't order plugins as a Pi does (there Pi's menu wins), so the pictures check ⌘K, and the page test
-draws the palette itself. The commands are `commandsAt` beneath the palette's own overlay (Pi's menu's way), less the
+The page stand-ins don't order plugins as a Pi does (there Pi's menu wins), so the pictures check ⌘K; the page test
+opens the hold through its channel. "Search Threads…" is a command of ours (`SearchThreads`, Amp's ⇧⌘K on a Mac
+only: elsewhere Ctrl+Shift+K is Pi's menu's): the hold handles it at the page level (the palette opened on the message
+search, for nothing yet), the open palette in its own scope (the search for the field's words), and its row and the
+"Search Threads… <query>" row show its keys. Each opening is a palette of its own (keyed by an opening counter), so one
+opened again during the last one's close keeps nothing of it; an opening the sheet refuses or ends unshown is dropped
+at its `ended`. The commands are `commandsAt` beneath the palette's own overlay (Pi's menu's way), less the
 palette's own, Pi's message search (`pi.search.messages`: "Search Threads…" stands in for it) and those taking args; a
-pick runs `runCommand` once the sheet closed, a `{ page }` answer opening Pi's menu on it (`useOpenCommandMenu`), titled
-by the row. Amp draws no icon on a command's row: neither do we. The sessions are the Threads list's own selections
+command taking the query (`forQuery`) is offered by its title, never as a Prompt row: its pick can't hand it the query
+(a handler takes none from a pick, `OpenCommandMenu` opens a page with none), so Prompt holds Search Threads… alone. A
+pick runs `runCommand` once the sheet closed, named by the command's id (Pi's failure notice titles it) or else by the
+row's title, a `{ page }` answer opening Pi's menu on it (`useOpenCommandMenu`), titled by the row. The footer's keys are
+written as Pi writes keys (`escape`, `mod+c`) and drawn for this device; the copy key is ⌘C on a Mac, Ctrl+C elsewhere,
+and a refused clipboard write is reported. Amp draws no icon on a command's row: neither do we. The sessions are the Threads list's own selections
 (`threads/session-lists.ts`: same params, same holds), every filing but Archived; a session's place at the right is the
 sidebar's (`placeOf`, over the row's `useConversationLocation`, a hold shared with its sidebar row). The spaces and the
 projects are the root's children in the rail's level (`source.useLevel`): the coding app's `Project` kind, and every
 other workspace not a session. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused
 composer's handle: `ComposerHandle` is its placing view's), a view's "Open as Tab" (Pi's views don't choose a tab or a
-split), and the keys Amp gives Search Threads… (no command of Pi's). The panel is Elanor's `Modal` without a backdrop
+split). The panel is Elanor's `Modal` without a backdrop
 (Amp's overlay is invisible), held drawn through its close (`onOpenChangeComplete`) for Amp's `.15s` exit; its focus
 comes back where it was before the pick runs (`finalFocus={false}`). The list's top and bottom fade where rows go on
 past them. Chips keep the focus in the field (their press is prevented); the rows too: the field drives the list

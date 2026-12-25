@@ -1,4 +1,4 @@
-// How the palette is opened: its command (⌘K, as Amp's), handled at the page level by the palette's hold (`hold.tsx`),
+// How the palette is opened: its commands (⌘K, as Amp's; Search Threads…, ⇧⌘K on a Mac), handled at the page level by the palette's hold (`hold.tsx`),
 // and its opener for the sidebar's search button (`PaletteOpener`, the facet's one channel to the hold, as Pi's own
 // `CommandMenuOpener`). Both hand the hold where the focus was, which decides the commands it lists (`commandsAt`).
 //
@@ -9,8 +9,9 @@
 // wins there with no key change asked of the person; the hold mounts its handler only while the palette can open (a
 // desktop with this plugin's rail on the page), so elsewhere ⌘K is Pi's menu's again. A key the person gives Pi's
 // menu (Keyboard shortcuts) comes first in the index and takes ⌘K back.
-import { type Command, SearchIcon, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import { type Command, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { threadsPlugin } from "../plugin.ts";
+import { MessagesIcon, SearchIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 
 /** Opens the palette, and closes it pressed again while it is open. */
@@ -20,6 +21,21 @@ export const OpenPalette: Command = {
 	icon: SearchIcon,
 	keys: ["mod+k"],
 };
+
+/**
+ * "Search Threads…": the palette straight on the message search for what its field holds (empty, the search waiting
+ * for words), Amp's ⇧⌘K. On a Mac only: elsewhere Ctrl+Shift+K is Pi's menu's (`pi.commands.open`), which reaches it
+ * from a terminal. Handled at the page level by the hold, and inside the open palette by the palette itself.
+ */
+export const SearchThreads: Command = {
+	id: threadsPlugin.id("search-threads"),
+	title: messages.message("searchThreads"),
+	icon: MessagesIcon,
+	keys: [{ key: "mod+shift+k", platform: "mac" }],
+};
+
+/** What the palette starts on: its root, or the message search. */
+export type PaletteStart = "root" | "hits";
 
 /** Opens the palette with the focus at `focused` (`null`: nothing focused, the main view's commands). */
 export type OpenPaletteAt = (focused: Element | null) => void;

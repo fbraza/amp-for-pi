@@ -8,9 +8,10 @@
 //   (`sections.ts`), each group in the walk's order (the nearest scope's first).
 // - All, a query: the commands matching strongly (a substring or better: Views keep their group, the rest are
 //   Commands), the sessions and spaces whose title holds the query (Threads & Spaces), "Search Threads… <query>", the
-//   commands matching weakly, the other sessions and spaces matching, then Prompt (the commands taking the query). With
-//   no title holding the query and no weak command, the matching sessions follow the commands and "Search Threads…"
-//   heads Prompt. At most 20 sessions and spaces.
+//   commands matching weakly, then the other sessions and spaces matching. With no title holding the query and no weak
+//   command, the matching sessions follow the commands and "Search Threads…" stands alone in Prompt. At most 20
+//   sessions and spaces. Amp's Prompt also offers commands taking the query ("New Thread… rem"); a plugin's command
+//   taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds Search Threads….
 // - Commands: their groups, a query ranking them (each keeps its group). A query starting with ">" is a Commands query.
 // - Threads And Spaces: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no match
 //   offers "Search Threads… <query>".
@@ -26,7 +27,7 @@ export const FILTERS = ["all", "commands", "threads", "projects"] as const;
 
 export type Filter = (typeof FILTERS)[number];
 
-/** A command the palette offers: its id, its words, its group; `prompt`: it takes the query (`forQuery`). */
+/** A command the palette offers: its id, its words, its group. */
 export type CommandItem = {
 	readonly kind: "command";
 	readonly key: string;
@@ -34,7 +35,6 @@ export type CommandItem = {
 	readonly terms: readonly string[];
 	readonly section: Section;
 	readonly priority: number;
-	readonly prompt: boolean;
 };
 
 /** A session, a workspace (a space) or a project the palette offers, by its title; a session by when it was touched. */
@@ -54,12 +54,7 @@ export type SearchItem = { readonly kind: "search"; readonly key: "search-thread
 export type Heading = Section | "recent" | "commands" | "threads" | "prompt";
 
 /** A row: what it shows, and the group it opens (`undefined`: it stays in the group above, no heading of its own). */
-export type Row = {
-	readonly item: Item | SearchItem;
-	readonly heading: Heading | undefined;
-	/** Whether the row carries the query (Prompt's commands, Search Threads…). */
-	readonly withQuery: boolean;
-};
+export type Row = { readonly item: Item | SearchItem; readonly heading: Heading | undefined };
 
 /** What the palette offers now. `current`: the session in view, which Recent leaves out. */
 export type Offered = {
@@ -83,7 +78,7 @@ export function readQuery(text: string, filter: Filter): { readonly filter: Filt
 
 /** The rows for `filter` and `query` (already read by `readQuery`) over `offered`. */
 export function resultsOf(filter: Filter, query: string, offered: Offered): readonly Row[] {
-	const listed = offered.commands.filter((command) => !command.prompt);
+	const listed = offered.commands;
 	switch (filter) {
 		case "commands":
 			return query === "" ? grouped(listed) : ranked(listed, query).map(({ item }) => row(item, item.section));
@@ -91,7 +86,7 @@ export function resultsOf(filter: Filter, query: string, offered: Offered): read
 			return placesFor(offered.projects, query).map((item) => row(item, undefined));
 		case "threads": {
 			const places = placesFor([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 50);
-			if (places.length === 0 && query !== "") return [{ item: SEARCH, heading: undefined, withQuery: true }];
+			if (places.length === 0 && query !== "") return [row(SEARCH, undefined)];
 			return places.map((item) => row(item, undefined));
 		}
 		case "all":
@@ -108,24 +103,19 @@ function everything(query: string, listed: readonly CommandItem[], offered: Offe
 	const titled = places.filter(({ score }) => score >= SUBSTRING);
 	const others = places.filter(({ score }) => score < SUBSTRING);
 	const commandRow = ({ item }: Ranked<CommandItem>) => row(item, item.section === "views" ? "views" : "commands");
-	const prompts = offered.commands
-		.filter((command) => command.prompt)
-		.map((item, at) => ({ item, heading: at === 0 ? ("prompt" as const) : undefined, withQuery: true }));
 	if (titled.length === 0 && weak.length === 0)
 		return [
 			...strong.map(commandRow),
 			...places.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
-			{ item: SEARCH, heading: "prompt", withQuery: true },
-			...prompts.map((each) => ({ ...each, heading: undefined })),
+			row(SEARCH, "prompt"),
 		];
 	return [
 		...strong.map(commandRow),
 		...titled.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
 		// In the titles' group, else in the strong commands' (Amp's empty section): no heading of its own.
-		{ item: SEARCH, heading: undefined, withQuery: true },
+		row(SEARCH, undefined),
 		...weak.map(commandRow),
 		...others.map(({ item }, at) => row(item, at === 0 ? "threads" : undefined)),
-		...prompts,
 	];
 }
 
@@ -150,8 +140,8 @@ function placesFor(places: readonly PlaceItem[], query: string): readonly PlaceI
 }
 
 /** A row opening `heading`'s group; the group of the row above it when that is the same (the palette draws one). */
-function row(item: Item, heading: Heading | undefined): Row {
-	return { item, heading, withQuery: false };
+function row(item: Item | SearchItem, heading: Heading | undefined): Row {
+	return { item, heading };
 }
 
 /** Newest touched first. */

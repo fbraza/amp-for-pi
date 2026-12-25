@@ -53,8 +53,9 @@ everything, or pick a filter at the right of the field:
 - **Projects:** your projects, with their folder, and the machine their folder is on.
 
 **Search Threads…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
-its session at that message. Use ↑ and ↓ to move, Enter to pick. With a session selected, ⌘C copies its link. On a
-phone the search is Pi's own command menu.
+its session at that message. On a Mac, ⇧⌘K opens the search straight on it, or searches for what you typed while it is
+open. Use ↑ and ↓ to move, Enter to pick. With a session selected, ⌘C (Ctrl+C off a Mac) copies its link. On a phone
+the search is Pi's own command menu.
 
 ## The sidebar
 

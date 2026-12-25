@@ -12,6 +12,8 @@ export type Section = (typeof SECTIONS)[number];
 
 /** Single commands placed apart from their plugin's group. */
 const BY_ID: ReadonlyMap<string, Section> = new Map([
+	// The palette's own Search Threads… (`opener.ts`), in Global as Amp's.
+	["fbraza.amplayout.search-threads", "global"],
 	["pi.terminals.paste", "thread"],
 	["pi.subagents.switch", "navigation"],
 	["pi.sessions.switch", "global"],

@@ -1,7 +1,8 @@
 // The palette on page stand-ins: everything searched at first, its chips keeping one type and changing the field's
-// words, the arrows moving the selection and Enter picking the selected command. Opening it (the sidebar's search, ⌘K
-// over Pi's menu) and a pick's run once it closed are its hold's, in a Pi: the pictures (`screenshots/take.ts`) show them.
-// Its places come from a rail's model (a stand-in of what the palette reads), its commands from a test plugin.
+// words, the arrows moving the selection and Enter picking the selected command; its hold opening a fresh palette each
+// time and running a pick once it closed. ⌘K over Pi's menu rests on the plugins' order in a Pi, which the stand-ins
+// don't keep: the pictures (`screenshots/take.ts`) show it. Its places come from a rail's model (a stand-in of what the
+// palette reads), its commands from a test plugin.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import {
@@ -18,7 +19,10 @@ import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/test
 import { type Command, command, pageHold, useCommand } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
+import { PaletteHold } from "../palette/hold.tsx";
+import { type PaletteChannel, paletteChannel } from "../palette/opener.ts";
 import { Palette } from "../palette/palette.tsx";
+import { useShareRail } from "../rail/title-bar.tsx";
 import web from "../web.tsx";
 
 const testPlugin = plugin("test.palette");
@@ -148,4 +152,32 @@ it("moves the selection with the arrows and picks the selected command on Enter"
 	await page.user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
 	assert.deepEqual(picks, [Beta.id]);
 	assert.deepEqual(ran, ["beta"]);
+});
+
+/** A rail on the page (its model shared, as the sidebar shares it) and the palette's hold, opened by `channel`. */
+function WithHold({ channel }: { readonly channel: PaletteChannel }) {
+	useShareRail(MODEL);
+	return <PaletteHold channel={channel} />;
+}
+
+it("runs a pick once the palette closed, and opens a fresh palette each time", async () => {
+	const channel = paletteChannel();
+	page.render(<WithHold channel={channel} />);
+	// The hold listens once its effects ran: asked until it opens.
+	for (let tries = 0; field() === null; tries++) {
+		assert.ok(tries < 100, "the hold opens the palette");
+		channel.ask(null);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+	}
+	await waitFor(() => assert.ok(rowTitles().includes("Beta thing"), "open, the commands listed"));
+	await page.user.type(field() as HTMLInputElement, "beta");
+	// Closed and opened again at once (during the close's motion where there is one): a fresh palette, no query kept.
+	await page.user.keyboard("{Escape}");
+	channel.ask(null);
+	await waitFor(() => assert.equal(field()?.value, ""));
+	await page.user.type(field() as HTMLInputElement, "beta");
+	await waitFor(() => assert.equal(selectedTitle(), "Beta thing"));
+	await page.user.keyboard("{Enter}");
+	await waitFor(() => assert.ok(field() === null, "closed by the pick"));
+	await waitFor(() => assert.deepEqual(ran, ["beta"]));
 });

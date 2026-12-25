@@ -181,7 +181,6 @@ export const messages = threadsPlugin.messages({
 		filterThreads: "Threads And Spaces",
 		filterProjects: "Projects",
 		filterGroup: "Filter results",
-		filterNow: (filter: string) => `Filter: ${filter}`,
 		results: "Command results",
 		sectionRecent: "Recent",
 		sectionViews: "Views",
@@ -194,7 +193,6 @@ export const messages = threadsPlugin.messages({
 		sectionThreads: "Threads & Spaces",
 		sectionPrompt: "Prompt",
 		searchThreads: "Search Threads…",
-		searchThreadsIn: "Search Threads",
 		viewProject: "View Project",
 		keysOr: "or",
 		copyUrl: "Copy URL",
@@ -204,7 +202,6 @@ export const messages = threadsPlugin.messages({
 		noProjects: "No projects match right now.",
 		noHits: "No messages match.",
 		searching: "Searching threads",
-		urlCopied: "Link copied",
 		untitled: "New thread",
 	},
 });

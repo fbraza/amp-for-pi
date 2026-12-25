@@ -15,7 +15,7 @@ import "./styles/layout.css";
 import { AmpFilesPane } from "./contract.web.ts";
 import { AmpFilesPaneView } from "./files/files-pane.tsx";
 import { PaletteHold } from "./palette/hold.tsx";
-import { OpenPalette, PaletteOpener, paletteChannel } from "./palette/opener.ts";
+import { OpenPalette, PaletteOpener, paletteChannel, SearchThreads } from "./palette/opener.ts";
 import { AmpModelPicker } from "./picker/model-picker.tsx";
 import { MeasuresHold, measuresCommand } from "./rail/measures.tsx";
 import { AmpSidebar } from "./rail/rail.tsx";
@@ -52,6 +52,7 @@ export default defineFacet((host, self) => {
 	// The palette's command, its hold and the sidebar's search button meet through one channel, the facet's.
 	const palette = paletteChannel();
 	command(self, OpenPalette);
+	command(self, SearchThreads);
 	host.serve(PaletteOpener, { compose: (table) => table[0]?.value });
 	self.contribute(PaletteOpener, palette.ask);
 	pageHold(self, function AmpPaletteHold() {

@@ -7,14 +7,20 @@
 // landed. "Search Threads… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
 // search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
 //
-// Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C on a session copies its link
-// when the field has no selection, Backspace in the empty field leaves the hits for the root. A leading ">" in the
+// Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C (Ctrl+C off a Mac) on a
+// session copies its link when the field has no selection, Search Threads… (⇧⌘K) searches the messages for the field's
+// words, Backspace in the empty field leaves the hits for the root. A leading ">" in the
 // field is a Commands query, as in Amp.
 import { Modal } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { navigate, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { reportError, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { navigate, useCommand, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { CommandScopeProvider, useOverlayCommandScope, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
+import {
+	appleDevice,
+	CommandScopeProvider,
+	useOverlayCommandScope,
+	useRoute,
+} from "@earendil-works/pi-roam/v1/web/kit";
 import {
 	type ComponentType,
 	type KeyboardEvent,
@@ -25,18 +31,20 @@ import {
 	useState,
 } from "react";
 import { CommandIcon, GitFolderIcon, GripIcon, MessagesIcon, SearchIcon } from "../shared/icons.tsx";
-import { KeyCap } from "../shared/keycap.tsx";
+import { WrittenKey } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
 import { useMachineNames } from "../threads/session-row.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
+import { type PaletteStart, SearchThreads } from "./opener.ts";
 import { usePlaces } from "./places.ts";
 import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";
 import { CommandRow, HitRows, PlaceRow, SearchRow, type ShownRow } from "./rows.tsx";
 
 /**
- * What a pick hands the hold: its name (a failure is reported with it), what it runs once the palette closed, and its
- * title (a page its run answers is titled so).
+ * What a pick hands the hold: its name (what a failure is reported with: a command's id, which Pi's notice titles by
+ * the command, else the row's own title), what it runs once the palette closed, and its title (a page its run answers
+ * is titled so).
  */
 export type Pick = (name: string, run: () => unknown, title?: string) => void;
 
@@ -49,6 +57,8 @@ export type PaletteProps = {
 	/** The close's motion ended: the hold drops the palette. */
 	readonly gone: () => void;
 	readonly pick: Pick;
+	/** What it starts on: the root, or the message search (Search Threads…). */
+	readonly start: PaletteStart;
 };
 
 /** The palette (see the file's head). */
@@ -94,6 +104,7 @@ function Body({
 	model,
 	focused,
 	pick,
+	start,
 	field,
 	own,
 }: PaletteProps & {
@@ -104,7 +115,7 @@ function Body({
 	const links = useLinks();
 	const [text, setText] = useState("");
 	const [chosen, setChosen] = useState<Filter>("all");
-	const [mode, setMode] = useState<Mode>(ROOT);
+	const [mode, setMode] = useState<Mode>(start === "hits" ? { kind: "hits", query: "" } : ROOT);
 	const [selected, setSelected] = useState(0);
 	const commands = useOfferedCommands(focused, own);
 	const places = usePlaces(model);
@@ -138,9 +149,16 @@ function Body({
 	const fades = useFades(list, rows);
 	const shown = mode.kind === "hits" ? undefined : rows[at];
 	const session = shown?.item.kind === "session" ? shown.item.key : undefined;
+	// Search Threads… pressed in the palette: the message search for what the field holds.
+	const searchThreads = () => setMode((now) => (now.kind === "hits" ? now : { kind: "hits", query }));
+	useCommand(SearchThreads, searchThreads);
+	const apple = appleDevice();
 	const copy = (workspace: WorkspaceId) => {
 		const href = links.href({ kind: "workspace", workspace });
-		void navigator.clipboard?.writeText(new URL(href, location.href).href);
+		// A page not allowed to write the clipboard (not focused, refused): reported, nothing else to do.
+		navigator.clipboard
+			?.writeText(new URL(href, location.href).href)
+			.catch((error: unknown) => reportError("fbraza.amplayout: copying a session's link failed", error));
 	};
 	const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -154,7 +172,8 @@ function Body({
 			setMode(ROOT);
 		} else if (
 			event.key.toLowerCase() === "c" &&
-			(event.metaKey || event.ctrlKey) &&
+			// The copy key as `mod+c` means it: ⌘ on a Mac, Ctrl elsewhere.
+			(apple ? event.metaKey : event.ctrlKey) &&
 			session !== undefined &&
 			event.currentTarget.selectionStart === event.currentTarget.selectionEnd
 		) {
@@ -235,7 +254,7 @@ function Body({
 					<HitRows
 						at={at}
 						count={setHitCount}
-						pick={(href) => pick("hit", () => navigate(href))}
+						pick={(href, title) => pick(title, () => navigate(href))}
 						query={mode.query}
 						select={setSelected}
 					/>
@@ -263,7 +282,11 @@ function Body({
 									<CommandRow
 										key={item.key}
 										offered={offered}
-										onPick={() => pick(item.key, () => offered.handled.handler.run(undefined), item.title)}
+										onPick={() =>
+											item.key === SearchThreads.id
+												? searchThreads()
+												: pick(item.key, () => offered.handled.handler.run(undefined), item.title)
+										}
 										shown={shownRow}
 										{...rowProps}
 									/>
@@ -273,7 +296,9 @@ function Body({
 								<PlaceRow
 									item={item}
 									key={item.key}
-									onPick={() => pick(item.key, () => links.open({ kind: "workspace", workspace: item.key }))}
+									onPick={() =>
+										pick(item.title, () => links.open({ kind: "workspace", workspace: item.key }), item.title)
+									}
 									shown={shownRow}
 									{...rowProps}
 								/>
@@ -285,12 +310,12 @@ function Body({
 			<footer className={styles.footer} data-amp-palette-footer="">
 				{session === undefined ? (
 					<span className={styles.hint}>
-						<KeyCap keys={["Esc"]} />
+						<WrittenKey text="escape" />
 						{t("close")}
 					</span>
 				) : (
 					<span className={styles.hint} data-amp-copy-url="">
-						<KeyCap keys={COPY_KEYS} />
+						<WrittenKey text={COPY_KEY} />
 						{t("copyUrl")}
 					</span>
 				)}
@@ -299,8 +324,8 @@ function Body({
 	);
 }
 
-/** ⌘C as a cap, the palette's copy key (taken by the field, no command of Pi's). */
-const COPY_KEYS = ["⌘", "C"] as const;
+/** The palette's copy key, as Pi writes keys (taken by the field: no command of Pi's). */
+const COPY_KEY = "mod+c";
 
 /** The rows with their groups' headings: one where a row opens a group other than the one above. */
 function Rows({

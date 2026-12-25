@@ -632,10 +632,9 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });
 
-/** The models the picker's pictures show (`preview.ts`): the owner's two accounts, the five and a few others. */
-/** ⌘K, as Chromium on a Mac sends it: the page's key dispatcher reads `metaKey` and the key's place. */
-async function commandK(browser: Browser): Promise<void> {
-	const key = { key: "k", code: "KeyK", windowsVirtualKeyCode: 75, modifiers: 4 } as const;
+/** ⌘K (⇧⌘K with `shift`), as Chromium on a Mac sends it: the page's key dispatcher reads `metaKey` and the key's place. */
+async function commandK(browser: Browser, shift = false): Promise<void> {
+	const key = { key: shift ? "K" : "k", code: "KeyK", windowsVirtualKeyCode: 75, modifiers: shift ? 12 : 4 } as const;
 	await browser.call("Input.dispatchKeyEvent", { type: "keyDown", ...key });
 	await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
 }
@@ -679,10 +678,11 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 		await settle();
 		await browser.screenshot(shot(`palette-${filter}-light`));
 	}
-	// Search Threads… lists the messages that match, in the palette.
+	// Search Threads… lists the messages that match, in the palette; its row shows its keys, ⇧⌘K, which run it too.
 	await browser.click(`${panel} [data-amp-filter="all"]`);
 	await browser.type(field, "checkout");
-	await browser.click(`${panel} [data-amp-palette-row="search"]`);
+	await shown(browser, `${panel} [data-amp-palette-row="search"] [data-amp-command-keys]`);
+	await commandK(browser, true);
 	await shown(browser, `${panel} [data-amp-palette-row="hit"]`);
 	await unhover(browser);
 	await settle();
@@ -704,13 +704,23 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	await browser.enter();
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
 	await browser.wait(`location.pathname !== ${JSON.stringify(before)}`);
-	// ⌘K, pressed while open, closes it.
+	// ⌘K, pressed while open, closes it; the footer's keys are this device's (a Mac's here), a recent session selected.
 	await commandK(browser);
 	await shown(browser, field);
+	await browser.wait(`document.querySelector("[data-amp-palette-footer]").textContent === "⌘CCopy URL"`);
 	await commandK(browser);
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+	// ⇧⌘K opens it straight on the message search, a fresh palette: no query, no filter kept from before.
+	await commandK(browser, true);
+	await shown(browser, field);
+	await browser.wait(`document.querySelector(${JSON.stringify(field)}).placeholder === "Search Threads…"`);
+	await browser.wait(`document.querySelector(${JSON.stringify(field)}).value === ""`);
+	await browser.escape();
+	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });
 
+/** The models the picker's pictures show (`preview.ts`): the owner's two accounts, the five and a few others. */
 const PICKER_PREVIEW = (() => {
 	const cost = (input: number, output: number) => ({ input, output, cacheRead: 0, cacheWrite: 0 });
 	const model = (

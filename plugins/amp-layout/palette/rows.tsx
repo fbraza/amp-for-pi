@@ -19,6 +19,7 @@ import { useProjectFolder, useProjectName } from "../threads/project-name.ts";
 import { type Machines, RowLead } from "../threads/session-row.tsx";
 import type { OfferedCommand } from "./commands.ts";
 import { type Hits, useMessageHits } from "./message-search.ts";
+import { SearchThreads } from "./opener.ts";
 import type { Places, SessionPlace } from "./places.ts";
 import type { PlaceItem, Row } from "./results.ts";
 
@@ -68,14 +69,13 @@ function Option({
 	);
 }
 
-/** A command: its title (and the query, for a command taking it), its keys at the right. */
+/** A command: its title, its keys at the right. */
 export function CommandRow({ offered, ...context }: RowContext & { readonly offered: OfferedCommand }) {
 	const { item } = offered;
 	return (
 		<Option {...context} kind="command">
 			<span className={styles.title}>
 				<span className={styles.titleText}>{item.title}</span>
-				{context.shown.row.withQuery ? <span className={styles.query}>{context.query}</span> : null}
 			</span>
 			<span className={styles.end}>
 				<CommandKeys command={item.key} />
@@ -84,7 +84,7 @@ export function CommandRow({ offered, ...context }: RowContext & { readonly offe
 	);
 }
 
-/** "Search Threads… <query>": the message search's hits in the palette. */
+/** "Search Threads… <query>": the message search's hits in the palette; its command's keys at the right (⇧⌘K). */
 export function SearchRow(context: RowContext) {
 	const { t } = useMessages(messages);
 	return (
@@ -92,6 +92,9 @@ export function SearchRow(context: RowContext) {
 			<span className={styles.title}>
 				<span className={styles.titleText}>{t("searchThreads")}</span>
 				<span className={styles.query}>{context.query}</span>
+			</span>
+			<span className={styles.end}>
+				<CommandKeys command={SearchThreads.id} />
 			</span>
 		</Option>
 	);
@@ -215,8 +218,9 @@ export function HitRows({
 	readonly at: number;
 	/** Told how many hits it lists. */
 	readonly count: (hits: number) => void;
+	/** Picks a hit: its link, and its session's title (what a failure is reported with). */
 	readonly select: (index: number) => void;
-	readonly pick: (href: string) => void;
+	readonly pick: (href: string, title: string) => void;
 }) {
 	const { t } = useMessages(messages);
 	const hits: Hits = useMessageHits(query);
@@ -240,7 +244,7 @@ export function HitRows({
 					{(href) => (
 						<Option
 							kind="hit"
-							onPick={() => pick(href)}
+							onPick={() => pick(href, hit.place.title || t("untitled"))}
 							select={select}
 							shown={{ row: HIT_ROW, index, selected: index === at }}
 						>
@@ -259,4 +263,4 @@ export function HitRows({
 }
 
 /** A hit's row in the list's terms: none of the root's groups. */
-const HIT_ROW: Row = { item: { kind: "search", key: "search-threads" }, heading: undefined, withQuery: false };
+const HIT_ROW: Row = { item: { kind: "search", key: "search-threads" }, heading: undefined };
