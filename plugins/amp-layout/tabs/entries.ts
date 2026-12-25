@@ -5,13 +5,14 @@
 // its tab. Every other entry follows in plugin order. One small module, so the order and the replacements are adjusted
 // here alone. And the thread tab's ⋯: the session's commands it lists, by id, as the session view handles them (Pi's
 // sessions and coding plugins'; one not handled there, as one the reader may not do, is left out), the everyday ones
-// first and, apart, those that take the thread away.
+// first, then the sidebar row menu's filing actions (`threads/actions.ts`) and, apart, those that take the thread away.
 
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
 import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
+import { threadsPlugin } from "../plugin.ts";
 import { ChangesIcon, FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
 
 /** Pi's side entries the menu leaves out: ours stands in their place. */
@@ -49,13 +50,21 @@ export function entryOf(tab: AmpTab): FirstEntry | undefined {
 
 /**
  * The thread tab's ⋯ items: the session's commands, everyday ones (Rename, Move, Change location). Pi's own Pin is left
- * out: Amp's Pinned group is this plugin's (`threads/filing.ts`), not the coding app's.
+ * out: Amp's Pinned group is this plugin's (`threads/filing.ts`), whose Pin follows (`THREAD_FILING`).
  */
 export const THREAD_COMMANDS: readonly string[] = [
 	"pi.sessions.rename",
 	"pi.sessions.move",
 	"pi.sessions.change-location",
 ];
+
+/**
+ * The thread tab's ⋯ items after the session's commands: the sidebar row menu's filing actions (`threads/actions.ts`)
+ * by id, those that apply to the session, the way back first (Wake, Unsettle), then Snooze…, Settle, Pin or Unpin.
+ */
+export const THREAD_FILING: readonly string[] = ["wake", "unsettle", "snooze", "settle", "pin", "unpin"].map((short) =>
+	threadsPlugin.id(short),
+);
 
 /** The thread tab's ⋯ items that take the thread away, apart and last (Archive, Delete…), as Pi's row menu has them. */
 export const THREAD_END_COMMANDS: readonly string[] = ["pi.sessions.archive", "pi.sessions.delete"];

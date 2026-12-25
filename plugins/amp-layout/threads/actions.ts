@@ -1,4 +1,5 @@
-// What the plugin adds to a session's row menu, in the groups and in the project tree.
+// What the plugin adds to a session's row menu, in the groups and in the project tree; the thread tab's ⋯ lists the same
+// (`actionsFor`).
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { InboxIcon, KeepIcon, KeepOffIcon, TaskAltIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
@@ -75,3 +76,11 @@ export const ACTIONS: readonly RailAction[] = [
 		(row, facts, ctx) => settle(heldMarks(), row.workspace, facts, ctx),
 	),
 ];
+
+/** The actions of `ids`, in that order, that apply to `row` (the thread tab's ⋯ lists them so). */
+export function actionsFor(row: RailRow, ids: readonly string[]): readonly RailAction[] {
+	return ids.flatMap((id) => {
+		const action = ACTIONS.find((each) => each.id === id);
+		return action !== undefined && action.appliesTo?.(row) !== false ? [action] : [];
+	});
+}

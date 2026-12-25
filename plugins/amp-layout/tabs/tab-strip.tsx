@@ -123,7 +123,7 @@ function StripTabView({
 				<FadingTitle text={title} />
 				{tab.unseen ? <span className={shared.srOnly}>{`, ${t("unseenTab")}`}</span> : null}
 			</Tabs.Tab>
-			{thread ? <ThreadMenu /> : null}
+			{thread ? <ThreadMenu session={session} /> : null}
 			{tab.closable || tab.unseen ? (
 				<span className={styles.trail}>
 					{tab.unseen ? <span aria-hidden="true" className={styles.unseen} data-pane-unseen={pane} /> : null}

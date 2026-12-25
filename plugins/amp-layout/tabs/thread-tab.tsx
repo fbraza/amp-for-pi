@@ -1,23 +1,28 @@
-// The thread's tab as Amp draws it, first in the strip: the icon of the machine the session works on (as its row in the
-// Threads list, `MachineIcon`), the session's name (its title fading out at the tab's end) and a ⋯ of the session's
-// actions. The session is the one the address shows (`useRoute`: a session's page), read for its name; elsewhere the
-// tab keeps the pane's own title and icon. The ⋯ lists the session's commands the session view handles where the tab
-// is (`commandsAt` from its trigger, read as it is pressed, before the menu's own scope opens over the page): Rename,
-// Move, Change location, then apart Archive and Delete… (`entries.ts`), each run as Cmd+K runs it (`runCommand`: a
-// command answering a page opens it in Cmd+K), so the session's actions stay Pi's own.
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+// The thread's tab as Amp draws it, first in the strip: the icon of the machine the session works on, pulsing while the
+// session works (its row's lead in the Threads list, `RowLead`), the session's name (its title fading out at the tab's
+// end) and a ⋯ of the session's actions. The session is the one the address shows (`useRoute`: a session's page), read
+// for its name; its row in the Threads list's own selections (`useSessionRow`: the same holds, nothing fetched again)
+// tells whether it works and how it is filed. Elsewhere the tab keeps the pane's own title and icon. The ⋯ lists the
+// session's commands the session view handles where the tab is (`useCommandsAtPress`): Rename, Move, Change location;
+// then the sidebar row menu's own filing actions that apply (`threads/actions.ts`, its words: Wake or Unsettle,
+// Snooze…, Settle, Pin or Unpin); apart, Archive and Delete… (`entries.ts`). Each runs as Cmd+K runs a pick
+// (`runCommand`: a page answered opens in Cmd+K, a failure shows there), so the session's actions stay Pi's own.
+import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { Menu, useMessages, useMessageText, useRegistry, useWorkspace } from "@earendil-works/pi-roam/v1/web";
-import { CommandMenu, Commands, type HandledCommand, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import type { ReactNode } from "react";
+import { Menu, useLinks, useMessages, useMessageText, useRegistry, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import { CommandMenu, Commands, type HandledCommand, runCommand, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
+import { type ReactNode, useMemo } from "react";
 import { useSharedRoot } from "../rail/shared-rail.ts";
 import { handledRun, useCommandsAtPress } from "../shared/commands-at.ts";
 import { EllipsisIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
+import { actionsFor } from "../threads/actions.ts";
 import { useLocation } from "../threads/location.ts";
-import { MachineIcon, useMachineNames } from "../threads/machines.tsx";
-import { THREAD_COMMANDS, THREAD_END_COMMANDS } from "./entries.ts";
+import { RowLead, useMachineNames } from "../threads/machines.tsx";
+import { railRowOf } from "../threads/rail-rows.ts";
+import { useSessionRow } from "../threads/session-lists.ts";
+import { THREAD_COMMANDS, THREAD_END_COMMANDS, THREAD_FILING } from "./entries.ts";
 
 /** What the session's tab reads of its workspace. */
 const INFO = ["info"] as const;
@@ -36,17 +41,22 @@ export function useShownSession(): ShownSession | undefined {
 	return info.present && info.kind === SessionWorkspace.name ? { session: id, name: info.name } : undefined;
 }
 
-/** The thread tab's lead: the session's machine's icon, once known. */
+/** The session's row in the Threads list's selections at the rail's root (none without a rail, or not listed). */
+function useThreadRow(session: WorkspaceId) {
+	return useSessionRow(useSharedRoot() ?? session, session);
+}
+
+/** The thread tab's lead: the session's machine's icon once known, pulsing while the session works. */
 export function ThreadLead({ session }: { readonly session: WorkspaceId }) {
-	const root = useSharedRoot();
-	const machines = useMachineNames(root ?? session);
+	const machines = useMachineNames(useSharedRoot() ?? session);
 	const machine = useLocation(session)?.machine;
+	const working = useThreadRow(session)?.attention === "working";
 	if (machine === undefined) return null;
-	return <MachineIcon decorative machine={machine} machines={machines} />;
+	return <RowLead decorative machine={machine} machines={machines} working={working} />;
 }
 
 /** The thread tab's ⋯: the session's actions (see the file's head). */
-export function ThreadMenu() {
+export function ThreadMenu({ session }: { readonly session: WorkspaceId | undefined }) {
 	const { t } = useMessages(messages);
 	const { trigger, handled, take } = useCommandsAtPress<HTMLButtonElement>();
 	return (
@@ -69,7 +79,7 @@ export function ThreadMenu() {
 			<Menu.Portal>
 				<Menu.Positioner align="start" sideOffset={4}>
 					<Menu.Popup className={styles.menu} data-amp-thread-menu-popup="">
-						<ThreadItems handled={handled} />
+						<ThreadItems handled={handled} session={session} />
 					</Menu.Popup>
 				</Menu.Positioner>
 			</Menu.Portal>
@@ -78,7 +88,13 @@ export function ThreadMenu() {
 }
 
 /** The ⋯'s items from the commands `handled` where it was pressed: built only while it is open. */
-function ThreadItems({ handled }: { readonly handled: readonly HandledCommand[] }) {
+function ThreadItems({
+	handled,
+	session,
+}: {
+	readonly handled: readonly HandledCommand[];
+	readonly session: WorkspaceId | undefined;
+}) {
 	const declared = useRegistry(Commands);
 	const menu = useRegistry(CommandMenu);
 	const text = useMessageText();
@@ -99,7 +115,10 @@ function ThreadItems({ handled }: { readonly handled: readonly HandledCommand[] 
 				</Menu.Item>,
 			];
 		});
-	const items = itemsOf(THREAD_COMMANDS);
+	const items = [
+		...itemsOf(THREAD_COMMANDS),
+		...(session === undefined ? [] : [<FilingItems key="filing" session={session} />]),
+	];
 	const end = itemsOf(THREAD_END_COMMANDS);
 	return (
 		<>
@@ -108,4 +127,29 @@ function ThreadItems({ handled }: { readonly handled: readonly HandledCommand[] 
 			{end}
 		</>
 	);
+}
+
+/** The sidebar row menu's filing actions that apply to `session`'s row, in the ⋯'s order (`THREAD_FILING`). */
+function FilingItems({ session }: { readonly session: WorkspaceId }) {
+	const listed = useThreadRow(session);
+	const menu = useRegistry(CommandMenu);
+	const links = useLinks();
+	const text = useMessageText();
+	const row = useMemo(() => (listed === undefined ? undefined : railRowOf(listed)), [listed]);
+	if (row === undefined) return null;
+	return actionsFor(row, THREAD_FILING).map((action) => {
+		const Icon = action.icon;
+		const title = text(action.title);
+		return (
+			<Menu.Item
+				data-amp-thread-item={action.id}
+				icon={Icon === undefined ? undefined : <Icon />}
+				key={action.id}
+				// Named by its words: no command declares it, and a failure's notice says them.
+				onClick={() => runCommand(title, () => action.run(row, BACKGROUND_CONTEXT, links), menu)}
+			>
+				{title}
+			</Menu.Item>
+		);
+	});
 }
