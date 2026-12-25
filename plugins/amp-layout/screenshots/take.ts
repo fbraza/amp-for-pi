@@ -1,9 +1,10 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
 // switches on: the sidebar open, folding (held in the middle of its motion), folded, the Projects view, two panes open
 // and folded, in dark and light, and the phone's drawer; a working thread's row, its icon pulsing; Amp's Files tab over
-// git repositories; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn
-// in, open, folding, folded and opening; Amp's tabs: the thread's, Files, a terminal and a file in one strip, the "+"
-// menu with an open entry and New Terminal, the thread's ⋯. Look at them after a change, and after an update of Pi Roam.
+// git repositories; the search palette (empty, typing, each filter, dark, ⌘K); then in the macOS app's window and in the
+// Radius shell's frame, each with the host's controls drawn in, open, folding, folded and opening; Amp's tabs: the
+// thread's, Files, a terminal and a file in one strip, the "+" menu with an open entry and New Terminal, the thread's ⋯.
+// Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -365,42 +366,59 @@ function git(cwd: string, ...args: string[]): void {
 }
 
 /**
- * The Files pictures' folder, after the person's: a repository (`workspace`) holding two of its own (`amp-for-pi` with a
- * modified, an added, a deleted and two ignored entries, an untracked file; `pi-cite`, clean) and a folder of its own
- * files one of which was deleted (`research-skills`).
+ * The Files pictures' folder, after the person's screenshot: `Main Repo`, a repository holding repositories of its own
+ * (`amp-for-pi` with a modified, an added, a deleted, an untracked and two ignored entries, and a folder holding one
+ * folder alone, `plugins`; `pi-cite`, `pi-gene-annotation`, `roam-pi-bioskill-manager`, clean), a folder it tracks that
+ * became a repository of its own with a file deleted (`research-skills`), and folders of its own (`.amp`,
+ * `bioskill-manager`).
  */
 async function filesFolder(): Promise<string> {
-	const main = join(await realpath(tmpdir()), "amp-layout-shots", "workspace");
+	const main = join(await realpath(tmpdir()), "amp-layout-shots", "Main Repo");
 	await rm(main, { recursive: true, force: true });
 	const file = async (path: string, text = "x\n") => {
 		await mkdir(join(main, path, ".."), { recursive: true });
 		await writeFile(join(main, path), text);
 	};
-	await file("research-skills/SKILL.md");
+	const repository = (folder: string) => {
+		const at = join(main, folder);
+		git(at, "init", "-q", "-b", "main");
+		git(at, "add", "-A");
+		git(at, "commit", "-q", "-m", "first");
+	};
+	for (const path of [".amp/settings.json", "bioskill-manager/README.md", "research-skills/SKILL.md"])
+		await file(path);
 	await file("research-skills/notes.md");
-	await file("README.md");
-	git(main, "init", "-q", "-b", "main");
-	git(main, "add", "-A");
-	git(main, "commit", "-q", "-m", "first");
+	repository("");
 	await rm(join(main, "research-skills", "notes.md"));
+	repository("research-skills");
 	const app = join(main, "amp-for-pi");
-	for (const path of ["src/rail.tsx", "src/tree.tsx", "README.md", "LICENSE", "old.md", "package.json"])
+	for (const path of [
+		".github/workflows/publish.yml",
+		"plugins/amp-layout/web.tsx",
+		"plugins/amp-layout/plugin.json",
+		"test-kit/repository.ts",
+		"AGENTS.md",
+		"biome.json",
+		"LICENSE",
+		"old.md",
+		"package.json",
+		"README.md",
+		"tsconfig.json",
+	])
 		await file(`amp-for-pi/${path}`);
 	await file("amp-for-pi/.gitignore", "node_modules/\n.DS_Store\n");
-	git(app, "init", "-q", "-b", "main");
-	git(app, "add", "-A");
-	git(app, "commit", "-q", "-m", "first");
-	await file("amp-for-pi/src/tree.tsx", "changed\n");
+	repository("amp-for-pi");
+	await file("amp-for-pi/plugins/amp-layout/web.tsx", "changed\n");
 	await file("amp-for-pi/CHANGELOG.md");
 	git(app, "add", "CHANGELOG.md");
 	await rm(join(app, "old.md"));
-	await file("amp-for-pi/notes.txt");
+	await file("amp-for-pi/test-kit/actions.ts");
 	await file("amp-for-pi/node_modules/pkg/index.js");
 	await file("amp-for-pi/.DS_Store");
-	await file("pi-cite/README.md");
-	git(join(main, "pi-cite"), "init", "-q", "-b", "main");
-	git(join(main, "pi-cite"), "add", "-A");
-	git(join(main, "pi-cite"), "commit", "-q", "-m", "first");
+	for (const name of ["pi-cite", "pi-gene-annotation", "roam-pi-bioskill-manager"]) {
+		await file(`${name}/README.md`);
+		repository(name);
+	}
 	return main;
 }
 
@@ -433,32 +451,45 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 		]),
 	);
 	const root = (name: string) => `[data-amp-root][data-amp-files-name="${name}"]`;
+	const named = (name: string) => `[data-amp-files-name="${name}"]:not([data-amp-root])`;
 	const files = "[data-amp-files]";
-	await shown(browser, root("pi-cite"));
-	await shown(browser, `${root("workspace")}[data-amp-git="deleted"]`);
+	// The roots by name, the session's folder among the repositories, as in the person's screenshot.
+	await shown(browser, root("roam-pi-bioskill-manager"));
+	await browser.wait(
+		`[...document.querySelectorAll("[data-amp-root]")].map((row) => row.dataset.ampFilesName).join() === "amp-for-pi,Main Repo,pi-cite,pi-gene-annotation,research-skills,roam-pi-bioskill-manager"`,
+	);
+	await shown(browser, `${root("Main Repo")}[data-amp-git="deleted"]`);
 	await unhover(browser);
 	await settle();
 	await browser.screenshot(shot("files-dark"));
-	// The roots opened, the ignored entries shown, a row under the pointer: the person's screenshot's state.
+	// The person's screenshot's state: amp-for-pi open with its ignored entries shown, Main Repo open and picked (filled,
+	// its ⋮ shown), pi-cite under the pointer.
 	await browser.click(root("amp-for-pi"));
-	await shown(browser, '[data-amp-files-name="tree.tsx"], [data-amp-files-name="src"][data-amp-git="modified"]');
-	await browser.click(root("workspace"));
-	await shown(browser, '[data-amp-files-name="research-skills"][data-amp-git="deleted"]');
+	await shown(browser, `${named("plugins")}[data-amp-git="modified"]`);
 	await browser.click('[data-amp-files-tool="show-ignored"]');
-	await shown(browser, '[data-amp-files-name="node_modules"][data-amp-ignored]');
-	await browser.click('[data-amp-files-name="src"]');
-	await shown(browser, '[data-amp-files-name="tree.tsx"][data-amp-git="modified"]');
-	await hover(browser, '[data-amp-files-name="pi-cite"]:not([data-amp-root])');
+	await shown(browser, `${named("node_modules")}[data-amp-ignored]`);
+	await browser.click(root("Main Repo"));
+	await shown(browser, `${named("research-skills")}[data-amp-git="deleted"]`);
+	await shown(browser, `${root("Main Repo")}[data-amp-selected]`);
+	await hover(browser, named("pi-cite"));
 	await pause(300);
 	await browser.screenshot(shot("files-open-dark"));
 	await closeUpOf(browser, "files-pane-dark", [files]);
 	await browser.colorScheme("light");
 	await settle();
-	await hover(browser, '[data-amp-files-name="pi-cite"]:not([data-amp-root])');
+	await hover(browser, named("pi-cite"));
 	await pause(300);
 	await closeUpOf(browser, "files-pane-light", [files]);
+	// A folder holding one folder alone opens as one row with it.
+	await browser.click(named("plugins"));
+	await shown(browser, `${named("plugins/amp-layout")}[aria-expanded="true"]`);
+	await shown(browser, `${named("web.tsx")}[data-amp-git="modified"]`);
+	await unhover(browser);
+	await pause(300);
+	await closeUpOf(browser, "files-compacted-light", [files]);
 	// The row's ⋮ menu.
-	await browser.click('[data-amp-files-name="pi-cite"]:not([data-amp-root]) [data-amp-files-menu]');
+	await hover(browser, named("pi-cite"));
+	await browser.click(`${named("pi-cite")} [data-amp-files-menu]`);
 	await shown(browser, "[data-amp-files-row-menu]");
 	await pause(300);
 	await closeUpOf(browser, "files-menu-light", [files, "[data-amp-files-row-menu]"]);
@@ -475,7 +506,7 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 	if (mention.type !== "pi.files.file" || mention.subject.path !== join(folder, "amp-for-pi", "LICENSE"))
 		throw new Error(`the drag carried ${dragged}`);
 	// New File in the folder picked: its name typed in place, the file made and opened.
-	await browser.click('[data-amp-files-name="src"]');
+	await browser.click(named("test-kit"));
 	await browser.click('[data-amp-files-tool="new-file"]');
 	await shown(browser, '[data-amp-files-new="file"] input');
 	await browser.evaluate(`document.querySelector('[data-amp-files-new="file"] input').focus()`);
@@ -487,11 +518,11 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 		code: "Enter",
 		windowsVirtualKeyCode: 13,
 	});
-	await shown(browser, '[data-amp-files-name="made.ts"][data-amp-git="added"]');
+	await shown(browser, `${named("made.ts")}[data-amp-git="added"]`);
 	await browser.wait(`location.pathname.includes("made.ts")`);
 	// A file tapped opens in Pi's File pane as the pending tab.
-	await browser.click('[data-amp-files-name="tree.tsx"]');
-	await browser.wait(`location.pathname.includes("pi.files.file")`);
+	await browser.click(named("web.tsx"));
+	await browser.wait(`location.pathname.includes("web.tsx")`);
 	await settle();
 	await browser.screenshot(shot("files-file-light"));
 	await browser.colorScheme("dark");
@@ -601,6 +632,84 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 });
 
 /** The models the picker's pictures show (`preview.ts`): the owner's two accounts, the five and a few others. */
+/** ⌘K, as Chromium on a Mac sends it: the page's key dispatcher reads `metaKey` and the key's place. */
+async function commandK(browser: Browser): Promise<void> {
+	const key = { key: "k", code: "KeyK", windowsVirtualKeyCode: 75, modifiers: 4 } as const;
+	await browser.call("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+	await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+}
+
+it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi(LOADED);
+	test.after(() => pi.close());
+	const { browser } = pi.page;
+	await seed(pi.page.server);
+	await pi.page.open("/?app=pi.coding.app");
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.evaluate("history.back()");
+	await send(browser, "Speed up the checkout page's first load on mobile.");
+	await shown(browser, '[data-transcript-answer="final"]');
+	await browser.colorScheme("light");
+	const panel = "[data-amp-palette]";
+	const field = "[data-amp-palette-field]";
+	// The sidebar's search opens it, empty: Recent, then the commands by group.
+	await browser.click("[data-amp-search]");
+	await shown(browser, `${panel} [data-amp-palette-heading="recent"]`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("palette-empty-light"));
+	// Typing: the best matches first, by type.
+	await browser.type(field, "cit");
+	await shown(browser, `${panel} [data-amp-palette-row="search"]`);
+	await settle();
+	await browser.screenshot(shot("palette-typing-light"));
+	// Each chip keeps its type alone.
+	for (const filter of ["commands", "threads", "projects"]) {
+		await browser.evaluate(`(() => {
+			const field = document.querySelector(${JSON.stringify(field)});
+			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "");
+			field.dispatchEvent(new Event("input", { bubbles: true }));
+		})()`);
+		await browser.click(`${panel} [data-amp-filter="${filter}"]`);
+		await browser.wait(`document.querySelector('${panel} [data-amp-filter="${filter}"]').ariaPressed === "true"`);
+		await unhover(browser);
+		await settle();
+		await browser.screenshot(shot(`palette-${filter}-light`));
+	}
+	// Search Threads… lists the messages that match, in the palette.
+	await browser.click(`${panel} [data-amp-filter="all"]`);
+	await browser.type(field, "checkout");
+	await browser.click(`${panel} [data-amp-palette-row="search"]`);
+	await shown(browser, `${panel} [data-amp-palette-row="hit"]`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("palette-hits-light"));
+	// Escape closes it; ⌘K opens it again (the palette's command, not Pi's menu), dark this time, and closes it.
+	await browser.escape();
+	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+	await browser.colorScheme("dark");
+	await commandK(browser);
+	await shown(browser, `${panel} [data-amp-palette-heading="recent"]`);
+	await settle();
+	await browser.screenshot(shot("palette-empty-dark"));
+	// Picked, a session opens once the palette closed.
+	const before = await browser.evaluate("location.pathname");
+	await browser.type(field, "Citation styles");
+	await browser.wait(
+		`document.querySelector('${panel} [data-amp-palette-row][data-selected]')?.textContent.includes("Citation styles")`,
+	);
+	await browser.enter();
+	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+	await browser.wait(`location.pathname !== ${JSON.stringify(before)}`);
+	// ⌘K, pressed while open, closes it.
+	await commandK(browser);
+	await shown(browser, field);
+	await commandK(browser);
+	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+});
+
 const PICKER_PREVIEW = (() => {
 	const cost = (input: number, output: number) => ({ input, output, cacheRead: 0, cacheWrite: 0 });
 	const model = (

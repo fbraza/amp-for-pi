@@ -25,7 +25,7 @@ SOFTWARE.
 
 ---
 
-Lucide (https://lucide.dev): the icons in icons.tsx after "Amp's icons"
+Lucide (https://lucide.dev): the icons in shared/icons.tsx after "Amp's icons" whose comment names a Lucide icon
 
 ISC License
 

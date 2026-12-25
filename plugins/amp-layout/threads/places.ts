@@ -94,6 +94,15 @@ export function folderName(folder: string): string | undefined {
 	return folder.split(/[/\\]/).findLast((part) => part !== "");
 }
 
+/** A folder's last two parts (`parent/name`), as Amp names a repository by its owner and name. */
+export function folderTail(folder: string): string {
+	return folder
+		.split(/[/\\]/)
+		.filter((part) => part !== "")
+		.slice(-2)
+		.join("/");
+}
+
 /** A path without its trailing separators, so `/a/b/` and `/a/b` are one folder. */
 function trimmed(folder: string): string {
 	return folder.length > 1 ? folder.replace(/[/\\]+$/, "") : folder;

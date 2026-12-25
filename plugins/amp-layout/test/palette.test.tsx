@@ -1,0 +1,151 @@
+// The palette on page stand-ins: everything searched at first, its chips keeping one type and changing the field's
+// words, the arrows moving the selection and Enter picking the selected command. Opening it (the sidebar's search, ⌘K
+// over Pi's menu) and a pick's run once it closed are its hold's, in a Pi: the pictures (`screenshots/take.ts`) show them.
+// Its places come from a rail's model (a stand-in of what the palette reads), its commands from a test plugin.
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, it } from "node:test";
+import {
+	type ChildRow,
+	BACKGROUND_CONTEXT as context,
+	defineFacet,
+	PI_WORKSPACE,
+	plugin,
+	Translations,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type Command, command, pageHold, useCommand } from "@earendil-works/pi-roam/v1/web";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
+import { waitFor } from "@testing-library/dom";
+import { Palette } from "../palette/palette.tsx";
+import web from "../web.tsx";
+
+const testPlugin = plugin("test.palette");
+const words = testPlugin.messages({ en: { alpha: "Alpha thing", beta: "Beta thing" } });
+const Alpha: Command = { id: testPlugin.id("alpha"), title: words.message("alpha") };
+const Beta: Command = { id: testPlugin.id("beta"), title: words.message("beta") };
+
+/** The commands each run, by id. */
+let ran: string[] = [];
+
+/** Two commands handled at the page level, in Plugins (not Pi's). */
+const commands = defineFacet((_host, self) => {
+	self.contribute(Translations, words.translations);
+	command(self, Alpha);
+	command(self, Beta);
+	pageHold(self, function TestCommands() {
+		useCommand(Alpha, () => {
+			ran.push("alpha");
+		});
+		useCommand(Beta, () => {
+			ran.push("beta");
+		});
+		return null;
+	});
+});
+
+/** One project right below the root, as the rail's level answers it. */
+const CITE: ChildRow = {
+	workspace: "01cite" as WorkspaceId,
+	kind: Project.name,
+	name: "Cite",
+	leaf: false,
+	presence: { kind: "inert" },
+};
+
+/** The root's level and a place's name, each one answer for the test's life, as a hold keeps its value. */
+const LEVEL = { kind: "ready", value: { path: [PI_WORKSPACE], present: true, children: [CITE] } } as const;
+const NAME = { kind: "ready", value: "Cite" } as const;
+
+/** The rail's model as far as the palette reads it: its root, its level, a place's name. */
+const MODEL = {
+	root: PI_WORKSPACE,
+	rootPath: [PI_WORKSPACE],
+	source: { useLevel: () => LEVEL, useName: () => NAME },
+} as unknown as RailModel;
+
+let page: PageStandIns;
+
+beforeEach(async () => {
+	localStorage.clear();
+	ran = [];
+	page = await pageStandIns(
+		{
+			builtIns: ["coding", "things", "commands", "preferences", "transcript"],
+			facets: [
+				{ name: "fbraza.amplayout", facet: web },
+				{ name: "test.palette", facet: commands },
+			],
+		},
+		context,
+	);
+});
+afterEach(() => page.close(context));
+
+const field = () => document.querySelector<HTMLInputElement>("[data-amp-palette-field]");
+const rowTitles = () =>
+	[...document.querySelectorAll("[data-amp-palette-row]")].map((row) => row.textContent?.trim() ?? "");
+const selectedTitle = () => document.querySelector("[data-amp-palette-row][data-selected]")?.textContent?.trim() ?? "";
+const pressed = () => document.querySelector("[data-amp-filter][aria-pressed='true']")?.getAttribute("data-amp-filter");
+
+/** The picks the palette handed its hold: each one's name, run at once as the hold runs it once closed. */
+let picks: string[] = [];
+
+/** The palette open, where nothing was focused, once the test plugin's commands are listed. */
+async function openPalette(): Promise<void> {
+	picks = [];
+	page.render(
+		<Palette
+			close={() => {}}
+			focused={null}
+			gone={() => {}}
+			model={MODEL}
+			open
+			pick={(name, run) => {
+				picks.push(name);
+				run();
+			}}
+		/>,
+	);
+	await waitFor(() => assert.ok(rowTitles().includes("Alpha thing"), "the test plugin's commands"));
+}
+
+it("searches everything, the field focused, the commands by group", async () => {
+	await openPalette();
+	assert.equal(field()?.placeholder, "Search Everything…");
+	assert.equal(pressed(), "all");
+	await waitFor(() => assert.ok(document.activeElement === field(), "the field focused"));
+	assert.ok(rowTitles().includes("Beta thing"), "the other");
+	assert.ok(document.querySelector("[data-amp-palette-heading='plugins']") !== null, "under Plugins");
+	assert.ok(!rowTitles().includes("Search"), "not its own command");
+	assert.equal(document.querySelector("[data-amp-palette-footer]")?.textContent, "EscClose");
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps one type per chip, and says so in the field", async () => {
+	await openPalette();
+	await page.user.click(await page.screen.findByRole("button", { name: "Projects" }));
+	assert.equal(pressed(), "projects");
+	assert.equal(field()?.placeholder, "Search Projects…");
+	await waitFor(() => assert.deepEqual(rowTitles(), ["CiteView Project"]));
+	await page.user.click(await page.screen.findByRole("button", { name: "Commands" }));
+	assert.equal(field()?.placeholder, "Search Commands…");
+	await waitFor(() => assert.ok(rowTitles().includes("Alpha thing"), "the commands"));
+	assert.ok(!rowTitles().some((title) => title.startsWith("Cite")), "no project");
+	assert.ok(document.activeElement === field(), "the field keeps the focus");
+});
+
+it("moves the selection with the arrows and picks the selected command on Enter", async () => {
+	await openPalette();
+	await page.user.type(field() as HTMLInputElement, "thing");
+	await waitFor(() => assert.deepEqual(rowTitles().slice(0, 2), ["Alpha thing", "Beta thing"]));
+	assert.equal(selectedTitle(), "Alpha thing");
+	await page.user.keyboard("{ArrowDown}");
+	assert.equal(selectedTitle(), "Beta thing");
+	await page.user.keyboard("{ArrowUp}{ArrowUp}");
+	assert.equal(selectedTitle(), rowTitles().at(-1));
+	await page.user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+	assert.deepEqual(picks, [Beta.id]);
+	assert.deepEqual(ran, ["beta"]);
+});

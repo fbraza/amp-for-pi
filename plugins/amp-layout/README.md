@@ -34,12 +34,31 @@ Pi switcher, the home button): the rail and the sidebar start below them there t
 beside the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at its end. On a
 phone, and in Pi's other apps, Pi's own bar stays.
 
-If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the command menu (⌘K) and send what
+If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the search (⌘K) and send what
 it lists: a pick copies it.
+
+## Search
+
+The sidebar's search and ⌘K open Amp's search over the page; ⌘K again, Escape or Back closes it. Type to search
+everything, or pick a filter at the right of the field:
+
+- **All:** with nothing typed, **Recent** (the six sessions you touched last) and then every command available where
+  you were, by group: **Views**, **Global**, **Thread** (the session you're in), **Thread Panes**, **Navigation** and
+  **Plugins** (managing plugins, and every plugin's own commands), each with its keys. Typing shows the best matches
+  first: the commands, the sessions and workspaces whose title holds what you typed, **Search Threads…**, then the
+  closer matches.
+- **Commands:** the commands alone. Typing `>` first in All does the same.
+- **Threads And Spaces:** your sessions, the most recent first, and your workspaces. A session in a workspace reads
+  "Workspace › title"; at the right, where the session works, as the sidebar groups it.
+- **Projects:** your projects, with their folder, and the machine their folder is on.
+
+**Search Threads…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
+its session at that message. Use ↑ and ↓ to move, Enter to pick. With a session selected, ⌘C copies its link. On a
+phone the search is Pi's own command menu.
 
 ## The sidebar
 
-At the top: back and forward (on a desktop), more to make, search (the command menu, ⌘K) and the round new thread
+At the top: back and forward (on a desktop), more to make, search (Amp's search, ⌘K) and the round new thread
 button. The top stays in place while the list scrolls.
 
 The Threads list groups your sessions as Amp groups threads:
@@ -106,8 +125,10 @@ the list of every model in a sheet) and Thinking its own short list.
 A session's area offers **Files** in its "+" menu, beside Pi's own Files: Amp's file tree of the folder the thread works
 in.
 
-- **Roots:** the thread's folder, and each git repository in it as a root of its own, by name. With a single root its
-  entries are the top rows.
+- **Roots:** the thread's folder, and each git repository in it as a root of its own, all in the order of their names.
+  With a single root its entries are the top rows.
+- The row you picked last is highlighted. A folder holding nothing but one folder opens as one row with it
+  (`plugins / amp-layout`).
 - **Git's colours**, as in Amp: a modified file and the folders holding it in Amp's yellow with an **M**, an added or
   untracked one green with an **A**, a deleted one red and struck through with a **D** (still listed in its folder), a
   renamed one muted with an **R**. A folder holding several kinds of changes shows M. A repository inside another one
@@ -134,7 +155,7 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 
 The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
-(ISC), as Amp uses them; the Files tab's are drawn after Amp's own. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
+(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
 Turn the Threads plugin off while this one is on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
 own.
 

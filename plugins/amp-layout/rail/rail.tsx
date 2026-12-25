@@ -16,8 +16,8 @@ import {
 	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePaletteOpener } from "../palette/opener.ts";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tool } from "../shared/tool.tsx";
@@ -27,7 +27,7 @@ import { useMarksForMenus } from "../threads/marks-held.ts";
 import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
 import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
-import { useShareRoot } from "./title-bar.tsx";
+import { useShareRail } from "./title-bar.tsx";
 import { Shown } from "./view.ts";
 
 /** The coding app's own Search section: the toolbar draws it as an icon on a desktop. */
@@ -38,7 +38,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 	const [view] = usePageSlot(Shown);
 	const narrow = useNarrowViewport();
 	const { root, sections } = model;
-	useShareRoot(root);
+	useShareRail(model);
 	// On a phone the drawer's Search closes the drawer before the menu opens, which only the coding app's section knows.
 	const header = sections
 		.filter(({ slot, part }) => slot === "header" && (narrow || part !== SEARCH))
@@ -51,14 +51,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 				<div className={styles.tools}>
 					{narrow ? null : <HistoryWays />}
 					<MoreToMake model={model} start={start} />
-					{narrow ? null : (
-						<span className={styles.search} data-amp-search="">
-							<CommandMenuButton tipSide="bottom" />
-							<span aria-hidden="true" className={styles.searchGlyph}>
-								<SearchIcon />
-							</span>
-						</span>
-					)}
+					{narrow ? null : <Search />}
 					<NewThread model={model} start={start} />
 				</div>
 			</div>
@@ -78,6 +71,21 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 			</div>
 			<SnoozeSheet />
 		</nav>
+	);
+}
+
+/** Search: Amp's palette (`palette/`), with the main view's commands. */
+function Search() {
+	const { t } = useMessages(messages);
+	const open = usePaletteOpener();
+	return (
+		<Tool
+			data={{ "data-amp-search": "" }}
+			disabled={open === undefined}
+			icon={SearchIcon}
+			label={t("paletteLabel")}
+			onClick={() => open?.(null)}
+		/>
 	);
 }
 

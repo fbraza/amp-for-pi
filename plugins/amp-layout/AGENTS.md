@@ -15,7 +15,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar, in place of `RailView`: the toolbar, then the Threads list or the project tree |
 | `rail/view.ts` | which list the sidebar shows, a page slot the rail sets and the sidebar reads |
 | `rail/history.ts` | Back and Forward through the pages this tab showed (the Navigation API), a closed sheet's entry left out |
-| `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
+| `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and model (its root), shared |
 | `rail/rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
 | `rail/measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
 | `rail/fold-motion.ts`, `rail/fold-geometry.ts` | the sidebar's fold in Amp's motion: what moves and when (`useFoldMotion`, mounted by the rail), and the arithmetic of where each part starts, tested alone |
@@ -33,15 +33,21 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
 | `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`../../model-usage/contract.web.ts`, a copy; `plugins/model-usage/USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
-| `shared/icons.tsx` | Amp's Lucide icons, Amp's own for the Files view (its file tree's and toolbar's), and the threads plugin's own |
+| `shared/icons.tsx` | Amp's Lucide icons, the Files view's (Lucide's nearest to Amp's own: Amp's artwork never ships), and the threads plugin's own |
 | `shared/repository.ts` | `useIsRepository`, `useRepositories`: whether folders are git repositories (hold `.git`), asked through the files plugin's `Files` once per place, machine and folder |
 | `shared/tool.tsx` | Amp's toolbar button (26 px, ghost, a tip below): the sidebar's toolbar and the Files view's |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller (the pull requests' `gh`, the Files view's git): the machine rule or Files' rule from the place, Pi's refusal, then the machine's host |
+| `palette/hold.tsx`, `palette/opener.ts` | Amp's search palette's page hold: its command (⌘K) at the page level, the sidebar search's channel (`PaletteOpener`), its sheet, a pick run once it closed |
+| `palette/palette.tsx`, `palette/rows.tsx`, `styles/palette.module.css` | the palette: the panel (Elanor's `Modal`, its own modal command scope), the search row and its filter chips, the rows, the footer's hints, the close's motion |
+| `palette/results.ts`, `palette/sections.ts` | what the palette lists for a filter and a query, in Amp's order (pure, Pi's `rankLabel`), and the group of each command (Views, Global, Thread, Thread Panes, Navigation, Plugins) |
+| `palette/commands.ts`, `palette/places.ts`, `palette/message-search.ts` | what it offers: the commands where the focus was (`commandsAt`), the sessions, workspaces and projects as the sidebar reads them, the message search (`SessionSearch`) |
+| `threads/session-lists.ts` | the Threads list's selections at the rail's root (one per filing, the rail's screen), shared by the sidebar and the palette |
+| `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps (one cap per step, "or" between keys): a command's keys in effect, the palette's and the "+" menu's |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `contract.web.ts`, `files/files-pane.tsx` | Amp's Files, a side entry of a session's area (`AmpFilesPane`, registered in `web.tsx`), over the folder the view's conversation works in |
 | `files/files-view.tsx`, `files/toolbar.tsx`, `files/tree.tsx`, `styles/files.module.css` | the view: its state, Amp's toolbar, Amp's rows over Elanor's `FileTree` (menus, the new entry's name, uploads, the drag) |
-| `files/roots.ts`, `files/listings.ts`, `files/nodes.ts` | its roots (the folder, then each repository in it) and their statuses, the folders' `FolderListing`s, the rows made of them (pure) |
+| `files/roots.ts`, `files/listings.ts`, `files/nodes.ts` | its roots (the folder and each repository in it, by name) and their statuses, the folders' `FolderListing`s, the rows made of them (pure) |
 | `files/row-status.ts`, `files/git-status.ts` | a row's git state as Amp draws it, and `git status --porcelain=v2 -z` read (both pure) |
 | `files/repo-status.ts`, `files/git-command.ts` | `RepoStatus` (`contract.ts`) on the server: the repository holding a folder, followed on disk, through the shared machine check; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads, new files and folders through `Files`; Pi's file mention, a copy by name |
@@ -100,18 +106,31 @@ menu. It shows the folder the view's conversation works in (`useConversationLoca
 access rule applies: with Use the person writes (`Files.makeFolder`, an empty upload for New File, uploads by
 `Files.upload`'s address and a `PUT`, as Pi's private `send.ts` does), with Read (a session's Viewer) the tree reads
 the session's folders only and the writing tools are left out. Its parts follow Amp's file tree (`3b69712302da7c61.js`
-in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar): the roots are rows when there are several (Amp's
-`rootIsVirtual`), else the one root's entries are the top rows; a row's id is its root's and its path's (`rowId`),
-as a repository's folder shows both as a root and in the session's folder; rows are Elanor's `FileTree` (keys,
+in Amp's cache, `40f3da9eedbd0ea7.js` for the toolbar, `33861e9535edd7b1.js` for the roots): the roots are rows when
+there are several (Amp's `rootIsVirtual`), else the one root's entries are the top rows. Amp makes its trees (the
+thread's repository, then the others its git status names, `n$`) the folders of a root no one sees, which its tree
+sorts as any folder's entries (`ei`: names by `localeCompare`): so the roots stand by name, the session's folder among
+the repositories (`amp-for-pi`, `Main Repo`, `pi-cite` in the person's screenshot; Amp names the folder `Main Repo`
+where its tree has no repository name, we by its folder's name). A row's id is its root's and its path's (`rowId`), as
+a repository's folder shows both as a root and in the session's folder; rows are Elanor's `FileTree` (keys,
 type-ahead, the tip for a cut name) drawn with Amp's measures (`files.module.css`: Elanor's guides and inset fill left
-out); New File and New Folder go to the folder picked last, off while none is picked among several roots
-(`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
+out). The row pressed last, file or folder, is Amp's selection (`data-file-tree-active-row`): filled with the accent
+whole (`data-amp-selected`), its ⋮ shown while it holds the focus; Elanor's current row (`currentId`) stays the open
+file, which it reveals. An open folder listing one folder alone (ignored entries left out as shown, no ghost) is one row
+with it, `a / b`, at most 16 deep (Amp's `qr` and the effect that opens that folder): the row's id is the first
+folder's (folding it folds the row), its path, git state, menu and drag the last one's, and `treeOf` names the next
+folder to open (`opening`), which the view adds to the open ones. New File and New Folder go to the folder picked last,
+off while none is picked among several roots (`canCreateHere`); Show Ignored Files shows only while a listed folder holds an ignored entry; Collapse All is off with
 no folder open. Every folder is listed with `hidden: true` (Amp shows `.git`, `.DS_Store`) on a screen of the view's own
 (`useViewScreen`). The git state (`row-status.ts`) is Amp's: four kinds (`Qs`: added, copied and untracked are added;
 deleted; renamed; else modified), a folder taking the kind its changes share (`Ha`), a deleted file listed in its
 folder struck through and a folder of deleted files listed shut (`pr`, `_r`), ignored rows at 60% and hidden but for a
 folder's only entries and the folders holding the open file. Its colours are Amp's terminal colours (`--terminal-*`,
-light and dark), in `files.module.css`, so they hold without the Amp look. Its stylesheet takes the coding app's side
+light and dark), in `files.module.css`, so they hold without the Amp look. The person's screenshot draws deletions
+orange: Amp's colour filters (`data-amp-color-filters=on`: removals `#b8641f`, additions blue), a setting of theirs;
+we draw Amp's standard colours. Its icons are Lucide's nearest to Amp's own (`file-code`, `folder`, `folder-open`,
+`file-plus`, `folder-plus`, `upload`, `eye`, `eye-off`, `chevrons-down-up`, `ellipsis-vertical`, `list-tree`): Amp's own
+artwork never ships in the package. Its stylesheet takes the coding app's side
 view padding off around it (`[data-coding-view]:has(> .pane)`): its toolbar's line runs across the card.
 
 `RepoStatus { workspace, machine, folder }` (`contract.ts`, `files/repo-status.ts`) is admitted with the shared
@@ -126,8 +145,9 @@ ms after a burst; the object lingers 30 s. A failure is its value (`ReadFailure`
 untracked files in 200 folders read as 4 records in 90 ms). `test/repo-status.test.ts` runs it against a real temporary repository; `test/files-view.test.tsx` draws the view over
 stand-ins of `Files`, `FolderListing` and `RepoStatus`; the rail's and the rows' page tests load the `transcript` and
 `preferences` built-ins, as `web.tsx` contributes a side entry. `screenshots/take.ts` opens the tab over a temporary
-repository holding two of its own (a modified, an added, a deleted, an untracked and two ignored entries), checks a
-row's drag and New File, and is the one to compare with Amp's.
+folder after the person's screenshot (`Main Repo`, a repository holding repositories of its own; compare
+`files-pane-light` with it side by side; a modified, an added, a deleted, an untracked and two ignored entries, a
+compacted folder), checks a row's drag and New File, and is the one to compare with Amp's.
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
 the row menu's Archive does; the session open leaves for its place first. The thread card is Elanor's tooltip with the
@@ -217,6 +237,30 @@ answers nothing and reads nothing; `screenshots/take.ts` has the repository's co
 `screenshots/preview.pictures.ts` in its place (its `../picker/` imports resolve from either folder), writes that file's
 local storage key and reloads the page, so the picker shows those rows and that usage. The copy carries
 `plugins/model-usage` alongside, unloaded: the usage contract the picker imports.
+
+The search palette (`palette/`) is Amp's command palette's root layer, its measures and order from Amp's app (each file's
+head names them). Its hold is a page hold, so its command's handler stands in the page-level scope; it mounts it only
+while the palette can open (a desktop, this plugin's rail on the page: `useShareRail` shares the rail's model, which
+the palette reads the root's level and the places' names through), so elsewhere ⌘K is Pi's menu's. ⌘K: Pi's
+dispatcher runs, at each scope from the focus's outwards, the first bound command handled there, the bound keys in the
+index's order (the person's, the Pi's file's, the device policy's, then the plugins' defaults in plugin order, by
+name): both `mod+k` defaults are handled at the page level and `fbraza.amplayout` comes before `pi.commands`, so the
+palette's wins with no key change asked of the person; a key the person gives Pi's menu comes first and takes ⌘K back.
+The page stand-ins don't order plugins as a Pi does (there Pi's menu wins), so the pictures check ⌘K, and the page test
+draws the palette itself. The commands are `commandsAt` beneath the palette's own overlay (Pi's menu's way), less the
+palette's own, Pi's message search (`pi.search.messages`: "Search Threads…" stands in for it) and those taking args; a
+pick runs `runCommand` once the sheet closed, a `{ page }` answer opening Pi's menu on it (`useOpenCommandMenu`), titled
+by the row. Amp draws no icon on a command's row: neither do we. The sessions are the Threads list's own selections
+(`threads/session-lists.ts`: same params, same holds), every filing but Archived; a session's place at the right is the
+sidebar's (`placeOf`, over the row's `useConversationLocation`, a hold shared with its sidebar row). The spaces and the
+projects are the root's children in the rail's level (`source.useLevel`): the coding app's `Project` kind, and every
+other workspace not a session. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused
+composer's handle: `ComposerHandle` is its placing view's), a view's "Open as Tab" (Pi's views don't choose a tab or a
+split), and the keys Amp gives Search Threads… (no command of Pi's). The panel is Elanor's `Modal` without a backdrop
+(Amp's overlay is invisible), held drawn through its close (`onOpenChangeComplete`) for Amp's `.15s` exit; its focus
+comes back where it was before the pick runs (`finalFocus={false}`). The list's top and bottom fade where rows go on
+past them. Chips keep the focus in the field (their press is prevented); the rows too: the field drives the list
+(`aria-activedescendant`).
 
 ## Check it
 

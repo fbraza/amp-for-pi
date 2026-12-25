@@ -6,11 +6,12 @@
 // the page) the built-in bar, as it is.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
-/** How many of this plugin's rails stand in a sidebar now, the rail's root while known, and who listens. */
+/** How many of this plugin's rails stand in a sidebar now, the rail's model (its root) while known, and who listens. */
 let shown = 0;
-let root: WorkspaceId | undefined;
+let rail: RailModel | undefined;
 const listeners = new Set<() => void>();
 const changed = () => {
 	for (const listener of listeners) listener();
@@ -41,25 +42,33 @@ export function useRailShown(): boolean {
 	);
 }
 
-/** While mounted, `place` is the rail's root: where the rail's foot reads this device's name. */
-export function useShareRoot(place: WorkspaceId): void {
+/**
+ * While mounted, `model` is the rail's: where the rail's foot reads this device's name (its root), what the palette
+ * reads the places and their names through (`palette/`).
+ */
+export function useShareRail(model: RailModel): void {
 	useLayoutEffect(() => {
-		root = place;
+		rail = model;
 		changed();
 		return () => {
-			if (root === place) root = undefined;
+			if (rail === model) rail = undefined;
 			changed();
 		};
-	}, [place]);
+	}, [model]);
+}
+
+/** The rail's model, while a rail stands on the page. */
+export function useSharedRail(): RailModel | undefined {
+	return useSyncExternalStore(
+		subscribe,
+		() => rail,
+		() => undefined,
+	);
 }
 
 /** The rail's root, while a rail stands on the page. */
 export function useSharedRoot(): WorkspaceId | undefined {
-	return useSyncExternalStore(
-		subscribe,
-		() => root,
-		() => undefined,
-	);
+	return useSharedRail()?.root;
 }
 
 const subscribe = (listener: () => void) => {

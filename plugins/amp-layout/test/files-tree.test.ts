@@ -143,6 +143,52 @@ describe("treeOf", () => {
 		);
 	});
 
+	it("compacts an open folder listing one folder alone with it, and asks that folder opened", () => {
+		const listings = new Map([
+			["/r", listed(entry("/r/a", "directory"), entry("/r/z.ts"))],
+			["/r/a", listed(entry("/r/a/b", "directory"))],
+			["/r/a/b", listed(entry("/r/a/b/c", "directory"))],
+			["/r/a/b/c", listed(entry("/r/a/b/c/x.ts"), entry("/r/a/b/c/y.ts"))],
+		]);
+		const half = treeOf({ ...base, listings, expanded: new Set([rowId("/r", "/r/a")]) });
+		assert.deepEqual(
+			lines(half.nodes),
+			["a", "  b", "z.ts"],
+			"b not open yet: a shows as it is, until the view opens b",
+		);
+		assert.deepEqual(half.opening, [rowId("/r", "/r/a/b")]);
+		const whole = treeOf({
+			...base,
+			listings,
+			expanded: new Set([rowId("/r", "/r/a"), rowId("/r", "/r/a/b"), rowId("/r", "/r/a/b/c")]),
+		});
+		assert.deepEqual(lines(whole.nodes), ["a/b/c", "  x.ts", "  y.ts", "z.ts"]);
+		const row = whole.nodes[0];
+		assert.ok(row?.kind === "entry");
+		assert.equal(row.id, rowId("/r", "/r/a"), "the first folder's id: folding it folds the row");
+		assert.equal(row.path, "/r/a/b/c", "the last folder: where its menu and drag act");
+		assert.deepEqual(row.segments, ["a", "b", "c"]);
+		assert.deepEqual(whole.opening, []);
+		const shut = treeOf({ ...base, listings, expanded: new Set([rowId("/r", "/r/a/b")]) });
+		assert.deepEqual(lines(shut.nodes), ["a", "z.ts"], "a folded: no compaction");
+	});
+
+	it("never compacts a folder listing a file too, or a ghost", () => {
+		const index = indexRepo([{ path: "a/gone/x.ts", change: "deleted", staged: false }], []);
+		const tree = treeOf({
+			...base,
+			listings: new Map([
+				["/r", listed(entry("/r/a", "directory"), entry("/r/b", "directory"))],
+				["/r/a", listed()],
+				["/r/b", listed(entry("/r/b/c", "directory"), entry("/r/b/d.ts"))],
+			]),
+			gits: new Map([["/r", { root: "/r", index }]]),
+			expanded: new Set([rowId("/r", "/r/a"), rowId("/r", "/r/b")]),
+		});
+		assert.deepEqual(lines(tree.nodes), ["a deleted", "  gone deleted ghost shut", "b", "  c", "  d.ts"]);
+		assert.deepEqual(tree.opening, []);
+	});
+
 	it("puts the new entry's row, then the uploads, first in their folder", () => {
 		const tree = treeOf({
 			...base,

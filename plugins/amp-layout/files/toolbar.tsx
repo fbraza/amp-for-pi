@@ -4,14 +4,7 @@
 // its end, only while a folder shown holds an ignored entry, and Collapse All, off while no folder is open.
 
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import {
-	CollapseAllIcon,
-	HideIgnoredIcon,
-	NewFileIcon,
-	NewFolderIcon,
-	ShowIgnoredIcon,
-	UploadIcon,
-} from "../shared/icons.tsx";
+import { ChevronsDownUpIcon, EyeIcon, EyeOffIcon, NewFileIcon, NewFolderIcon, UploadIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tool } from "../shared/tool.tsx";
 import styles from "../styles/files.module.css";
@@ -70,7 +63,7 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 				{ignored === undefined ? null : (
 					<Tool
 						data={{ "data-amp-files-tool": ignored.shown ? "hide-ignored" : "show-ignored" }}
-						icon={ignored.shown ? HideIgnoredIcon : ShowIgnoredIcon}
+						icon={ignored.shown ? EyeOffIcon : EyeIcon}
 						label={t(ignored.shown ? "hideIgnored" : "showIgnored")}
 						onClick={ignored.toggle}
 						tip={t(ignored.shown ? "hideIgnoredTip" : "showIgnoredTip")}
@@ -79,7 +72,7 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 				<Tool
 					data={{ "data-amp-files-tool": "collapse-all" }}
 					disabled={!collapse.can}
-					icon={CollapseAllIcon}
+					icon={ChevronsDownUpIcon}
 					label={t("collapseAll")}
 					onClick={collapse.run}
 					tip={t("collapseAllTip")}

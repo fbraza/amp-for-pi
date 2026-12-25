@@ -25,23 +25,12 @@ import {
 	useLinks,
 	useMessages,
 	usePageSlot,
-	useSelection,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { markOf, TimeAgo, useConversationLocation, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-	PinnedSessions,
-	ReturnedSessions,
-	RevivedSessions,
-	SettledSessions,
-	SnoozedSessions,
-	UnfiledSessions,
-	WorkingSessions,
-} from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
@@ -53,6 +42,7 @@ import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiti
 import { PlaceIcon } from "./place-icon.tsx";
 import { byPlace, folderName, type Location, type PlaceGroup, placeOf } from "./places.ts";
 import { useProjectName } from "./project-name.ts";
+import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
 import { useNow } from "./use-now.ts";
 import { useWaiting } from "./use-waiting.ts";
@@ -62,8 +52,6 @@ type Row = SelectionRow<WorkspaceId>;
 type List<Of = Row> = PagedHold<Of>;
 type More = (ctx: Context) => Promise<unknown>;
 
-/** The lists' screen: the rail's own, so moving about in the app opens no new list. */
-export const SCREEN = { screen: threadsPlugin.id("rail") };
 const NO_READ = [] as const;
 
 /** The person's folds, kept on this device; `null`: as the group starts. */
@@ -84,14 +72,7 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	const { t } = useWords();
 	const { root } = model;
 	const machines = useMachineNames(root);
-	const options = { workspace: root, ...SCREEN };
-	const unfiled = useSelection(UnfiledSessions, options);
-	const returned = useSelection(ReturnedSessions, options);
-	const revived = useSelection(RevivedSessions, options);
-	const pinned = useSelection(PinnedSessions, options);
-	const working = useSelection(WorkingSessions, options);
-	const snoozed = useSelection(SnoozedSessions, options);
-	const settled = useSelection(SettledSessions, options);
+	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
 	const archived = useArchived(root, SCREEN);
 	const waiting = useWaiting();
 	const [needsOnly, setNeedsOnly] = usePageSlot(NeedsOnly);
