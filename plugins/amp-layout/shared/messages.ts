@@ -112,5 +112,6 @@ export const messages = threadsPlugin.messages({
 		creditsLeft: (amount: string) => `${amount} credits left`,
 		billedBy: (account: string) => `Billed by ${account}`,
 		madeBy: (maker: string) => `Made by ${maker}`,
+		keysOr: "or",
 	},
 });
