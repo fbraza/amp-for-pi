@@ -14,4 +14,5 @@ import "./cases/tabs.ts";
 import "./cases/palette.ts";
 import "./cases/picker.ts";
 import "./cases/mac-window.ts";
+import "./cases/projects-things.ts";
 import "./cases/radius.ts";

@@ -9,7 +9,10 @@ off to get Pi's own sidebar, bar, picker and side-by-side panes back.
 - **Threads:** the sidebar lists your sessions by what they need from you.
 - **Activity:** Pi's Inbox, with a dot while a request waits.
 - **Projects:** the sidebar lists the project tree, and what other plugins add to it.
-- **More:** which things the sidebar lists with the sessions.
+- **More:** which things the sidebar lists with the sessions. **Sessions and all things** lists each project's and
+  each session's other things too, but never Pi's own at the top (the agent tools, mcp.json, the machines… that Pi's
+  sidebar shows under **Global**): those are in Settings. The choice is kept by each browser and by the app for macOS
+  on its own, so a window may list more than another until you pick the same there.
 - At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
   it for a card with this device, the connection and your account (a link to your settings). Then the **Plugins status**
   (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red

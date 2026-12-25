@@ -15,6 +15,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail in place of `RailFootView`: its tiles, the Pi's status, Settings, the sidebar's toggle |
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar in place of `RailView`: the toolbar over the Threads list or the project tree |
 | `rail/view.ts`, `rail/history.ts` | which list the sidebar shows; Back and Forward through the tab's pages |
+| `rail/root-things.ts` | the project tree's model without the root's own things (Pi's "Global" under all things) |
 | `rail/shared-rail.ts` | the rail's presence and model (its root), for the parts outside it: the title bar, the palette, the thread tab |
 | `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none, or the shared row without its end pieces |
 | `rail/rail-status.tsx`, `rail/measures.tsx` | the rail's foot: the Pi's status and card, the Plugins status; Cmd+K's Window measures |
@@ -98,6 +99,13 @@ The model picker (`picker/`, each head): `ProviderRows` carries no kind, so a ma
 kind for `ProviderMark` (`makers.ts`). The pictures' short list needs accounts the test Pi doesn't have: the copy of
 the plugin the pictures load takes `screenshots/preview.pictures.ts` in place of `picker/preview.ts`, and carries
 `plugins/model-usage` alongside, unloaded, for the usage contract.
+
+The project tree (`rail/root-things.ts`'s head): Pi's things switch (More's "Sessions and all things") is a stored page
+slot of the coding app's, kept per browser storage (origin), so the macOS app's page keeps its own: with all things the
+coding app drew the root's things under "Global" in the app alone. The sidebar hands its body sections a model whose
+root level answers its content alone; `test/root-things.test.ts` checks that the coding app still draws the group from
+that answer only (read again after an update of Pi Roam), the `projects-things.ts` pictures the tree in the app's
+window.
 
 The title bar and the window's top (`rail/title-bar.tsx`, `styles/layout.css`): the hosts' forms (`desktop` in the
 apps, `row` in a browser and the Radius shell) and their controls over the top-start are told by the titlebar area

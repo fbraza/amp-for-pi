@@ -5,16 +5,17 @@ import { it } from "node:test";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
 import { send, shown } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
-import { closeUp, HOST_STUB, hostedFold, LOADED, noPageErrors, seed, still, withLook } from "../kit.ts";
-
-/** The macOS app's own controls, drawn over the page where the host stub says they are, for the pictures alone. */
-const NATIVE_CONTROLS = `(() => {
-	const shown = document.createElement("div");
-	shown.setAttribute("data-native-controls", "");
-	shown.style.cssText = "position:fixed;z-index:9999;top:0;left:0;width:236px;height:44px;display:flex;align-items:center;gap:8px;padding-left:14px;box-sizing:border-box;pointer-events:none;font:13px system-ui;color:#999";
-	shown.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="margin-left:10px">‹ ›</span><span style="margin-left:8px;border:1px solid #555;border-radius:12px;padding:2px 8px">π ● default ⌄</span>';
-	document.body.append(shown);
-})()`;
+import {
+	closeUp,
+	HOST_STUB,
+	hostedFold,
+	LOADED,
+	NATIVE_CONTROLS,
+	noPageErrors,
+	seed,
+	still,
+	withLook,
+} from "../kit.ts";
 
 it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi({ ...LOADED, folders: { "plugins/host-stub": HOST_STUB } });
