@@ -271,6 +271,9 @@
 [data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
 	--amp-host-row: var(--titlebar-area-height, 0px);
 	--amp-host-start: var(--titlebar-area-x, 0px);
+	/* Folded, the cards' top edge runs under the host's controls: it keeps below their strip, a gap between them (the
+	 * apps' glass controls fill most of the strip's height), the tabs and the toggle lowered with it. */
+	--amp-folded-top: max(0px, var(--amp-host-row) + 0.375rem - var(--amp-bar));
 	--title-row-block-size: var(--amp-host-row);
 	--amp-bar-top: 0px;
 	margin-block-start: var(--titlebar-area-y, 0px);
@@ -297,12 +300,18 @@
 }
 
 [data-frame]:not([data-bar]) [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle] {
-	inset-block-start: calc((max(var(--amp-host-row), var(--amp-bar)) - var(--amp-toggle)) / 2);
+	inset-block-start: calc(var(--amp-folded-top) + (var(--amp-bar) - var(--amp-toggle)) / 2);
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main {
 	--app-region: drag;
 	padding-block-start: max(0px, (var(--amp-host-row) - var(--amp-bar)) / 2);
+}
+
+[data-frame]:not([data-bar])
+	[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+	> main:has([data-pane-tabs]) {
+	padding-block-start: var(--amp-folded-top);
 }
 
 [data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main > * {

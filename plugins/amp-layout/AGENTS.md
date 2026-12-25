@@ -68,8 +68,9 @@ form: the rail's tiles start below the area's height and the folded toggle (and 
 each `0px` in a browser, which has none; the open toolbar sits right under the sidebar's title row spacer where the
 sidebar keeps one (the shell, the apps: `--amp-toolbar-top`), at the row's foot where the row is free (a browser).
 Only the apps' own form, `[data-frame]:not([data-bar])`, reuses the spacer for the strip, centres the tabs on it,
-keeps the open sidebar wider than the controls and marks the tab band `--app-region: drag` (Pi marks it only in the
-row form); in the shell the shared row keeps the tabs that go up after the controls and the toggle's room. No
+keeps the open sidebar wider than the controls, folded lowers the tabs and the toggle so the cards' top edge passes
+6 px below the controls' strip (the apps' glass controls fill most of it), and marks the tab band
+`--app-region: drag` (Pi marks it only in the row form); in the shell the shared row keeps the tabs that go up after the controls and the toggle's room. No
 right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
 folded (the Inbox, Settings, the start) are gone with it.

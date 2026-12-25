@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.2] - 2026-12-25
+
+- In the macOS app with the sidebar hidden, the chat card's top edge no longer runs under the app's Back, Forward and
+  Pi switcher buttons: the card starts just below them, and the tabs and the sidebar's toggle move down with it.
+
 ## [0.5.1] - 2026-12-25
 
 - In Radius, the rail and the sidebar start below Radius's own controls at the top left (its home, the Pi switcher, the
