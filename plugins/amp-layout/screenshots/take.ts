@@ -51,21 +51,22 @@ async function closeUp(browser: Browser, name: string, x: number, y: number, wid
 
 /**
  * Two projects with sessions in them, beside the one the pictures start at the root: what the list groups by place.
- * Made in the store directly, as the test's maker: their sessions have no worker, and show as idle.
+ * Made in the store directly, as the test's maker: their sessions have no worker, and show as idle. Cite's folder and
+ * the root's folder group are git repositories (a `.git` folder), so their headers show `folder-git`; Agents' is not.
  */
 async function seed(server: TestServer): Promise<void> {
 	const store = await thingsStore(server.host, context);
 	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
 	const make = (kind: string, workspace: WorkspaceId, name: string, input: Record<string, string> = {}) =>
 		store.makeWorkspace({ kind: kind as typeof Project.name, workspace, name, input, by }, context);
-	const folder = async (name: string) => {
+	const folder = async (name: string, repository = false) => {
 		const path = join(await realpath(tmpdir()), "amp-layout-shots", name);
-		await mkdir(path, { recursive: true });
+		await mkdir(repository ? join(path, ".git") : path, { recursive: true });
 		return path;
 	};
 	const agents = await make(Project.name, store.pi, "Agents", { folder: await folder("AGENTS_STUFF") });
 	await make(SessionWorkspace.name, agents, "Laptop shutdown");
-	const cite = await make(Project.name, store.pi, "Cite", { folder: await folder("pi-cite") });
+	const cite = await make(Project.name, store.pi, "Cite", { folder: await folder("pi-cite", true) });
 	await make(SessionWorkspace.name, cite, "CLI nested threads");
 	await make(SessionWorkspace.name, cite, "Citation styles");
 	// A session at the root working in a folder of this device: a folder's group.
@@ -73,7 +74,7 @@ async function seed(server: TestServer): Promise<void> {
 	const device = places.find((place) => place.kind === ThisDevice.name);
 	if (device === undefined) throw new Error(`no ${ThisDevice.name} among ${places.map((place) => place.kind)}`);
 	await make(SessionWorkspace.name, store.pi, "Look tweaks", {
-		location: { kind: "folder", location: { machine: device.thing, folder: await folder("amp-look") } },
+		location: { kind: "folder", location: { machine: device.thing, folder: await folder("amp-look", true) } },
 	} as unknown as Record<string, string>);
 }
 
@@ -177,6 +178,13 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(
 		`[...document.querySelectorAll("[data-amp-place]")].every((group) => group.querySelector("[data-amp-new-in]") !== null)`,
 	);
+	// A git repository's group (Cite's project, the root's folder: `seed`) draws `folder-git`, Agents' the plain folder.
+	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="repository"]');
+	await shown(browser, '[data-amp-place="folder"] [data-amp-place-icon="repository"]');
+	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="folder"]');
+	await unhover(browser);
+	await settle();
+	await closeUp(browser, "repository-groups-dark", 0, 40, 520, 460);
 	// A folder's new thread: a session made there, working in that folder, opened.
 	const folderGroup = '[data-amp-place="folder"]';
 	await shown(browser, folderGroup);
