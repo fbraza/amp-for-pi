@@ -1,17 +1,10 @@
 // The Threads list, as Amp's sidebar: "N Need You" (a filter), Pinned, then a group per place where sessions work (a
 // project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`), then Inactive (snoozed
-// and settled) and Archived at the bottom. All are read while folded too, for the counts on their headers; a list has
-// no count of its own, so one with pages left shows how many it has read, and a +.
+// and settled) and Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
+// for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
+// and a +.
 import { Button, SideNavigation, Text } from "@earendil-works/elanor-react";
-import {
-	type ArchivedRow,
-	bool,
-	type Context,
-	MyMarks,
-	nullable,
-	type SelectionRow,
-	type WorkspaceId,
-} from "@earendil-works/pi-roam/v1";
+import { bool, type Context, MyMarks, nullable, type SelectionRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type LocationChoiceInput, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
@@ -27,7 +20,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
-import { markOf, TimeAgo, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
+import { markOf, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Location } from "../shared/at.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
@@ -36,6 +29,7 @@ import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import shared from "../styles/shared.module.css";
 import styles from "../styles/threads.module.css";
+import { ArchivedAsks, ArchivedRows } from "./archived.tsx";
 import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
@@ -115,6 +109,7 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	return (
 		<>
 			<ErrorLine text={failed?.kind === "failed" ? failed.error : undefined} />
+			<ArchivedAsks />
 			{groups.snoozed.map((row) => (
 				<WaitOver key={row.row} row={row} />
 			))}
@@ -156,11 +151,7 @@ export function Threads({ model }: { readonly model: RailModel }) {
 					</Fold>
 					<Fold count={archivedRows.length} group="archived" more={moreOf(archived)} root={root}>
 						<Listed empty={t("archivedEmpty")} list={archived} none={archivedRows.length === 0}>
-							<ul className={styles.archived}>
-								{archivedRows.map((row) => (
-									<ArchivedSession key={row.workspace} row={row} />
-								))}
-							</ul>
+							<ArchivedRows rows={archivedRows} />
 						</Listed>
 					</Fold>
 				</div>
@@ -535,43 +526,4 @@ function Listed({
 	if (list.kind === "unavailable") return <NotAvailable />;
 	if (list.kind === "failed") return <ErrorLine text={list.error} />;
 	return none && !list.moreAfter ? <Note text={empty} /> : children;
-}
-
-/** An archived session can't be opened: a press restores it first. Plain text where its place gives no Move. */
-function ArchivedSession({ row }: { readonly row: ArchivedRow }) {
-	const { t } = useWords();
-	const links = useLinks();
-	const place = useWorkspace(row.parent, NO_READ);
-	const held = place.kind === "ready" ? place.held : undefined;
-	const action = useAction(held);
-	const move = held?.can.move;
-	const line = (
-		<>
-			<span className={styles.name}>{row.name}</span>
-			<TimeAgo at={row.archivedAt} />
-		</>
-	);
-	return (
-		<li data-amp-archived={row.workspace}>
-			{move === undefined ? (
-				<span className={styles.archivedLine}>{line}</span>
-			) : (
-				<Button
-					aria-label={t("restore", row.name)}
-					className={styles.archivedLine}
-					hierarchy="tertiary"
-					onClick={() =>
-						void action.run(async (ctx) => {
-							await move.archiveWorkspace({ workspace: row.workspace, archived: false }, ctx);
-							links.open({ kind: "workspace", workspace: row.workspace });
-						})
-					}
-					pending={action.pending}
-				>
-					{line}
-				</Button>
-			)}
-			<ErrorLine text={action.error} />
-		</li>
-	);
 }

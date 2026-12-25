@@ -1,0 +1,119 @@
+/* The Archived group's rows (`threads/archived.tsx`): a line (its name, how long ago it was archived) whose press
+ * restores and opens it, the accent fill under the pointer and while its menu is open; under the pointer or the focus,
+ * in the time's place, Amp's toolbar buttons (`tool.module.css`), Restore and Delete. Without a pointer (a phone, a
+ * narrow window) the buttons always stand there. A row whose place gives no Move is plain text (`.plain`). */
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.line {
+	position: relative;
+	display: flex;
+	align-items: center;
+	border-radius: calc(var(--amp-radius) - 2px);
+}
+
+.open.open,
+.plain {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.375rem;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 2rem;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	border-radius: inherit;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+/* The fill is the line's, under its buttons too. */
+.open.open {
+	--semantic-color-background-fill-ghost-neutral-hover: transparent;
+	--semantic-color-background-fill-ghost-neutral-active: transparent;
+	background: transparent;
+}
+
+.name {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-align: start;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.time {
+	flex: none;
+}
+
+/* Unseen, not `display: none`: while Tab moves from the line to a button, neither has the focus, and a button undrawn
+ * at that moment can't take it. */
+.actions {
+	position: absolute;
+	inset-inline-end: calc(var(--rail-row-end) - 0.25rem);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.125rem;
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Delete turns the danger colour under the pointer. */
+.delete {
+	--tool-hover-color: var(--semantic-color-text-negative);
+}
+
+.danger,
+.danger svg {
+	color: var(--semantic-color-text-negative);
+}
+
+@media (hover: hover) {
+	.line:hover {
+		background: var(--amp-accent);
+	}
+}
+
+.line[data-popup-open] {
+	background: var(--amp-accent);
+}
+
+.line:is(:hover, :has(:focus-visible), :has([data-popup-open]), [data-popup-open]) {
+	& > .actions {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	& .time {
+		visibility: hidden;
+	}
+
+	/* The name ends before the buttons. */
+	& > .open.open {
+		padding-inline-end: calc(var(--rail-row-end) + 3.5rem);
+	}
+}
+
+@media (hover: none) or (width < 48rem) {
+	.open.open,
+	.plain {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+
+	.line > .actions {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.line .time {
+		display: none;
+	}
+
+	.line > .open.open {
+		padding-inline-end: calc(var(--rail-row-end) + 3.5rem);
+	}
+}

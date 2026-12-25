@@ -382,40 +382,6 @@
 	color: var(--semantic-color-text-secondary);
 }
 
-.archived {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.archivedLine.archivedLine {
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 0.375rem;
-	inline-size: 100%;
-	min-block-size: 2rem;
-	padding-inline: var(--rail-row-start) var(--rail-row-end);
-	border-radius: calc(var(--amp-radius) - 2px);
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-primary);
-}
-
-@media (hover: hover) {
-	.archivedLine.archivedLine:hover {
-		background: var(--amp-accent);
-	}
-}
-
-.name {
-	flex: 1;
-	min-inline-size: 0;
-	overflow: hidden;
-	text-align: start;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 /* Forced colours draw no shadow: the focus rings are outlines there. */
 @media (forced-colors: active) {
 	.needs:focus-visible,
@@ -426,8 +392,7 @@
 }
 
 @media (width < 48rem) {
-	.fold.fold,
-	.archivedLine.archivedLine {
+	.fold.fold {
 		min-block-size: var(--semantic-dimension-size-large);
 	}
 }

@@ -337,3 +337,11 @@ export const PinIcon = lucide(
 export const PinOffIcon = lucide(
 	<path d="M12 17v5M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89M2 2l20 20M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" />,
 );
+
+/** An archived thread's Restore: Lucide's `archive-restore`. */
+export const ArchiveRestoreIcon = lucide(
+	<>
+		<rect height="5" rx="1" width="20" x="2" y="3" />
+		<path d="M4 8v11a2 2 0 0 0 2 2h2M20 8v11a2 2 0 0 1-2 2h-2m-7-6 3-3 3 3m-3-3v9" />
+	</>,
+);
