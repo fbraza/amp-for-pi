@@ -1,18 +1,26 @@
 // The activity index on a real server with a session's real worker: the worker feeds each answer's usage (the faux
 // model's: the index sums what Durable's own ledger sums) and says it is caught up; the owner reads it by the session's
 // name, a person who may not read the session reads nothing; the feed is a worker's alone and the activity people's; a
-// batch sent twice counts once; a session removed for good takes no more batches and is gone from the activity.
+// batch sent twice counts once; a session removed for good takes no more batches and is gone from the activity. The
+// gathering's own steps on the server: the live sessions listed, and a session nobody opened woken until its worker says
+// it is read through.
 //
 // The layout is loaded from a copy of the repository (`repository.ts` says why). One server and one session for the
 // file; the cases run in order on what the first fed.
 import assert from "node:assert/strict";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import {
+	type Context,
 	BACKGROUND_CONTEXT as context,
 	type EpochMs,
 	isChordError,
 	type PiRoamPrincipal,
+	type Reference,
 	type SessionId,
+	sessionOf,
 } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import {
@@ -26,7 +34,8 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { fauxAssistantMessage } from "@earendil-works/pi-roam/v1/worker";
 import { copiedRepository } from "../../../test-kit/repository.ts";
-import { holding } from "../../../test-kit/sessions.ts";
+import { holding, sessionIn } from "../../../test-kit/sessions.ts";
+import { liveSessions, wake } from "../activity/gathering-server.ts";
 import { ActivityIndex } from "../activity/index-server.ts";
 import { ActivityFeed, type ActivityRead, UsageActivity } from "../contract.ts";
 
@@ -170,6 +179,27 @@ describe("the activity index", () => {
 		const now = await read(me, () => true);
 		const tokens = (activity: ActivityRead) => activity.models.reduce((sum, model) => sum + model.tokens, 0);
 		assert.equal(tokens(now) - tokens(before), 10);
+	});
+
+	it("lists the live sessions, and wakes one nobody opened until its worker says it is read through", async () => {
+		const folder = await mkdtemp(join(await realpath(tmpdir()), "amp-activity-"));
+		try {
+			const quiet = sessionOf(await sessionIn(t, { folder, name: "Quiet" }, context));
+			const live = await liveSessions(t.host, context);
+			assert.deepEqual(
+				[session, quiet].map((one) => live.some((each) => each.session === one && each.touchedAt > 0)),
+				[true, true],
+			);
+			const index = (use: (index: Reference<typeof ActivityIndex>, root: Context) => Promise<unknown>) =>
+				t.host.root(async (root) => use(await root.get(ActivityIndex, {}), root), context);
+			assert.equal(
+				await index((each, root) => wake(t.host, (args, ctx) => each.settle(args, ctx), quiet, root)),
+				true,
+			);
+			assert.deepEqual(await index((each, root) => each.gathered({ sessions: [quiet] }, root)), [quiet]);
+		} finally {
+			await rm(folder, { recursive: true, force: true });
+		}
 	});
 
 	it("takes no more batches of a session removed for good, and leaves it out", async () => {

@@ -132,7 +132,7 @@ export async function gather(parts: GatherParts, context: Context): Promise<void
 }
 
 /** Holds `session`'s worker until it says it is caught up, at most `BOUND_MS`: whether it said so. */
-async function wake(
+export async function wake(
 	host: Pick<Host<PiRoamPrincipal>, "root">,
 	settle: (args: { readonly session: SessionId }, context: Context) => Promise<unknown>,
 	session: SessionId,
@@ -156,7 +156,10 @@ async function wake(
 }
 
 /** Every live session, walked as the server a page at a time. */
-async function liveSessions(host: Pick<Host<PiRoamPrincipal>, "root">, context: Context): Promise<LiveSession[]> {
+export async function liveSessions(
+	host: Pick<Host<PiRoamPrincipal>, "root">,
+	context: Context,
+): Promise<LiveSession[]> {
 	return await host.root(async (root) => {
 		const list = await root.get(SelectionList, {
 			screen: SCREEN,
