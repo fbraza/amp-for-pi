@@ -20,7 +20,8 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `rail/measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
 | `styles/layout.css` | the frame: the rail beside the sidebar, the toggle's place, the main area's cards and tabs |
 | `threads/places.ts` | the Threads list's groups by where a session works: its project, a remote machine, No Project |
-| `threads/project-name.ts` | a project's name as the list shows it, its folder's last part |
+| `threads/place-icon.tsx` | a group's place icon: a folder (`folder-git` for a repository's), a machine's, No Project's dashed folder |
+| `threads/project-name.ts` | a project's own folder, and its name as the list shows it, the folder's last part |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold motion: a group's rows slide up under its header and fade |
 | `threads/threads.tsx`, `threads/session-row.tsx`, `threads/grouping.ts`, `threads/filing.ts`, `threads/snooze-*`, `threads/pull*`, `threads/wait*`, the rest of `threads/`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
 | `picker/model-picker.tsx`, `styles/model-picker.module.css` | Amp's model picker in place of Pi's `ModelPicker` token (all three variants): the triggers, read-only and loading states, Settings' rows, the phone's sheet, the focus rules |
@@ -31,6 +32,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`../../model-usage/contract.web.ts`, a copy; `plugins/model-usage/USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
 | `shared/icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
+| `shared/repository.ts` | `useIsRepository`: whether a folder is a git repository (holds `.git`), asked through the files plugin's `Files` once per place, machine and folder |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
@@ -50,6 +52,20 @@ A row reads its session's location (`useConversationLocation`) and, in the activ
 (`usePaneConversations`): a hold each, shared by every reader of the same session (`Locate` and the row; the fold and
 the list). Inactive and Archived read neither. A subagent opens at `~side/pi.subagents.pane/<conversation>`, the same
 address Pi's own opener goes to (`SubagentPane.part`).
+
+A project's or a folder's group marks a git repository with Lucide's `folder-git` (`useIsRepository`): the files
+plugin's `Files { workspace, machine }` answers `entry({ folder, name: ".git" })`, a hold Pi shares per place and
+machine. The place is the group's, so the person's access there applies (Use reaches the machine, Read only the place's
+folders): a project's own folder (`useProjectFolder`, its session defaults') from the project, a folder group's from the
+rail's root, where its sessions are (`folderOfPlace`). The answer is kept for the page's life in a page slot by place,
+machine and folder (`"asking"` while on its way, so a second reader never asks again), read and set through `slotOf` in
+the effect, not the render's value: two groups mounting together would both see nothing yet. The call takes the
+page's context, so a reader gone before the answer still leaves it; the hold stays while the answer is unknown or on its
+way (the call goes through it) and is let go once it is known. A refusal, a failure or a hold refused is no repository,
+the plain folder; nothing polls, so a folder made a repository meanwhile shows at the next page. A future Files view
+asks the same hook. The header's icon box carries `data-amp-place-icon` (`placeMark`: `repository`, `folder`,
+`machine`, `none`) for the tests and the pictures; `screenshots/take.ts` gives Cite's folder and the root's folder group
+a `.git` folder.
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
 the row menu's Archive does; the session open leaves for its place first. The thread card is Elanor's tooltip with the
