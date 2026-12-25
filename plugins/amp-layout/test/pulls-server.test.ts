@@ -1,7 +1,7 @@
 // `SessionPulls` on a real server: reading a pull request runs `gh` on the machine the session worked on, so only for a
 // caller the machine rule lets use that machine from the session. A session's Viewer (Read on This device through
-// the session's folder) is refused in Pi's words and nothing runs, the pull request left due; an Editor (Use) and the
-// owner read it. `gh` is a stand-in on the server's `PATH` that logs its arguments and answers one pull request.
+// the session's folder) is answered `refused` and nothing runs, the pull request left due; an Editor (Use) and the
+// owner read it. A pull request is stored only on one of the session's machines: another is refused, nothing stored. `gh` is a stand-in on the server's `PATH` that logs its arguments and answers one pull request.
 //
 // The layout is loaded from a copy of the repository (`repository.ts` says why). One server for the file; the cases run
 // in order, the Viewer's first while the pull request is still due.
@@ -102,18 +102,33 @@ async function ghRuns(): Promise<string[]> {
 }
 
 describe("SessionPulls and the machine rule", () => {
-	it("refuses a Viewer's read in Pi's words, runs no gh and leaves the pull request due", async () => {
+	it("stores no pull request on a machine the session doesn't work on", async () => {
+		const owner = await machineOwner(t, context);
+		await holding(owner, async (ref) => {
+			const watch = await ref.pulls.watch(context);
+			try {
+				const refused = await ref
+					.found({ urls: [URL_], machine: "elsewhere" as MachineId, changed: false }, context)
+					.then(
+						() => undefined,
+						(error: unknown) => error,
+					);
+				assert.ok(isChordError(refused), `refused: ${String(refused)}`);
+				assert.equal(refused.code, "forbidden");
+				assert.match(JSON.stringify(refused.details), /notSessionMachine/);
+				assert.equal(ref.pulls.value.rows.length, 0, "nothing stored");
+			} finally {
+				await watch.stop();
+			}
+		});
+	});
+
+	it("answers a Viewer's read refused, runs no gh and leaves the pull request due", async () => {
 		const bea = await person(t, { name: "Bea", in: [session], role: "viewer" }, context);
 		await holding(bea, async (ref) => {
 			await ref.found({ urls: [URL_], machine: device, changed: false }, context);
-			const refused = await ref.refresh({}, context).then(
-				() => undefined,
-				(error: unknown) => error,
-			);
-			assert.ok(isChordError(refused), `refused: ${String(refused)}`);
-			assert.equal(refused.code, "forbidden");
-			const { message } = refused.details as { readonly message?: { readonly key?: string } };
-			assert.match(JSON.stringify(message), /noUse/);
+			assert.deepEqual(await ref.refresh({}, context), { refused: true });
+			assert.deepEqual(await ref.refresh({}, context), { refused: true }, "asked again: the same answer");
 		});
 		assert.deepEqual(await ghRuns(), []);
 	});
@@ -123,7 +138,7 @@ describe("SessionPulls and the machine rule", () => {
 		await holding(cy, async (ref) => {
 			const watch = await ref.pulls.watch(context);
 			try {
-				await ref.refresh({}, context);
+				assert.deepEqual(await ref.refresh({}, context), { refused: false });
 				await until(
 					ref.pulls,
 					(pulls) => pulls.rows.some((pull) => pull.title === "Faster checkout"),
