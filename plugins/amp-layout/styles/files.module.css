@@ -81,8 +81,9 @@
 	cursor: default;
 }
 
-/* Elanor's indent guides: Amp draws none. */
-.tree .row::before {
+/* Elanor's indent guides and its fill inset past the indent: Amp draws no guide and fills the row whole. */
+.tree .row::before,
+.tree .row::after {
 	content: none;
 }
 

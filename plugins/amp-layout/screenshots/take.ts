@@ -1,6 +1,6 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
 // switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
-// drawer; a working thread's row, its icon pulsing; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
+// drawer; a working thread's row, its icon pulsing; Amp's Files tab over git repositories; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -8,8 +8,9 @@
 // imports and the pictures' preview over the shipped one (`preview.pictures.ts`). The pictures are written to `shots/`. A test case, so that a selector which stopped matching ends at the timeout,
 // naming its wait, with the browser and the server closed.
 
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { mkdir, realpath, writeFile } from "node:fs/promises";
+import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -18,7 +19,13 @@ import { BACKGROUND_CONTEXT as context, type PluginName, type WorkspaceId } from
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { BROWSER_SKIP, type Browser, type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing";
+import {
+	BROWSER_SKIP,
+	type Browser,
+	type TestServer,
+	targetPath,
+	thingsStore,
+} from "@earendil-works/pi-roam/v1/testing";
 import { hover, pause, pick, send, settle, shown, turnOn, unhover } from "../../../test-kit/actions.ts";
 import { startTestPi, type TestPiOptions } from "../../../test-kit/test-pi.ts";
 
@@ -320,6 +327,146 @@ it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) =>
 	await browser.wait(`document.querySelector(${JSON.stringify(lead)}) === null`);
 	await settle();
 	await closeUpOf(browser, "worked-row-dark", ["[data-amp-row]:has([data-active])"]);
+
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+/** `git <args>` in `cwd`, quietly, as the pictures' author. */
+function git(cwd: string, ...args: string[]): void {
+	execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd, stdio: "ignore" });
+}
+
+/**
+ * The Files pictures' folder, after the person's: a repository (`workspace`) holding two of its own (`amp-for-pi` with a
+ * modified, an added, a deleted and two ignored entries, an untracked file; `pi-cite`, clean) and a folder of its own
+ * files one of which was deleted (`research-skills`).
+ */
+async function filesFolder(): Promise<string> {
+	const main = join(await realpath(tmpdir()), "amp-layout-shots", "workspace");
+	await rm(main, { recursive: true, force: true });
+	const file = async (path: string, text = "x\n") => {
+		await mkdir(join(main, path, ".."), { recursive: true });
+		await writeFile(join(main, path), text);
+	};
+	await file("research-skills/SKILL.md");
+	await file("research-skills/notes.md");
+	await file("README.md");
+	git(main, "init", "-q", "-b", "main");
+	git(main, "add", "-A");
+	git(main, "commit", "-q", "-m", "first");
+	await rm(join(main, "research-skills", "notes.md"));
+	const app = join(main, "amp-for-pi");
+	for (const path of ["src/rail.tsx", "src/tree.tsx", "README.md", "LICENSE", "old.md", "package.json"])
+		await file(`amp-for-pi/${path}`);
+	await file("amp-for-pi/.gitignore", "node_modules/\n.DS_Store\n");
+	git(app, "init", "-q", "-b", "main");
+	git(app, "add", "-A");
+	git(app, "commit", "-q", "-m", "first");
+	await file("amp-for-pi/src/tree.tsx", "changed\n");
+	await file("amp-for-pi/CHANGELOG.md");
+	git(app, "add", "CHANGELOG.md");
+	await rm(join(app, "old.md"));
+	await file("amp-for-pi/notes.txt");
+	await file("amp-for-pi/node_modules/pkg/index.js");
+	await file("amp-for-pi/.DS_Store");
+	await file("pi-cite/README.md");
+	git(join(main, "pi-cite"), "init", "-q", "-b", "main");
+	git(join(main, "pi-cite"), "add", "-A");
+	git(join(main, "pi-cite"), "commit", "-q", "-m", "first");
+	return main;
+}
+
+it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi(LOADED);
+	test.after(() => pi.close());
+	const { browser, server } = pi.page;
+	const folder = await filesFolder();
+	const store = await thingsStore(server.host, context);
+	const device = (await store.placesIn(store.pi, context)).find((place) => place.kind === ThisDevice.name);
+	if (device === undefined) throw new Error(`no ${ThisDevice.name}`);
+	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
+	const session = await store.makeWorkspace(
+		{
+			kind: SessionWorkspace.name,
+			workspace: store.pi,
+			name: "Laptop shutdown",
+			input: { location: { kind: "folder", location: { machine: device.thing, folder } } },
+			by,
+		} as unknown as Parameters<typeof store.makeWorkspace>[0],
+		context,
+	);
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await pi.page.open(
+		targetPath([store.pi, session], { kind: "workspace", workspace: session }, undefined, [
+			"~side",
+			"fbraza.amplayout.files",
+		]),
+	);
+	const root = (name: string) => `[data-amp-root][data-amp-files-name="${name}"]`;
+	const files = "[data-amp-files]";
+	await shown(browser, root("pi-cite"));
+	await shown(browser, `${root("workspace")}[data-amp-git="deleted"]`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("files-dark"));
+	// The roots opened, the ignored entries shown, a row under the pointer: the person's screenshot's state.
+	await browser.click(root("amp-for-pi"));
+	await shown(browser, '[data-amp-files-name="tree.tsx"], [data-amp-files-name="src"][data-amp-git="modified"]');
+	await browser.click(root("workspace"));
+	await shown(browser, '[data-amp-files-name="research-skills"][data-amp-git="deleted"]');
+	await browser.click('[data-amp-files-tool="show-ignored"]');
+	await shown(browser, '[data-amp-files-name="node_modules"][data-amp-ignored]');
+	await browser.click('[data-amp-files-name="src"]');
+	await shown(browser, '[data-amp-files-name="tree.tsx"][data-amp-git="modified"]');
+	await hover(browser, '[data-amp-files-name="pi-cite"]:not([data-amp-root])');
+	await pause(300);
+	await browser.screenshot(shot("files-open-dark"));
+	await closeUpOf(browser, "files-pane-dark", [files]);
+	await browser.colorScheme("light");
+	await settle();
+	await hover(browser, '[data-amp-files-name="pi-cite"]:not([data-amp-root])');
+	await pause(300);
+	await closeUpOf(browser, "files-pane-light", [files]);
+	// The row's ⋮ menu.
+	await browser.click('[data-amp-files-name="pi-cite"]:not([data-amp-root]) [data-amp-files-menu]');
+	await shown(browser, "[data-amp-files-row-menu]");
+	await pause(300);
+	await closeUpOf(browser, "files-menu-light", [files, "[data-amp-files-row-menu]"]);
+	await browser.evaluate(
+		`document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`,
+	);
+	// A row drags as Pi's file mention, which the composer takes as a chip.
+	const dragged = await browser.evaluate<string>(`(() => {
+		const data = new DataTransfer();
+		document.querySelector('[data-amp-files-name="LICENSE"]').dispatchEvent(new DragEvent("dragstart", { dataTransfer: data, bubbles: true }));
+		return data.getData("application/x-pi-mentions+json");
+	})()`);
+	const mention = JSON.parse(dragged).mentions[0];
+	if (mention.type !== "pi.files.file" || mention.subject.path !== join(folder, "amp-for-pi", "LICENSE"))
+		throw new Error(`the drag carried ${dragged}`);
+	// New File in the folder picked: its name typed in place, the file made and opened.
+	await browser.click('[data-amp-files-name="src"]');
+	await browser.click('[data-amp-files-tool="new-file"]');
+	await shown(browser, '[data-amp-files-new="file"] input');
+	await browser.evaluate(`document.querySelector('[data-amp-files-new="file"] input').focus()`);
+	await browser.call("Input.insertText", { text: "made.ts" });
+	await closeUpOf(browser, "files-new-file-light", [files]);
+	await browser.call("Input.dispatchKeyEvent", {
+		type: "keyDown",
+		key: "Enter",
+		code: "Enter",
+		windowsVirtualKeyCode: 13,
+	});
+	await shown(browser, '[data-amp-files-name="made.ts"][data-amp-git="added"]');
+	await browser.wait(`location.pathname.includes("made.ts")`);
+	// A file tapped opens in Pi's File pane as the pending tab.
+	await browser.click('[data-amp-files-name="tree.tsx"]');
+	await browser.wait(`location.pathname.includes("pi.files.file")`);
+	await settle();
+	await browser.screenshot(shot("files-file-light"));
+	await browser.colorScheme("dark");
 
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });

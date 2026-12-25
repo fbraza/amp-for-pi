@@ -342,3 +342,9 @@
 [data-coding-app]:has([data-amp-rail="sidebar"]) [data-coding-title-row][data-coding-title-row] {
 	border-block-end: 0;
 }
+
+/* Amp's Files (`files/`) fills its tab to the card's edges: its toolbar's line runs across, as Amp's does. The coding
+ * app pads every side view. */
+[data-coding-app] [data-coding-view]:has(> [data-amp-files]) {
+	padding: 0;
+}
