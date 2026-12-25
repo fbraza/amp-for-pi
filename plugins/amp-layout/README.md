@@ -118,7 +118,8 @@ click it to keep it. A tab marked with a dot opened without you (an agent showed
 (⌃⇧T on a Mac), then what other plugins add, the session's things and **New…**. A view already open says **Open**:
 picking it shows its tab. Once a terminal is open its row reads **New Terminal** and makes another. The keys work
 anywhere in the session; change them in Pi's keys settings. Pi's own tab keys keep working: close the tab, the
-previous or next tab, and **Go to tab…** (a tab's number after ⌘; on a Mac, Ctrl+; elsewhere, or a list in ⌘K).
+previous or next tab, and **Go to tab…** (**⌘;** then the tab's number on a Mac, **Ctrl+;** then the number
+elsewhere, or a list in ⌘K).
 
 ## The model picker
 
