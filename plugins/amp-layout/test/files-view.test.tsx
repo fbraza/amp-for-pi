@@ -246,7 +246,8 @@ it("says a repository's status couldn't be read, with Retry", async () => {
 	await written(at("/app"), { ".git/index": null });
 	await gitIn(at("/app"), ["reset", "-q"]);
 	await waitFor(() => assert.ok(notice() === null));
-	assert.equal(attr("/app/src", "data-amp-git"), "modified");
+	// Read between the two, with no index, every file is an added one: the next read says modified.
+	await waitFor(() => assert.equal(attr("/app/src", "data-amp-git"), "modified"));
 });
 
 it("forgets a row picked once it is no longer drawn", async () => {
