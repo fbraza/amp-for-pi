@@ -1,8 +1,9 @@
 // `SessionPulls` on a real server: reading a pull request runs `gh` on the machine the session worked on, so only for a
 // caller the machine rule lets use that machine from the session. A session's Viewer (Read on This device through the
 // session's folder) is answered `refused` and nothing runs, the pull request left due; an Editor (Use) and the owner
-// read it. A pull request is stored only on one of the session's machines: another is refused, nothing stored. `gh` is
-// a stand-in on the server's `PATH` that logs its arguments and answers one pull request.
+// read it. A pull request is stored only on one of the session's machines: another is refused, nothing stored. An
+// answer of `gh` that isn't its JSON fails that pull request alone. `gh` is a stand-in on the server's `PATH` that logs
+// its arguments and answers one pull request, and garbage for another.
 //
 // The layout is loaded from a copy of the repository (`repository.ts` says why). One server for the file; the cases run
 // in order, the Viewer's first while the pull request is still due.
@@ -27,6 +28,8 @@ import { holding as held, sessionIn, thisDevice } from "../../../test-kit/sessio
 import { SessionPulls } from "../contract.ts";
 
 const URL_ = "https://github.com/fbraza/amp-for-pi/pull/7";
+/** A pull request `gh` answers garbage for. */
+const GARBLED = "https://github.com/fbraza/amp-for-pi/pull/8";
 
 let repository: Awaited<ReturnType<typeof copiedRepository>>;
 let t: TestServer;
@@ -43,7 +46,7 @@ before(async () => {
 	await mkdir(bin);
 	await writeFile(
 		join(bin, "gh"),
-		`#!/bin/sh\necho "$*" >> '${log}'\necho '{"title":"Faster checkout","state":"OPEN","isDraft":false}'\n`,
+		`#!/bin/sh\necho "$*" >> '${log}'\ncase "$*" in\n*${GARBLED}*) echo '<html>Bad gateway' ;;\n*) echo '{"title":"Faster checkout","state":"OPEN","isDraft":false}' ;;\nesac\n`,
 	);
 	await chmod(join(bin, "gh"), 0o755);
 	await writeFile(log, "");
@@ -131,5 +134,25 @@ describe("SessionPulls and the machine rule", () => {
 			await ref.refresh({}, context);
 		});
 		assert.equal((await ghRuns()).length, 2);
+	});
+
+	it("fails a pull request whose gh answer isn't its JSON alone, the others read", async () => {
+		const owner = await machineOwner(t, context);
+		await holding(owner, async (ref) => {
+			const watch = await ref.pulls.watch(context);
+			try {
+				await ref.found({ urls: [GARBLED], machine: device, changed: true }, context);
+				assert.deepEqual(await ref.refresh({}, context), { refused: false }, "no throw");
+				const rows = ref.pulls.value.rows;
+				assert.equal(rows.find((pull) => pull.url === URL_)?.title, "Faster checkout");
+				assert.equal(rows.find((pull) => pull.url === GARBLED)?.title, "", "nothing stored for it");
+			} finally {
+				await watch.stop();
+			}
+		});
+		assert.ok(
+			(await ghRuns()).some((run) => run.includes(GARBLED)),
+			"gh was asked",
+		);
 	});
 });

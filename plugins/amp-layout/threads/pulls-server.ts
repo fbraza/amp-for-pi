@@ -230,12 +230,22 @@ async function readPull(env: ExecutionEnv, url: string, context: Context): Promi
 
 const STATES: Readonly<Record<string, PullState>> = { OPEN: "open", MERGED: "merged", CLOSED: "closed" };
 
-/** `gh pr view`'s answer. */
+/**
+ * `gh pr view`'s answer; `undefined` for one that doesn't read as its JSON (another `gh`, a proxy's page, a cut answer):
+ * a failure of that pull request alone, asked again when due, never a throw that would stop the others' reads.
+ */
 function readOf(out: string): Static<typeof Read> | undefined {
-	const { title, state, isDraft } = JSON.parse(out) as { title: string; state: string; isDraft: boolean };
-	const known = STATES[state];
-	if (known === undefined) return undefined;
-	return { title, state: known === "open" && isDraft ? "draft" : known };
+	let answer: unknown;
+	try {
+		answer = JSON.parse(out);
+	} catch {
+		return undefined;
+	}
+	if (typeof answer !== "object" || answer === null) return undefined;
+	const { title, state, isDraft } = answer as Record<string, unknown>;
+	const known = typeof state === "string" && Object.hasOwn(STATES, state) ? STATES[state] : undefined;
+	if (typeof title !== "string" || known === undefined) return undefined;
+	return { title, state: known === "open" && isDraft === true ? "draft" : known };
 }
 
 const NOT_HERE: Admission<never> = deny("amp layout: not present in this session", messages.message("notPresent"));
