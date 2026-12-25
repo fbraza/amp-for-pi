@@ -39,15 +39,19 @@ let repo: string;
 async function makeRepo(at: string): Promise<void> {
 	await mkdir(at, { recursive: true });
 	git(at, "init", "-q", "-b", "main");
-	await writeFile(join(at, ".gitignore"), "node_modules/\n.DS_Store\n");
+	await writeFile(join(at, ".gitignore"), "node_modules/\n.DS_Store\n/build/\n");
 	await writeFile(join(at, "keep.txt"), "a\n");
 	await writeFile(join(at, "gone.txt"), "a\n");
 	await writeFile(join(at, "old name.txt"), "a\n");
 	await mkdir(join(at, "src"));
 	await writeFile(join(at, "src", "app.ts"), "a\n");
+	await mkdir(join(at, "src", "build"));
+	await writeFile(join(at, "src", "build", "out.ts"), "a\n");
 	git(at, "add", "-A");
 	git(at, "commit", "-q", "-m", "first");
 	await writeFile(join(at, "src", "app.ts"), "b\n");
+	await mkdir(join(at, "build"));
+	await writeFile(join(at, "build", "out.js"), "x\n");
 	await writeFile(join(at, "staged.txt"), "new\n");
 	git(at, "add", "staged.txt");
 	await rm(join(at, "gone.txt"));
@@ -138,6 +142,7 @@ describe("RepoStatus", () => {
 				"added+ staged.txt",
 				"deleted gone.txt",
 				"ignored .DS_Store",
+				"ignored build/",
 				"ignored node_modules/",
 				"modified src/app.ts",
 				"renamed+ new name.txt",
@@ -163,6 +168,26 @@ describe("RepoStatus", () => {
 			git(repo, "reset", "-q", "fresh.txt");
 			await rm(join(repo, "fresh.txt"));
 			await statusWhen(ref, (r) => r.kind === "repository" && !has(r), "the file gone");
+		});
+	});
+
+	it("watches a tracked folder named as an ignored one elsewhere: only the ignored folder is quiet", async () => {
+		const owner = await machineOwner(t, context);
+		await holding(owner, pi, repo, async (ref) => {
+			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
+			const out = join(repo, "src", "build", "out.ts");
+			await writeFile(out, "changed\n");
+			await statusWhen(
+				ref,
+				(r) => r.kind === "repository" && r.entries.some((e) => e.path === "src/build/out.ts"),
+				"the tracked src/build's change",
+			);
+			git(repo, "checkout", "-q", "--", "src/build/out.ts");
+			await statusWhen(
+				ref,
+				(r) => r.kind === "repository" && !r.entries.some((e) => e.path === "src/build/out.ts"),
+				"the change undone",
+			);
 		});
 	});
 

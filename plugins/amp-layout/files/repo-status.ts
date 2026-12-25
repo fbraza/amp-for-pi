@@ -11,16 +11,15 @@
 // it (`row-status.ts`); a submodule's work tree is never walked (its own filter drivers would run). An untracked or
 // ignored folder holding `.git` is a repository of its own (`nested`), which the view shows plain.
 //
-// While followed (`follow`), the machine's file watch (`ExecutionEnv.watch`) over the work tree (its ignored and nested
-// repositories' folders and `.git` left out: each nested one is a root of the view, followed on its own) and the git
-// folder's `index` and `HEAD` reads it again once a burst of changes settles (`SETTLE_MS`, never later than
-// `SETTLE_MAX_MS` after its first change). A watch that can't be set up or fails (Pi's watcher gives up past 10,000
-// folders) leaves the status read again every `POLL_MS`, a new watch tried at most every `WATCH_RETRY_MS`. Read's place
-// folders are followed too: a change reads again. `refresh` (the page's Retry, its tab shown again, its window focused)
-// reads again at once. The object outlives its last holder by `LINGER_MS`, so a tab shown again reads nothing.
+// While followed, `follow` (`repo-follow.ts`) reads it again as the disk changes and sends what is new. A read names
+// what to watch: the repository's folder itself (its entries), each of its top folders but `.git`, its ignored folders
+// and its repositories of their own (each a root of the view, followed on its own) whole, and its git folder's `index`
+// and `HEAD`; an ignored or nested folder deeper down is watched but quiet (its changes read nothing), as the watch
+// leaves out only names, which would leave out a tracked `src/build` with an ignored `build/` at the top. Read's place
+// folders are followed too. `refresh` (the page's Retry, its tab shown again, its window focused) reads again at once.
+// The object outlives its last holder by `LINGER_MS`, so a tab shown again reads nothing.
 
 import {
-	BACKGROUND_CONTEXT,
 	type Context,
 	type FacetHost,
 	type FolderPath,
@@ -29,31 +28,19 @@ import {
 	type PiRoamPrincipal,
 	type Reference,
 	type WorkspaceId,
-	withCancel,
 } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { type ExecutionEnv, placedFolder, Things } from "@earendil-works/pi-roam/v1/server";
-import { MachineConnections, type MachineHost, type MachineKeep } from "@earendil-works/pi-roam/v1/server/environments";
+import { MachineConnections, type MachineKeep } from "@earendil-works/pi-roam/v1/server/environments";
 import { inFolders, outsideFolders, PlaceFoldersOf, reachablePath } from "@earendil-works/pi-roam/v1/server/files";
 import { type GitEntry, type RepoRead, RepoStatus } from "../contract.ts";
 import { admitMachine, reachedMachine, reachOfFolders } from "../shared/machine-access-server.ts";
 import { type Git, gitOn } from "./git-command.ts";
 import { parseStatus } from "./git-status.ts";
+import { type Follower, follow, type Read, type WatchPlan } from "./repo-follow.ts";
 
 /** The most of git's status output kept: about 40,000 entries of 100 characters. */
 const STATUS_MAX = 4 * 1024 * 1024;
-
-/** How long a burst of file changes is waited out before the status is read again. */
-const SETTLE_MS = 300;
-
-/** The longest a burst delays the next read: a file written every 200 ms still shows. */
-const SETTLE_MAX_MS = 2_000;
-
-/** How often the status is read again while no watch follows the repository. */
-const POLL_MS = 10_000;
-
-/** How often a watch that failed is tried again. */
-const WATCH_RETRY_MS = 60_000;
 
 /** How long the object outlives its last holder: a tab hidden and shown again reads nothing. */
 const LINGER_MS = 30_000;
@@ -84,7 +71,8 @@ export function serveRepoStatus(host: FacetHost<PiRoamPrincipal>): void {
 			const followers = new Set<Follower>();
 			return {
 				status: self.follow(async (observer, context) => {
-					const follower = await follow(reader, context, (read, ctx) =>
+					const source = { read: (ctx: Context) => readRepo(reader, ctx), place };
+					const follower = await follow(source, context, (read, ctx) =>
 						observer.advance({ kind: "value", value: read, ops: [["r", read]], retired: false }, ctx),
 					);
 					followers.add(follower);
@@ -116,128 +104,6 @@ type Reader = {
 	readonly folder: string;
 };
 
-/** What a repository's watch covers: its work tree (names left out), its git folder's files; `key` names the whole. */
-type WatchTargets = {
-	readonly host: MachineHost;
-	readonly root: string;
-	readonly files: readonly string[];
-	readonly names: readonly string[];
-	readonly key: string;
-};
-
-/** A read, and what to watch for the next (none: nothing to watch). */
-type Read = { readonly read: RepoRead; readonly watch?: WatchTargets };
-
-/** One follower of the status: its first read, a read asked at once, its end. */
-type Follower = { readonly first: RepoRead; readNow(): void; stop(): void };
-
-/**
- * Follows the reader's repository for one holder, handing each read after the first to `send` (see the file's head).
- */
-async function follow(
-	reader: Reader,
-	context: Context,
-	send: (read: RepoRead, context: Context) => void,
-): Promise<Follower> {
-	const life = withCancel(BACKGROUND_CONTEXT);
-	let last = await readRepo(reader, context);
-	let stopped = false;
-	let watcher: { readonly key: string; readonly stop: () => void } | undefined;
-	let watchFailed = false;
-	let watchTried = 0;
-	let reading = false;
-	let again = false;
-	let burst: number | undefined;
-	let settleTimer: ReturnType<typeof setTimeout> | undefined;
-	let pollTimer: ReturnType<typeof setTimeout> | undefined;
-	const dropWatch = () => {
-		watcher?.stop();
-		watcher = undefined;
-	};
-	const readNow = async (): Promise<void> => {
-		if (stopped) return;
-		if (reading) {
-			again = true;
-			return;
-		}
-		reading = true;
-		clearTimeout(pollTimer);
-		try {
-			last = await readRepo(reader, life.context);
-			if (stopped) return;
-			send(last.read, life.context);
-			await watchLast();
-		} catch {
-			// Ended: no longer followed.
-		} finally {
-			reading = false;
-			if (again && !stopped) {
-				again = false;
-				void readNow();
-			}
-		}
-	};
-	// A trailing wait for a burst to settle, never past its first change by more than `SETTLE_MAX_MS`.
-	const settle = () => {
-		const now = Date.now();
-		burst ??= now;
-		clearTimeout(settleTimer);
-		settleTimer = setTimeout(
-			() => {
-				burst = undefined;
-				void readNow();
-			},
-			Math.max(0, Math.min(SETTLE_MS, burst + SETTLE_MAX_MS - now)),
-		);
-	};
-	// The last read's repository watched, the watch kept while it covers the same; without one, read again later.
-	const watchLast = async () => {
-		const targets = last.watch;
-		if (targets === undefined) return dropWatch();
-		if (watcher?.key === targets.key) return;
-		dropWatch();
-		if (!watchFailed || Date.now() - watchTried >= WATCH_RETRY_MS) {
-			watchTried = Date.now();
-			const made = await targets.host.env.watch(
-				[
-					{ path: targets.root, recursive: true, exclude: { names: [...targets.names] } },
-					...targets.files.map((path) => ({ path })),
-				],
-				(change) => {
-					if (change.kind !== "failed") return settle();
-					// Given up (too many folders, the machine gone): read now, then by the clock.
-					watchFailed = true;
-					dropWatch();
-					settle();
-				},
-				life.context,
-			);
-			if (made.ok && stopped) void made.value.stop(BACKGROUND_CONTEXT);
-			else if (made.ok) watcher = { key: targets.key, stop: () => void made.value.stop(BACKGROUND_CONTEXT) };
-			else watchFailed = true;
-		}
-		if (watcher === undefined && !stopped) pollTimer = setTimeout(() => void readNow(), POLL_MS);
-	};
-	// Read's place folders: a change reads again (a folder given or taken changes what may be read).
-	const placeWatch = reader.place === undefined ? undefined : await reader.place.folders.watch(life.context);
-	placeWatch?.start(async (call) => {
-		if (call.kind === "value") settle();
-	});
-	await watchLast();
-	return {
-		first: last.read,
-		readNow: () => void readNow(),
-		stop: () => {
-			stopped = true;
-			life.cancel(new Error("repo status: no longer followed"));
-			clearTimeout(settleTimer);
-			clearTimeout(pollTimer);
-			dropWatch();
-			void placeWatch?.stop();
-		},
-	};
-}
-
 /** The repository holding the reader's folder now (see the file's head); a failure is its value. */
 async function readRepo(reader: Reader, context: Context): Promise<Read> {
 	try {
@@ -247,19 +113,20 @@ async function readRepo(reader: Reader, context: Context): Promise<Read> {
 		const git = gitOn(host.env, context);
 		const where = await reachablePath(host, reach, workspace, reader.folder, context);
 		const found = await repositoryOf(git, host.env, where, context);
-		if (found === undefined) return { read: NONE };
+		if (found === undefined) return NONE_READ;
 		if (reach.kind === "read" && !inFolders(reach.folders, found.root)) throw outsideFolders(found.root);
 		const out = await git.run(found.root, STATUS_ARGS, STATUS_MAX);
-		if (out.exitCode !== 0) return { read: failed(out.stderr.trim().split(/\r?\n/)[0] || "git status failed") };
+		if (out.exitCode !== 0) return failed(out.stderr.trim().split(/\r?\n/)[0] || "git status failed");
 		const entries = parseStatus(out.stdout, out.cut);
 		const nested = await nestedRepositories(host.env, found.root, entries, context);
 		return {
 			read: { kind: "repository", root: found.root, entries, nested, cut: out.cut },
-			watch: await watchTargets(host, found, entries, nested, context),
+			same: JSON.stringify([found.root, out.stdout, nested, out.cut]),
+			watch: await watchPlan(host.env, found, entries, nested, context),
 		};
 	} catch (error) {
 		context.abortSignal?.throwIfAborted();
-		return { read: failureOf(error) };
+		return failed(failureOf(error));
 	}
 }
 
@@ -279,32 +146,44 @@ async function repositoryOf(
 }
 
 /**
- * What watches `found`'s repository: its work tree, `.git`, its ignored folders' names (their churn, an install or a
- * build, changes no status) and its nested repositories' names (each a root followed on its own) left out; its git
- * folder's `index` and `HEAD`.
+ * What watches `found`'s repository (see the file's head): its folder's entries, each top folder but `.git` and the
+ * ignored and nested ones whole (`.git` left out below), its git folder's `index` and `HEAD`; every ignored or nested
+ * folder quiet.
  */
-async function watchTargets(
-	host: MachineHost,
+async function watchPlan(
+	env: ExecutionEnv,
 	found: { readonly root: string; readonly gitDir: string },
 	entries: readonly GitEntry[],
 	nested: readonly string[],
 	context: Context,
-): Promise<WatchTargets | undefined> {
-	const folders = [
+): Promise<WatchPlan> {
+	const relative = [
 		...entries
 			.filter((entry) => entry.change === "ignored" && entry.path.endsWith("/"))
 			.map((e) => e.path.slice(0, -1)),
 		...nested,
 	];
-	const names = [...new Set([".git", ...folders.map((path) => path.split("/").at(-1) ?? "")])]
-		.filter((name) => name !== "")
+	const quiet: string[] = [];
+	for (const folder of relative) {
+		const joined = await env.joinPath([found.root, ...folder.split("/")], context);
+		if (joined.ok) quiet.push(joined.value);
+	}
+	const listed = await env.listDir(found.root, context);
+	const tops = (listed.ok ? listed.value : [])
+		.filter((entry) => entry.kind === "directory" && entry.name !== ".git" && !quiet.includes(entry.path))
+		.map((entry) => entry.path)
 		.sort();
 	const files: string[] = [];
 	for (const name of ["index", "HEAD"]) {
-		const joined = await host.env.joinPath([found.gitDir, name], context);
+		const joined = await env.joinPath([found.gitDir, name], context);
 		if (joined.ok) files.push(joined.value);
 	}
-	return { host, root: found.root, files, names, key: [found.root, ...files, ...names].join("\0") };
+	const targets = [
+		{ path: found.root },
+		...tops.map((path) => ({ path, recursive: true, exclude: { names: [".git"] } })),
+		...files.map((path) => ({ path })),
+	];
+	return { env, targets, quiet, key: JSON.stringify([found.root, tops, files, quiet]) };
 }
 
 /**
@@ -333,11 +212,12 @@ async function nestedRepositories(
 }
 
 /** In no repository: one value. */
-const NONE: RepoRead = { kind: "none" };
+const NONE_READ: Read = { read: { kind: "none" }, same: "none" };
 
-/** A failure in plain words. */
-function failed(details: string): RepoRead {
-	return { kind: "failed", details };
+/** A failed read (`failure`, or its words), nothing to watch. */
+function failed(failure: RepoRead | string): Read {
+	const read: RepoRead = typeof failure === "string" ? { kind: "failed", details: failure } : failure;
+	return { read, same: JSON.stringify(read) };
 }
 
 /** A refusal as a read's failure: Files', the machine rule's and the layout's carry `{ message }` as their details. */
