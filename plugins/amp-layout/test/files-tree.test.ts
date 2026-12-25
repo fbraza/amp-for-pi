@@ -189,6 +189,38 @@ describe("treeOf", () => {
 		assert.deepEqual(tree.opening, []);
 	});
 
+	it("sorts every folder as Amp does, folders first then names in the locale's order, a ghost or not", () => {
+		// Pi's listing sorts by code unit: capitals before small letters.
+		const tree = treeOf({
+			...base,
+			listings: new Map([
+				[
+					"/r",
+					listed(
+						entry("/r/Zeta", "directory"),
+						entry("/r/beta", "directory"),
+						entry("/r/.gitignore"),
+						entry("/r/AGENTS.md"),
+						entry("/r/LICENSE"),
+						entry("/r/README.md"),
+						entry("/r/a.ts"),
+						entry("/r/biome.json"),
+					),
+				],
+			]),
+		});
+		assert.deepEqual(lines(tree.nodes), [
+			"beta",
+			"Zeta",
+			".gitignore",
+			"a.ts",
+			"AGENTS.md",
+			"biome.json",
+			"LICENSE",
+			"README.md",
+		]);
+	});
+
 	it("puts the new entry's row, then the uploads, first in their folder", () => {
 		const tree = treeOf({
 			...base,
