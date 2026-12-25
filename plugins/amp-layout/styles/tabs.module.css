@@ -62,7 +62,7 @@
 
 .header {
 	padding: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-small);
-	border-block-end: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-block-end: var(--semantic-dimension-border-width-default) solid var(--amp-line);
 }
 
 /* The card: the query container of the view in it, taking the window's top row's height away (a layout or a screen in
@@ -142,7 +142,7 @@
 	max-inline-size: 13rem;
 	position: relative;
 	border-block: 2px solid transparent;
-	border-radius: calc(var(--amp-radius, 0.5rem) - 2px) / calc(var(--amp-radius, 0.5rem));
+	border-radius: calc(var(--amp-radius) - 2px) / calc(var(--amp-radius));
 	background-clip: padding-box;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-secondary);
@@ -156,14 +156,14 @@
 
 @media (hover: hover) {
 	.tab:hover:not([data-active]) {
-		background-color: var(--amp-tab-hover, color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent));
+		background-color: var(--amp-hover);
 	}
 }
 
 .tab[data-active] {
 	padding-block-start: 0.125rem;
 	border-block: 0;
-	border-radius: calc(var(--amp-radius, 0.5rem) - 2px) calc(var(--amp-radius, 0.5rem) - 2px) 0 0;
+	border-radius: calc(var(--amp-radius) - 2px) calc(var(--amp-radius) - 2px) 0 0;
 	color: var(--semantic-color-text-primary);
 }
 
@@ -269,7 +269,7 @@
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	border-radius: calc(var(--amp-radius) - 4px);
 	background: transparent;
 	color: inherit;
 	cursor: pointer;
@@ -315,7 +315,7 @@
 	margin-inline: 0.25rem;
 	padding: 0;
 	border: 0;
-	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	border-radius: calc(var(--amp-radius) - 4px);
 	background: transparent;
 	color: var(--semantic-color-text-secondary);
 	cursor: pointer;
@@ -328,7 +328,7 @@
 
 @media (hover: hover) {
 	.more:hover {
-		background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+		background: var(--amp-hover);
 		color: var(--semantic-color-text-primary);
 	}
 }
@@ -364,7 +364,7 @@
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	border-radius: calc(var(--amp-radius) - 2px);
 	background: transparent;
 	color: var(--semantic-color-text-secondary);
 	cursor: pointer;
@@ -378,12 +378,12 @@
 
 @media (hover: hover) {
 	.add:hover {
-		background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+		background: var(--amp-hover);
 	}
 }
 
 .add[data-popup-open] {
-	background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+	background: var(--amp-hover);
 }
 
 .add:focus-visible {

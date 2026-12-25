@@ -1,10 +1,30 @@
 /* The coding app's frame laid out as Amp's: the rail (`rail-foot.tsx`) and the sidebar (`rail.tsx`) side by side on the
  * canvas with no line between them, the sidebar's toggle at the top beside the rail, in the same place whether the
- * sidebar is open or not, and the main area as Amp's panel: each pane group's content in a card with a hairline round it, the tab in use joined
- * to it, the other tabs bare. These are the only lines.
+ * sidebar is open or not, and the main area as Amp's panel: each pane group's content in a card with a hairline round
+ * it, the tab in use joined to it, the other tabs bare. These are the only lines.
  *
  * The coding app's own stylesheets are private, so its parts are found by their data attributes, and every rule needs
  * this plugin's rail on the page (`:has([data-amp-rail])`): turned off, nothing here matches. */
+
+/* The measures and fills every part of the layout draws with, its modules and popups included: Amp's 0.5rem radius
+ * (`--radius`, the others `calc()`s of it), its hairline (`--border`), its accent fill (`--accent`, the Amp look's
+ * ghost neutral fill: the thread in view, the rail's tiles, the Files view's rows) and the lighter fill under the
+ * pointer of its small ghost buttons (`hover:bg-foreground/5`: the toolbars', the tabs'). On the root, so portalled
+ * popups read them too; a phone keeps its drawer's rail mounted while shut. The model picker, which any app may draw,
+ * keeps Pi's own tokens. */
+:root:has([data-amp-rail]) {
+	--amp-radius: 0.5rem;
+	--amp-line: var(--semantic-color-border-secondary);
+	--amp-accent: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--amp-hover: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+}
+
+/* More contrast asked: the lines strengthen, as the Amp look's do. */
+@media (prefers-contrast: more) {
+	:root:has([data-amp-rail]) {
+		--amp-line: var(--semantic-color-border-primary);
+	}
+}
 
 [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
 	/* Amp's rail, its top bar's height, its toggle and the room the toggle takes at the bar's start. */
@@ -14,8 +34,6 @@
 	--amp-toggle-room: calc(0.5rem + var(--amp-toggle) + 0.5rem);
 	/* The bar stands at the window's top row's foot: in a browser the row is taller than the bar. */
 	--amp-bar-top: max(0px, var(--app-title-row, 0px) - var(--amp-bar));
-	--amp-radius: 0.5rem;
-	--amp-line: var(--semantic-color-border-secondary);
 	/* Where a host draws its own controls over the window's top-start (a titlebar area, `--titlebar-area-*`, the host
 	 * bridge's: the macOS and Windows apps, the Radius shell), these hold a length; in a browser, which has none, they
 	 * are invalid, and each reader's fallback holds. */
@@ -25,13 +43,6 @@
 	/* The sidebar toolbar's row, where the toggle stands open and folded: the bar at the window's top row's foot in a
 	 * browser; below the row where a host draws its controls over it, so that folded the tabs come down to it there. */
 	--amp-toolbar-row: max(var(--amp-bar-top), var(--amp-hosted-title, 0px));
-}
-
-/* More contrast asked: the cards' and the tab's lines strengthen, as the Amp look's do. */
-@media (prefers-contrast: more) {
-	[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
-		--amp-line: var(--semantic-color-border-primary);
-	}
 }
 
 /* The sidebar: the rail's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list.
