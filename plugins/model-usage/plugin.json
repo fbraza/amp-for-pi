@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "fbraza.modelusage",
+	"version": "0.1.0",
+	"title": "Model usage",
+	"icon": "monitoring",
+	"description": "How much of a model account's limits is used: a weekly limit, a monthly allowance or the credits left, read from the account's own service while a page asks. Each kind of account comes from a source plugin of its own."
+}
