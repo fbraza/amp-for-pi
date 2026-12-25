@@ -33,7 +33,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/kit";
 import { type PaneGroupId, type PaneId, type PaneLayoutProps, PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ReactNode, type RefObject, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { type ReactNode, type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
 import { ClosePane, NextTab, OpenChanges, OpenFiles, OpenTerminal, PreviousTab } from "./commands.ts";
@@ -41,10 +41,10 @@ import { type AmpTab, entryOf, NEW_TERMINAL, TERMINALS_PART } from "./entries.ts
 import { useGoToTab } from "./go-to-tab.tsx";
 import { useTabOrder } from "./order.ts";
 import { SelectAll } from "./select-all.tsx";
-import { ampTabOf, stepTab, stripOf } from "./strip.ts";
+import { ampTabOf, type StripTab, stepTab, stripOf } from "./strip.ts";
 import { useTabNames } from "./tab-names.ts";
 import { type StripActions, TabStrip } from "./tab-strip.tsx";
-import { useShownSession, useShownWorkspace } from "./thread-tab.tsx";
+import { ThreadName, useShownSession, useShownWorkspace } from "./thread-tab.tsx";
 import { useTopBand } from "./top-band.ts";
 
 /** The group id the strip's card carries (`data-pane-group`): one group, whatever the host's tree holds. */
@@ -65,13 +65,17 @@ export function AmpTabs(props: PaneLayoutProps) {
 	const top = props.extendIntoTitleBar === true && !narrow && row !== null;
 	useTopBand(root, band, minimum, top ? row : null);
 	const names = useTabNames();
+	const session = useShownSession();
+	// The thread tab's title where the page shows a session (`ThreadName`, below), else the pane's own.
+	const [threadName, setThreadName] = useState("");
 	// The order the strip drew its tabs in, kept per session: a tab keeps its place, a new one comes last.
 	const [known, keepOrder] = useTabOrder(useShownWorkspace());
 	const strip = useMemo(() => {
 		const drawn = stripOf(tree, panes, focused, known);
-		// Amp's icons and names for its own tabs (Files, Changes, Terminal), as its "+" menu has them.
-		return { ...drawn, tabs: drawn.tabs.map((tab) => ampTabOf(tab, names)) };
-	}, [tree, panes, focused, names, known]);
+		// Amp's icons and names for its own tabs (Files, Changes, Terminal), as its "+" menu has them; the thread's name.
+		const named = (tab: StripTab) => (tab.closable || session === undefined ? tab : { ...tab, title: threadName });
+		return { ...drawn, tabs: drawn.tabs.map((tab) => named(ampTabOf(tab, names))) };
+	}, [tree, panes, focused, names, known, session, threadName]);
 	useLayoutEffect(() => keepOrder(strip.order), [strip.order, keepOrder]);
 	const { shown, mounted } = strip;
 	const byId = useMemo(() => new Map(panes.map((pane) => [pane.pane, pane])), [panes]);
@@ -102,9 +106,9 @@ export function AmpTabs(props: PaneLayoutProps) {
 	useGoToTab(strip.tabs, actions.show);
 	const tabs = useSessionTabs();
 	useTabCommands(tabs, layout, names.parts);
-	const session = useShownSession();
 	return (
 		<div className={styles.layout} data-amp-tabs="" data-form="split" data-pane-layout={id} ref={layout}>
+			{session === undefined ? null : <ThreadName onName={setThreadName} shown={session} />}
 			<div className={styles.root} ref={root}>
 				<div className={styles.group} data-pane-group={GROUP}>
 					<TabStrip

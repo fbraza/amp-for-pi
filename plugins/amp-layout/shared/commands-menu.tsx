@@ -3,7 +3,7 @@
 // root's `onOpenChange(true)`, through its `usePopup` state: a press of any kind, a pointer's, a key's or an assistive
 // technology's click), before the menu's own modal scope stands over the page (a walk from inside an open overlay
 // starts there): from `at` (the card the menu acts on) where given, else from the trigger. The tabs' "+" and the
-// thread tab's ⋯ are drawn so; an item runs a command as Cmd+K does (`handledRun`, `commands-at.ts`).
+// thread tab's ⋯ are drawn so; an item runs a command as Cmd+K does (`handledRun`, `handled-run.ts`).
 import { Menu, type Popup, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { commandsAt, type HandledCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from "react";

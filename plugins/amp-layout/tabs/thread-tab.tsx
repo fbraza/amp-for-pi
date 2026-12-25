@@ -18,10 +18,10 @@ import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { Menu, useLinks, useMessages, useMessageText, useRegistry, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { CommandMenu, Commands, type HandledCommand, runCommand, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { type ComponentType, type RefObject, useMemo } from "react";
+import { type ComponentType, type RefObject, useLayoutEffect, useMemo } from "react";
 import { useSharedRoot } from "../rail/shared-rail.ts";
-import { handledRun } from "../shared/commands-at.ts";
 import { CommandsMenu } from "../shared/commands-menu.tsx";
+import { handledRun } from "../shared/handled-run.ts";
 import { EllipsisIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
@@ -61,10 +61,21 @@ function useThreadRow(session: WorkspaceId) {
 	return useSessionRow(useSharedRoot() ?? session, session);
 }
 
-/** The thread tab's name: the session's own once read, else its row's while the lists hold it; empty meanwhile. */
-export function useThreadName(shown: ShownSession): string {
+/**
+ * The thread tab's name, told to `onName`: the session's own once read, else its row's while the lists hold it; empty
+ * meanwhile. The strip titles the thread's tab with it, so its tab and Go to tab… say the same.
+ */
+export function ThreadName({
+	shown,
+	onName,
+}: {
+	readonly shown: ShownSession;
+	readonly onName: (name: string) => void;
+}) {
 	const listed = useThreadRow(shown.session);
-	return shown.name ?? listed?.name ?? "";
+	const name = shown.name ?? listed?.name ?? "";
+	useLayoutEffect(() => onName(name), [name, onName]);
+	return null;
 }
 
 /** The thread tab's lead: the session's machine's icon once known, pulsing while the session works. */

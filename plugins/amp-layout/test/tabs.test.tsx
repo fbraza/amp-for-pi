@@ -212,6 +212,11 @@ it("keeps the order the views opened in, also once the strip is drawn again", as
 	page.render(<p>elsewhere</p>);
 	page.render(strip(README, calls));
 	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md", "kept on the page"));
+	const stored = () => Object.entries(localStorage).some(([key, value]) => key.includes("tab-order") && value !== "");
+	await waitFor(() => assert.equal(stored(), true, "kept in storage"));
+	page.render(strip(CHAT, calls, undefined, paneTree([CHAT])));
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat"));
+	await waitFor(() => assert.equal(stored(), false, "the thread alone: the record removed"));
 	assert.deepEqual(page.errors, []);
 });
 
