@@ -191,6 +191,38 @@ describe("RepoStatus", () => {
 		});
 	});
 
+	it("watches a repository whose ignored folder below the top holds over 10,000 folders", async () => {
+		// Pi's watcher refuses a tree past 10,000 folders: `web/node_modules` must stay out of `web`'s watch.
+		const big = join(scratch, "big");
+		await mkdir(join(big, "web", "src"), { recursive: true });
+		await writeFile(join(big, ".gitignore"), "node_modules/\n");
+		await writeFile(join(big, "web", "src", "app.ts"), "a\n");
+		git(big, "init", "-q", "-b", "main");
+		git(big, "add", "-A");
+		git(big, "commit", "-q", "-m", "first");
+		const modules = join(big, "web", "node_modules");
+		await Promise.all(
+			Array.from({ length: 105 }, async (_, at) => {
+				for (let each = 0; each < 100; each++)
+					await mkdir(join(modules, `p${at}`, `d${each}`), { recursive: true });
+			}),
+		);
+		const owner = await machineOwner(t, context);
+		await holding(owner, pi, big, async (ref) => {
+			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
+			// Watched, a change shows in a burst's wait; polled, only after 10 s.
+			const written = Date.now();
+			await writeFile(join(big, "web", "src", "app.ts"), "b\n");
+			await statusWhen(
+				ref,
+				(r) => r.kind === "repository" && r.entries.some((e) => e.path === "web/src/app.ts"),
+				"the change",
+			);
+			const took = Date.now() - written;
+			assert.ok(took < 6_000, `seen after ${took} ms`);
+		});
+	});
+
 	it("reads again during a long burst of writes, never later than the burst's wait allows", async () => {
 		const owner = await machineOwner(t, context);
 		await holding(owner, pi, repo, async (ref) => {
