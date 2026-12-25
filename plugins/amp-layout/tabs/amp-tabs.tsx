@@ -9,20 +9,17 @@
 // `data-title-row` on the root, `data-pane-group`, `data-pane-tabs`, `data-pane-header`, `data-pane-body`), so the
 // frame's rules and the fold's motion (`styles/layout.css`, `rail/fold-motion.ts`) keep finding them; where the app
 // asks to draw in the window's top row (`extendIntoTitleBar`), the strip goes up as Pi's top bands do (`top-band.ts`).
-// Each view's content has a command scope of its own (`useKeyedCommandScopes`), the shown one the default, and says
-// whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
-// card, hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
-// changes from inside it (or from nothing). The grid's commands it handles in the grid's place (`commands.ts`): Close
-// pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
-// Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
-// end is Amp's menu over the same model (`add-menu.tsx`); outside a session's area, the host's own `groupEnd`.
-import {
-	useCommand,
-	useMessages,
-	useMessageText,
-	useNarrowViewport,
-	useRegistry,
-} from "@earendil-works/pi-roam/v1/web";
+// Each view's content has a command scope of its own (`useKeyedCommandScopes`), on the view's own element, the shown
+// one's also on the card and its header (a key pressed there, or with the card focused, starts in it, as in Pi's grid),
+// the shown one the default, and says whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`:
+// Files, Changes, Terminals) stays in the card, hidden, while another shows, never moved (`Strip.mounted`), so its state
+// lives on. The order the tabs opened in is kept per session (`order.ts`). The DOM's focus follows into the card when
+// the shown view changes from inside it (or from nothing). The grid's commands it handles in the grid's place
+// (`commands.ts`): Close pane, Previous and Next tab, Go to tab… (`go-to-tab.tsx`), and Select all in a view's
+// selectable region; and Amp's Open Files, Open Changes and Open Terminal with their keys, over the session's tabs
+// (`useSessionTabs`, the area's model): the "+" at the strip's end is Amp's menu over the same model (`add-menu.tsx`);
+// outside a session's area, the host's own `groupEnd`.
+import { useCommand, useNarrowViewport, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import {
@@ -35,17 +32,19 @@ import {
 	useKeyedCommandScopes,
 } from "@earendil-works/pi-roam/v1/web/kit";
 import { type PaneGroupId, type PaneId, type PaneLayoutProps, PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
-import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
+import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
 import { ClosePane, NextTab, OpenChanges, OpenFiles, OpenTerminal, PreviousTab } from "./commands.ts";
-import { type AmpTab, entryOf, NEW_TERMINAL, TAB_NAMES, TERMINALS_PART } from "./entries.ts";
+import { type AmpTab, entryOf, NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
+import { useGoToTab } from "./go-to-tab.tsx";
+import { useTabOrder } from "./order.ts";
 import { SelectAll } from "./select-all.tsx";
 import { ampTabOf, stepTab, stripOf } from "./strip.ts";
+import { useTabNames } from "./tab-names.ts";
 import { type StripActions, TabStrip } from "./tab-strip.tsx";
-import { useShownSession } from "./thread-tab.tsx";
+import { useShownSession, useShownWorkspace } from "./thread-tab.tsx";
 import { useTopBand } from "./top-band.ts";
 
 /** The group id the strip's card carries (`data-pane-group`): one group, whatever the host's tree holds. */
@@ -61,33 +60,32 @@ export function AmpTabs(props: PaneLayoutProps) {
 	const band = useRef<HTMLDivElement>(null);
 	const minimum = useRef<HTMLDivElement>(null);
 	const body = useRef<HTMLDivElement>(null);
+	const header = useRef<HTMLDivElement>(null);
 	const row = useTitleRow();
 	const top = props.extendIntoTitleBar === true && !narrow && row !== null;
 	useTopBand(root, band, minimum, top ? row : null);
-	const parts = useRegistry(SessionParts);
-	const { t } = useMessages(messages);
-	const text = useMessageText();
-	// The order the strip last drew its tabs in: a tab keeps its place, a new one comes last.
-	const known = useRef<readonly PaneId[]>([]);
+	const names = useTabNames();
+	// The order the strip drew its tabs in, kept per session: a tab keeps its place, a new one comes last.
+	const [known, keepOrder] = useTabOrder(useShownWorkspace());
 	const strip = useMemo(() => {
-		const drawn = stripOf(tree, panes, focused, known.current);
+		const drawn = stripOf(tree, panes, focused, known);
 		// Amp's icons and names for its own tabs (Files, Changes, Terminal), as its "+" menu has them.
-		const tabs = drawn.tabs.map((tab) =>
-			ampTabOf(
-				tab,
-				parts ?? [],
-				(entry) => text(entry.title),
-				(each) => t(TAB_NAMES[each]),
-			),
-		);
-		return { ...drawn, tabs };
-	}, [tree, panes, focused, parts, text, t]);
-	known.current = strip.tabs.map((tab) => tab.pane);
+		return { ...drawn, tabs: drawn.tabs.map((tab) => ampTabOf(tab, names)) };
+	}, [tree, panes, focused, names, known]);
+	useLayoutEffect(() => keepOrder(strip.order), [strip.order, keepOrder]);
 	const { shown, mounted } = strip;
 	const byId = useMemo(() => new Map(panes.map((pane) => [pane.pane, pane])), [panes]);
+	const shownPane = shown === undefined ? undefined : byId.get(shown);
 	const scopeOf = useKeyedCommandScopes("pane", mounted);
 	useDefaultCommandScope(shown === undefined ? undefined : scopeOf(shown));
 	useFocusFollows(layout, body, shown);
+	const hasHeader = shownPane?.header !== undefined;
+	// The card and the header are the shown view's scope, as its own element is.
+	useLayoutEffect(() => (shown === undefined ? undefined : scopeOf(shown).ref(body.current)), [shown, scopeOf]);
+	useLayoutEffect(
+		() => (shown === undefined || !hasHeader ? undefined : scopeOf(shown).ref(header.current)),
+		[shown, hasHeader, scopeOf],
+	);
 	const actions = useMemo(
 		(): StripActions => ({
 			show: (pane) => onFocus(pane, { by: "tab" }),
@@ -96,14 +94,14 @@ export function AmpTabs(props: PaneLayoutProps) {
 		}),
 		[onFocus, onClose, onChange],
 	);
-	const shownPane = shown === undefined ? undefined : byId.get(shown);
 	const previous = stepTab(strip, -1);
 	const next = stepTab(strip, 1);
 	useCommand(ClosePane, shown !== undefined && shownPane?.closable === true ? () => onClose([shown]) : undefined);
 	useCommand(PreviousTab, previous === undefined ? undefined : () => onFocus(previous, { by: "tab" }));
 	useCommand(NextTab, next === undefined ? undefined : () => onFocus(next, { by: "tab" }));
+	useGoToTab(strip.tabs, actions.show);
 	const tabs = useSessionTabs();
-	useTabCommands(tabs, layout);
+	useTabCommands(tabs, layout, names.parts);
 	const session = useShownSession();
 	return (
 		<div className={styles.layout} data-amp-tabs="" data-form="split" data-pane-layout={id} ref={layout}>
@@ -112,13 +110,14 @@ export function AmpTabs(props: PaneLayoutProps) {
 					<TabStrip
 						actions={actions}
 						band={band}
+						card={body}
 						end={tabs === undefined ? props.groupEnd?.(GROUP) : <AddTab tabs={tabs} />}
 						session={session}
 						tabs={strip.tabs}
 						top={top}
 					/>
 					{shown === undefined || shownPane?.header === undefined ? null : (
-						<div className={styles.header} data-pane-header={shown} key={shown}>
+						<div className={styles.header} data-pane-header={shown} key={shown} ref={header}>
 							<CommandScopeProvider scope={scopeOf(shown)}>{shownPane.header}</CommandScopeProvider>
 						</div>
 					)}
@@ -167,6 +166,7 @@ function View({
 	readonly content: ReactNode;
 }) {
 	const element = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => scope.ref(element.current), [scope]);
 	return (
 		<div
 			className={showing ? styles.content : styles.kept}
@@ -187,12 +187,15 @@ function View({
  * its side entry where it is registered (shown where it is open already), Terminal a new terminal once one is open
  * (Pi's New terminal, handled by the session view around `at`; where there is none, the open one shown).
  */
-function useTabCommands(tabs: SessionTabs | undefined, at: RefObject<HTMLElement | null>): void {
-	const parts = useRegistry(SessionParts);
+function useTabCommands(
+	tabs: SessionTabs | undefined,
+	at: RefObject<HTMLElement | null>,
+	parts: readonly SessionPart[],
+): void {
 	const commandMenu = useRegistry(CommandMenu);
 	const opener = (tab: AmpTab) => {
 		const part = entryOf(tab)?.part;
-		const registered = part !== undefined && (parts ?? []).some((each) => each.slot === "side" && each.part === part);
+		const registered = part !== undefined && parts.some((each) => each.slot === "side" && each.part === part);
 		if (tabs === undefined || part === undefined || !registered) return undefined;
 		return () => tabs.open({ kind: "part", part });
 	};

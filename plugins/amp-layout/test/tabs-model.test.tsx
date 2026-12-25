@@ -5,51 +5,21 @@
 // Plain functions, run by the page tests' runner: the strip's module imports the icons (`.tsx`).
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { type Pane, type PaneId, type PaneNode, paneTree } from "@earendil-works/pi-roam/v1/web/layout";
+import { paneTree } from "@earendil-works/pi-roam/v1/web/layout";
 import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
+import { CHAT, FILES, pane, panesOf, README, TERMINAL, TREE } from "../../../test-kit/panes.ts";
 import { sessionRow } from "../../../test-kit/sessions.ts";
 import { Filed, Pinned, SnoozedUntil } from "../contract.ts";
 import { AmpFilesPane } from "../contract.web.ts";
 import { FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
 import { HIDDEN_PARTS, TERMINALS_PART, THREAD_FILING } from "../tabs/entries.ts";
 import { ampTabOf, menuRowsOf, stepTab, stripOf } from "../tabs/strip.ts";
+import type { TabNames } from "../tabs/tab-names.ts";
 import { actionsFor } from "../threads/actions.ts";
 import { railRowOf } from "../threads/rail-rows.ts";
 
-const id = (name: string) => name as PaneId;
-const CHAT = id("transcript");
-const FILES = id("side:fbraza.amplayout.files");
-const TERMINAL = id("side:pi.terminals.pane");
-const README = id("side:pi.files.file/README.md");
-
-const pane = (name: PaneId, more: Partial<Pane> = {}): Pane => ({
-	pane: name,
-	title: name,
-	closable: name !== CHAT,
-	content: null,
-	...more,
-});
-
-/** A tree as the coding app places these views: the terminal under the chat, the others beside it. */
-const tree: PaneNode = {
-	kind: "split",
-	direction: "column",
-	shares: [0.7, 0.3],
-	children: [
-		{
-			kind: "split",
-			direction: "row",
-			shares: [0.5, 0.5],
-			children: [
-				{ kind: "group", paneGroup: "g1", tabs: [CHAT], active: CHAT, pending: null },
-				{ kind: "group", paneGroup: "g2", tabs: [FILES, README], active: README, pending: README },
-			],
-		},
-		{ kind: "group", paneGroup: "g3", tabs: [TERMINAL], active: TERMINAL, pending: null },
-	],
-} as unknown as PaneNode;
-
-const panes = [pane(CHAT), pane(FILES, { keepMounted: true }), pane(TERMINAL, { keepMounted: true }), pane(README)];
+const tree = TREE;
+const panes = panesOf();
 
 it("draws every pane in one strip, the one that never closes first, the others in the tree's order at first", () => {
 	const strip = stripOf(tree, [...panes].reverse(), README);
@@ -82,15 +52,17 @@ it("keeps each tab's place and puts a new one last, a closed one gone", () => {
 	);
 });
 
-it("shows the focused pane, else the first; mounts it and those the host keeps mounted", () => {
+it("shows the focused pane, else the first; mounts it and those the host keeps mounted, in the strip's order", () => {
 	const strip = stripOf(tree, panes, README);
-	assert.deepEqual(strip.mounted, [README, FILES, TERMINAL]);
+	assert.deepEqual(strip.mounted, [FILES, README, TERMINAL]);
 	const none = stripOf(tree, panes, undefined);
 	assert.equal(none.shown, CHAT);
 	assert.deepEqual(none.mounted, [CHAT, FILES, TERMINAL]);
+	// A switch between two kept views moves neither: the same order whichever shows.
+	assert.deepEqual(stripOf(tree, panes, TERMINAL).mounted, stripOf(tree, panes, FILES).mounted);
 	// A focused pane the host doesn't list is not shown.
 	assert.equal(stripOf(tree, [pane(CHAT)], FILES).shown, CHAT);
-	assert.deepEqual(stripOf(paneTree([]), [], undefined), { tabs: [], shown: undefined, mounted: [] });
+	assert.deepEqual(stripOf(paneTree([]), [], undefined), { order: [], tabs: [], shown: undefined, mounted: [] });
 });
 
 it("steps to the previous and the next tab round the strip", () => {
@@ -122,12 +94,12 @@ const parts: readonly SessionPart[] = [
 	side(AmpFilesPane.part, "Files", { icon: FilesTabIcon }),
 ];
 
-const named = (part: SessionPart) => (part.slot === "side" ? String(part.title) : "");
-const amp = (tab: string) => `amp:${tab}`;
+/** The tabs' names as `useTabNames` gives them, here the entries' titles as they are and Amp's tagged. */
+const names: TabNames = { parts, entry: (entry) => String(entry.title), amp: (tab) => `amp:${tab}` };
 
 it("lists Amp's entries first in its order, the others after, Pi's Files and entries opened otherwise left out", () => {
 	const offered = new Set(["pi.debug.session-info", "pi.vcs.changes", TERMINALS_PART]);
-	const rows = menuRowsOf(parts, offered, named, amp);
+	const rows = menuRowsOf(offered, names);
 	assert.deepEqual(
 		rows.map((row) => [row.part, row.title, row.open, row.tab]),
 		[
@@ -141,14 +113,18 @@ it("lists Amp's entries first in its order, the others after, Pi's Files and ent
 });
 
 it("draws Amp's icon and name on its own tabs, a tab's own name kept", () => {
-	const strip = stripOf(paneTree([CHAT, TERMINAL]), [pane(CHAT), pane(TERMINAL, { icon: SquareTerminalIcon })], CHAT);
+	const strip = stripOf(
+		paneTree([CHAT, TERMINAL]),
+		[pane(CHAT), pane(TERMINAL, TERMINAL, { icon: SquareTerminalIcon })],
+		CHAT,
+	);
 	const terminal = strip.tabs[1];
 	assert.ok(terminal !== undefined);
-	assert.equal(ampTabOf({ ...terminal, title: "Terminals" }, parts, named, amp).title, "amp:terminal");
-	assert.equal(ampTabOf({ ...terminal, title: "build" }, parts, named, amp).title, "build");
+	assert.equal(ampTabOf({ ...terminal, title: "Terminals" }, names).title, "amp:terminal");
+	assert.equal(ampTabOf({ ...terminal, title: "build" }, names).title, "build");
 	const chat = strip.tabs[0];
 	assert.ok(chat !== undefined);
-	assert.equal(ampTabOf(chat, parts, named, amp), chat);
+	assert.equal(ampTabOf(chat, names), chat);
 });
 
 it("offers in the thread's ⋯ the row menu's filing actions that apply, the way back first, Pin last", () => {

@@ -8,27 +8,24 @@
 // the pointer; a middle click closes it too. A pending tab's title is in italics until a double-click keeps it. The
 // thread's tab (the one that never closes) has the session's name and machine and a ⋯ (`thread-tab.tsx`).
 import { Tabs } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import type { PaneId } from "@earendil-works/pi-roam/v1/web/layout";
+import type { PaneTabActions } from "@earendil-works/pi-roam/v1/web/layout";
 import { type ComponentType, type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { XIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import shared from "../styles/shared.module.css";
 import styles from "../styles/tabs.module.css";
+import tool from "../styles/tool.module.css";
 import type { StripTab } from "./strip.ts";
-import { type ShownSession, ThreadLead, ThreadMenu } from "./thread-tab.tsx";
+import { type ShownSession, ThreadLead, ThreadMenu, useThreadName } from "./thread-tab.tsx";
 
-/** What a tab's presses do, by pane: show it (a history step), close it, keep it (a pending one). */
-export type StripActions = {
-	readonly show: (pane: PaneId) => void;
-	readonly close: (panes: readonly PaneId[]) => void;
-	readonly keep: (pane: PaneId) => void;
-};
+/** What a tab's presses do, as Pi's layout models a band's: show, close, keep (the strip drags nothing). */
+export type StripActions = Omit<PaneTabActions, "drag">;
 
 /** The strip (see the file's head): `band` its element, `top` whether it may go up into the window's top row. */
 export function TabStrip({
 	band,
+	card,
 	top,
 	tabs,
 	actions,
@@ -36,6 +33,8 @@ export function TabStrip({
 	end,
 }: {
 	readonly band: RefObject<HTMLDivElement | null>;
+	/** The card under the strip, where the thread tab's ⋯ reads the commands it offers. */
+	readonly card: RefObject<HTMLElement | null>;
 	readonly top: boolean;
 	readonly tabs: readonly StripTab[];
 	readonly actions: StripActions;
@@ -53,11 +52,11 @@ export function TabStrip({
 					{tabs.map((tab, index) => (
 						<StripTabView
 							actions={actions}
+							card={card}
 							first={index === 0}
 							key={tab.pane}
-							session={tab.closable ? undefined : session?.session}
+							session={tab.closable ? undefined : session}
 							tab={tab}
-							title={tab.closable || session === undefined ? tab.title : session.name}
 						/>
 					))}
 				</Tabs.List>
@@ -74,15 +73,15 @@ export function TabStrip({
 /** One tab: the thread's where it never closes (`session` its session, once known), a view's else. */
 function StripTabView({
 	tab,
-	title,
 	first,
 	session,
+	card,
 	actions,
 }: {
 	readonly tab: StripTab;
-	readonly title: string;
 	readonly first: boolean;
-	readonly session: WorkspaceId | undefined;
+	readonly session: ShownSession | undefined;
+	readonly card: RefObject<HTMLElement | null>;
 	readonly actions: StripActions;
 }) {
 	const { t } = useMessages(messages);
@@ -114,23 +113,28 @@ function StripTabView({
 				value={pane}
 			>
 				{thread && session !== undefined ? (
-					<span aria-hidden="true" className={styles.icon}>
-						<ThreadLead session={session} />
-					</span>
+					<>
+						<span aria-hidden="true" className={styles.icon}>
+							<ThreadLead session={session.session} />
+						</span>
+						<ThreadTitle shown={session} />
+					</>
 				) : (
-					<TabIcon icon={tab.icon} />
+					<>
+						<TabIcon icon={tab.icon} />
+						<FadingTitle text={tab.title} />
+					</>
 				)}
-				<FadingTitle text={title} />
 				{tab.unseen ? <span className={shared.srOnly}>{`, ${t("unseenTab")}`}</span> : null}
 			</Tabs.Tab>
-			{thread ? <ThreadMenu session={session} /> : null}
+			{thread ? <ThreadMenu card={card} session={session?.session} /> : null}
 			{tab.closable || tab.unseen ? (
 				<span className={styles.trail}>
 					{tab.unseen ? <span aria-hidden="true" className={styles.unseen} data-pane-unseen={pane} /> : null}
 					{tab.closable ? (
 						<button
-							aria-label={t("closeTabNamed", title)}
-							className={styles.close}
+							aria-label={t("closeTabNamed", tab.title)}
+							className={`${tool.tool} ${styles.close}`}
 							data-pane-close={pane}
 							onClick={() => actions.close([pane])}
 							type="button"
@@ -154,6 +158,11 @@ function TabIcon({ icon: Icon }: { readonly icon: ComponentType | undefined }) {
 			<Icon />
 		</span>
 	);
+}
+
+/** The thread tab's title: the session's name once known (`useThreadName`). */
+function ThreadTitle({ shown }: { readonly shown: ShownSession }) {
+	return <FadingTitle text={useThreadName(shown)} />;
 }
 
 /** A title that fades out at its end where it is cut (`data-overflowing`), as Amp's tabs' titles. */

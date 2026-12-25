@@ -37,8 +37,9 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `palette/results.ts`, `palette/sections.ts`, `palette/commands.ts`, `palette/places.ts`, `palette/message-search.ts` | what it lists, in Amp's order (pure), and what it offers: commands, places, message hits |
 | `tabs/amp-tabs.tsx`, `tabs/tab-strip.tsx`, `styles/tabs.module.css` | Amp's tabs in place of `PaneLayout`: one strip, one view shown |
 | `tabs/thread-tab.tsx` | the thread's tab: the session's machine (pulsing while it works), its name, its ⋯ |
-| `tabs/add-menu.tsx`, `tabs/commands.ts`, `tabs/entries.ts` | the "+" menu, Open Files/Changes/Terminal with Amp's keys, the entries and the ⋯'s items as data |
-| `tabs/strip.ts`, `tabs/top-band.ts`, `tabs/select-all.tsx` | the strip's order and menu rows (pure); its place in the top row; Select all in a view |
+| `tabs/add-menu.tsx`, `tabs/commands.ts`, `tabs/entries.ts`, `tabs/tab-names.ts` | the "+" menu, Open Files/Changes/Terminal with Amp's keys, the entries and the ⋯'s items as data, the tabs' names |
+| `tabs/strip.ts`, `tabs/order.ts`, `tabs/top-band.ts` | the strip's order and menu rows (pure); the order kept per session; its place in the top row |
+| `tabs/select-all.tsx`, `tabs/go-to-tab.tsx` | Pi's grid's Select all and Go to tab… on the strip |
 | `contract.web.ts`, `files/files-pane.tsx`, `files/files-view.tsx` | Amp's Files, a side entry of a session's area, and the view |
 | `files/toolbar.tsx`, `files/tree.tsx`, `styles/files.module.css` | its toolbar and its rows over Elanor's `FileTree` |
 | `files/roots.ts`, `files/listings.ts`, `files/nodes.ts`, `files/row-status.ts`, `files/git-status.ts` | its roots, listings, rows and git states (the last three pure) |
@@ -47,9 +48,9 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller |
 | `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a place, `MachineId`); a folder's name |
 | `shared/repository.ts`, `shared/stable.ts` | whether folders are git repositories, asked once per page; the same array while its content is |
-| `shared/commands-at.ts` | a menu's commands as handled where its trigger stands, run as Cmd+K runs a pick |
+| `shared/commands-menu.tsx`, `shared/commands-at.ts` | a menu over the commands handled where it opens (the "+", the ⋯), each run as Cmd+K runs a pick |
 | `shared/icons.tsx` | Lucide's icons as Amp draws them, and the threads plugin's own |
-| `shared/tip.tsx`, `shared/tool.tsx`, `styles/tool.module.css` | Amp's tips; its 26 px toolbar button |
+| `shared/tip.tsx`, `shared/tool.tsx`, `styles/tool.module.css` | Amp's tips; its 26 px toolbar button (the tabs' ×, ⋯ and "+" at their own measures) |
 | `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps, the plugin's one way to draw keys |
 | `styles/shared.module.css` | classes every part shares: `.srOnly` |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read; the page's plugin handle |
@@ -86,9 +87,10 @@ draws the view over stand-ins (`test-kit/stand-ins.ts`), `test/files-uploads.tes
 the rows' page tests load the `transcript` and `preferences` built-ins, as `web.tsx` contributes a side entry.
 
 Tabs (`tabs/`, each head): the host's pane tree stays the host's; the strip is drawn with the grid's attributes so the
-frame, the Amp look and the fold find it. The "+" and the thread tab's ⋯ read the commands handled where they are
-pressed (`shared/commands-at.ts`). `test/tabs-model.test.tsx` tests the pure parts (run by the page runner: they import
-the icons), `test/tabs.test.tsx` the strip and the menu over the coding app's context by its name.
+frame, the Amp look and the fold find it, and each view's command scope is on its element and the card, as the grid's.
+The "+" and the thread tab's ⋯ read the commands handled where they open (`shared/commands-menu.tsx`; the ⋯ at the
+card). `test/tabs-model.test.tsx` tests the pure parts (run by the page runner: they import the icons),
+`test/tabs.test.tsx` the strip and the menus over the coding app's context by its name, both over `test-kit/panes.ts`.
 
 The palette (`palette/`, each head; ⌘K's precedence in `opener.ts`'s): the page stand-ins don't order plugins as a Pi
 does (there Pi's menu wins ⌘K), so the pictures check ⌘K and the page test opens the hold through its channel.

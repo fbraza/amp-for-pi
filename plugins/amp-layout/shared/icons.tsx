@@ -299,3 +299,41 @@ export const MessagesIcon = lucide(
 		<path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
 	</>,
 );
+
+/** The thread tab's Rename: Lucide's `pencil`. */
+export const PencilIcon = lucide(
+	<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4" />,
+);
+
+/** The thread tab's Move to project: Lucide's `folder-input`. */
+export const FolderInputIcon = lucide(
+	<path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1M2 13h10m-3 3 3-3-3-3" />,
+);
+
+/** The thread tab's Change location: Lucide's `map-pin`. */
+export const MapPinIcon = lucide(
+	<>
+		<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+		<circle cx="12" cy="10" r="3" />
+	</>,
+);
+
+/** The thread tab's Delete: Lucide's `trash-2`. */
+export const TrashIcon = lucide(
+	<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6" />,
+);
+
+/** The thread tab's Wake and Unsettle, back to the list: Lucide's `inbox`. */
+export const InboxLineIcon = lucide(
+	<path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />,
+);
+
+/** The thread tab's Pin: Lucide's `pin`. */
+export const PinIcon = lucide(
+	<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />,
+);
+
+/** The thread tab's Unpin: Lucide's `pin-off`. */
+export const PinOffIcon = lucide(
+	<path d="M12 17v5M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89M2 2l20 20M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" />,
+);

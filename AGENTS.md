@@ -22,6 +22,7 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | `test-kit/test-pi.ts`, `test-kit/actions.ts` | the pictures' throwaway Pi (a test server, headless Chromium, a scripted model) and its clicks |
 | `test-kit/fakes.ts`, `test-kit/fixtures/` | the usage sources' fake `fetch`, accounts and the services' answers |
 | `test-kit/sessions.ts`, `test-kit/stand-ins.ts`, `test-kit/git.ts` | amp-layout's tests' sessions (a listed row, this device, a session in a folder, a hold), the `Files` stand-in, `git` |
+| `test-kit/panes.ts` | amp-layout's tab tests' panes: the coding app's pane ids, a pane, the tree it places them in |
 
 A plugin may import another's file by relative path (`plugins/amp-layout/picker/usage.ts` imports
 `../../model-usage/contract.web.ts`, the sources `../model-usage/contract.server.ts`): each importer gets its own

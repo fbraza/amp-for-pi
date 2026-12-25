@@ -260,31 +260,25 @@
 	background: var(--semantic-color-icon-information);
 }
 
+/* The ×: Amp's `h-5 w-4 rounded-sm opacity-70`, a 12 px icon, no fill under the pointer (`tool.module.css`'s `.tool`). */
 .close {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: 1rem;
-	block-size: 1.25rem;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: calc(var(--amp-radius) - 4px);
-	background: transparent;
-	color: inherit;
-	cursor: pointer;
+	--tool-inline-size: 1rem;
+	--tool-block-size: 1.25rem;
+	--tool-icon: 0.75rem;
+	--tool-color: currentColor;
+	--tool-hover-fill: transparent;
+	--tool-hover-color: currentColor;
+
+	flex: none;
 	opacity: 0.7;
 }
 
-.close svg {
-	inline-size: 0.75rem;
-	block-size: 0.75rem;
+.close > svg {
 	pointer-events: none;
 }
 
 .close:focus-visible {
 	opacity: 1;
-	outline: 1px solid var(--semantic-color-focus-ring);
 }
 
 @media (hover: hover) {
@@ -304,37 +298,12 @@
 	}
 }
 
-/* The thread tab's ⋯ (Amp's trailing slot): a small ghost button. */
+/* The thread tab's ⋯ (Amp's trailing slot): a 20 px ghost button (`.tool`). */
 .more {
-	display: inline-flex;
+	--tool-inline-size: 1.25rem;
+
 	flex: none;
-	align-items: center;
-	justify-content: center;
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
 	margin-inline: 0.25rem;
-	padding: 0;
-	border: 0;
-	border-radius: calc(var(--amp-radius) - 4px);
-	background: transparent;
-	color: var(--semantic-color-text-secondary);
-	cursor: pointer;
-}
-
-.more svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-}
-
-@media (hover: hover) {
-	.more:hover {
-		background: var(--amp-hover);
-		color: var(--semantic-color-text-primary);
-	}
-}
-
-.more:focus-visible {
-	outline: 1px solid var(--semantic-color-focus-ring);
 }
 
 /* The tab in use's feet: drawn by the frame (`layout.css`) where it joins the card; nothing elsewhere. */
@@ -354,45 +323,20 @@
 	margin-inline-start: 0.125rem;
 }
 
+/* The "+": Amp's `size-iconSm rounded-md`, muted under the pointer too (`.tool`). */
 .add {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	inline-size: 1.625rem;
-	block-size: 1.625rem;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: calc(var(--amp-radius) - 2px);
-	background: transparent;
-	color: var(--semantic-color-text-secondary);
-	cursor: pointer;
-	outline: none;
+	--tool-radius: calc(var(--amp-radius) - 2px);
+	--tool-hover-color: var(--semantic-color-text-secondary);
 }
 
-.add svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-}
-
-@media (hover: hover) {
-	.add:hover {
-		background: var(--amp-hover);
-	}
-}
-
-.add[data-popup-open] {
-	background: var(--amp-hover);
-}
-
-.add:focus-visible {
-	outline: 1px solid var(--semantic-color-focus-ring);
-}
-
-/* The menus: Amp's `min-w-44`. A row's name, then its "Open" and its keys at its end. */
+/* The menus: Amp's `min-w-44`, its items' icons 14 px. A row's name, then its "Open" and its keys at its end. */
 .menu {
 	min-inline-size: 11rem;
+}
+
+.menu [role="menuitem"] > span:first-child > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
 }
 
 /* Elanor's label clips its content: the caps' ring reaches past it. */
