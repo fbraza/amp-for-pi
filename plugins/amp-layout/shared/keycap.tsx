@@ -2,9 +2,10 @@
 // as Amp's `kbd` (a ring, not a border, a faint shadow, the muted text in the extra-small size). A command with several
 // keys shows each, "or" between them, as Amp's palette rows do (⌘N or ⌥↵). The keys are the ones in effect on this
 // device, the person's first (`bindingsOf` over `Commands` and `KeyRules`), each written with `stepParts` as Pi writes
-// it for people (on a Mac the modifiers' signs, ⌃⌥⇧⌘; elsewhere their names). Shared: the palette's rows and footer, the
-// "+" menu's rows.
-import type { KeyStep, KeySteps } from "@earendil-works/pi-roam/v1";
+// it for people (on a Mac the modifiers' signs, ⌃⌥⇧⌘; elsewhere their names). A key that is no command's (the
+// palette's Escape and copy, which its field takes) is written as Pi writes keys (`escape`, `mod+c`) and drawn the same
+// way (`WrittenKey`). The one key cap of the plugin: whatever draws keys draws them with it.
+import { type KeyStep, type KeySteps, parseKey } from "@earendil-works/pi-roam/v1";
 import { useMessages, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { appleDevice, bindingsOf, Commands, KeyRules, stepParts } from "@earendil-works/pi-roam/v1/web/kit";
 import { Fragment, type ReactNode } from "react";
@@ -43,6 +44,12 @@ export function KeyCaps({ steps, apple }: { readonly steps: KeySteps; readonly a
 export function stepKeys(step: KeyStep, apple: boolean): readonly string[] {
 	const { modifiers, key } = stepParts(step, apple);
 	return [...modifiers, key];
+}
+
+/** A key written as Pi writes keys (`escape`, `mod+c`) as caps on this device; nothing for one that doesn't parse. */
+export function WrittenKey({ text }: { readonly text: string }) {
+	const parsed = parseKey(text);
+	return parsed.kind === "key" ? <KeyCaps apple={appleDevice()} steps={parsed.steps} /> : null;
 }
 
 /** Every key in effect for `command` on this device, "or" between them; nothing without one. */
