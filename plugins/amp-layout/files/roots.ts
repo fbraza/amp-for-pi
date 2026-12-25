@@ -7,17 +7,17 @@
 // read, `indexRepo`), read again when the view shows again or the window regains the focus; a root in no repository is
 // drawn without colours, one whose read failed too, its words and Retry above the tree.
 
-import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { type PlainAccess, useHeldEach } from "@earendil-works/pi-roam/v1/web";
+import { useHeldEach } from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import { useEffect, useMemo, useRef } from "react";
 import { type RepoRead, RepoStatus } from "../contract.ts";
 import { folderLabel } from "../shared/folder-name.ts";
 import { useRepositories } from "../shared/repository.ts";
 import { useStableStrings } from "../shared/stable.ts";
-import { type FolderView, useFailureText } from "./listings.ts";
-import type { Root, RootGit } from "./nodes.ts";
+import { type FolderView, readAgain, useFailureText } from "./listings.ts";
+import { compareNames, type Root, type RootGit } from "./nodes.ts";
 import { indexRepo } from "./row-status.ts";
 
 /** No folders. */
@@ -41,7 +41,7 @@ export function useRoots(
 		const nested = folders
 			.filter((each) => repositories.has(each))
 			.map((each) => ({ path: each, name: folderLabel(each) }));
-		return [main, ...nested].sort((a, b) => a.name.localeCompare(b.name));
+		return [main, ...nested].sort((a, b) => compareNames(a.name, b.name));
 	}, [folder, folders, repositories]);
 }
 
@@ -78,7 +78,7 @@ export function useRootGits(workspace: WorkspaceId, machine: MachineId, roots: r
 	const before = useRef(shown);
 	useEffect(() => {
 		const again = () => {
-			for (const hold of latest.current) if (hold.kind === "ready") refreshed(hold.held.plain);
+			for (const hold of latest.current) if (hold.kind === "ready") readAgain(hold.held.plain);
 		};
 		if (shown && !before.current) again();
 		before.current = shown;
@@ -102,13 +102,8 @@ export function useRootGits(workspace: WorkspaceId, machine: MachineId, roots: r
 			if (read.kind === "repository")
 				gits.set(root.path, { root: read.root, index: indexRepo(read.entries, read.nested) });
 			const calls = hold.held.plain;
-			if (read.kind === "failed") failures.push({ root, text: failureText(read), retry: () => refreshed(calls) });
+			if (read.kind === "failed") failures.push({ root, text: failureText(read), retry: () => readAgain(calls) });
 		});
 		return { gits, reads, failures };
 	}, [holds, roots, failureText]);
-}
-
-/** Asks `status` to read again, a failure left for its next read to tell. */
-function refreshed(status: PlainAccess<typeof RepoStatus>): void {
-	void status.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
 }

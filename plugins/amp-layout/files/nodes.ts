@@ -300,8 +300,8 @@ function byAmpOrder(a: Listed, b: Listed): number {
 	const folderA = a.type === "directory";
 	const folderB = b.type === "directory";
 	if (folderA !== folderB) return folderA ? -1 : 1;
-	return NAMES.compare(a.name, b.name);
+	return compareNames(a.name, b.name);
 }
 
-/** Names in the locale's order, as `localeCompare` sorts them (Amp's `ei`), one collator for every sort. */
-const NAMES = new Intl.Collator();
+/** Two names in the locale's order, as `localeCompare` sorts them (Amp's `ei`): one collator for every sort. */
+export const compareNames: (a: string, b: string) => number = new Intl.Collator().compare;

@@ -28,7 +28,7 @@ import { messages } from "../shared/messages.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/files.module.css";
 import shared from "../styles/shared.module.css";
-import { useFolderViews, useViewScreen } from "./listings.ts";
+import { readAgain, useFolderViews, useViewScreen } from "./listings.ts";
 import { type EntryNode, type FilesNode, type NewEntry, pathOfId, rowId, shownFolders, treeOf } from "./nodes.ts";
 import { useRootGits, useRoots } from "./roots.ts";
 import { FilesToolbar, type ToolbarActions } from "./toolbar.tsx";
@@ -94,9 +94,7 @@ export function FilesView({
 		for (const [root, read] of reads) {
 			const was = before.get(root);
 			if (was === undefined || was === read) continue;
-			for (const [path, view] of latest.current)
-				if (pathBelow(root, path) !== undefined && view.kind !== "loading" && view.calls !== undefined)
-					void view.calls.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
+			for (const [path, view] of latest.current) if (pathBelow(root, path) !== undefined) readAgain(view);
 		}
 	}, [reads]);
 	const currentPath = current === undefined ? undefined : pathOfId(current);
@@ -127,8 +125,9 @@ export function FilesView({
 		if (opening.length > 0) setExpanded((now) => [...now, ...opening.filter((id) => !now.includes(id))]);
 	}, [opening]);
 	const single = roots.length === 1;
-	// Where New File, New Folder and Upload File put their entry: the folder picked last, a file's folder; the one root
-	// while it is the only one (Amp's `targetDirectoryPath`).
+	// Where New File and New Folder put their entry: the folder picked last, a file's folder; the one root while it is
+	// the only one (Amp's `targetDirectoryPath`). Upload File always uploads into the one root (Amp's `upload`), and is
+	// left out among several.
 	const target = useMemo((): { readonly folder: string; readonly root: string } | undefined => {
 		if (selected !== undefined) {
 			if (selected.type === "directory") return { folder: selected.path, root: selected.root };
@@ -194,9 +193,7 @@ export function FilesView({
 					if (answer.kind === "failed") return setRefused(failureWords(answer.why));
 					setCreating(undefined);
 					setRefused(undefined);
-					const view = latest.current.get(made.folder);
-					if (view !== undefined && view.kind !== "loading" && view.calls !== undefined)
-						void view.calls.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
+					readAgain(latest.current.get(made.folder));
 					if (made.type === "file") {
 						const id = rowId(made.root, answer.path);
 						setSelected({ id, path: answer.path, root: made.root, type: "file" });

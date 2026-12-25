@@ -280,8 +280,9 @@ const BADGE_WORDS: Readonly<Record<GitMark, "gitAdded" | "gitDeleted" | "gitModi
 };
 
 /**
- * A row's ⋮ menu, as Amp's row menu over what Pi's `Files` can do: a folder's Expand, New File…, New Folder…, Copy
- * Path, Upload Files…; a file's New File… and New Folder… beside it, Open, Download, Copy Path. Writing only with Use.
+ * A row's ⋮ menu, as Amp's row menu over what Pi's `Files` can do: a folder's Expand, New File…, New Folder…,
+ * Copy Path, Upload Files…; a file's New File… and New Folder… beside it, Open, Download, Copy Path. Writing only
+ * with Use.
  */
 function RowMenu({
 	node,

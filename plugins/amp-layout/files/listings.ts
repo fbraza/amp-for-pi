@@ -4,7 +4,7 @@
 // landed in it or at `refresh`. A failed read is never an empty folder. The screen is the view's own for its life (a
 // history entry's would change at every step in the session's area and hold every folder anew).
 
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT, type Context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { type FolderEntry, FolderListing, type ReadFailure } from "@earendil-works/pi-roam/v1/files";
 import { type Hold, type PlainAccess, useHeldEach, useMessageText, useScreenId } from "@earendil-works/pi-roam/v1/web";
@@ -87,4 +87,17 @@ function viewOf(listing: Hold<typeof FolderListing, typeof READ>, failureText: (
 			return { kind: "listed", rows: entries.rows, more: entries.moreAfter, calls };
 		}
 	}
+}
+
+/** Anything read again by its `refresh` (a listing's calls, a repository status). */
+type Refreshes = { refresh(args: Record<string, never>, context: Context): Promise<unknown> };
+
+/**
+ * Asks `target` (a folder's listing as shown, or its calls) to read again, in the page's context: nothing for a listing
+ * still loading or kept out; a refusal is left for its next read to tell.
+ */
+export function readAgain(target: FolderView | Refreshes | undefined): void {
+	const calls =
+		target === undefined || !("kind" in target) ? target : target.kind === "loading" ? undefined : target.calls;
+	void calls?.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
 }

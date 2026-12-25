@@ -75,7 +75,7 @@ export function useRepositories(at: MachineAt | undefined, folders: readonly str
 		[host, parts],
 	);
 	const known = useSyncExternalStore(subscribe, snapshot, snapshot);
-	const answers = parts.length === 0 ? NONE : known.split("\n");
+	const answers = useMemo(() => (parts.length === 0 ? NONE : known.split("\n")), [parts.length, known]);
 	// Held while an answer is unknown or on its way (the call goes through the hold).
 	const unanswered = answers.some((answer) => answer !== "repository" && answer !== "plain");
 	const params = workspace === undefined || machine === undefined || !unanswered ? undefined : { workspace, machine };
@@ -99,10 +99,7 @@ export function useRepositories(at: MachineAt | undefined, folders: readonly str
 			);
 		});
 	}, [files, folders, host, parts]);
-	return useMemo(
-		() => new Set(folders.filter((_folder, at) => known.split("\n")[at] === "repository")),
-		[folders, known],
-	);
+	return useMemo(() => new Set(folders.filter((_folder, at) => answers[at] === "repository")), [folders, answers]);
 }
 
 /** The most `.git` questions on their way at once, for the page: a folder of 200 folders asks 8 at a time. */

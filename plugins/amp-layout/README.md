@@ -154,9 +154,11 @@ A session's **+** offers **Files** (⌃⇧F) in place of Pi's own Files: Amp's f
 - **Ignored entries** (`node_modules`, `.DS_Store`) are hidden; **Show Ignored Files** at the toolbar's end shows them
   dimmed (it appears only while a folder shown holds some). Your choice is kept on this device.
 - **Collapse All** folds every folder.
-- **New File**, **New Folder** and **Upload File** make or upload into the folder you picked last (the folder of a file
-  you picked); type the new name in place and press Enter, or Escape to give up. A new file opens at once. Files dropped
-  from your device on a folder upload there. An upload whose name is taken asks before replacing.
+- **New File** and **New Folder** make their entry in the folder you picked last (the folder of a file you picked);
+  type the new name in place and press Enter, or Escape to give up. A new file opens at once. **Upload File** uploads
+  into the thread's folder; it is there only while that folder is the only root. Files dropped from your device on a
+  folder upload there, and a folder's ⋮ menu offers Upload Files… into it. An upload whose name is taken asks before
+  replacing.
 - Tap a file to open it in Pi's file tab (the tab in italics is replaced by the next file you tap); double-click to keep
   it. Drag a row into the composer to mention the file or folder.
 - A row's **⋮** menu: Expand, New File…, New Folder…, Copy Path, Upload Files… for a folder; New File…, New Folder…,
