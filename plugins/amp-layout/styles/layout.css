@@ -210,11 +210,18 @@
 }
 
 @media (forced-colors: none) {
+	/* Its sides stop where its feet turn out: below, the feet's quarter circles carry the line on (a side running down
+	 * to the card's edge would stand beside the curve, breaking the round). */
+	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
+		clip-path: inset(0 0 var(--amp-foot) 0);
+	}
+
+	/* The feet stand 1px in, so each quarter circle's line starts on the side's own line, not beside it. */
 	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] > [data-amp-tab-feet] {
 		display: block;
 		position: absolute;
 		inset-block-end: 0;
-		inset-inline: calc(-1 * var(--amp-foot));
+		inset-inline: calc(1px - var(--amp-foot));
 		block-size: var(--amp-foot);
 		background:
 			radial-gradient(
@@ -234,7 +241,8 @@
 		pointer-events: none;
 	}
 
-	/* The first tab, in use, where the card's corner under it is square (the sidebar open): no foot on that side. */
+	/* The first tab, in use, where the card's corner under it is square (the sidebar open): no foot on that side, its side
+	 * running down to the card's edge. */
 	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
 		> main
 		[data-pane-tab][data-first][data-active]
@@ -243,6 +251,20 @@
 		background-size:
 			0 0,
 			var(--amp-foot) var(--amp-foot);
+	}
+
+	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
+		> main
+		[data-pane-tabs]
+		[data-pane-tab][data-first][data-active]::before {
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			100% calc(100% - var(--amp-foot)),
+			50% calc(100% - var(--amp-foot)),
+			50% 100%,
+			0 100%
+		);
 	}
 }
 
