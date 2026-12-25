@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          check-latest: true # pi-roam asks for the newest Node 26 (26.15.1), newer than the runner's cached one
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
