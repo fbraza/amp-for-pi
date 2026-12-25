@@ -3,9 +3,10 @@
  * the `color-scheme` the brand sets for each, and the selector is more specific than the brand's own rules. */
 
 html:root[data-amp-look~="skin"] {
-	/* A desktop's two tones (`frame.css`): round the chat, the chat's panel, and the composer on it. */
+	/* A desktop's two tones (`frame.css`): round the chat, the chat's panel, and the composer on it.
+	 * Amp's Lights Out is black throughout in dark; its panel is lifted here so every theme has both. */
 	--amp-look-shell: light-dark(#f7f7f7, #000000);
-	--amp-look-panel: light-dark(#ffffff, #000000);
+	--amp-look-panel: light-dark(#ffffff, #101010);
 	--amp-look-composer: light-dark(#ffffff, #000000);
 
 	/* Surfaces: theme-6 is white, or pure black. */

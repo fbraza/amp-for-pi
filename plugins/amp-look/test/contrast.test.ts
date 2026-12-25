@@ -97,3 +97,13 @@ it("has a block for every theme but the default, its canvas the one the browser'
 		assert.deepEqual({ light: long(canvas.light), dark: long(canvas.dark) }, THEMES[theme].canvas, theme);
 	}
 });
+
+it("gives every theme two tones, in light and dark", () => {
+	const flat = THEME_IDS.flatMap((theme) => {
+		const all = themeTokens(theme);
+		return (["light", "dark"] as const)
+			.filter((scheme) => contrast(all, "shell", "panel", scheme) === 1)
+			.map((scheme) => `${theme} ${scheme}`);
+	});
+	assert.deepEqual(flat, []);
+});
