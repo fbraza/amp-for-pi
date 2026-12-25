@@ -1,8 +1,8 @@
 // One of Amp's toolbar buttons (`variant: "ghost", size: "iconSm"`, muted): a 26 px ghost button with a 14 px icon, its
-// name in a tip below it. The sidebar's toolbar and the Files view's draw them (`threads.module.css`'s `.tool`).
-import { Tooltip } from "@earendil-works/elanor-react";
+// name in a tip below it (`Tip`). The sidebar's toolbar and the Files view's draw them (`tool.module.css`).
 import type { ComponentType } from "react";
-import styles from "../styles/threads.module.css";
+import styles from "../styles/tool.module.css";
+import { Tip } from "./tip.tsx";
 
 /** A toolbar button named `label`, its tip `tip` (left out: the label), drawing `icon`. */
 export function Tool({
@@ -23,26 +23,21 @@ export function Tool({
 	readonly data?: Readonly<Record<`data-${string}`, string>>;
 }) {
 	return (
-		<Tooltip.Root>
-			<Tooltip.Trigger
-				render={
-					<button
-						aria-label={label}
-						className={primary ? `${styles.tool} ${styles.primary}` : styles.tool}
-						disabled={disabled}
-						onClick={onClick}
-						type="button"
-						{...data}
-					/>
-				}
-			>
-				<Icon />
-			</Tooltip.Trigger>
-			<Tooltip.Portal>
-				<Tooltip.Positioner side="bottom">
-					<Tooltip.Popup data-amp-tip="">{tip}</Tooltip.Popup>
-				</Tooltip.Positioner>
-			</Tooltip.Portal>
-		</Tooltip.Root>
+		<Tip
+			label={tip}
+			side="bottom"
+			trigger={
+				<button
+					aria-label={label}
+					className={primary ? `${styles.tool} ${styles.primary}` : styles.tool}
+					disabled={disabled}
+					onClick={onClick}
+					type="button"
+					{...data}
+				/>
+			}
+		>
+			<Icon />
+		</Tip>
 	);
 }

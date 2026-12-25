@@ -22,6 +22,7 @@ import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon 
 import { messages } from "../shared/messages.ts";
 import { Tool } from "../shared/tool.tsx";
 import styles from "../styles/threads.module.css";
+import toolStyles from "../styles/tool.module.css";
 import { useLastProject } from "../threads/last-project.ts";
 import { useMarksForMenus } from "../threads/marks-held.ts";
 import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
@@ -240,7 +241,7 @@ function MoreToMake({ model, start: { offered, start } }: { readonly model: Rail
 		<>
 			<Menu.Root>
 				<Menu.Trigger
-					render={<button aria-label={t("newMore")} className={styles.tool} data-amp-more="" type="button" />}
+					render={<button aria-label={t("newMore")} className={toolStyles.tool} data-amp-more="" type="button" />}
 				>
 					<EllipsisIcon />
 				</Menu.Trigger>

@@ -1,0 +1,76 @@
+/* Amp's toolbar buttons (`shared/tool.tsx`; `variant: "ghost", size: "iconSm"`, muted): 26 px, a 14 px icon, the
+ * hover fill under the pointer; the sidebar's new thread round and filled (`.primary`). The sidebar's toolbar and the
+ * Files view's draw them, and the sidebar's More to make. */
+.tool {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	outline: none;
+}
+
+.tool > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.tool:hover:not(:disabled) {
+		background: var(--amp-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.tool:active:not(:disabled),
+.tool[data-popup-open] {
+	background: var(--amp-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.tool:disabled {
+	color: var(--semantic-color-text-primary);
+	opacity: 0.25;
+	cursor: default;
+}
+
+.tool:focus-visible {
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+/* New thread: Amp's default button, round, a little apart. */
+.primary {
+	margin-inline-start: 0.25rem;
+	border-radius: 50%;
+	background: var(--semantic-color-background-fill-primary);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+@media (hover: hover) {
+	.primary:hover:not(:disabled) {
+		background: var(--semantic-color-background-fill-primary-hover);
+		color: var(--semantic-color-text-on-primary-fill);
+	}
+}
+
+.primary:active:not(:disabled) {
+	background: var(--semantic-color-background-fill-primary-active);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+/* Forced colours draw no shadow: the focus ring is an outline there. */
+@media (forced-colors: active) {
+	.tool:focus-visible {
+		outline: 2px solid Highlight;
+	}
+}
