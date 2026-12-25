@@ -7,7 +7,9 @@ import type { GitChange, GitEntry } from "../contract.ts";
 /** The fields before the path in each record kind: `1` has 8, `2` 9 (its score), `u` 10. */
 const FIELDS: Readonly<Record<string, number>> = { "1": 8, "2": 9, u: 10 };
 
-/** Entries of `output` (see the file's head); `cut`: the output was stopped mid-record, whose last record is dropped. */
+/**
+ * Entries of `output` (see the file's head); `cut`: the output was stopped mid-record, whose last record is dropped.
+ */
 export function parseStatus(output: string, cut: boolean): GitEntry[] {
 	const records = output.split("\0");
 	// A complete output ends in NUL (an empty last piece); a cut one's last piece is partial.

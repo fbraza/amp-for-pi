@@ -1,12 +1,12 @@
 // The Files view's tree: Elanor's `FileTree` (its roving focus, arrow keys, type-ahead and the tip for a cut name)
-// drawing Amp's rows (`files.module.css`): a chevron for a folder (a spacer for a file), a folder, open folder or
-// file icon (Lucide's, the nearest to Amp's), the name, git's letter in a small square at the end, and a ⋮ menu that takes the letter's place under the
-// pointer. A row's git state is on it as data (`data-amp-git`: `added`, `deleted`, `modified`, `renamed`;
-// `data-amp-ignored`, `data-amp-ghost` for a deleted entry no longer on disk), which the stylesheet colours. A tap on a
-// file opens it (the view opens it in Pi's File pane as the pending tab), a double-click keeps it, Enter opens it from
-// the keyboard; a tap on a folder opens or folds it. Every row on disk drags as Pi's file mention; a folder row takes
-// files dropped from the device where the person may upload. The new entry's name is typed in a row of its own, first
-// in its folder; uploads under way are rows too.
+// drawing Amp's rows (`files.module.css`): a chevron for a folder (a spacer for a file), a folder, open folder or file
+// icon (Lucide's, the nearest to Amp's), the name, git's letter in a small square at the end, and a ⋮ menu that takes
+// the letter's place under the pointer. A row's git state is on it as data (`data-amp-git`: `added`, `deleted`,
+// `modified`, `renamed`; `data-amp-ignored`, `data-amp-ghost` for a deleted entry no longer on disk), which the
+// stylesheet colours. A tap on a file opens it (the view opens it in Pi's File pane as the pending tab), a double-click
+// keeps it, Enter opens it from the keyboard; a tap on a folder opens or folds it. Every row on disk drags as Pi's file
+// mention; a folder row takes files dropped from the device where the person may upload. The new entry's name is typed
+// in a row of its own, first in its folder; uploads under way are rows too.
 
 import { FileTree, type FileTreeItemState } from "@earendil-works/elanor-react";
 import { parentPath, type WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -14,7 +14,15 @@ import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { mentionPart } from "@earendil-works/pi-roam/v1/mentions";
 import { Menu, useAction, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { dragMentions } from "@earendil-works/pi-roam/v1/web/mentions";
-import { type DragEvent, type KeyboardEvent, type SyntheticEvent, useCallback, useState } from "react";
+import {
+	createContext,
+	type DragEvent,
+	type KeyboardEvent,
+	type SyntheticEvent,
+	use,
+	useCallback,
+	useState,
+} from "react";
 import {
 	ChevronRightIcon,
 	CopyIcon,
@@ -33,7 +41,7 @@ import type { ListingCalls } from "./listings.ts";
 import { FileMention } from "./mention.ts";
 import type { EntryNode, FilesNode, NewEntry } from "./nodes.ts";
 import type { GitMark } from "./row-status.ts";
-import type { Upload } from "./uploads.ts";
+import { type Upload, type UploadState, useFailureWords } from "./uploads.ts";
 
 /** What the rows ask the view for. */
 export type TreeActions = {
@@ -69,6 +77,7 @@ export function FilesTree({
 	expanded,
 	current,
 	selected,
+	uploads,
 	naming,
 	onExpanded,
 	actions,
@@ -81,6 +90,8 @@ export function FilesTree({
 	readonly current: string | undefined;
 	/** The row picked last, filled as Amp fills its selection. */
 	readonly selected: string | undefined;
+	/** How the uploads under way stand, by id. */
+	readonly uploads: ReadonlyMap<number, UploadState>;
 	/** Why the new entry's name was refused, if it was. */
 	readonly naming: string | undefined;
 	readonly onExpanded: (expanded: string[]) => void;
@@ -155,19 +166,21 @@ export function FilesTree({
 		[actions, drag, dragging, dropped, naming, over, selected],
 	);
 	return (
-		<FileTree.Root
-			aria-label={t("filesTree")}
-			className={styles.tree}
-			currentId={current ?? null}
-			expanded={expanded}
-			items={nodes}
-			onDragLeave={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null);
-			}}
-			onExpandedChange={onExpanded}
-		>
-			{row}
-		</FileTree.Root>
+		<UploadStates value={uploads}>
+			<FileTree.Root
+				aria-label={t("filesTree")}
+				className={styles.tree}
+				currentId={current ?? null}
+				expanded={expanded}
+				items={nodes}
+				onDragLeave={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null);
+				}}
+				onExpandedChange={onExpanded}
+			>
+				{row}
+			</FileTree.Root>
+		</UploadStates>
 	);
 }
 
@@ -412,12 +425,16 @@ function NewRow({
 	);
 }
 
+/** How the uploads stand, by id: read by each upload's row alone, so a byte sent renders no other row. */
+const UploadStates = createContext<ReadonlyMap<number, UploadState>>(new Map());
+
 /** An upload under way: its name and how it stands; Replace or Cancel while it asks, Dismiss once it failed. */
 function UploadRow({ upload, actions }: { readonly upload: Upload; readonly actions: TreeActions }) {
 	const { t } = useMessages(messages);
+	const state = use(UploadStates).get(upload.id);
+	const failure = useFailureWords();
 	const write = actions.write;
-	if (write === undefined) return null;
-	const { state } = upload;
+	if (write === undefined || state === undefined) return null;
 	return (
 		<FileTree.Item className={styles.row} data-amp-files-upload={state.kind}>
 			<span className={styles.spacer} />
@@ -434,11 +451,7 @@ function UploadRow({ upload, actions }: { readonly upload: Upload; readonly acti
 			) : null}
 			{state.kind === "failed" ? (
 				<span className={styles.refused} role="alert">
-					{state.error === "refused"
-						? t("uploadRefused")
-						: state.error === "failed"
-							? t("uploadFailed")
-							: state.error}
+					{failure(state.why)}
 				</span>
 			) : null}
 			{state.kind === "asking" ? (

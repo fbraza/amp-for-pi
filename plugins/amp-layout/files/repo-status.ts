@@ -131,7 +131,9 @@ type Read = { readonly read: RepoRead; readonly watch?: WatchTargets };
 /** One follower of the status: its first read, a read asked at once, its end. */
 type Follower = { readonly first: RepoRead; readNow(): void; stop(): void };
 
-/** Follows the reader's repository for one holder, handing each read after the first to `send` (see the file's head). */
+/**
+ * Follows the reader's repository for one holder, handing each read after the first to `send` (see the file's head).
+ */
 async function follow(
 	reader: Reader,
 	context: Context,

@@ -40,7 +40,8 @@ function lines(nodes: readonly FilesNode[], depth = 0): string[] {
 		const pad = "  ".repeat(depth);
 		if (node.kind !== "entry") return [`${pad}${node.kind}`];
 		const git = node.git.ignored ? " ignored" : node.git.mark === undefined ? "" : ` ${node.git.mark}`;
-		const own = `${pad}${node.name}${git}${node.ghost ? " ghost" : ""}${node.children === undefined && node.type === "directory" ? " shut" : ""}`;
+		const shut = node.children === undefined && node.type === "directory" ? " shut" : "";
+		const own = `${pad}${node.name}${git}${node.ghost ? " ghost" : ""}${shut}`;
 		return [own, ...lines(node.children ?? [], depth + 1)];
 	});
 }
@@ -226,7 +227,7 @@ describe("treeOf", () => {
 			...base,
 			listings: new Map([["/r", listed(entry("/r/a.ts"))]]),
 			creating: { folder: "/r", root: "/r", type: "file" },
-			uploads: [{ id: 1, folder: "/r", name: "up.png", size: 3, state: { kind: "checking" } }],
+			uploads: [{ id: 1, folder: "/r", name: "up.png", size: 3 }],
 		});
 		assert.deepEqual(lines(tree.nodes), ["new", "upload", "a.ts"]);
 	});

@@ -96,6 +96,8 @@ async function opened(reach: FilesReach = { kind: "use" }) {
 		["/work", standInValue<RepoRead>({ kind: "none" })],
 	]);
 	const refused = () => Promise.reject(new Error("not served"));
+	// What the view asked read again: listings and repository statuses, by path.
+	const asked = { listings: [] as string[], statuses: [] as string[] };
 	const files: StandIn = {
 		serve: (host) =>
 			host.serve(
@@ -139,7 +141,10 @@ async function opened(reach: FilesReach = { kind: "use" }) {
 								: rows.list(self, "entries").value,
 						status: constant({ kind: "read" as const, count: rows?.rows.length ?? 0 }),
 						more: refused,
-						refresh: refused,
+						refresh: async () => {
+							asked.listings.push(path);
+							return null;
+						},
 					};
 				},
 				{ admit: () => constant(allow({ access: reach.kind })) },
@@ -152,13 +157,16 @@ async function opened(reach: FilesReach = { kind: "use" }) {
 				({ folder }, _principal, _admitted, self) => ({
 					status: (statuses.get(folder)?.watch(self) ??
 						constant({ kind: "none" as const })) as Watchable<RepoRead>,
-					refresh: refused,
+					refresh: async () => {
+						asked.statuses.push(folder);
+						return null;
+					},
 				}),
 				{ admit: () => constant(allow({ access: reach.kind })) },
 			),
 	};
 	page = await pageStandIns({ serve: [...lists.values(), files, listing, status] }, context);
-	return { page, statuses };
+	return { page, statuses, asked };
 }
 
 /** A row by its path. */
@@ -236,6 +244,7 @@ it("makes each repository in the session's folder a root of its own, the roots i
 	// By name, the session's folder among them.
 	await waitFor(() => assert.deepEqual(roots(), ["app", "work"]));
 	assert.equal(tool("new-file")?.disabled, true, "several roots and none picked: nowhere to make a file");
+	assert.ok(tool("upload") === null, "no Upload File among several roots, as Amp");
 	await page.user.click(document.querySelectorAll("[data-amp-root]")[0] as HTMLElement);
 	await waitFor(() => assert.equal(document.querySelectorAll('[data-amp-files-entry="/work/app/new.txt"]').length, 1));
 	assert.equal(tool("new-file")?.disabled, false, "a root picked: its folder");
@@ -273,6 +282,58 @@ it("shows an open folder listing one folder alone as one row with it, its rows u
 	await page.user.click(compacted as HTMLElement);
 	await waitFor(() => assert.ok(row("/work/app/docs/guides/start.md") === null));
 	assert.equal(attr("/work/app/docs", "data-amp-files-name"), "docs", "folded: the first folder alone");
+});
+
+it("reads a root's shown folders again when its repository's status changes", async () => {
+	const { page, statuses, asked } = await opened();
+	page.render(<FilesView folder="/work/app" machine={machine} workspace={workspace} />);
+	await waitFor(() => assert.ok(row("/work/app/src") !== null));
+	await page.user.click(row("/work/app/src") as HTMLElement);
+	await waitFor(() => assert.ok(row("/work/app/src/app.ts") !== null));
+	assert.deepEqual(asked.listings, [], "nothing read again before a change");
+	statuses.get("/work/app")?.set({ ...APP_STATUS, entries: [] });
+	await waitFor(() => assert.deepEqual(asked.listings.toSorted(), ["/work/app", "/work/app/src"]));
+});
+
+it("reads the statuses again when the window regains the focus", async () => {
+	const { page, asked } = await opened();
+	page.render(<FilesView folder="/work" machine={machine} workspace={workspace} />);
+	// Both statuses in: the repository's colours drawn, the session's folder's read too.
+	await waitFor(() => assert.equal(attr("/work/app", "data-amp-git"), "modified"));
+	await waitFor(() => assert.ok(document.querySelectorAll("[data-amp-root]").length === 2));
+	assert.deepEqual(asked.statuses, []);
+	window.dispatchEvent(new Event("focus"));
+	await waitFor(() => assert.deepEqual(asked.statuses.toSorted(), ["/work", "/work/app"]));
+});
+
+it("says a repository's status couldn't be read, with Retry", async () => {
+	const { page, statuses, asked } = await opened();
+	statuses.get("/work/app")?.set({ kind: "failed", details: "git is not installed on this machine" });
+	page.render(<FilesView folder="/work/app" machine={machine} workspace={workspace} />);
+	const notice = () => document.querySelector('[data-amp-files-git-failed="/work/app"]');
+	await waitFor(() => assert.ok(notice()?.textContent?.includes("git is not installed on this machine")));
+	assert.equal(attr("/work/app/src", "data-amp-git"), null, "no colours");
+	await page.user.click(page.screen.getByRole("button", { name: "Retry" }));
+	await waitFor(() => assert.deepEqual(asked.statuses, ["/work/app"]));
+	statuses.get("/work/app")?.set(APP_STATUS);
+	await waitFor(() => assert.ok(notice() === null));
+	assert.equal(attr("/work/app/src", "data-amp-git"), "modified");
+});
+
+it("forgets a row picked once it is no longer drawn", async () => {
+	const { page } = await opened();
+	page.render(<FilesView folder="/work/app" machine={machine} workspace={workspace} />);
+	await waitFor(() => assert.ok(row("/work/app/src") !== null));
+	await page.user.click(row("/work/app/src") as HTMLElement);
+	await waitFor(() => assert.ok(row("/work/app/src/app.ts") !== null));
+	await page.user.click(row("/work/app/src/app.ts") as HTMLElement);
+	await waitFor(() => assert.equal(attr("/work/app/src/app.ts", "data-amp-selected"), ""));
+	await page.user.click(tool("collapse-all") as HTMLButtonElement);
+	await waitFor(() => assert.ok(row("/work/app/src/app.ts") === null));
+	await page.user.click(row("/work/app/src") as HTMLElement);
+	await waitFor(() => assert.ok(row("/work/app/src/app.ts") !== null));
+	assert.equal(attr("/work/app/src", "data-amp-selected"), "", "the folder pressed, the file forgotten");
+	assert.equal(attr("/work/app/src/app.ts", "data-amp-selected"), null);
 });
 
 it("gives a reader with Read alone no writing tools", async () => {

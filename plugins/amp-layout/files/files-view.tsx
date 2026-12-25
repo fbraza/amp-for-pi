@@ -8,7 +8,15 @@
 // view stays mounted (its side entry is kept mounted); "Show ignored files" is the person's on this device, as Amp
 // keeps it (`amp:files-show-ignored`).
 
-import { BACKGROUND_CONTEXT, bool, lastName, parentPath, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	BACKGROUND_CONTEXT,
+	bool,
+	lastName,
+	parentPath,
+	pathBelow,
+	reportError,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { useErrorText, useHeld, useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
@@ -20,11 +28,11 @@ import { messages } from "../shared/messages.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/files.module.css";
 import { useFolderViews, useViewScreen } from "./listings.ts";
-import { type EntryNode, type NewEntry, pathOfId, rowId, shownFolders, treeOf } from "./nodes.ts";
+import { type EntryNode, type FilesNode, type NewEntry, pathOfId, rowId, shownFolders, treeOf } from "./nodes.ts";
 import { useRootGits, useRoots } from "./roots.ts";
 import { FilesToolbar, type ToolbarActions } from "./toolbar.tsx";
 import { FilesTree, type TreeActions } from "./tree.tsx";
-import { makeEntry, useUploads } from "./uploads.ts";
+import { makeEntry, useFailureWords, useUploads } from "./uploads.ts";
 
 /** Whether ignored entries show, per person and device (Amp's "Show ignored files", off at first). */
 export const ShowIgnored = threadsWeb.pageSlot("files-show-ignored", {
@@ -53,6 +61,7 @@ export function FilesView({
 }) {
 	const { t } = useMessages(messages);
 	const errorText = useErrorText();
+	const failureWords = useFailureWords();
 	const side = useSessionSide();
 	const screen = useViewScreen(AmpFilesPane.part);
 	const held = useHeld(Files, { workspace, machine }, ACCESS);
@@ -72,7 +81,23 @@ export function FilesView({
 	const open = useMemo(() => new Set(expanded), [expanded]);
 	const shown = useMemo(() => shownFolders(roots, open), [roots, open]);
 	const listings = useFolderViews(workspace, machine, shown, screen);
-	const gits = useRootGits(workspace, machine, roots);
+	const { gits, reads, failures } = useRootGits(workspace, machine, roots);
+	// The listings as they are now, for the calls made after a render (a refresh, a new entry's folder read again).
+	const latest = useRef(listings);
+	latest.current = listings;
+	// A root's new read means its disk changed: the folders it shows are read again (Pi's listing reads once).
+	const readsBefore = useRef(reads);
+	useEffect(() => {
+		const before = readsBefore.current;
+		readsBefore.current = reads;
+		for (const [root, read] of reads) {
+			const was = before.get(root);
+			if (was === undefined || was === read) continue;
+			for (const [path, view] of latest.current)
+				if (pathBelow(root, path) !== undefined && view.kind !== "loading" && view.calls !== undefined)
+					void view.calls.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
+		}
+	}, [reads]);
 	const currentPath = current === undefined ? undefined : pathOfId(current);
 	const tree = useMemo(
 		() =>
@@ -90,6 +115,11 @@ export function FilesView({
 			}),
 		[roots, listings, gits, open, showIgnored, currentPath, creating, uploads.uploads, t],
 	);
+	// A row picked that is no longer drawn (its folder folded away, deleted) is picked no more: nothing makes an entry
+	// in a folder out of sight.
+	useEffect(() => {
+		if (selected !== undefined && !drawn(tree.nodes, selected.id)) setSelected(undefined);
+	}, [tree.nodes, selected]);
 	// A compacted row's next folder opens with it (Amp's compaction: an open folder listing one folder alone).
 	const { opening } = tree;
 	useEffect(() => {
@@ -132,12 +162,13 @@ export function FilesView({
 		},
 		[reveal],
 	);
+	const { start: startUploads, replace: replaceUpload, cancel: cancelUpload } = uploads;
 	const startUpload = useCallback(
 		(picked: readonly File[], at: string, root: string) => {
-			uploads.start(picked, at);
+			startUploads(picked, at);
 			reveal(at, root);
 		},
-		[uploads.start, reveal],
+		[startUploads, reveal],
 	);
 	const write = useMemo((): TreeActions["write"] => {
 		if (!canWrite || files === undefined) return undefined;
@@ -159,10 +190,10 @@ export function FilesView({
 				void makeEntry(files, made.folder, name, made.type, errorText, BACKGROUND_CONTEXT).then((answer) => {
 					naming.current = false;
 					if (answer.kind === "taken") return setRefused(t("nameTaken", name));
-					if (answer.kind === "failed") return setRefused(answer.error);
+					if (answer.kind === "failed") return setRefused(failureWords(answer.why));
 					setCreating(undefined);
 					setRefused(undefined);
-					const view = listings.get(made.folder);
+					const view = latest.current.get(made.folder);
 					if (view !== undefined && view.kind !== "loading" && view.calls !== undefined)
 						void view.calls.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
 					if (made.type === "file") {
@@ -176,23 +207,38 @@ export function FilesView({
 				setCreating(undefined);
 				setRefused(undefined);
 			},
-			replace: uploads.replace,
-			cancel: uploads.cancel,
+			replace: replaceUpload,
+			cancel: cancelUpload,
 		};
-	}, [canWrite, files, newEntry, startUpload, creating, errorText, t, listings, openFile, uploads]);
+	}, [
+		canWrite,
+		files,
+		newEntry,
+		startUpload,
+		creating,
+		errorText,
+		failureWords,
+		t,
+		openFile,
+		replaceUpload,
+		cancelUpload,
+	]);
 	const actions = useMemo(
 		(): TreeActions => ({
 			open: openFile,
-			select: setSelected,
+			select: ({ id, path, root, type }) => setSelected({ id, path, root, type }),
 			expand: (id) => setExpanded((now) => (now.includes(id) ? now : [...now, id])),
 			copyPath: (path) => void navigator.clipboard?.writeText(path).catch(() => {}),
 			download: (path) => {
-				void files?.download({ path }, BACKGROUND_CONTEXT).then(({ url }) => {
-					const link = document.createElement("a");
-					link.href = url;
-					link.download = lastName(path);
-					link.click();
-				});
+				void files?.download({ path }, BACKGROUND_CONTEXT).then(
+					({ url }) => {
+						const link = document.createElement("a");
+						link.href = url;
+						link.download = lastName(path);
+						link.click();
+					},
+					(error: unknown) => reportError("amp layout: a file's download address was refused", error),
+				);
 			},
 			write,
 		}),
@@ -207,12 +253,13 @@ export function FilesView({
 							here: target !== undefined,
 							newFile: () => target !== undefined && write.newEntry("file", target.folder, target.root),
 							newFolder: () => target !== undefined && write.newEntry("directory", target.folder, target.root),
-							upload: () => target !== undefined && write.pickUpload(target.folder, target.root),
+							// Amp offers no upload among several roots (`canUpload`: not `rootIsVirtual`).
+							upload: single ? () => write.pickUpload(folder, folder) : undefined,
 						},
 			ignored: tree.ignoredSeen ? { shown: showIgnored, toggle: () => setShowIgnored(!showIgnored) } : undefined,
 			collapse: { can: expanded.length > 0, run: () => setExpanded([]) },
 		}),
-		[write, target, tree.ignoredSeen, showIgnored, setShowIgnored, expanded.length],
+		[write, target, single, folder, tree.ignoredSeen, showIgnored, setShowIgnored, expanded.length],
 	);
 	// Files from the device dropped on the tree's free space go to the one root, as in Pi's Files.
 	const dropOnRoot =
@@ -226,6 +273,16 @@ export function FilesView({
 	return (
 		<section className={styles.pane} data-amp-files="" data-amp-files-folder={folder}>
 			<FilesToolbar actions={toolbar} />
+			{failures.map(({ root, text, retry }) => (
+				<div className={styles.notice} data-amp-files-git-failed={root.path} key={root.path} role="alert">
+					<span>{t("gitFailed", root.name, text)}</span>
+					{retry === undefined ? null : (
+						<button className={styles.textButton} onClick={retry} type="button">
+							{t("retry")}
+						</button>
+					)}
+				</div>
+			))}
 			{write === undefined ? null : (
 				<input
 					className={styles.picker}
@@ -242,12 +299,13 @@ export function FilesView({
 					type="file"
 				/>
 			)}
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for the device's files; the tree inside is the control. */}
+			{/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for files; the tree inside is the control. */}
 			<div className={styles.scroller} onDragOver={dropOnRoot} onDrop={dropOnRoot}>
 				<FilesTree
 					actions={actions}
 					current={current}
 					selected={selected?.id}
+					uploads={uploads.states}
 					expanded={expanded}
 					machine={machine}
 					naming={refused}
@@ -258,4 +316,9 @@ export function FilesView({
 			</div>
 		</section>
 	);
+}
+
+/** Whether row `id` is among `nodes`, at any depth. */
+function drawn(nodes: readonly FilesNode[], id: string): boolean {
+	return nodes.some((node) => node.id === id || (node.kind === "entry" && drawn(node.children ?? [], id)));
 }
