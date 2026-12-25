@@ -597,9 +597,9 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	// A file from the Files view: a pending tab, in italics.
 	await browser.click('[data-pane-tab]:nth-child(2) [role="tab"]');
 	await browser.wait(`document.querySelector("[data-pane-tab][data-active]")?.textContent.includes("Files") === true`);
-	await browser.click('[data-amp-root][data-amp-files-name="workspace"]');
-	await shown(browser, '[data-amp-files-name="README.md"]');
-	await browser.click('[data-amp-files-name="README.md"]');
+	await browser.click('[data-amp-root][data-amp-files-name="amp-for-pi"]');
+	await shown(browser, '[data-amp-files-name="README.md"]:not([data-amp-root])');
+	await browser.click('[data-amp-files-name="README.md"]:not([data-amp-root])');
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
 	await unhover(browser);
 	await settle();
