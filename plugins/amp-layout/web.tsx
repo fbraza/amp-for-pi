@@ -1,18 +1,23 @@
 // The page's part: the coding app's rail and its foot replaced by Amp's sidebar and rail, the window's title bar by none
-// beside them, Pi's model picker by Amp's, the frame laid out as Amp's (`layout.css`), the sessions' menu items, the
-// window measures' command, the texts.
+// beside them, Pi's model picker by Amp's, the frame laid out as Amp's (`layout.css`), Amp's Files as a side entry of a
+// session's area (beside Pi's own Files, which can't be replaced), the sessions' menu items, the window measures'
+// command, the texts.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingRailActions, RailFootView, RailView } from "@earendil-works/pi-roam/v1/web/coding";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
+import { SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { ACTIONS } from "./threads/actions.ts";
 import "./styles/layout.css";
+import { AmpFilesPane } from "./contract.web.ts";
+import { AmpFilesPaneView } from "./files/files-pane.tsx";
 import { AmpModelPicker } from "./picker/model-picker.tsx";
 import { MeasuresHold, measuresCommand } from "./rail/measures.tsx";
 import { AmpSidebar } from "./rail/rail.tsx";
 import { AmpRail } from "./rail/rail-foot.tsx";
 import { AmpTitleBar } from "./rail/title-bar.tsx";
+import { FilesTabIcon } from "./shared/icons.tsx";
 import { messages } from "./shared/messages.ts";
 
 export default defineFacet((_host, self) => {
@@ -23,6 +28,16 @@ export default defineFacet((_host, self) => {
 		componentOf(ModelPicker, AmpModelPicker, { replaces: true }),
 	]);
 	self.contribute(CodingRailActions, ACTIONS);
+	self.contribute(SessionParts, [
+		sidePart({
+			token: AmpFilesPane,
+			title: messages.message("files"),
+			icon: FilesTabIcon,
+			component: AmpFilesPaneView,
+			// Drawing it again lists every open folder anew and drops the scroll: kept mounted while another tab shows.
+			keepMounted: true,
+		}),
+	]);
 	self.contribute(Translations, messages.translations);
 	measuresCommand(self);
 	pageHold(self, MeasuresHold);

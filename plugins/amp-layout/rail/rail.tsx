@@ -2,7 +2,7 @@
 // the sessions by what they need from you, or the project tree and what other plugins add to the rail, as the rail's
 // Threads and Projects choose (`view.ts`). The toolbar leaves room at its start for the sidebar's toggle, which the
 // rail draws (`rail-foot.tsx`) and the layout lays over that room (`layout.css`).
-import { Heading, Tooltip } from "@earendil-works/elanor-react";
+import { Heading } from "@earendil-works/elanor-react";
 import type { KindName, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
@@ -17,9 +17,10 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
-import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
+import { Tool } from "../shared/tool.tsx";
 import styles from "../styles/threads.module.css";
 import { useLastProject } from "../threads/last-project.ts";
 import { useMarksForMenus } from "../threads/marks-held.ts";
@@ -93,47 +94,6 @@ function Body({ section, model }: { readonly section: CodingRailSection; readonl
 			)}
 			<Section model={model} root={model.root} />
 		</section>
-	);
-}
-
-/** One of the toolbar's buttons, its name in a tip below it. */
-function Tool({
-	label,
-	icon: Icon,
-	onClick,
-	disabled = false,
-	primary = false,
-	data,
-}: {
-	readonly label: string;
-	readonly icon: ComponentType;
-	readonly onClick: () => void;
-	readonly disabled?: boolean;
-	readonly primary?: boolean;
-	readonly data?: Readonly<Record<`data-${string}`, string>>;
-}) {
-	return (
-		<Tooltip.Root>
-			<Tooltip.Trigger
-				render={
-					<button
-						aria-label={label}
-						className={primary ? `${styles.tool} ${styles.primary}` : styles.tool}
-						disabled={disabled}
-						onClick={onClick}
-						type="button"
-						{...data}
-					/>
-				}
-			>
-				<Icon />
-			</Tooltip.Trigger>
-			<Tooltip.Portal>
-				<Tooltip.Positioner side="bottom">
-					<Tooltip.Popup data-amp-tip="">{label}</Tooltip.Popup>
-				</Tooltip.Positioner>
-			</Tooltip.Portal>
-		</Tooltip.Root>
 	);
 }
 
