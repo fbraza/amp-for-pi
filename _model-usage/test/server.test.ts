@@ -2,16 +2,12 @@
 // account, `null` for a provider no source knows, and only to someone who may read the provider (a person with no
 // role there is refused, a Viewer is let in, a role taken away while held denies the hold).
 //
-// The source is a fake plugin beside a copy of the core, in a repository the test writes: it imports the core's
+// The source is a fake plugin beside a copy of the core (`repository.ts` says why a copy): it imports the core's
 // contract by relative path, as the shipped sources do, and answers one weekly window for the faux model provider's
 // kind. One server for the file: each case makes its own provider and people, and no case changes what another reads.
 
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	type Contract,
 	BACKGROUND_CONTEXT as context,
@@ -34,17 +30,7 @@ import {
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import { ProviderUsage } from "../core/contract.ts";
-
-const CORE = fileURLToPath(new URL("../core/", import.meta.url));
-
-/** The fake source plugin's manifest and maker. */
-const FAKE_MANIFEST = {
-	name: "test.usage-fake",
-	version: "0.1.0",
-	title: "Fake usage",
-	description: "A usage source for the faux model provider, for tests.",
-};
-const FAKE_MAKER = `import { plugin } from "@earendil-works/pi-roam/v1";\nexport const fakePlugin = plugin("test.usage-fake");\n`;
+import { copiedRepository } from "./repository.ts";
 
 /**
  * The fake source: the faux provider's kind, one weekly window at 40 % for the account, resetting at 1e12, its label
@@ -70,32 +56,22 @@ export default defineFacet((_host, self) => {
 });
 `;
 
-let folder: string;
+let repository: Awaited<ReturnType<typeof copiedRepository>>;
 let t: TestServer;
 let owner: PagePerson;
 /** Pi's own workspace, where the providers live. */
 let pi: WorkspaceId;
 
 before(async () => {
-	folder = await mkdtemp(join(tmpdir(), "model-usage-test-"));
-	const repository = join(folder, "usage");
-	await cp(CORE, join(repository, "core"), { recursive: true });
-	await writeFile(
-		join(repository, "package.json"),
-		JSON.stringify({ name: "usage-under-test", type: "module", chord: { plugins: ["core", "fake"] } }),
-	);
-	await mkdir(join(repository, "fake"));
-	await writeFile(join(repository, "fake", "plugin.json"), JSON.stringify(FAKE_MANIFEST));
-	await writeFile(join(repository, "fake", "plugin.ts"), FAKE_MAKER);
-	await writeFile(join(repository, "fake", "server.ts"), FAKE_SERVER);
-	t = await testServer({ plugins: [repository, TEST_MODEL_PROVIDER] }, context);
+	repository = await copiedRepository(["core"], [{ folder: "fake", name: "test.usage-fake", server: FAKE_SERVER }]);
+	t = await testServer({ plugins: [repository.dir, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
 	pi = (await thingsStore(t.host, context)).pi;
 });
 
 after(async () => {
 	await t?.close(context);
-	await rm(folder, { recursive: true, force: true });
+	await repository?.remove();
 });
 
 /** Runs `fn` with `who`'s reference to provider `provider`'s usage, over a link signed in as them. */
