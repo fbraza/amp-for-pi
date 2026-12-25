@@ -33,7 +33,10 @@ export default defineFacet((host) => {
 			const location = await harness.value?.location(conversationKey(conversation), context);
 			if (location === undefined) return;
 			const args = { urls: urls.slice(0, 50), machine: location.machine, changed };
-			await chord(async (ctx) => (await ctx.get(SessionPulls, { session })).found(args, ctx), context);
+			// A side note of the agent's work: a refusal (a machine the session no longer works on) never fails its tool.
+			await chord(async (ctx) => (await ctx.get(SessionPulls, { session })).found(args, ctx), context).catch(
+				() => undefined,
+			);
 		};
 		part.contribute(HarnessPlugins, [
 			defineExtension({

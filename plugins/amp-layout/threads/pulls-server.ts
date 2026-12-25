@@ -1,19 +1,25 @@
 // The sessions' pull requests on the server: their store, and `SessionPulls`, which reads titles and states with the
 // GitHub CLI on the machine the session worked on, where `gh` is signed in. Whoever asks for a read makes `gh` run on
 // that machine, so only on a machine the machine rule lets them use from the session (`callerReach`, a command): the
-// others' pull requests stay due for someone who may, and the caller hears Pi's refusal.
+// others' pull requests stay due for someone who may, and the caller is answered `refused`, a value, so a Viewer's page
+// stops asking rather than failing every minute. A pull request is stored only on one of the session's machines (one of
+// its folders is there: `PlaceFoldersOf`, the session's location and its subagents'), so nobody present can point a
+// later reader's `gh` at another machine they may use.
 import {
 	type Admission,
 	type AdmitSelf,
 	allow,
 	arr,
 	type Context,
+	type Ctx,
 	deny,
 	EpochMs,
 	epochNow,
 	eq,
 	type FacetHost,
+	forbidden,
 	int,
+	isChordError,
 	method,
 	obj,
 	type PiRoamPrincipal,
@@ -27,6 +33,7 @@ import {
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { callerOfPrincipal, type ExecutionEnv, givesTo, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
+import { foldersNow, PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
 import { Pull, PullState, SessionPulls } from "../contract.ts";
 import { threadsPlugin } from "../plugin.ts";
 import { callerReach, reachedMachine } from "../shared/machine-access-server.ts";
@@ -153,19 +160,23 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 				found: async ({ urls, machine, changed }, ctx) => {
 					// The addresses are the caller's text: only whole GitHub ones are kept, and later given to `gh`.
 					const known = urls.flatMap((url) => pullsNamed(url));
-					if (known.length > 0) await store.add({ session, urls: known, machine }, ctx);
+					if (known.length > 0) {
+						await checkSessionMachine(session, machine, ctx);
+						await store.add({ session, urls: known, machine }, ctx);
+					}
 					if (changed) await store.expire({ session }, ctx);
 					return null;
 				},
 				refresh: async (_args, ctx) => {
 					const usable: MachineId[] = [];
-					let refusal: unknown;
+					let refused = false;
 					for (const machine of await store.due({ session }, ctx))
 						try {
 							await callerReach(things, { workspace: session, machine }, caller, "command", ctx);
 							usable.push(machine);
 						} catch (error) {
-							refusal ??= error;
+							if (!isChordError(error) || error.code !== "forbidden") throw error;
+							refused = true;
 						}
 					const claimed = usable.length > 0 ? await store.claim({ session, machines: usable }, ctx) : [];
 					for (const { url, machine } of claimed) {
@@ -176,13 +187,28 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 						const read = on === undefined ? undefined : await readPull(on.env, url, ctx);
 						if (read !== undefined) await store.store({ session, url, read }, ctx);
 					}
-					if (refusal !== undefined) throw refusal;
-					return null;
+					return { refused };
 				},
 			};
 		},
 		{ admit: admitPresent },
 	);
+}
+
+/**
+ * Refuses `machine` unless session `session` works on it: one of the session's folders is there (`PlaceFoldersOf`,
+ * read now: the session's location and each subagent's not archived).
+ */
+async function checkSessionMachine(session: SessionId, machine: MachineId, ctx: Ctx): Promise<void> {
+	const place = await ctx.get(PlaceFoldersOf, { workspace: session, machine });
+	try {
+		if ((await foldersNow(place, ctx)).length > 0) return;
+	} finally {
+		place.release();
+	}
+	throw forbidden(`amp layout: session ${session} works on no folder of machine ${machine}`, {
+		message: messages.message("notSessionMachine"),
+	});
 }
 
 /** What GitHub says of `url`; `undefined` where `gh` is missing, signed out or refused: it is asked again when due. */

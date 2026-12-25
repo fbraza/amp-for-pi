@@ -1,8 +1,10 @@
 // A session's pull requests at its row's end: one by its number, several as how many, listed under a pointer or a
-// press. While the page shows them it asks the server to read those that are due again.
+// press. While the page shows them it asks the server to read those that are due again, and stops once the server
+// answers `refused` (some are on a machine its person may not use: asking again would change nothing) until the
+// pull requests change.
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { Popover, useAction, useHeld, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { type Pull, type PullState, SessionPulls } from "../contract.ts";
 import { PullIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
@@ -18,12 +20,16 @@ function usePulls(session: SessionId): readonly Pull[] {
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const pulls = held?.data.pulls.rows ?? NONE;
 	const { overlap } = useAction(held);
+	// The rows a refresh was refused at: none is asked for again while they stay.
+	const refusedAt = useRef<readonly Pull[]>(undefined);
 	useEffect(() => {
 		const next = Math.min(...pulls.map(dueAt));
 		if (held === undefined || next === Number.POSITIVE_INFINITY) return;
 		const look = () => {
-			if (document.visibilityState === "visible" && next <= Date.now())
-				void overlap((ctx) => held.plain.refresh({}, ctx));
+			if (document.visibilityState !== "visible" || next > Date.now() || refusedAt.current === pulls) return;
+			void overlap((ctx) => held.plain.refresh({}, ctx)).then((result) => {
+				if (result.kind === "done" && result.value.refused) refusedAt.current = pulls;
+			});
 		};
 		look();
 		const timer = setInterval(look, MINUTE);

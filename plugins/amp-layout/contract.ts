@@ -135,18 +135,27 @@ export const Pull = obj({
 });
 export type Pull = Static<typeof Pull>;
 
-/** A session's pull requests, for whoever is present in it: its worker adds them, a page showing them keeps them fresh. */
+/**
+ * A session's pull requests, for whoever is present in it: its worker adds them (on one of the session's machines), a
+ * page showing them keeps them fresh where the machine rule lets its person run `gh`.
+ */
 export const SessionPulls = threadsPlugin.remote("pulls", {
-	version: 1,
+	version: 2,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: { pulls: listOf(Pull) },
 	methods: {
-		/** The session's agents, on `machine`, worked on `urls`; `changed`: what is stored may be out of date. */
+		/**
+		 * The session's agents, on `machine`, worked on `urls`; `changed`: what is stored may be out of date. Refused for a
+		 * machine the session doesn't work on (none of its folders, its subagents' included, are on it).
+		 */
 		found: method(obj({ urls: arr(str({ max: 300 }), { max: 50 }), machine: MachineId, changed: bool() })),
-		/** Reads the pull requests that are due (`dueAt`) from GitHub again. */
-		refresh: method(obj({})),
+		/**
+		 * Reads the pull requests that are due (`dueAt`) from GitHub again, on the machines the caller may use;
+		 * `refused`: some are on a machine they may not, left due for someone who may (asking again changes nothing).
+		 */
+		refresh: method(obj({}), obj({ refused: bool() })),
 	},
 });
 
