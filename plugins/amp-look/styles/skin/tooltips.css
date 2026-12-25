@@ -1,0 +1,27 @@
+/* Amp's tips: the canvas's fill in a hairline ring with Amp's medium shadow, tight padding and corners, keys as plain
+ * muted text beside the words. Elanor's tip is a surface with an edge and boxed keys, read as a field. Its popup has no
+ * attribute of its own: its CSS module's class name is matched by its stable part. Forced colours keep Elanor's edge. */
+
+@media (forced-colors: none) {
+	html:root[data-amp-look~="skin"] [class*="tooltip-module_popup"] {
+		padding: 0.1875rem 0.375rem;
+		border-color: transparent;
+		border-radius: var(--semantic-dimension-radius-small);
+		background: var(--semantic-color-background-canvas);
+		box-shadow:
+			0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1)),
+			0 4px 6px -1px rgb(0 0 0 / 0.1),
+			0 2px 4px -2px rgb(0 0 0 / 0.1);
+	}
+
+	html:root[data-amp-look~="skin"] [class*="tooltip-module_popup"] [data-key-caps],
+	html:root[data-amp-look~="skin"] [class*="tooltip-module_popup"] [data-key-caps] kbd {
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		color: var(--semantic-color-text-secondary);
+		font: inherit;
+	}
+}

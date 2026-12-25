@@ -1,0 +1,7 @@
+/* Amp's tighter corners, over Pi Roam's radius tokens. */
+
+html:root[data-amp-look~="skin"] {
+	--semantic-dimension-radius-small: 0.25rem;
+	--semantic-dimension-radius-medium: 0.375rem;
+	--semantic-dimension-radius-large: 0.5rem;
+}

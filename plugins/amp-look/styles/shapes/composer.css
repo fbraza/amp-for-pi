@@ -1,0 +1,27 @@
+/* The composer: a large rounded box in the page's own fill, with a round Send (and Stop) in the accent. */
+
+html[data-amp-look~="shapes"] [data-composer-field] {
+	background: var(--semantic-color-background-canvas);
+	border-radius: 1rem;
+}
+
+html[data-amp-look~="shapes"] [data-composer-attach] {
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+/* Send and Stop are Elanor's tertiary information icon buttons: their fill, hover, press and icon read these tokens. */
+html[data-amp-look~="shapes"] [data-composer] :is([data-composer-send], [data-composer-stop]) {
+	--semantic-color-background-fill-ghost-information: var(--semantic-color-background-fill-primary);
+	--semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-primary-hover);
+	--semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-primary-active);
+	--semantic-color-icon-information: var(--semantic-color-text-on-primary-fill);
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+/* Amp's 26px circle, with a mouse; a finger keeps Pi's 32px target. */
+@media (pointer: fine) and (min-width: 48rem) {
+	html[data-amp-look~="shapes"] [data-composer] :is([data-composer-send], [data-composer-stop]) {
+		--semantic-dimension-size-medium: 1.625rem;
+		margin: 0.1875rem;
+	}
+}

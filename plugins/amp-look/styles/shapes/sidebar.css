@@ -1,0 +1,52 @@
+/* The rail as Amp's sidebar: a filled New button, group headers that end in a rule, compact rows.
+ * `data-threads-*` are the dbachelder.threads plugin's; without it those rules match nothing. */
+
+html[data-amp-look~="shapes"] [data-coding-rail-actions] [data-coding-new] {
+	background: var(--semantic-color-background-fill-primary);
+	border-radius: var(--semantic-dimension-radius-full);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+html[data-amp-look~="shapes"] [data-coding-rail-actions] [data-coding-new] svg {
+	color: inherit;
+}
+
+html[data-amp-look~="shapes"] [data-coding-rail-actions] [data-coding-new]:hover {
+	background: var(--semantic-color-background-fill-primary-hover);
+}
+
+/* A fold's line: its name, how many it holds, a rule, then its chevron. */
+html[data-amp-look~="shapes"] [data-threads-group] > button[aria-expanded] {
+	color: var(--semantic-color-text-secondary);
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+html[data-amp-look~="shapes"] [data-threads-group] > button[aria-expanded] > * {
+	margin-inline-start: 0;
+}
+
+html[data-amp-look~="shapes"] [data-threads-group] > button[aria-expanded]::after {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+	content: "";
+	flex: 1;
+	order: 1;
+}
+
+html[data-amp-look~="shapes"] [data-threads-group] > button[aria-expanded] > [aria-hidden] {
+	order: 2;
+}
+
+/* The smaller label with a mouse only: a phone keeps the plugin's larger one. */
+@media (pointer: fine) and (min-width: 48rem) {
+	html[data-amp-look~="shapes"] [data-threads-group] > button[aria-expanded] {
+		font: var(--semantic-typography-ui-secondary);
+	}
+}
+
+html[data-amp-look~="shapes"] [data-threads-row] {
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+html[data-amp-look~="shapes"] [data-threads-row] [data-coding-row] {
+	font-weight: 500;
+}

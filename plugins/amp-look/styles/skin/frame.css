@@ -1,0 +1,28 @@
+/* Amp's two tones, on a desktop: what surrounds the chat (rail, sidebar, tab bands, margins) in the theme's shell color,
+ * each pane's content and the tab in use in its lighter panel color, the composer in the theme's background. A phone
+ * shows one view in one color, as Amp's does. The rounded panel and its outline are the Amp layout plugin's.
+ *
+ * The canvas token is what Pi and that plugin draw these parts with, so it is set anew for the frame and again for the
+ * panel; fades and rings inside each follow. */
+
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] {
+	--semantic-color-background-canvas: var(--amp-look-shell);
+	background: var(--semantic-color-background-canvas);
+}
+
+/* Pi's own tab band is the surface token. Set as a token, not a background: the Amp layout plugin leaves its bands
+ * clear, over the panel's top outline. */
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] [data-pane-tabs] {
+	--semantic-color-background-surface: var(--amp-look-shell);
+}
+
+/* A screen with no panes (the start screen, the Inbox) is all panel. */
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] :is([data-pane-body], [data-pane-tab][data-active]),
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] > main:not(:has([data-pane-tabs])) {
+	--semantic-color-background-canvas: var(--amp-look-panel);
+	background-color: var(--semantic-color-background-canvas);
+}
+
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] [data-composer-field] {
+	background: var(--amp-look-composer);
+}
