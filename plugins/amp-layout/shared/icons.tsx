@@ -121,26 +121,23 @@ export const SearchIcon = lucide(
 	</>,
 );
 
+/** Lucide's `folder` outline, which its folder icons draw. */
+const FOLDER =
+	"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z";
+
 /** A project's folder: Lucide's `folder`, as Amp heads a directory's threads. */
-export const FolderIcon = lucide(
-	<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
-);
+export const FolderIcon = lucide(<path d={FOLDER} />);
 
 /** A git repository's folder: Lucide's `folder-git`, as Amp heads the threads of a directory that is one. */
 export const GitFolderIcon = lucide(
 	<>
 		<circle cx="12" cy="13" r="2" />
-		<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Zm-6-7h3M7 13h3" />
+		<path d={`${FOLDER}m-6-7h3M7 13h3`} />
 	</>,
 );
 
 /** No Project: the folder dashed, as Amp's. */
-export const NoProjectIcon = lucide(
-	<path
-		d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
-		strokeDasharray="3 2.75"
-	/>,
-);
+export const NoProjectIcon = lucide(<path d={FOLDER} strokeDasharray="3 2.75" />);
 
 /** A remote machine (an SSH host): a runner, a box under two arcs, drawn after Amp's. */
 export const RunnerIcon = lucide(
@@ -199,10 +196,14 @@ export const ClockLineIcon = lucide(
 // The Files view's icons: Lucide's, the nearest to Amp's own (whose artwork stays Amp's), drawn as the ones above. Its
 // closed folder and its chevron are `FolderIcon` and `ChevronRightIcon`.
 
+/** Lucide's `file` outline, which its file icons draw. */
+const FILE =
+	"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z";
+
 /** A file in the Files view, whatever its type: Lucide's `file-code`. */
 export const FileCodeIcon = lucide(
 	<>
-		<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+		<path d={FILE} />
 		<path d="M14 2v5a1 1 0 0 0 1 1h5M10 12.5 8 15l2 2.5m4-5 2 2.5-2 2.5" />
 	</>,
 );
@@ -215,15 +216,13 @@ export const FolderOpenIcon = lucide(
 /** New File: Lucide's `file-plus`. */
 export const NewFileIcon = lucide(
 	<>
-		<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+		<path d={FILE} />
 		<path d="M14 2v5a1 1 0 0 0 1 1h5M9 15h6M12 18v-6" />
 	</>,
 );
 
 /** New Folder: Lucide's `folder-plus`. */
-export const NewFolderIcon = lucide(
-	<path d="M12 10v6M9 13h6M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
-);
+export const NewFolderIcon = lucide(<path d={`M12 10v6M9 13h6${FOLDER}`} />);
 
 /** Upload File: Lucide's `upload`. */
 export const UploadIcon = lucide(<path d="M12 3v12m5-7-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />);
