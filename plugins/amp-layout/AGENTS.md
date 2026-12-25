@@ -33,7 +33,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
 | `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`../../model-usage/contract.web.ts`, a copy; `plugins/model-usage/USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
-| `shared/icons.tsx` | Amp's Lucide icons, Amp's own for the Files view (its file tree's and toolbar's), and the threads plugin's own |
+| `shared/icons.tsx` | Amp's Lucide icons, the Files view's (Lucide's nearest to Amp's own: Amp's artwork never ships), and the threads plugin's own |
 | `shared/repository.ts` | `useIsRepository`, `useRepositories`: whether folders are git repositories (hold `.git`), asked through the files plugin's `Files` once per place, machine and folder |
 | `shared/tool.tsx` | Amp's toolbar button (26 px, ghost, a tip below): the sidebar's toolbar and the Files view's |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller (the pull requests' `gh`, the Files view's git): the machine rule or Files' rule from the place, Pi's refusal, then the machine's host |

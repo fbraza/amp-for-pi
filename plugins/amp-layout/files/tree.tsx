@@ -1,6 +1,6 @@
 // The Files view's tree: Elanor's `FileTree` (its roving focus, arrow keys, type-ahead and the tip for a cut name)
-// drawing Amp's rows (`files.module.css`): a chevron for a folder (a spacer for a file), Amp's folder, open folder or
-// file icon, the name, git's letter in a small square at the end, and a ⋮ menu that takes the letter's place under the
+// drawing Amp's rows (`files.module.css`): a chevron for a folder (a spacer for a file), a folder, open folder or
+// file icon (Lucide's, the nearest to Amp's), the name, git's letter in a small square at the end, and a ⋮ menu that takes the letter's place under the
 // pointer. A row's git state is on it as data (`data-amp-git`: `added`, `deleted`, `modified`, `renamed`;
 // `data-amp-ignored`, `data-amp-ghost` for a deleted entry no longer on disk), which the stylesheet colours. A tap on a
 // file opens it (the view opens it in Pi's File pane as the pending tab), a double-click keeps it, Enter opens it from
@@ -16,15 +16,15 @@ import { Menu, useAction, useMessages, usePopup } from "@earendil-works/pi-roam/
 import { dragMentions } from "@earendil-works/pi-roam/v1/web/mentions";
 import { type DragEvent, type KeyboardEvent, type SyntheticEvent, useCallback, useState } from "react";
 import {
+	ChevronRightIcon,
 	CopyIcon,
 	DownloadIcon,
-	MoreVerticalIcon,
+	EllipsisVerticalIcon,
+	FileCodeIcon,
+	FolderIcon,
+	FolderOpenIcon,
 	NewFileIcon,
 	NewFolderIcon,
-	TreeChevronIcon,
-	TreeFileIcon,
-	TreeFolderIcon,
-	TreeFolderOpenIcon,
 	UploadIcon,
 } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
@@ -226,14 +226,12 @@ function EntryRow({
 		>
 			{folder && live ? (
 				<span className={styles.chevron}>
-					<TreeChevronIcon />
+					<ChevronRightIcon />
 				</span>
 			) : (
 				<span className={styles.spacer} />
 			)}
-			<span className={styles.icon}>
-				{folder ? open ? <TreeFolderOpenIcon /> : <TreeFolderIcon /> : <TreeFileIcon />}
-			</span>
+			<span className={styles.icon}>{folder ? open ? <FolderOpenIcon /> : <FolderIcon /> : <FileCodeIcon />}</span>
 			<FileTree.ItemLabel className={styles.name}>{node.name}</FileTree.ItemLabel>
 			{mark === undefined ? null : (
 				<span aria-label={t(BADGE_WORDS[mark])} className={styles.badge} data-amp-git-badge="" role="img">
@@ -289,13 +287,13 @@ function RowMenu({
 					/>
 				}
 			>
-				<MoreVerticalIcon />
+				<EllipsisVerticalIcon />
 			</Menu.Trigger>
 			<Menu.Portal>
 				<Menu.Positioner align="end" sideOffset={4}>
 					<Menu.Popup data-amp-files-row-menu="">
 						{folder && !open ? (
-							<Menu.Item icon={<TreeFolderIcon />} onClick={() => actions.expand(node.id)}>
+							<Menu.Item icon={<FolderIcon />} onClick={() => actions.expand(node.id)}>
 								{t("expand")}
 							</Menu.Item>
 						) : null}
@@ -320,7 +318,7 @@ function RowMenu({
 						)}
 						{folder ? null : (
 							<>
-								<Menu.Item icon={<TreeFileIcon />} onClick={() => actions.open(node, "kept")}>
+								<Menu.Item icon={<FileCodeIcon />} onClick={() => actions.open(node, "kept")}>
 									{t("openFile")}
 								</Menu.Item>
 								<Menu.Item icon={<DownloadIcon />} onClick={() => actions.download(node.path)}>
@@ -372,7 +370,7 @@ function NewRow({
 	return (
 		<FileTree.Item className={styles.row} data-amp-files-new={entry.type}>
 			<span className={styles.spacer} />
-			<span className={styles.icon}>{entry.type === "directory" ? <TreeFolderIcon /> : <TreeFileIcon />}</span>
+			<span className={styles.icon}>{entry.type === "directory" ? <FolderIcon /> : <FileCodeIcon />}</span>
 			<input
 				aria-invalid={refused === undefined ? undefined : true}
 				aria-label={t(entry.type === "directory" ? "folderName" : "fileName")}
