@@ -1,13 +1,12 @@
-// The palette on page stand-ins: everything searched at first, its chips keeping one type and changing the field's
+// The palette on a page: everything searched at first, its chips keeping one type and changing the field's
 // words, the arrows moving the selection and Enter picking the selected command; its hold opening a fresh palette each
 // time and running a pick once it closed. ⌘K over Pi's menu rests on the plugins' order in a Pi, which the stand-ins
 // don't keep: the pictures (`screenshots/take.ts`) show it. Its places come from a rail's model (a stand-in of what the
 // palette reads), its commands from a test plugin.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
+import { beforeEach, it } from "node:test";
 import {
 	type ChildRow,
-	BACKGROUND_CONTEXT as context,
 	defineFacet,
 	PI_WORKSPACE,
 	plugin,
@@ -15,7 +14,7 @@ import {
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { type Command, command, pageHold, useCommand } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
@@ -23,7 +22,6 @@ import { PaletteHold } from "../palette/hold.tsx";
 import { type PaletteChannel, paletteChannel } from "../palette/opener.ts";
 import { Palette } from "../palette/palette.tsx";
 import { useShareRail } from "../rail/shared-rail.ts";
-import web from "../web.tsx";
 
 const testPlugin = plugin("test.palette");
 const words = testPlugin.messages({ en: { alpha: "Alpha thing", beta: "Beta thing" } });
@@ -77,23 +75,12 @@ const MODEL = {
 	source: { useLevel: () => LEVEL, useName: () => NAME },
 } as unknown as RailModel;
 
-let page: PageStandIns;
+let page: ComponentPage;
 
 beforeEach(async () => {
-	localStorage.clear();
 	ran = [];
-	page = await pageStandIns(
-		{
-			builtIns: ["coding", "things", "commands", "preferences", "transcript"],
-			facets: [
-				{ name: "fbraza.amplayout", facet: web },
-				{ name: "test.palette", facet: commands },
-			],
-		},
-		context,
-	);
+	page = await componentPage({ facets: [{ name: "test.palette", facet: commands }] });
 });
-afterEach(() => page.close(context));
 
 const field = () => document.querySelector<HTMLInputElement>("[data-amp-palette-field]");
 const rowTitles = () =>

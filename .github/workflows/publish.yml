@@ -48,7 +48,7 @@ jobs:
           echo "TMPDIR=$HOME/.tmp" >> "$GITHUB_ENV"
       - run: npm run check
       - run: npm test
-      - run: npm run test:page
+      - run: npm run test:page # in the runner's own Chrome
       - run: npm pack --dry-run
 
       # A version already on npm is skipped, so a run that failed halfway can be run again.

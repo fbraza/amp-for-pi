@@ -1,30 +1,25 @@
-// The page's hooks (`contract.web.ts`) on page stand-ins: `useWeeklyUsage` shows the line `weeklyUsage` picks from the
-// provider's usage as the server serves it, follows it live, shows none for an account no source knows, and none for
-// a reader the server refuses. The server is the test's: a stand-in `ProviderUsage` whose usage the case sets, and
-// who it admits.
+// The page's hooks (`contract.web.ts`) on a page: `useWeeklyUsage` shows the line `weeklyUsage` picks from the provider's
+// usage as the server serves it, follows it live, shows none for an account no source knows, and none for a reader the
+// server refuses. The usage is a test source's (`test-kit/usage-source/`), the accounts test model providers'.
+// roam-test: plugins test-kit/usage-source node_modules/@earendil-works/pi-roam/src/api/v1/testing/faux-model-provider
 
 import assert from "node:assert/strict";
-import { afterEach, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, deny, type EpochMs } from "@earendil-works/pi-roam/v1";
+import { it } from "node:test";
+import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { ProviderId } from "@earendil-works/pi-roam/v1/providers";
-import { ids } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import { ProviderUsage, type Usage } from "../contract.ts";
+import { madeProvider, setUsage } from "../../../test-kit/usage.node.ts";
+import type { UsageReading } from "../contract.server.ts";
+import { ProviderUsage } from "../contract.ts";
 import { useProviderUsage, useWeeklyUsage } from "../contract.web.ts";
 
-const pi = ids.workspace("pi");
-const CLAUDE = "provider-claude" as ProviderId;
-const REFUSED = "provider-refused" as ProviderId;
-
-const USAGE: Usage = {
+const USAGE: UsageReading = {
 	windows: [
 		{ label: "Weekly limit", period: "week", used: 0.05, resetsAt: 1_000 as EpochMs },
 		{ label: "Weekly limit · Opus", period: "week", used: 0.3, resetsAt: 1_000 as EpochMs, model: "opus" },
 	],
 	credits: null,
-	readAt: 0 as EpochMs,
-	error: null,
 };
 
 /** The line as text: the window's label and share, the credits, or "none". */
@@ -45,59 +40,40 @@ function Raw({ provider }: { readonly provider: ProviderId }) {
 	return <p data-line="raw">{usage === undefined ? "not there" : usage === null ? "no source" : "read"}</p>;
 }
 
-let page: PageStandIns | undefined;
-afterEach(() => page?.close(context));
-
-/** A page on a stand-in server whose `ProviderUsage` answers `usage` for every provider but `REFUSED`. */
-async function opened(usage: Usage | null) {
-	const value = standInValue<Usage | null>(usage);
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Pi" },
-			serve: [
-				{
-					serve: (host) =>
-						host.serve(ProviderUsage, (_params, _principal, _admitted, self) => ({ usage: value.watch(self) }), {
-							admit: ({ provider }) =>
-								constant(
-									provider === REFUSED ? deny("model usage: you may not read this model provider") : allow({}),
-								),
-						}),
-				},
-			],
-		},
-		context,
-	);
-	return { page, value };
+/** A page of a Viewer of Team, and a model provider there. */
+async function opened(): Promise<{ readonly page: ComponentPage; readonly claude: ProviderId }> {
+	const page = await componentPage({ as: "viewer" });
+	return { page, claude: (await madeProvider(page.team)) as ProviderId };
 }
 
 /** The text of the line for `family` once it reads `text`. */
-async function shows(at: PageStandIns, family: string, text: string) {
+async function shows(at: ComponentPage, family: string, text: string) {
 	await waitFor(() =>
 		assert.equal(at.screen.getByText(text, { selector: `[data-line="${family}"]` }).textContent, text),
 	);
 }
 
 it("shows the family's weekly window, else the account's, and follows the usage live", async () => {
-	const { page: at, value } = await opened(USAGE);
+	const { page: at, claude } = await opened();
+	await setUsage(USAGE);
 	at.render(
 		<>
-			<Line provider={CLAUDE} family="opus" />
-			<Line provider={CLAUDE} family="sonnet" />
+			<Line provider={claude} family="opus" />
+			<Line provider={claude} family="sonnet" />
 		</>,
 	);
 	await shows(at, "opus", "Weekly limit · Opus 30%");
 	await shows(at, "sonnet", "Weekly limit 5%");
-	value.set({ ...USAGE, windows: [], credits: { remaining: 12.4, currency: "USD" } });
+	await setUsage({ windows: [], credits: { remaining: 12.4, currency: "USD" } });
 	await shows(at, "opus", "12.4 USD");
 });
 
 it("shows no line for an account no source knows", async () => {
-	const { page: at } = await opened(null);
+	const { page: at, claude } = await opened();
 	at.render(
 		<>
-			<Raw provider={CLAUDE} />
-			<Line provider={CLAUDE} />
+			<Raw provider={claude} />
+			<Line provider={claude} />
 		</>,
 	);
 	await shows(at, "raw", "no source");
@@ -107,11 +83,14 @@ it("shows no line for an account no source knows", async () => {
 });
 
 it("shows no line to a reader the server refuses", async () => {
-	const { page: at } = await opened(USAGE);
+	const { page: at, claude } = await opened();
+	await setUsage(USAGE);
+	// In Pi, where a Viewer of Team has no role.
+	const refused = (await madeProvider(at.pi)) as ProviderId;
 	at.render(
 		<>
-			<Line provider={REFUSED} family="refused" />
-			<Line provider={CLAUDE} family="opus" />
+			<Line provider={refused} family="refused" />
+			<Line provider={claude} family="opus" />
 		</>,
 	);
 	await shows(at, "opus", "Weekly limit · Opus 30%");

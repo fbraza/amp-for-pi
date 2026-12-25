@@ -1,68 +1,37 @@
-// A row's pull requests on page stand-ins, over a stand-in of `SessionPulls` holding one that is due: the page asks
-// for a read once it shows it, and again when the page shows again; once the server answers `refused` (a Viewer, whose
-// machine rule forbids `gh` there) it asks no more while the pull requests stay as they are.
+// A row's pull requests on a page, over one that is due, the server's `refresh` answered by the test (it asks GitHub):
+// the page asks for a read once it shows it, and again when the page shows again; once the server answers `refused` (a
+// Viewer, whose machine rule forbids `gh` there) it asks no more while the pull requests stay as they are.
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
-import {
-	allow,
-	constant,
-	BACKGROUND_CONTEXT as context,
-	type EpochMs,
-	ordered,
-	type SessionId,
-} from "@earendil-works/pi-roam/v1";
-import { type PageStandIns, pageStandIns, type StandIn, standInRows } from "@earendil-works/pi-roam/v1/testing/page";
+import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import { Pull, SessionPulls } from "../contract.ts";
+import { deviceOf, madeFolder, madeSession, removed } from "../../../test-kit/device.node.ts";
+import { answered } from "../../../test-kit/page.ts";
+import { SessionPulls } from "../contract.ts";
 import { PullLinks } from "../threads/pull-links.tsx";
 
-const SESSION = "s1" as SessionId;
+const URL_ = "https://github.com/fbraza/amp-for-pi/pull/7";
 
-/** One open pull request, never read yet: due. */
-const rows = standInRows("pulls", ordered(Pull, { key: ["url"] }), [
-	{
-		url: "https://github.com/fbraza/amp-for-pi/pull/7",
-		repo: "fbraza/amp-for-pi",
-		number: 7,
-		title: "",
-		state: "open" as const,
-		syncedAt: 0 as EpochMs,
-	},
-]);
+let folder: string | undefined;
+afterEach(async () => {
+	if (folder !== undefined) await removed(folder);
+});
 
-/** `SessionPulls` for the session: its rows, `refresh` answered as the test says. */
-const pulls: StandIn = {
-	serve: (host, calls) => {
-		rows.serve(host);
-		host.serve(
-			SessionPulls,
-			(params, _principal, _admitted, self) => ({
-				pulls: rows.list(self, "pulls").value,
-				found: () => Promise.reject(new Error("not served")),
-				refresh: (args, ctx) => calls.answer({ contract: SessionPulls.name, params, method: "refresh", args }, ctx),
-			}),
-			{ admit: () => constant(allow({})) },
-		);
-	},
-};
-
-let page: PageStandIns | undefined;
-afterEach(() => page?.close(context));
-
-/** The page showing the row's pull requests, each refresh answered `{ refused }`. */
-async function shown(refused: boolean): Promise<PageStandIns> {
-	page = await pageStandIns(
-		{
-			serve: [pulls],
-			answers: ({ method }) => (method === "refresh" ? { refused } : undefined),
-		},
-		context,
-	);
-	page.render(<PullLinks session={SESSION} />);
-	return page;
+/** The page showing a session's one pull request, never read yet; each refresh, listed, is answered `{ refused }`. */
+async function shown(refused: boolean): Promise<readonly unknown[]> {
+	const page = await componentPage();
+	folder = await madeFolder({});
+	const session = (await madeSession(page.team, "Checkout", folder)) as string as SessionId;
+	const pulls = await page.host.get(SessionPulls, { session }, context);
+	await pulls.found({ urls: [URL_], machine: (await deviceOf()) as MachineId, changed: false }, context);
+	pulls.release();
+	const refreshes = answered(page, SessionPulls, "refresh", () => ({ refused }));
+	page.render(<PullLinks session={session} />);
+	await waitFor(() => assert.ok(document.querySelector(`a[href="${URL_}"]`) !== null, "the pull request"));
+	return refreshes;
 }
-
-const refreshes = (on: PageStandIns): number => on.log.calls.filter((call) => call.method === "refresh").length;
 
 /** The page shown again (as after another tab), which asks for what is due. */
 async function showAgain(): Promise<void> {
@@ -71,16 +40,16 @@ async function showAgain(): Promise<void> {
 }
 
 it("asks again for a due pull request each time the page shows again", async () => {
-	const on = await shown(false);
-	await waitFor(() => assert.equal(refreshes(on), 1));
+	const refreshes = await shown(false);
+	await waitFor(() => assert.equal(refreshes.length, 1));
 	await showAgain();
-	await waitFor(() => assert.equal(refreshes(on), 2));
+	await waitFor(() => assert.equal(refreshes.length, 2));
 });
 
 it("asks no more once the server answers refused", async () => {
-	const on = await shown(true);
-	await waitFor(() => assert.equal(refreshes(on), 1));
+	const refreshes = await shown(true);
+	await waitFor(() => assert.equal(refreshes.length, 1));
 	await showAgain();
 	await showAgain();
-	assert.equal(refreshes(on), 1, "no second ask");
+	assert.equal(refreshes.length, 1, "no second ask");
 });

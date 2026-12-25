@@ -1,27 +1,20 @@
-// The picker on page stand-ins, placed through Pi's `ModelPicker` token (this plugin replaces it): the trigger's words,
+// The picker on a page, placed through Pi's `ModelPicker` token (this plugin replaces it): the trigger's words,
 // the card's rows and panel, the keyboard, a pick, a re-pick that writes nothing, Effort, Other Models, the read-only
 // and empty pickers.
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { beforeEach, it } from "node:test";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { ModelInfo, ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { RowList } from "@earendil-works/pi-roam/v1/web";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { waitFor } from "@testing-library/dom";
-import web from "../web.tsx";
 
-let page: PageStandIns;
+let page: ComponentPage;
 
 beforeEach(async () => {
-	localStorage.clear();
-	page = await pageStandIns(
-		{ builtIns: ["coding", "things", "providers"], facets: [{ name: "fbraza.amplayout", facet: web }] },
-		context,
-	);
+	page = await componentPage();
 });
-afterEach(() => page.close(context));
 
 const COST = { input: 5, output: 25, cacheRead: 0, cacheWrite: 0 };
 const model = (id: string, name: string, reasoning = true): ModelInfo =>
@@ -88,11 +81,7 @@ it("shows the model's name and level, and opens the short list with the model in
 	assert.match(document.querySelector("[data-amp-model-detail]")?.textContent ?? "", /Claude Opus 5\.5/);
 	assert.ok(document.querySelector("[data-amp-effort]"));
 	assert.ok(document.querySelector("[data-amp-other-models]"));
-	// The stand-ins load some built-ins without the plugins whose registries they contribute to.
-	assert.deepEqual(
-		page.errors.filter((error) => (error as { kind?: string }).kind !== "registry_undeclared"),
-		[],
-	);
+	assert.deepEqual(page.errors, []);
 });
 
 it("moves with the arrows, the panel following, and picks with Enter, keeping the level", async () => {
@@ -178,7 +167,8 @@ it("searches Other Models and picks the first found with Enter", async () => {
 		}),
 	);
 	const search = await page.screen.findByRole("combobox", { name: "Search models" });
-	await page.user.type(search, "gpt{Enter}");
+	await page.user.type(search, "gpt");
+	await page.user.keyboard("{Enter}");
 	await waitFor(() => assert.equal(changes.length, 1));
 	assert.deepEqual(changes[0], { provider: "p-radius", model: "gpt-6.3", thinking: "high" });
 });

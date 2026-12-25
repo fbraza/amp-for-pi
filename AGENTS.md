@@ -21,7 +21,9 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | `test-kit/repository.ts` | a copy of the repository's plugins for a test server (below, why a copy) |
 | `test-kit/test-pi.ts`, `test-kit/actions.ts` | the pictures' throwaway Pi (a test server, headless Chromium, a scripted model) and its clicks |
 | `test-kit/fakes.ts`, `test-kit/fixtures/` | the usage sources' fake `fetch`, accounts and the services' answers |
-| `test-kit/sessions.ts`, `test-kit/stand-ins.ts`, `test-kit/git.ts` | amp-layout's tests' sessions (a listed row, this device, a session in a folder, a hold), the `Files` stand-in, `git` |
+| `test-kit/sessions.ts`, `test-kit/git.ts` | the server tests' sessions (this device, a session in a folder, a hold), `git` |
+| `test-kit/page.ts`, `test-kit/session-row.ts` | the page tests' helpers in the page: a preference set, the command key, a call the test answers; a listed session's row |
+| `test-kit/device.node.ts`, `test-kit/usage.node.ts`, `test-kit/usage-source/` | the page tests' helpers in the test process: folders, repositories and sessions of this device; a usage source answering what a test sets |
 | `test-kit/panes.ts` | amp-layout's tab tests' panes: the coding app's pane ids, a pane, the tree it places them in |
 
 A plugin may import another's file by relative path (`plugins/amp-layout/picker/usage.ts` imports
@@ -35,8 +37,8 @@ Plugin names never change (`fbraza.*`, in each `plugin.json`): Pi keeps a plugin
 
 ## Check it
 
-Built against Pi Roam 1.11.0 (the dev dependency) and type-checked and tested against 1.10.0's runtime (Pi's own copy
-under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 or a newer 1.x.
+Built and tested against Pi Roam 1.12.0 (the dev dependency), what ships type-checked against 1.10.0's runtime too (Pi's
+own copy under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 or a newer 1.x.
 
 ```sh
 npm install --ignore-scripts
@@ -44,12 +46,14 @@ npm run check && npm test && npm run test:page
 CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout   # or :amp-look; then look in plugins/<name>/shots/
 ```
 
-For 1.10.0, copy the repository (without `node_modules`) elsewhere, link each entry of the runtime's `node_modules`
-into the copy's `node_modules` (and `@testing-library` from this one), and run `tsc -p .` there.
+For 1.10.0, copy the repository elsewhere without `node_modules`, the plugins' `test/` and `screenshots/` (they need
+1.12.0's testing API) and `test-kit/`, link each entry of the runtime's `node_modules` into the copy's `node_modules`
+(and `@types` from this one), and run `tsc -p .` there, `include` set to `plugins/**/*`.
 
 A test server never loads the repository in place: its build copies Pi Roam's contracts from the Pi Roam it runs,
 here the repository's own `node_modules`, and a file under a plugin repository's `node_modules` is refused as outside
-the plugin's root. So the end-to-end tests and the pictures load a copy (`test-kit/repository.ts`), keeping the
+the plugin's root (the page tests load their plugin in place all the same, and pass). So the end-to-end tests and the
+pictures load a copy (`test-kit/repository.ts`), keeping the
 repository's paths so the relative imports between plugins resolve; a Pi runs its own Pi Roam from elsewhere.
 `SHOTS_TAG=<tag>` writes amp-layout's pictures under names of their own, to keep a run apart from the last. Only the
 pictures show a change of Pi's markup: look at them after an update of Pi Roam. Pictures are never committed.
@@ -60,13 +64,20 @@ run the above.
 `pi-roam plugin check .` warns that `amp-look`, `usage-anthropic` and `usage-radius` read with `_` in tool names: no
 plugin here declares a kind, so no tool carries them, and renaming would reset everyone's switches, so they stay.
 
-A page test (`test:page`, `pageStandIns`) runs in jsdom, where every node carries React's internals. Never compare DOM
-nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside `waitFor` too: on
-failure Node inspects both values at depth 1000, the heap grows without bound, and macOS's low-swap killer kills the
-test process (six `node` processes of a pi-roam page test were killed this way, looking like pi-roam using hundreds
-of GB). A custom message does not stop it. Assert a string or a boolean: `assert.equal(node.getAttribute("data-x"),
-"y")` or `assert.ok(document.activeElement === row, "the focus on the row")`. While debugging a page test, cap the
-heap (`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assertion fails in a second.
+A page test (`test:page`, a `.test.tsx` importing `/v1/testing/component`) runs inside a page of a real Chromium on a
+real server, its plugin loaded in place (Pi Roam's `docs/testing.md`, "Component tests in a browser"). The browser is
+`CHROMIUM_BIN`'s, else a Chrome or Chromium of the machine's. What to know:
+
+- Use the server's own objects: real folders, repositories and roles. A call can be held back or refused
+  (`page.calls`); only what a test can't have is answered by it (`answered` in `test-kit/page.ts`: GitHub, the message
+  index).
+- `await page.loaded()` before a press on a row: one drawn above it later moves it, and the press fails.
+- Renders in a row are one render: wait for each to be drawn where the test is about the change between them.
+- Never compare DOM nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside
+  `waitFor` too: a failure prints both sides, and a node reaches the whole page through React. Assert a string or a
+  boolean: `assert.equal(node.getAttribute("data-x"), "y")` or `assert.ok(document.activeElement === row, "the focus on
+  the row")`.
+- `PI_ROAM_CASE_MS=8000` ends a case that hangs after 8 s instead of two minutes, saying what it waited for.
 
 ## Install and apply
 

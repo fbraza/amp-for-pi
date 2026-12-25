@@ -1,61 +1,41 @@
-// A group's place icon on page stand-ins, over a stand-in of the files plugin's `Files`: `folder-git` for a folder
-// holding `.git`, the plain folder for one without, refused or failing; each folder asked once for the page's life.
+// A group's place icon on a page, over real folders of this device: `folder-git` for a folder holding `.git`, the plain
+// folder for one without or refused; each folder asked once for the page's life.
 
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import { filesStandIn } from "../../../test-kit/stand-ins.ts";
+import { deviceOf, madeFolder, removed } from "../../../test-kit/device.node.ts";
 import type { Machines } from "../threads/machines.tsx";
 import { PlaceIcon } from "../threads/place-icon.tsx";
 
-const root = "root" as WorkspaceId;
-const machines: Machines = { names: new Map(), here: new Set(["mac"]), ready: true, ssh: new Set() };
-
-/** What the machine holds by folder: a `.git` folder, nothing, or a failure. */
-const FOLDERS: Readonly<Record<string, "repository" | "plain" | "fails">> = {
-	"/work/amp": "repository",
-	"/work/notes": "plain",
-	"/work/gone": "fails",
-};
-
-/** `Files` for any place and machine, as the owner reaches it (Use): only `entry` answers, as the test says. */
-const files = filesStandIn({
-	entry: (args, ctx, { params, calls }) => calls.answer({ contract: Files.name, params, method: "entry", args }, ctx),
-});
-
-let page: PageStandIns;
+let page: ComponentPage;
+let device: MachineId;
+let machines: Machines;
+/** The folders: a repository and one without `.git`. */
+let amp: string;
+let notes: string;
+let work: string;
 
 beforeEach(async () => {
-	page = await pageStandIns(
-		{
-			serve: [files],
-			answers: ({ method, args }) => {
-				if (method !== "entry") return undefined;
-				const { folder, name } = args as { folder: string; name: string };
-				assert.equal(name, ".git");
-				const held = FOLDERS[folder];
-				if (held === "fails") throw new Error("the machine is out of reach");
-				if (held === "plain") return { kind: "absent" };
-				return {
-					kind: "present",
-					entry: { name, path: `${folder}/${name}`, kind: "directory", size: 0, modified: 0 },
-				};
-			},
-		},
-		context,
-	);
+	page = await componentPage({ as: "owner" });
+	device = (await deviceOf()) as MachineId;
+	machines = { names: new Map(), here: new Set([device]), ready: true, ssh: new Set() };
+	work = await madeFolder({ "amp/.git/": "", "notes/": "" });
+	amp = `${work}/amp`;
+	notes = `${work}/notes`;
 });
-afterEach(() => page.close(context));
+afterEach(() => removed(work));
 
 const iconOf = (folder: string): string | null | undefined =>
 	document.querySelector(`[data-folder="${folder}"] [data-amp-place-icon]`)?.getAttribute("data-amp-place-icon");
 
 const asked = (): string[] =>
-	page.log.calls.flatMap(({ method, args }) => (method === "entry" ? [(args as { folder: string }).folder] : []));
+	page.calls.log.flatMap(({ contract, method, args }) =>
+		contract === Files.name && method === "entry" ? [(args[0] as { folder: string }).folder] : [],
+	);
 
 /** A group's icon for each folder; `twice`: a second for the first folder, sharing its answer. */
 function Groups({ folders, twice = false }: { readonly folders: readonly string[]; readonly twice?: boolean }) {
@@ -64,11 +44,7 @@ function Groups({ folders, twice = false }: { readonly folders: readonly string[
 		<>
 			{groups.map((folder, index) => (
 				<span data-folder={folder} key={index === folders.length ? `${folder} again` : folder}>
-					<PlaceIcon
-						machines={machines}
-						place={{ kind: "folder", machine: "mac" as MachineId, folder }}
-						root={root}
-					/>
+					<PlaceIcon machines={machines} place={{ kind: "folder", machine: device, folder }} root={page.pi} />
 				</span>
 			))}
 		</>
@@ -76,29 +52,39 @@ function Groups({ folders, twice = false }: { readonly folders: readonly string[
 }
 
 it("draws a folder holding .git as folder-git, any other as the plain folder", async () => {
-	page.render(<Groups folders={["/work/amp", "/work/notes", "/work/gone"]} />);
-	await waitFor(() => assert.equal(iconOf("/work/amp"), "repository"));
-	await waitFor(() => assert.deepEqual(asked().toSorted(), ["/work/amp", "/work/gone", "/work/notes"]));
-	assert.equal(iconOf("/work/notes"), "folder");
-	assert.equal(iconOf("/work/gone"), "folder", "a failure is no repository");
-	assert.ok(document.querySelector('[data-folder="/work/amp"] circle') !== null, "folder-git's circle");
-	assert.ok(document.querySelector('[data-folder="/work/notes"] circle') === null, "the plain folder");
+	page.render(<Groups folders={[amp, notes]} />);
+	await waitFor(() => assert.equal(iconOf(amp), "repository"));
+	await page.loaded();
+	assert.deepEqual(asked().toSorted(), [amp, notes]);
+	assert.equal(iconOf(notes), "folder");
+	assert.ok(document.querySelector(`[data-folder="${amp}"] circle`) !== null, "folder-git's circle");
+	assert.ok(document.querySelector(`[data-folder="${notes}"] circle`) === null, "the plain folder");
+});
+
+it("draws the plain folder where the question fails", async () => {
+	page.calls.refuse(Files, "entry", new Error("the machine is out of reach"));
+	page.render(<Groups folders={[amp]} />);
+	await waitFor(() => assert.deepEqual(asked(), [amp]));
+	await page.loaded();
+	assert.equal(iconOf(amp), "folder", "a failure is no repository");
 });
 
 it("asks about a folder once for the page's life, whoever draws it", async () => {
-	page.render(<Groups folders={["/work/amp"]} twice />);
-	await waitFor(() => assert.equal(iconOf("/work/amp"), "repository"));
+	page.render(<Groups folders={[amp]} twice />);
+	await waitFor(() => assert.equal(iconOf(amp), "repository"));
 	page.render(<Groups folders={[]} />);
-	page.render(<Groups folders={["/work/amp"]} />);
-	assert.equal(iconOf("/work/amp"), "repository", "known at once on its return");
-	assert.deepEqual(asked(), ["/work/amp"]);
+	await waitFor(() => assert.equal(iconOf(amp), undefined, "gone"));
+	page.render(<Groups folders={[amp]} />);
+	await waitFor(() => assert.notEqual(iconOf(amp), undefined));
+	assert.equal(iconOf(amp), "repository", "known at once on its return");
+	assert.deepEqual(asked(), [amp]);
 });
 
 it("draws the machine's and No Project's icons without asking", async () => {
 	page.render(
 		<>
-			<PlaceIcon machines={machines} place={{ kind: "machine", machine: "steamos" as MachineId }} root={root} />
-			<PlaceIcon machines={machines} place={{ kind: "none" }} root={root} />
+			<PlaceIcon machines={machines} place={{ kind: "machine", machine: "steamos" as MachineId }} root={page.pi} />
+			<PlaceIcon machines={machines} place={{ kind: "none" }} root={page.pi} />
 		</>,
 	);
 	const marks = () =>
