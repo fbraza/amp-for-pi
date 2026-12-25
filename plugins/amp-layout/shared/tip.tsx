@@ -11,7 +11,7 @@ export function Tip({
 	disabled = false,
 }: {
 	readonly label: string;
-	readonly side: "inline-end" | "top";
+	readonly side: "inline-end" | "top" | "bottom";
 	readonly trigger: ReactElement;
 	readonly children?: ReactNode;
 	/** No tip while true (a card the trigger opened stands where the tip would). */
