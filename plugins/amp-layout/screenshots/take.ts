@@ -379,6 +379,18 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 	await shown(browser, `${panel} [data-amp-palette-heading="recent"]`);
 	await settle();
 	await browser.screenshot(shot("palette-empty-dark"));
+	// Picked, a session opens once the palette closed.
+	const before = await browser.evaluate("location.pathname");
+	await browser.type(field, "Citation styles");
+	await browser.wait(
+		`document.querySelector('${panel} [data-amp-palette-row][data-selected]')?.textContent.includes("Citation styles")`,
+	);
+	await browser.enter();
+	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
+	await browser.wait(`location.pathname !== ${JSON.stringify(before)}`);
+	// ⌘K, pressed while open, closes it.
+	await commandK(browser);
+	await shown(browser, field);
 	await commandK(browser);
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);
 });
