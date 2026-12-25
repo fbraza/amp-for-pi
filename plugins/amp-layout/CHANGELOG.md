@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0] - 2026-12-25
 
 - **The search palette in smaller type**, the sidebar's: titles 13px (were 18px), the field 15px, the filters and what
   stands at the right 12px, the rows and icons in proportion, so more results show at once.
