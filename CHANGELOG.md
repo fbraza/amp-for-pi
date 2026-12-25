@@ -3,6 +3,16 @@
 The npm package `@fbraza/amp-for-pi` carries all six plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.4.1] - 2026-12-25
+
+- Amp home 0.1.1: New session opens the start screen, where you choose the project
+- Amp layout 0.8.1: the Pi mark opens Amp home; with the sidebar hidden in the macOS app or Radius, screens without tabs
+  keep the window's controls on the frame, their panel moving smoothly
+- Amp look 0.4.0
+- Model usage 0.1.1
+- Anthropic usage 0.1.1
+- Radius usage 0.1.1
+
 ## [0.4.0] - 2026-12-25
 
 - Amp home 0.1.0, a sixth plugin: a home page in Amp's style

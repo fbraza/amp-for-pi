@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "fbraza.amphome",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"title": "Amp home",
 	"icon": "home",
 	"description": "A home page in Amp's style: a greeting, the sessions that need you, those at work with their timers, the latest others, a Claude plan's limits, your Pi's models and defaults, and a switch making it what Pi opens on.",

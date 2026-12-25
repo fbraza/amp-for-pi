@@ -1,13 +1,19 @@
 # Changelog
 
+## [0.8.1] - 2026-12-25
+
+- **The Pi mark opens Amp home** at the bottom of the rail while that plugin is on (else what your Pi opens on, as
+  before).
+- With the sidebar hidden in the macOS app or in Radius, a screen without tabs (the start screen, Settings, the Inbox)
+  and the Activity page start at the sidebar toggle's row, so the window's controls stand on the frame, not on the
+  panel, in every theme. Hiding and showing the sidebar moves their panel's edges smoothly, as a session's card moves.
+
 ## [0.8.0] - 2026-12-25
 
 - **Activity shows your usage**, after Amp's: Activity in the rail opens a page of your sessions over 7, 14, 30 or 90
   days, in tokens or cost, a lane of dots per session (a tip says its name, tokens, cost and when), and the totals by
   provider and by model. Usage of sessions you haven't opened lately is gathered in the background, one session at a
   time, and the page says how far it is.
-- **The Pi mark opens Amp home** at the bottom of the rail while that plugin is on (else what your Pi opens on, as
-  before).
 - Pi's Inbox no longer has a tile in the rail (Open Inbox in ⌘K still opens it); its waiting dot is gone.
 - **Archived sessions can be restored or deleted** from the Threads list: Restore and Delete under the pointer or the
   keyboard's focus (Delete asks first), and a right click's menu: Restore, Restore and pin, Restore and rename…, Restore
