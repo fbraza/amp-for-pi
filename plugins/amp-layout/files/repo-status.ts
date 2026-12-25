@@ -14,10 +14,13 @@
 // While followed, `follow` (`repo-follow.ts`) reads it again as the disk changes and sends what is new. A read names
 // what to watch: the repository's folder itself (its entries), each of its top folders but `.git`, its ignored folders
 // and its repositories of their own (each a root of the view, followed on its own) whole, and its git folder's `index`
-// and `HEAD`; an ignored or nested folder deeper down is watched but quiet (its changes read nothing), as the watch
-// leaves out only names, which would leave out a tracked `src/build` with an ignored `build/` at the top. Read's place
-// folders are followed too. `refresh` (the page's Retry, its tab shown again, its window focused) reads again at once.
-// The object outlives its last holder by `LINGER_MS`, so a tab shown again reads nothing.
+// and `HEAD`; an ignored or nested folder deeper down is left out of its top folder's watch by its name (a big
+// `web/node_modules` would pass the watcher's 10,000 folders) and quiet (its changes read nothing). The watch leaves
+// out only names: one top folder's watch leaves out every folder of that name in it (a tracked `web/src/node_modules`
+// beside an ignored `web/node_modules`), never one in another top folder (`src/build` with an ignored `build/` at the
+// top stays watched). Read's place folders are followed too. `refresh` (the page's Retry, its tab shown again, its
+// window focused) reads again at once. The object outlives its last holder by `LINGER_MS`, so a tab shown again reads
+// nothing.
 
 import {
 	type Context,
@@ -26,6 +29,7 @@ import {
 	isChordError,
 	type MessageData,
 	type PiRoamPrincipal,
+	pathBelow,
 	type Reference,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
@@ -147,8 +151,8 @@ async function repositoryOf(
 
 /**
  * What watches `found`'s repository (see the file's head): its folder's entries, each top folder but `.git` and the
- * ignored and nested ones whole (`.git` left out below), its git folder's `index` and `HEAD`; every ignored or nested
- * folder quiet.
+ * ignored and nested ones whole (`.git` and the names of the ignored and nested folders below it left out), its git
+ * folder's `index` and `HEAD`; every ignored or nested folder quiet.
  */
 async function watchPlan(
 	env: ExecutionEnv,
@@ -180,10 +184,20 @@ async function watchPlan(
 	}
 	const targets = [
 		{ path: found.root },
-		...tops.map((path) => ({ path, recursive: true, exclude: { names: [".git"] } })),
+		...tops.map((path) => ({ path, recursive: true, exclude: { names: [".git", ...namesBelow(path, quiet)] } })),
 		...files.map((path) => ({ path })),
 	];
 	return { env, targets, quiet, key: JSON.stringify([found.root, tops, files, quiet]) };
+}
+
+/** The last names of the `quiet` folders below folder `top`, each once, sorted. */
+function namesBelow(top: string, quiet: readonly string[]): string[] {
+	const names = quiet.flatMap((folder) => {
+		const below = pathBelow(top, folder);
+		const name = below?.at(-1);
+		return below === undefined || below.length === 0 || name === undefined ? [] : [name];
+	});
+	return [...new Set(names)].sort();
 }
 
 /**

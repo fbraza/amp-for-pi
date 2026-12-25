@@ -2,19 +2,22 @@
 // test drives it with reads and a watch of its own. The first read is the holder's first value; each later read is
 // sent only when it says something new (its `same` differs), or when it came from a change seen on disk: the page then
 // lists its open folders again (a file added inside an untracked folder changes no status). So a refresh asked (the
-// window focused, the tab shown again) or a poll that finds nothing new sends nothing.
+// window focused, the tab shown again) or a poll that finds nothing new sends nothing, but for a refresh asked while no
+// watch follows the repository: no change can be seen then, so it sends, and the page lists its folders again.
 //
 // What a read names to watch (`WatchPlan`) is watched while it stays the same (`key`), and a burst of changes reads
 // again once it settles (`settleMs`), never later than `settleMaxMs` after its first change; changes only below a
 // quiet path (an ignored folder, a repository of its own) read nothing. Without a watch (none could be made, it failed,
 // the read failed or found nothing to watch) the status is read every `pollMs`, but for a folder in no repository,
-// which a refresh reads again. A watch that failed is tried again after `watchRetryMs`, twice as long after each
-// failure up to `watchRetryMaxMs`, from the first again once one is made; a repository too big to watch (Pi's watcher
-// refuses past 10,000 folders, `invalid`) is never tried again while it is the same, polled alone. A change of Read's
+// which a refresh reads again. A watch that couldn't be made is tried again after `watchRetryMs`, twice as long after
+// each failure up to `watchRetryMaxMs`, from the first again once one is made; one that failed while it ran is tried
+// again after `watchRetryMaxMs` (a running watcher reports most errors as `invalid`); a repository too big to watch
+// (Pi's watcher refuses past 10,000 folders: `TOO_MANY_FOLDERS`) is never tried again while it is the same, polled
+// alone. A change of Read's
 // place folders reads again.
 
 import { BACKGROUND_CONTEXT, type Context, pathBelow, type Reference, withCancel } from "@earendil-works/pi-roam/v1";
-import type { ExecutionEnv } from "@earendil-works/pi-roam/v1/server";
+import type { ExecutionEnv, FileError } from "@earendil-works/pi-roam/v1/server";
 import type { PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
 import type { RepoRead } from "../contract.ts";
 
@@ -126,10 +129,10 @@ export async function follow(
 			Math.max(0, Math.min(timing.settleMs, burst + timing.settleMaxMs - now)),
 		);
 	};
-	const failedWatch = (tooMany: boolean, key: string) => {
+	const failedWatch = (error: FileError, running: boolean, key: string) => {
 		dropWatch();
-		if (tooMany) tooBig = key;
-		retryAt = Date.now() + retryWait;
+		if (tooManyFolders(error)) tooBig = key;
+		retryAt = Date.now() + (running ? timing.watchRetryMaxMs : retryWait);
 		retryWait = Math.min(retryWait * 2, timing.watchRetryMaxMs);
 	};
 	// The last read's plan watched, the watch kept while it covers the same; without one, read again by the clock.
@@ -149,7 +152,7 @@ export async function follow(
 			(change) => {
 				if (change.kind === "failed") {
 					// Given up (too many folders, the machine gone): read now, then by the clock.
-					failedWatch(change.error.code === "invalid", plan.key);
+					failedWatch(change.error, true, plan.key);
 					changed = true;
 					return settle();
 				}
@@ -159,7 +162,7 @@ export async function follow(
 			},
 			life.context,
 		);
-		if (!made.ok) return failedWatch(made.error.code === "invalid", plan.key);
+		if (!made.ok) return failedWatch(made.error, false, plan.key);
 		if (stopped) return void made.value.stop(BACKGROUND_CONTEXT);
 		watcher = { key: plan.key, stop: () => void made.value.stop(BACKGROUND_CONTEXT) };
 		retryAt = 0;
@@ -174,7 +177,11 @@ export async function follow(
 	await watchLast();
 	return {
 		first: last.read,
-		readNow: () => void readNow(),
+		readNow: () => {
+			// No watch: a change on disk can't be seen, so this read is sent (the page lists its folders again).
+			if (watcher === undefined) changed = true;
+			void readNow();
+		},
 		stop: () => {
 			stopped = true;
 			life.cancel(new Error("repo status: no longer followed"));
@@ -184,6 +191,14 @@ export async function follow(
 			void placeWatch?.stop();
 		},
 	};
+}
+
+/** Pi's watcher's refusal of a tree past its folders' bound (`node-watch.js`: `Watched paths exceed N directories`). */
+const TOO_MANY_FOLDERS = /exceed \d+ directories/;
+
+/** Whether `error` says the tree is too big to watch, not that the watch failed otherwise. */
+function tooManyFolders(error: FileError): boolean {
+	return error.code === "invalid" && TOO_MANY_FOLDERS.test(error.message);
 }
 
 /** Whether `path` is at or below one of the quiet paths. */

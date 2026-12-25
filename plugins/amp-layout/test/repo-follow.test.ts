@@ -1,8 +1,8 @@
 // `RepoStatus`' follower (`files/repo-follow.ts`) with reads and a machine's watch of the test's own, on a quick clock:
 // a read is sent only when it says something new or a change was seen on disk; a change below a quiet path reads
 // nothing; without a watch (none made, a failed one, a failed read) the status is polled, a folder in no repository is
-// not; a watch that failed is tried again later and later, from the first once one is made; one too big to watch is
-// never tried again.
+// not, a refresh then sent whatever it says; a watch that failed is tried again later and later, from the first once
+// one is made, one that failed while it ran after the longest wait; one too big to watch is never tried again.
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
@@ -114,6 +114,31 @@ describe("follow", () => {
 		await pause(200);
 		assert.equal(fake.made, 1, "never tried again");
 		assert.ok(counted.reads >= 5, `polled: ${counted.reads} reads`);
+	});
+
+	it("retries a watch that failed while it ran otherwise than too big, after the longest wait", async () => {
+		const fake = new FakeWatch();
+		const { source: from } = source(fake, () => REPOSITORY);
+		follower = await follow(from, context, () => {}, TIMING);
+		fake.onChange?.({ kind: "failed", error: new FileError("invalid", "watch: the connection ended") });
+		await pause(50);
+		assert.equal(fake.made, 1, "not before the longest wait");
+		await pause(120);
+		assert.equal(fake.made, 2, "tried again, and made");
+	});
+
+	it("sends a refresh asked while no watch follows, never a poll that finds nothing new", async () => {
+		const fake = new FakeWatch();
+		fake.answers = ["unknown", "unknown", "unknown"];
+		const { source: from, counted } = source(fake, () => REPOSITORY);
+		const sent: RepoRead[] = [];
+		follower = await follow(from, context, (read) => sent.push(read), TIMING);
+		await pause(60);
+		assert.ok(counted.reads >= 2, "polled");
+		assert.equal(sent.length, 0, "a poll finding nothing new sends nothing");
+		follower.readNow();
+		await pause(10);
+		assert.equal(sent.length, 1, "no change can be seen: the refresh sends, the page lists its folders again");
 	});
 
 	it("polls a read that failed, never a folder in no repository", async () => {
