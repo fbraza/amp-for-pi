@@ -1,0 +1,321 @@
+/* Amp's Files (`files/`), its measures from Amp's file tree: the toolbar `flex h-9 items-center gap-0.5 border-b
+ * border-border/70 px-1.5`; a row `flex items-center gap-1 py-1 pl-2 pr-3 text-sm`, `padding-left: depth * 12 + 8px`,
+ * a 12 px chevron (a spacer for a file) and a 14 px icon, muted (`text-muted-foreground`, the text's colour under the
+ * pointer), filled with the accent at 70% under the pointer and whole for the current row, rounded; git's colours and
+ * letters (`W_`: added green, deleted red and struck through, modified Amp's yellow, renamed muted; `font-medium`), the
+ * letter in a 16 px square (`h-4 min-w-4 rounded border border-current/40 px-1 text-xxs font-semibold`), ignored rows
+ * at 60%. Elanor's `FileTree` draws the rows' frame: ours start at `.tree` to outweigh its module's rules. */
+.pane {
+	--amp-files-accent: var(
+		--semantic-color-background-fill-ghost-neutral-hover,
+		color-mix(in oklab, var(--semantic-color-text-primary) 7%, transparent)
+	);
+	/* Amp's terminal colours (`--terminal-green`, `--terminal-red`, `--terminal-yellow`), light and dark. */
+	--amp-git-added: light-dark(#2f8052, #54b879);
+	--amp-git-deleted: light-dark(#c44f4a, #d67670);
+	--amp-git-modified: light-dark(#a07013, #d6a038);
+	--amp-git-renamed: var(--semantic-color-text-secondary);
+
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 0;
+	font: var(--semantic-typography-ui-primary);
+}
+
+.toolbar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.125rem;
+	box-sizing: border-box;
+	block-size: 2.25rem;
+	min-inline-size: 0;
+	padding-inline: 0.375rem;
+	border-block-end: 1px solid color-mix(in oklab, var(--semantic-color-border-secondary) 70%, transparent);
+	user-select: none;
+}
+
+.toolbarEnd {
+	display: flex;
+	gap: 0.125rem;
+	margin-inline-start: auto;
+}
+
+/* The device's file picker: pressed by "Upload File", never seen. */
+.picker {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	opacity: 0;
+}
+
+.scroller {
+	flex: 1;
+	min-block-size: 0;
+	overflow-y: auto;
+}
+
+.tree {
+	gap: 0;
+	padding: 0 3px 1.5rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+.name {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
+.tree .row {
+	gap: 0.25rem;
+	box-sizing: border-box;
+	min-block-size: 1.5rem;
+	padding-block: 0.25rem;
+	padding-inline: calc((var(--file-tree-level, 1) - 1) * 12px + 8px) 0.75rem;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	color: var(--semantic-color-text-secondary);
+	cursor: default;
+}
+
+/* Elanor's indent guides: Amp draws none. */
+.tree .row::before {
+	content: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.tree .row:hover {
+		background: color-mix(in oklab, var(--amp-files-accent) 70%, transparent);
+	}
+
+	.tree .row:not([data-amp-git]):hover,
+	.tree .row[data-current]:not([data-amp-git]) {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.tree .row[data-current] {
+	background: var(--amp-files-accent);
+}
+
+.tree .row:focus-visible {
+	background: color-mix(in oklab, var(--amp-files-accent) 70%, transparent);
+	box-shadow: inset 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+.tree .row[data-amp-files-drop] {
+	background: color-mix(in oklab, var(--semantic-color-border-information) 10%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--semantic-color-border-information) 60%, transparent);
+}
+
+.tree .row[data-amp-git] {
+	font-weight: 500;
+}
+
+.tree .row[data-amp-git="added"] {
+	color: var(--amp-git-added);
+}
+
+.tree .row[data-amp-git="deleted"] {
+	color: var(--amp-git-deleted);
+}
+
+.tree .row[data-amp-git="modified"] {
+	color: var(--amp-git-modified);
+}
+
+.tree .row[data-amp-git="renamed"] {
+	color: var(--amp-git-renamed);
+}
+
+/* A deleted file is struck through, and an entry no longer on disk, folder or file; a folder holding deletions is not. */
+.tree .row[data-amp-ghost] .name {
+	text-decoration: line-through;
+}
+
+.tree .row[data-amp-git="deleted"]:not([data-folder]) .name {
+	text-decoration: line-through;
+}
+
+.tree .row[data-amp-ignored] {
+	opacity: 0.6;
+}
+
+.spacer,
+.chevron {
+	display: inline-flex;
+	flex: none;
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+}
+
+.chevron {
+	color: var(--semantic-color-text-secondary);
+}
+
+.chevron > svg {
+	inline-size: 100%;
+	block-size: 100%;
+	transition: rotate 200ms ease-out;
+}
+
+.row[data-expanded] .chevron > svg {
+	rotate: 90deg;
+}
+
+.icon {
+	display: inline-flex;
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.icon > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.badge {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	block-size: 1rem;
+	min-inline-size: 1rem;
+	margin-inline-start: auto;
+	padding-inline: 0.25rem;
+	border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
+	border-radius: 0.25rem;
+	font-size: 0.625rem;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* The row's ⋮ (`invisible absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground`), shown under the pointer
+ * and while the row holds the focus, in the letter's place. */
+.menu {
+	position: absolute;
+	inset-inline-end: 0.25rem;
+	inset-block-start: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	translate: 0 -50%;
+	visibility: hidden;
+}
+
+.menu > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.menu:hover,
+.menu[data-popup-open] {
+	background: var(--amp-files-accent);
+	color: var(--semantic-color-text-primary);
+}
+
+.menu:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+.row:focus-within .menu,
+.menu[data-popup-open] {
+	visibility: visible;
+}
+
+.row:focus-within .badge {
+	visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.row:hover .menu {
+		visibility: visible;
+	}
+
+	.row:hover .badge {
+		visibility: hidden;
+	}
+}
+
+@media (hover: none) {
+	.menu {
+		display: none;
+	}
+}
+
+/* The new entry's name, typed in place: Amp's editor, a field as tall as the row's text. */
+.nameField {
+	flex: 1;
+	min-inline-size: 4rem;
+	block-size: 1.25rem;
+	margin-block: -0.125rem;
+	padding-inline: 0.25rem;
+	border: 1px solid var(--semantic-color-focus-ring);
+	border-radius: 0.25rem;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	outline: none;
+}
+
+.nameField[aria-invalid] {
+	border-color: var(--amp-git-deleted);
+}
+
+.refused,
+.refusedText {
+	color: var(--amp-git-deleted);
+}
+
+.refused {
+	flex: none;
+	margin-inline-start: auto;
+	font-size: 0.6875rem;
+}
+
+.faded {
+	color: var(--semantic-color-text-secondary);
+	opacity: 0.8;
+}
+
+.textButton {
+	flex: none;
+	padding: 0 0.25rem;
+	border: 0;
+	border-radius: 0.25rem;
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.textButton:hover {
+	background: var(--amp-files-accent);
+}
+
+.note {
+	padding: 0.75rem;
+	color: var(--semantic-color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chevron > svg {
+		transition: none;
+	}
+}

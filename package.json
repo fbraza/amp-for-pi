@@ -31,6 +31,7 @@
 	],
 	"exports": {
 		"./amp-layout/contract": "./plugins/amp-layout/contract.ts",
+		"./amp-layout/contract.web": "./plugins/amp-layout/contract.web.ts",
 		"./model-usage/contract": "./plugins/model-usage/contract.ts",
 		"./model-usage/contract.web": "./plugins/model-usage/contract.web.ts",
 		"./model-usage/contract.server": "./plugins/model-usage/contract.server.ts"

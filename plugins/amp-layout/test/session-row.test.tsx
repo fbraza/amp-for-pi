@@ -20,7 +20,10 @@ let page: PageStandIns;
 beforeEach(async () => {
 	localStorage.clear();
 	page = await pageStandIns(
-		{ builtIns: ["coding", "things"], facets: [{ name: "fbraza.amplayout", facet: web }] },
+		{
+			builtIns: ["coding", "preferences", "things", "transcript"],
+			facets: [{ name: "fbraza.amplayout", facet: web }],
+		},
 		context,
 	);
 });
