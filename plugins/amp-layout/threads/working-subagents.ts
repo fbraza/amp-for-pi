@@ -4,6 +4,10 @@
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useMemo } from "react";
+import { useStableStrings } from "../shared/stable.ts";
+
+/** No subagent at work. */
+const NONE: readonly string[] = [];
 
 /** What the rows read of the agent thing: its subagents not archived. */
 const SUBAGENTS = ["subagents"] as const;
@@ -15,7 +19,6 @@ const SUBAGENTS = ["subagents"] as const;
 export function useWorkingSubagents(session: WorkspaceId): ReadonlySet<string> {
 	const agent = useSessionAgent(sessionOf(session), SUBAGENTS);
 	const rows = agent.kind === "ready" ? agent.held.data.subagents.rows : undefined;
-	// A conversation's key is digits alone: joined by a space, the busy ones are one string, the same while they are.
-	const busy = rows?.flatMap((row) => (row.run.kind === "busy" ? [row.conversation] : [])).join(" ") ?? "";
-	return useMemo(() => new Set(busy === "" ? [] : busy.split(" ")), [busy]);
+	const busy = useStableStrings(rows?.flatMap((row) => (row.run.kind === "busy" ? [row.conversation] : [])) ?? NONE);
+	return useMemo(() => new Set(busy), [busy]);
 }

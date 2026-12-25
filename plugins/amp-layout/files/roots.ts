@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { type RepoRead, RepoStatus } from "../contract.ts";
 import { folderLabel } from "../shared/folder-name.ts";
 import { useRepositories } from "../shared/repository.ts";
+import { useStableStrings } from "../shared/stable.ts";
 import { type FolderView, useFailureText } from "./listings.ts";
 import type { Root, RootGit } from "./nodes.ts";
 import { indexRepo } from "./row-status.ts";
@@ -32,8 +33,7 @@ export function useRoots(
 	listing: FolderView | undefined,
 ): readonly Root[] {
 	const rows = listing?.kind === "listed" ? listing.rows : undefined;
-	const key = rows === undefined ? "" : rows.flatMap((row) => (row.kind === "directory" ? [row.path] : [])).join("\n");
-	const folders = useMemo(() => (key === "" ? NONE : key.split("\n")), [key]);
+	const folders = useStableStrings(rows?.flatMap((row) => (row.kind === "directory" ? [row.path] : [])) ?? NONE);
 	const at = useMemo(() => ({ workspace, machine }), [workspace, machine]);
 	const repositories = useRepositories(at, folders);
 	return useMemo(() => {

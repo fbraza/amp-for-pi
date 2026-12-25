@@ -10,6 +10,7 @@ import { Files } from "@earendil-works/pi-roam/v1/files";
 import { slotOf, useHeld, useHost } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FolderAt, MachineAt } from "./at.ts";
+import { useStableStrings } from "./stable.ts";
 import { threadsWeb } from "./web-plugin.ts";
 
 /** What the page knows of a folder: nothing yet (`null`), asked, or the answer. */
@@ -34,7 +35,7 @@ const NONE: readonly string[] = [];
  */
 export function useIsRepository(at: FolderAt | undefined): boolean {
 	const folder = at?.folder;
-	const folders = useMemo(() => (folder === undefined ? NONE : [folder]), [folder]);
+	const folders = useStableStrings(folder === undefined ? NONE : [folder]);
 	const workspace = at?.workspace;
 	const machine = at?.machine;
 	const place = useMemo(
