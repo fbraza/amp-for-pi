@@ -14,7 +14,7 @@ import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
-import { folderName, placeOf } from "../threads/places.ts";
+import { folderName, folderTail, placeOf } from "../threads/places.ts";
 import { useProjectFolder, useProjectName } from "../threads/project-name.ts";
 import { type Machines, RowLead } from "../threads/session-row.tsx";
 import type { OfferedCommand } from "./commands.ts";
@@ -180,7 +180,7 @@ function ProjectName({ project, model }: { readonly project: WorkspaceId; readon
 	return <span className={styles.aside}>{useProjectName(project, model)}</span>;
 }
 
-/** A project: its name, its folder muted, "View Project", its machine as a tag (Amp's source tag). */
+/** A project: its name, its folder muted (its last two parts), "View Project", its machine as a tag (Amp's source tag). */
 function ProjectRow({ item, ...context }: RowContext & { readonly item: PlaceItem }) {
 	const { t } = useMessages(messages);
 	const folder = useProjectFolder(item.key);
@@ -191,8 +191,12 @@ function ProjectRow({ item, ...context }: RowContext & { readonly item: PlaceIte
 				<span className={styles.titleText}>{item.title}</span>
 			</span>
 			<span className={styles.end}>
-				{folder === undefined ? null : <span className={`${styles.aside} ${styles.path}`}>{folder.folder}</span>}
-				<span className={styles.aside}>{t("viewProject")}</span>
+				{folder === undefined ? null : (
+					<span className={`${styles.aside} ${styles.path}`} title={folder.folder}>
+						{folderTail(folder.folder)}
+					</span>
+				)}
+				<span className={`${styles.aside} ${styles.fixed}`}>{t("viewProject")}</span>
 				{machine === undefined ? null : <span className={styles.tag}>{machine}</span>}
 			</span>
 		</Option>

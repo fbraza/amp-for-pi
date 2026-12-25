@@ -31,7 +31,8 @@
 	border: 0;
 	border-radius: 18px;
 	outline: 1px solid rgb(0 0 0 / 0.05);
-	background: var(--semantic-color-background-canvas);
+	/* Amp's `--app-surface-background`: the Amp look's panel, else Pi's canvas. */
+	background: var(--amp-look-panel, var(--semantic-color-background-canvas));
 	box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 	color: var(--semantic-color-text-primary);
 	transition: none;
@@ -285,7 +286,8 @@
 	padding: 0.5rem 0.75rem 0.25rem;
 	color: var(--semantic-color-text-secondary);
 	font-size: 0.68rem;
-	line-height: 1rem;
+	/* Amp sets none: the list's own, its base size's. */
+	line-height: 1.5rem;
 }
 
 .row {
@@ -421,9 +423,11 @@
 }
 
 .path {
-	direction: rtl;
-	text-align: start;
 	font-weight: 400;
+}
+
+.fixed {
+	flex: none;
 }
 
 /* A project's machine, as Amp's source tag. */
