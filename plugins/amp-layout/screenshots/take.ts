@@ -87,6 +87,25 @@ const TOGGLE_BOX = `(() => { const r = document.querySelector("[data-amp-toggle]
 const TABS_ON_TOGGLE_ROW = `(() => { const toggle = document.querySelector("[data-amp-toggle]").getBoundingClientRect(); const tabs = [...document.querySelectorAll("[data-pane-tab]")].map((tab) => tab.getBoundingClientRect()); return tabs.length > 0 && tabs.every((tab) => tab.left >= toggle.right && Math.abs((tab.top + tab.bottom) / 2 - (toggle.top + toggle.bottom) / 2) <= 3); })()`;
 
 /**
+ * Folded, a screen with no tabs (the Inbox, from Activity) starts below the toggle's row: a picture of the window's top,
+ * then back to the session.
+ */
+async function foldedInbox(browser: Browser, name: string) {
+	await browser.click("[data-coding-inbox-entry]");
+	await browser.wait(`document.querySelector("[data-coding-app] > main [data-pane-tabs]") === null`);
+	await unhover(browser);
+	await settle();
+	await closeUp(browser, name, 0, 0, 640, 200);
+	await browser.wait(
+		`document.querySelector("[data-coding-app] > main [data-coding-title-row]").getBoundingClientRect().bottom >= document.querySelector("[data-amp-toggle]").getBoundingClientRect().bottom`,
+	);
+	await browser.click("[data-coding-inbox-entry]");
+	await shown(browser, "[data-coding-app] > main [data-pane-tabs]");
+	await unhover(browser);
+	await settle();
+}
+
+/**
  * Two projects with sessions in them, beside the one the pictures start at the root: what the list groups by place.
  * Made in the store directly, as the test's maker: their sessions have no worker, and show as idle. Cite's folder and
  * the root's folder group are git repositories (a `.git` folder), so their headers show `folder-git`; Agents' is not.
@@ -946,6 +965,7 @@ it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKI
 	await closeUp(browser, "mac-window-folded-top-dark", 0, 0, 640, 160);
 	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
 	await browser.wait(TABS_ON_TOGGLE_ROW);
+	await foldedInbox(browser, "mac-window-folded-inbox-dark");
 	await midFold(browser, "mac-window-opening-dark");
 	await unhover(browser);
 	await settle();
@@ -1007,9 +1027,12 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 	await settle();
 	await browser.screenshot(shot("radius-folded-dark"));
 	await closeUp(browser, "radius-folded-top-dark", 0, 0, 640, 160);
-	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it.
+	// Folded, the toggle stays below the shell's controls, and the tabs come down to its row, the first after it. The
+	// row names no screen: the rail stays in view (`title-bar.tsx`).
+	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
 	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
 	await browser.wait(TABS_ON_TOGGLE_ROW);
+	await foldedInbox(browser, "radius-folded-inbox-dark");
 	await midFold(browser, "radius-opening-dark");
 	await settle();
 	// Open, the rail's first tile starts below the shell's row.

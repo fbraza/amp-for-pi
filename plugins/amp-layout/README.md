@@ -31,7 +31,7 @@ below the window's controls, and the panel's top comes down to its row: the tabs
 controls, and the strip above stays empty (drag the window by it). When the app shows no bar (full screen with its bar
 away) everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the
 Pi switcher, the home button): the rail and the sidebar start below them there too, and folded, the tabs come down
-beside the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at its end. On a
+beside the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name, the Plugins status or, with the sidebar folded, the name of what is shown. On a
 phone, and in Pi's other apps, Pi's own bar stays.
 
 If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the search (⌘K) and send what

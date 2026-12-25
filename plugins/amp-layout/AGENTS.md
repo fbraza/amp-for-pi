@@ -220,14 +220,17 @@ spacer for the strip, centres the open tabs on it, keeps the open sidebar wider 
 band `--app-region: drag` (Pi marks it only in the row form). The tab band's container (`[data-pane-tabs]`, the pane
 grid's, which Amp's strip carries) is what the folded rules place and the fold's motion moves. No right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
-folded (the Inbox, Settings, the start) are gone with it.
+folded (the Inbox, Settings, the start, a session) are gone with it, and the shared row (a browser, the shell) gets
+`title={null}`: Pi names the screen there because a folded sidebar hides its rail, while ours stays.
 
 The fold's motion (`fold-motion.ts`) copies Amp's (its app's sidebar FLIP, `PW`/`FW`: 300 ms on
 `cubic-bezier(0.32, 0.72, 0, 1)`, the sidebar's content fading in 150 ms, `fill: backwards`). Pi folds the sidebar
 (`data-collapsed` on `[data-coding-sidebar]`) from our toggle, its commands and their keys, so the motion follows the
-attribute (a `MutationObserver`), not a press; by then the new layout is in, so the frame is measured at each input's
-capture (`pointerdown`, `click`, `keydown` on the window) and a fold without a fresh measure (1.5 s) just shows, as
-with reduced motion. The new boxes are read in a `ResizeObserver` made after the fold: Pi places a top band's
+attribute (a `MutationObserver`), not a press; by then the new layout is in, so the frame is measured at the capture
+of an input that may fold it, and only then: a click in the toggle (the rail's tiles click it), a key bound to Pi's
+`pi.coding.show-sidebar` or `pi.coding.hide-sidebar` (`useKeyMatch`), a click or Enter in a dialog or a menu (a
+command's pick). A fold without a fresh measure (1.5 s) just shows, as with reduced motion; an end, finished or
+stopped, cancels every animation (the surfaces' `fill: both` ones too). The new boxes are read in a `ResizeObserver` made after the fold: Pi places a top band's
 clearances in its own observers, which run first, still before the frame is drawn. Every part goes from its old box
 to its new one on the same easing, so what lines up at both ends lines up throughout: the list slides by its width
 under the rail and fades (folding, it stays drawn at its old width, `--amp-fold-list`, beyond its emptied column; the
