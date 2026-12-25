@@ -8,8 +8,8 @@ import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
+import type { Machines } from "../threads/machines.tsx";
 import { PlaceIcon } from "../threads/place-icon.tsx";
-import type { Machines } from "../threads/session-row.tsx";
 
 const root = "root" as WorkspaceId;
 const machines: Machines = { names: new Map(), here: new Set(["mac"]), ready: true, ssh: new Set() };

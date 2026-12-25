@@ -1,0 +1,59 @@
+/* A machine's icon (`threads/machines.tsx`), as Amp leads a thread with its executor's, and a row's lead, which pulses
+ * while the row works: Amp's running icon (`animate-running-icon-pulse will-change-[opacity]`, its app stylesheet's
+ * `--animate-running-icon-pulse`: 2 s ease-in-out, opacity to .25 and scale to .85). Each place sizes its own box;
+ * the lead's icon is 14 px unless its place says otherwise. */
+.machine {
+	display: inline-flex;
+	flex: none;
+	line-height: 1;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.lead {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.lead svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+/* A working row's icon, a session's or a subagent's, the open one's too. */
+.lead[data-working] {
+	animation: running-icon-pulse 2s ease-in-out infinite;
+	will-change: opacity;
+}
+
+@keyframes running-icon-pulse {
+	0%,
+	100% {
+		opacity: 1;
+		scale: 1;
+	}
+
+	50% {
+		opacity: 0.25;
+		scale: 0.85;
+	}
+}
+
+/* Amp's reduced motion keeps the fade and drops the shrink. */
+@keyframes reduced-running-icon-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+
+	50% {
+		opacity: 0.25;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lead[data-working] {
+		animation: reduced-running-icon-pulse 2s ease-in-out infinite;
+	}
+}

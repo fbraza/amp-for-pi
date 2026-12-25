@@ -12,7 +12,8 @@ import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
 import threadsStyles from "../styles/threads.module.css";
-import { type Machines, RowLead, Status, Subagent } from "../threads/session-row.tsx";
+import { type Machines, RowLead } from "../threads/machines.tsx";
+import { Status, Subagent } from "../threads/session-row.tsx";
 import web from "../web.tsx";
 
 let page: PageStandIns;

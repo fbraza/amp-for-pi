@@ -62,56 +62,9 @@
 	visibility: hidden;
 }
 
-/* The machine's icon, as Amp leads a thread with its executor's. */
-.lead {
+/* The machine's icon (`machines.module.css`'s lead) in the row's first column. */
+.row > [data-amp-lead] {
 	grid-area: 1 / 1;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--semantic-color-icon-secondary);
-}
-
-.lead svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-}
-
-/* A working row's icon, a session's or a subagent's, the open one's too: Amp's running icon
- * (`animate-running-icon-pulse will-change-[opacity]`, its app stylesheet's `--animate-running-icon-pulse`). */
-.lead[data-working] {
-	animation: running-icon-pulse 2s ease-in-out infinite;
-	will-change: opacity;
-}
-
-@keyframes running-icon-pulse {
-	0%,
-	100% {
-		opacity: 1;
-		scale: 1;
-	}
-
-	50% {
-		opacity: 0.25;
-		scale: 0.85;
-	}
-}
-
-/* Amp's reduced motion keeps the fade and drops the shrink. */
-@keyframes reduced-running-icon-pulse {
-	0%,
-	100% {
-		opacity: 1;
-	}
-
-	50% {
-		opacity: 0.25;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.lead[data-working] {
-		animation: reduced-running-icon-pulse 2s ease-in-out infinite;
-	}
 }
 
 .main {
@@ -296,7 +249,7 @@
 }
 
 .cardFact dd > svg,
-.cardFact dd > .machine svg {
+.cardFact dd > [data-amp-machine] svg {
 	flex: none;
 	inline-size: 0.875rem;
 	block-size: 0.875rem;
@@ -333,15 +286,10 @@
 	font-weight: 400;
 }
 
-.machine,
 .emoji {
 	display: inline-flex;
 	flex: none;
 	line-height: 1;
-}
-
-.machine {
-	color: var(--semantic-color-icon-secondary);
 }
 
 .badge {
@@ -597,7 +545,7 @@
 	cursor: pointer;
 }
 
-.childLine .lead {
+.childLine [data-amp-lead] {
 	inline-size: 1rem;
 	flex: none;
 }

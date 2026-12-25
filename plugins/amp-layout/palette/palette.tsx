@@ -34,7 +34,7 @@ import { CommandIcon, GitFolderIcon, GripIcon, MessagesIcon, SearchIcon } from "
 import { WrittenKey } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
-import { useMachineNames } from "../threads/session-row.tsx";
+import { useMachineNames } from "../threads/machines.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
 import { type PaletteStart, SearchThreads } from "./opener.ts";
 import { usePlaces } from "./places.ts";

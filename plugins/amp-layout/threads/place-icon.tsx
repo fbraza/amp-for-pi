@@ -8,9 +8,9 @@ import type { FolderAt } from "../shared/at.ts";
 import { FolderIcon, GitFolderIcon, NoProjectIcon } from "../shared/icons.tsx";
 import { useIsRepository } from "../shared/repository.ts";
 import styles from "../styles/threads.module.css";
+import { MachineIcon, type Machines } from "./machines.tsx";
 import { folderOfPlace, type Place, type PlaceMark, placeMark } from "./places.ts";
 import { useProjectFolder } from "./project-name.ts";
-import { MachineIcon, type Machines } from "./session-row.tsx";
 
 export function PlaceIcon({
 	place,

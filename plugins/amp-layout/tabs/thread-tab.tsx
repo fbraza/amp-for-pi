@@ -22,7 +22,7 @@ import { useSharedRoot } from "../rail/shared-rail.ts";
 import { EllipsisIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
-import { MachineIcon, useMachineNames } from "../threads/session-row.tsx";
+import { MachineIcon, useMachineNames } from "../threads/machines.tsx";
 import { THREAD_COMMANDS, THREAD_END_COMMANDS } from "./entries.ts";
 
 /** What the session's tab reads of its workspace. */
