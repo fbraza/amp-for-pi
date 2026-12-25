@@ -1,7 +1,7 @@
 // The Threads list, as Amp's sidebar: "N Need You" (a filter), Pinned, then a group per place where sessions work (a
-// project, a remote machine, No Project: `places.ts`), then Inactive (snoozed and settled) and Archived at the bottom.
-// All are read while folded too, for the counts on their headers; a list has no count of its own, so one with pages
-// left shows how many it has read, and a +.
+// project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`), then Inactive (snoozed
+// and settled) and Archived at the bottom. All are read while folded too, for the counts on their headers; a list has
+// no count of its own, so one with pages left shows how many it has read, and a +.
 import { Button, SideNavigation, Text } from "@earendil-works/elanor-react";
 import {
 	type ArchivedRow,
@@ -42,7 +42,7 @@ import {
 	WorkingSessions,
 } from "../contract.ts";
 import { threadsPlugin } from "../plugin.ts";
-import { ChevronDownIcon, FolderIcon, NoProjectIcon, SquarePenIcon } from "../shared/icons.tsx";
+import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
@@ -50,9 +50,10 @@ import styles from "../styles/threads.module.css";
 import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
-import { byPlace, folderName, type Location, type Place, type PlaceGroup, placeOf } from "./places.ts";
+import { PlaceIcon } from "./place-icon.tsx";
+import { byPlace, folderName, type Location, type PlaceGroup, placeOf } from "./places.ts";
 import { useProjectName } from "./project-name.ts";
-import { MachineIcon, type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
+import { type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
 import { useNow } from "./use-now.ts";
 import { useWaiting } from "./use-waiting.ts";
 import { WaitOver } from "./wait-over.tsx";
@@ -262,9 +263,7 @@ function PlaceFold({
 					onClick={() => setChosen(!open)}
 					title={place.kind === "folder" ? place.folder : undefined}
 				>
-					<span aria-hidden="true" className={styles.placeIcon}>
-						<PlaceIcon machines={machines} place={place} />
-					</span>
+					<PlaceIcon machines={machines} place={place} root={model.root} />
 					<span className={styles.placeName} id={label}>
 						{place.kind === "project" ? (
 							<ProjectName model={model} project={place.project} />
@@ -309,12 +308,6 @@ function PlaceFold({
 			<Collapse open={open}>{children}</Collapse>
 		</section>
 	);
-}
-
-function PlaceIcon({ place, machines }: { readonly place: Place; readonly machines: Machines }) {
-	if (place.kind === "project" || place.kind === "folder") return <FolderIcon />;
-	if (place.kind === "none") return <NoProjectIcon />;
-	return <MachineIcon decorative machine={place.machine} machines={machines} />;
 }
 
 function ProjectName({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {

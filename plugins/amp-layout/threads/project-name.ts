@@ -1,17 +1,22 @@
-// A project's name as the list shows it: its folder's last part, as Amp names a directory.
+// A project's folder and its name as the list shows it: the folder's last part, as Amp names a directory.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
-import { folderName } from "./places.ts";
+import { folderName, type Location } from "./places.ts";
 
 /**
- * A project's name: its folder's last part where the place has session defaults of its own with a folder (a
- * project's); else its name (a place inheriting another's folder keeps its own).
+ * A project's folder: the folder of the place's own session defaults (a project's); none for a place inheriting
+ * another's folder, or with none, or while its defaults load.
  */
-export function useProjectName(project: WorkspaceId, model: RailModel): string {
+export function useProjectFolder(project: WorkspaceId): Location | undefined {
 	const defaults = useNearestDefaults(project);
-	const name = model.source.useName(project);
 	const own = defaults.kind === "ready" && defaults.home === project ? defaults.defaults?.location : undefined;
-	const folder = own?.kind === "folder" ? folderName(own.location.folder) : undefined;
-	return folder ?? (name.kind === "ready" ? name.value : "");
+	return own?.kind === "folder" ? own.location : undefined;
+}
+
+/** A project's name: its folder's last part (`useProjectFolder`); else its name (a place inheriting keeps its own). */
+export function useProjectName(project: WorkspaceId, model: RailModel): string {
+	const folder = useProjectFolder(project);
+	const name = model.source.useName(project);
+	return (folder === undefined ? undefined : folderName(folder.folder)) ?? (name.kind === "ready" ? name.value : "");
 }

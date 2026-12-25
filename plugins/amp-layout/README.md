@@ -52,7 +52,8 @@ The Threads list groups your sessions as Amp groups threads:
   it fails or asks you something. A settled one comes back with a new message.
 - **Archived:** archived sessions, with Restore.
 
-Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread button, how
+A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
+`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread button, how
 many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in that
 folder, a machine's on that machine, and No Project's without a project. Press the header to
 fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.

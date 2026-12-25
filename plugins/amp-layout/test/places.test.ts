@@ -2,7 +2,17 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { byPlace, folderName, isHome, isScratch, placeKey, placeOf } from "../threads/places.ts";
+import {
+	byPlace,
+	folderName,
+	folderOfPlace,
+	isHome,
+	isScratch,
+	type Place,
+	placeKey,
+	placeMark,
+	placeOf,
+} from "../threads/places.ts";
 
 const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;
@@ -65,4 +75,39 @@ it("orders the groups by their newest session, No Project last", () => {
 	);
 	assert.equal(folderName("C:\\work\\pi-cite"), "pi-cite");
 	assert.equal(folderName("/"), undefined);
+});
+
+it("asks about a project's own folder from the project, a folder's from the root, nothing else", () => {
+	const folder: Place = { kind: "folder", machine: "mac", folder: "/Users/me/dev/amp" };
+	assert.deepEqual(folderOfPlace(folder, root, undefined), {
+		workspace: root,
+		machine: "mac",
+		folder: "/Users/me/dev/amp",
+	});
+	const inProject: Place = { kind: "project", project };
+	assert.deepEqual(folderOfPlace(inProject, root, at("mac", "/Users/me/pi-cite")), {
+		workspace: project,
+		machine: "mac",
+		folder: "/Users/me/pi-cite",
+	});
+	assert.equal(folderOfPlace(inProject, root, undefined), undefined, "a project without a folder of its own");
+	assert.equal(folderOfPlace({ kind: "machine", machine: "steamos" }, root, at("steamos", "/srv")), undefined);
+	assert.equal(folderOfPlace({ kind: "none" }, root, undefined), undefined);
+});
+
+it("marks a project's or a folder's group as a repository's only when its folder is one", () => {
+	const places: readonly Place[] = [
+		{ kind: "project", project },
+		{ kind: "folder", machine: "mac", folder: "/Users/me/dev/amp" },
+		{ kind: "machine", machine: "steamos" },
+		{ kind: "none" },
+	];
+	assert.deepEqual(
+		places.map((place) => placeMark(place, true)),
+		["repository", "repository", "machine", "none"],
+	);
+	assert.deepEqual(
+		places.map((place) => placeMark(place, false)),
+		["folder", "folder", "machine", "none"],
+	);
 });

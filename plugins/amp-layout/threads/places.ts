@@ -4,6 +4,7 @@
 // its machine's group when that machine isn't this device, else in No Project. Groups stand in the order of their
 // newest session (the rows come newest first), No Project last.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { FolderAt } from "../shared/repository.ts";
 
 /** Where a session works, as the list groups it. */
 export type Place =
@@ -45,6 +46,30 @@ export function placeOf(
 	const { machine, folder } = location;
 	if (!isHome(folder) && !isScratch(folder, session)) return { kind: "folder", machine, folder: trimmed(folder) };
 	return here.has(machine) ? { kind: "none" } : { kind: "machine", machine };
+}
+
+/**
+ * The folder a place's group stands for, as the person reaches it from the place whose access applies: a project's own
+ * folder (`projectFolder`, none while unknown) from the project; a folder's from the rail's `root`, where its sessions
+ * are; none for a machine or No Project.
+ */
+export function folderOfPlace(
+	place: Place,
+	root: WorkspaceId,
+	projectFolder: Location | undefined,
+): FolderAt | undefined {
+	if (place.kind === "folder") return { workspace: root, machine: place.machine, folder: place.folder };
+	if (place.kind !== "project" || projectFolder === undefined) return undefined;
+	return { workspace: place.project, machine: projectFolder.machine, folder: projectFolder.folder };
+}
+
+/** What a group's header draws for its place: a folder (marked as a git repository's), a machine, or No Project. */
+export type PlaceMark = "repository" | "folder" | "machine" | "none";
+
+/** A place's mark: a project's or a folder's group is a repository's when its folder is one (`repository`). */
+export function placeMark(place: Place, repository: boolean): PlaceMark {
+	if (place.kind === "project" || place.kind === "folder") return repository ? "repository" : "folder";
+	return place.kind;
 }
 
 /** A group: its place, its key and its rows, in the rows' order. */
