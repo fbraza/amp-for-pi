@@ -1,7 +1,8 @@
 # Amp layout
 
 Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
-and the main area as a panel, with no title bar above them. Turn the plugin off to get Pi's own sidebar and bar back.
+the main area as a panel with no title bar above them, and Amp's model picker. Turn the plugin off to get Pi's own
+sidebar, bar and picker back.
 
 ## The rail
 
@@ -68,6 +69,28 @@ Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none
 
 A session's subagents stand under it, joined by a line; press one to open its tab in the session. The small button at
 the row's end folds them.
+
+## The model picker
+
+Under the composer one button names the model and its thinking level, with its maker's logo: "DeepSeek V4.1 Flash 1214
+· max". Press it (or choose **Choose a model** above the composer) for Amp's card:
+
+- **A short list:** Opus 5.5, Sonnet 5.5 and Haiku 5.5 from your Anthropic account, Mistral 5 Flash and DeepSeek V4.1
+  Flash 1214 from Radius, each with what it is good at and the mark of the account that bills it. A model your
+  accounts don't offer is left out; the model in use is always there. When none of them is offered, the card lists
+  every model instead.
+- **Effort:** the thinking level, Pi's levels from off to max. Dimmed while the model doesn't think.
+- **Other Models:** every model your accounts offer, grouped by account; type to search, Enter takes the first found.
+- **Beside the list:** the model under the pointer (or picked with the arrow keys): its full name, what it is for, its
+  account, context window, whether it thinks and its price per million tokens. Where a usage plugin tells it, the line
+  under them says what the account has left this week ("95% left · resets in 5d 19h") or its credits.
+
+The arrow keys move through the list, → opens Effort or Other Models and ← closes it, Enter picks, Escape closes. Picking
+the model in use again changes nothing. A new model keeps the thinking level you had; the first one starts at medium.
+On a phone the card is one column, the usage line under the list.
+
+In Settings (Session defaults, a new project's sheet) the picker keeps Pi's rows: Model opens the same card (on a phone
+the list of every model in a sheet) and Thinking its own short list.
 
 ## With the Amp look
 

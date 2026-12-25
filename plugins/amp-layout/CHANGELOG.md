@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] - 2026-12-25
+
+- Amp's model picker in place of Pi's: one button under the composer with the model's maker, its name and its thinking
+  level, opening Amp's card: a short list (Opus 5.5, Sonnet 5.5, Haiku 5.5, Mistral 5 Flash, DeepSeek V4.1 Flash 1214)
+  with taglines and each account's mark, Effort, Other Models (every model, searched), and beside the list the model's
+  description, account, context, thinking, price and, where a usage plugin tells it, the week's usage left.
+- Settings' Model row opens the same card; on a phone the card is one column and Settings shows the list of every
+  model in a sheet.
+
 ## [0.4.0] - 2026-12-25
 
 - No title bar beside the layout: the rail, the sidebar and the tabs reach the window's top. In the macOS app they keep

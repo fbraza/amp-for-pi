@@ -19,6 +19,13 @@ no relative image links). Everything about how it is built belongs here.
 | `title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
 | `rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
 | `measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
+| `model-picker.tsx`, `model-picker.module.css` | Amp's model picker in place of Pi's `ModelPicker` token (all three variants): the triggers, read-only and loading states, Settings' rows, the phone's sheet, the focus rules |
+| `model-card.tsx` | the picker's card: the short list as a menu, Effort and Other Models as nested popovers, the detail panel, the usage line |
+| `short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
+| `other-models.ts` | every model grouped by account, and the search |
+| `makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
+| `usage.ts` | `useWeeklyUsage`, answering nothing until the usage plugins are wired (`USAGE-CONTRACT.md`) |
+| `preview.ts` | test-only: models and a usage line for the pictures, read from local storage |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
 | `threads.tsx`, `session-row.*`, `grouping.ts`, `filing.ts`, `snooze-*`, `pulls*`, `waits*`, `worker.ts`, `server.ts`, `contract.ts` | the Threads list from dbachelder.threads 0.6.0 (MIT), regrouped by place: its rows (with the machine's icon and nested subagents), snoozes, pull requests and the Automation plugin's waits |
 | `screenshots/` | pictures of the layout in a throwaway Pi, beside the Amp look |
@@ -67,6 +74,23 @@ parent's row), letting the pointer through where it reaches over; at rest nothin
 in one too. A name ends in a fade (a mask on `[data-coding-row-name]`),
 which needs the row's link stretched over its column: Pi draws it as wide as its name.
 
+The model picker replaces `ModelPicker` (`/v1/web/providers`) with `{ replaces: true }`; Pi exposes no built-in to fall
+back on, so `ghost`, `field` and `rows` are all ours and keep the token's contract (read on in `model-picker.tsx`'s head).
+Pi's words come from the providers plugin's own messages (`messages` of `/v1/providers`), ours from `messages.ts`. The
+card is Pi's `Popover` (its `usePopup` rules) with Elanor's fade and scale. Pi lets no plugin use Base UI's submenu
+parts, so Effort and Other Models are popovers nested in the card's: Base UI's popovers know their nesting, so a press
+in a panel is no press outside the card. Other Models is Elanor's `SearchableDropdown` drawn `inline` in its panel (no
+popup of its own to nest), its `isItemEqualToValue` a stable function. The short list is one `role="menu"` with a
+roving Tab stop (`rove`); the highlighted row (pointer, else focus) drives the side panel and is filled.
+`ProviderRows` carries no kind: a maker maps to the pi-ai provider that sells its models (`builtInKindOf`), an account
+to the built-in provider of its `providerName` (Radius's draws Radius's symbol); anything else gets a kind no plugin
+declares, which `ProviderMark` draws as a letter. The account's mark is greyed (`filter: grayscale(1)`), as Amp's are.
+Pi's `useReturnFocus` is private: `useFocusBack` does the same with the Popover, whose wrapper hands no close reason,
+so Escape is caught on the card (not in a panel: React bubbles a portal's keys), the trigger's press on its click.
+
+The pictures' short list needs accounts the test Pi doesn't have (its faux provider only): `screenshots/take.ts`
+writes `preview.ts`'s local storage key and reloads the page, and the picker shows those rows and that usage.
+
 ## Check it
 
 Built against Pi Roam 1.11.0 (the dev dependency) and type-checked and tested against 1.10.0's runtime (Pi's own copy
@@ -81,6 +105,15 @@ CHROMIUM_BIN=<chromium> npm run screenshots   # then look in shots/
 
 `test/layout.test.ts` names an attribute the stylesheets use that Pi Roam no longer writes. Only the pictures show a
 change of markup. `SHOTS_TAG=<tag>` writes the pictures under names of their own, to keep a run apart from the last.
+
+A page test (`test:page`, `pageStandIns`) runs in jsdom, where every node carries React's internals. Never compare DOM
+nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside `waitFor` too: on
+failure Node inspects both values at depth 1000, the heap grows without bound, and macOS's low-swap killer kills the
+test process (six `node` processes of `test/model-picker.test.tsx` were killed this way, looking like pi-roam using
+hundreds of GB). A custom message does not stop it. Assert a string or a boolean:
+`assert.equal(node.getAttribute("data-amp-model"), "claude-opus-5-5")` or
+`assert.ok(document.activeElement === row, "the focus on the row")`. While debugging a page test, cap the heap
+(`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assertion fails in a second.
 
 ## Releases
 
