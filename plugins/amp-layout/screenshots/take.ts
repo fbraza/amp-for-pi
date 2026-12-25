@@ -15,3 +15,4 @@ import "./cases/palette.ts";
 import "./cases/picker.ts";
 import "./cases/mac-window.ts";
 import "./cases/radius.ts";
+import "./cases/archived.ts";

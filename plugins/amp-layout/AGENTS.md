@@ -26,6 +26,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `threads/location.ts`, `threads/project-name.ts` | where a conversation works; a project's own folder and name |
 | `threads/session-lists.ts` | the Threads list's selections at the rail's root, shared by the sidebar, the palette and the thread tab |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold of a group's rows |
+| `threads/archived.tsx`, `styles/archived.module.css` | the Archived group's rows: Restore and Delete, the right click's menu, the questions that outlive a row |
 | `threads/actions.ts`, `threads/filing.ts`, `threads/grouping.ts`, `threads/snooze-*`, `threads/asking.ts`, `threads/marks-held.ts` | filing a session (Pin, Snooze, Settle, back), its group, the snooze menu and sheet, the row menu's items |
 | `threads/pull*`, `threads/wait*`, `worker.ts`, `server.ts`, `contract.ts`, the rest of `threads/` | pull requests (`gh`), the Automation plugin's waits, the selections and marks |
 | `threads/working-subagents.ts` | which subagents of a session are at work, for their rows' pulse |
@@ -71,8 +72,11 @@ table); each file's head says its part. A session's location and subagents are h
 reader of a session (its row, `Locate`, its palette row, its thread tab) costs one; the lists' selections likewise
 (`session-lists.ts`). A row menu's items run outside React: the rail holds the marks for them (`marks-held.ts`) and
 shows the snooze sheet they ask for (`asking.ts`); the rail stays mounted while the sidebar is folded, so the thread
-tab's ⋯ runs the same items. `test/session-row.test.tsx`, `test/place-icon.test.tsx` and `test/places.test.ts` cover
-them; to take a change of the threads plugin, compare its release with 0.6.0 and carry it over by hand.
+tab's ⋯ runs the same items. The Archived group's rows are this plugin's own (`archived.tsx`'s head): Pi allows an
+archived session only a restore and a removal, through its place's Move, so what only a live session takes (Pin,
+Rename, Move) restores it first; `test/archived.test.tsx` covers them over the server's own archived sessions.
+`test/session-row.test.tsx`, `test/place-icon.test.tsx` and `test/places.test.ts` cover the rest; to take a change of
+the threads plugin, compare its release with 0.6.0 and carry it over by hand.
 
 The machine check (`shared/machine-access-server.ts`'s head): Pi keeps its own copies private, so this one serves the
 pull requests' `gh` (`threads/pulls-server.ts`) and the Files view's git (`files/repo-status.ts`).

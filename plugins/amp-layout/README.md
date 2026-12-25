@@ -74,7 +74,7 @@ The Threads list groups your sessions as Amp groups threads:
 - **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
 - **Inactive:** sessions you snoozed or settled, folded. A snoozed session comes back when its time is up, or early if
   it fails or asks you something. A settled one comes back with a new message.
-- **Archived:** archived sessions, with Restore.
+- **Archived:** archived sessions. Press one to restore it and open it.
 
 A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
 `.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread
@@ -92,6 +92,12 @@ Under the pointer a row offers Snooze, Settle and Archive, small icons with thei
 half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
 the machine it runs on and its folder.
 Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
+
+An archived row offers Restore and Delete under the pointer or the keyboard's focus. Delete asks first: a deleted
+session can't be brought back. Right-click an archived row for its menu: Restore, Restore and pin, Restore and rename…,
+Restore and move…, and Delete…. An archived session can't be pinned, renamed or moved, so those restore it first;
+Restore and rename… asks for the name before it restores anything. Where your role at the session's place doesn't let
+you move things, its row is plain text, with no buttons and no menu.
 
 Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none shows between chat panes.
 
