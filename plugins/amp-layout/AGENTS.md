@@ -48,7 +48,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller |
 | `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a place, `MachineId`); a folder's name |
 | `shared/repository.ts`, `shared/stable.ts` | whether folders are git repositories, asked once per page; the same array while its content is |
-| `shared/commands-menu.tsx`, `shared/commands-at.ts` | a menu over the commands handled where it opens (the "+", the ⋯), each run as Cmd+K runs a pick |
+| `shared/commands-menu.tsx`, `shared/handled-run.ts` | a menu over the commands handled where it opens (the "+", the ⋯), each run as Cmd+K runs a pick |
 | `shared/icons.tsx` | Lucide's icons as Amp draws them, and the threads plugin's own |
 | `shared/tip.tsx`, `shared/tool.tsx`, `styles/tool.module.css` | Amp's tips; its 26 px toolbar button (the tabs' ×, ⋯ and "+" at their own measures) |
 | `shared/keycap.tsx`, `styles/keycap.module.css` | Amp's key caps, the plugin's one way to draw keys |

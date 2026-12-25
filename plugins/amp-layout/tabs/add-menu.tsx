@@ -10,8 +10,8 @@ import { AddIcon, Menu, useKindIcon, useMessages, useRegistry } from "@earendil-
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenu, type HandledCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { useMemo } from "react";
-import { handledRun } from "../shared/commands-at.ts";
 import { CommandsMenu } from "../shared/commands-menu.tsx";
+import { handledRun } from "../shared/handled-run.ts";
 import { PlusIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";

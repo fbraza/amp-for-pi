@@ -17,7 +17,7 @@ import shared from "../styles/shared.module.css";
 import styles from "../styles/tabs.module.css";
 import tool from "../styles/tool.module.css";
 import type { StripTab } from "./strip.ts";
-import { type ShownSession, ThreadLead, ThreadMenu, useThreadName } from "./thread-tab.tsx";
+import { type ShownSession, ThreadLead, ThreadMenu } from "./thread-tab.tsx";
 
 /** What a tab's presses do, as Pi's layout models a band's: show, close, keep (the strip drags nothing). */
 export type StripActions = Omit<PaneTabActions, "drag">;
@@ -113,18 +113,13 @@ function StripTabView({
 				value={pane}
 			>
 				{thread && session !== undefined ? (
-					<>
-						<span aria-hidden="true" className={styles.icon}>
-							<ThreadLead session={session.session} />
-						</span>
-						<ThreadTitle shown={session} />
-					</>
+					<span aria-hidden="true" className={styles.icon}>
+						<ThreadLead session={session.session} />
+					</span>
 				) : (
-					<>
-						<TabIcon icon={tab.icon} />
-						<FadingTitle text={tab.title} />
-					</>
+					<TabIcon icon={tab.icon} />
 				)}
+				<FadingTitle text={tab.title} />
 				{tab.unseen ? <span className={shared.srOnly}>{`, ${t("unseenTab")}`}</span> : null}
 			</Tabs.Tab>
 			{thread ? <ThreadMenu card={card} session={session?.session} /> : null}
@@ -158,11 +153,6 @@ function TabIcon({ icon: Icon }: { readonly icon: ComponentType | undefined }) {
 			<Icon />
 		</span>
 	);
-}
-
-/** The thread tab's title: the session's name once known (`useThreadName`). */
-function ThreadTitle({ shown }: { readonly shown: ShownSession }) {
-	return <FadingTitle text={useThreadName(shown)} />;
 }
 
 /** A title that fades out at its end where it is cut (`data-overflowing`), as Amp's tabs' titles. */

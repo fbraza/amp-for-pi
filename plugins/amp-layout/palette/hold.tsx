@@ -19,7 +19,7 @@ import { OpenMenu, useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/com
 import { CommandMenu, commandsAt, runCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedRail } from "../rail/shared-rail.ts";
-import { handledRun } from "../shared/commands-at.ts";
+import { handledRun } from "../shared/handled-run.ts";
 import { OpenPalette, type PaletteChannel, type PaletteStart, SearchThreads } from "./opener.ts";
 import { Palette, type Pick } from "./palette.tsx";
 
