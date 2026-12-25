@@ -194,10 +194,10 @@ it("keeps the order the views opened in, also once the strip is drawn again", as
 	page.render(strip(TERMINAL, calls, undefined, paneTree([CHAT, TERMINAL])));
 	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals"));
 	page.render(strip(README, calls));
-	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md"), "new ones after");
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md", "new ones after"));
 	page.render(<p>elsewhere</p>);
 	page.render(strip(README, calls));
-	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md"), "kept on the page");
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md", "kept on the page"));
 	assert.deepEqual(page.errors, []);
 });
 
