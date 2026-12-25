@@ -520,7 +520,8 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 	});
 	await shown(browser, `${named("made.ts")}[data-amp-git="added"]`);
 	await browser.wait(`location.pathname.includes("made.ts")`);
-	// A file tapped opens in Pi's File pane as the pending tab.
+	// A file tapped opens in Pi's File pane as the pending tab, which takes the panel (Amp's tabs): Files first, again.
+	await browser.click('[data-pane-tab$="fbraza.amplayout.files"] [role="tab"]');
 	await browser.click(named("web.tsx"));
 	await browser.wait(`location.pathname.includes("web.tsx")`);
 	await settle();
