@@ -72,7 +72,7 @@ beforeEach(async () => {
 	ran = [];
 	page = await pageStandIns(
 		{
-			builtIns: ["coding", "things", "commands", "preferences"],
+			builtIns: ["coding", "things", "commands", "preferences", "transcript"],
 			facets: [
 				{ name: "fbraza.amplayout", facet: web },
 				{ name: "test.palette", facet: commands },
