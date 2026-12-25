@@ -40,6 +40,12 @@ jobs:
           done
 
       - run: npm ci --ignore-scripts
+      # The tests' Pis load copies of the plugins from the temporary folder, and Pi Roam refuses plugin folders others may
+      # write: the runner's /tmp is (mode 1777), a Mac's per-user temporary folder isn't. A private one in the home instead.
+      - name: A private temporary folder for the tests
+        run: |
+          mkdir -m 700 "$HOME/.tmp"
+          echo "TMPDIR=$HOME/.tmp" >> "$GITHUB_ENV"
       - run: npm run check
       - run: npm test
       - run: npm run test:page
