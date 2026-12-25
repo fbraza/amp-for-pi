@@ -16,7 +16,13 @@
 // pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
 // Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
 // end is Amp's menu over the same model (`add-menu.tsx`); outside a session's area, the host's own `groupEnd`.
-import { useCommand, useNarrowViewport, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import {
+	useCommand,
+	useMessages,
+	useMessageText,
+	useNarrowViewport,
+	useRegistry,
+} from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import {
@@ -31,12 +37,13 @@ import {
 import { type PaneGroupId, type PaneId, type PaneLayoutProps, PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { messages } from "../shared/messages.ts";
 import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
 import { ClosePane, NextTab, OpenChanges, OpenFiles, OpenTerminal, PreviousTab } from "./commands.ts";
-import { type AmpTab, entryOf, NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
+import { type AmpTab, entryOf, NEW_TERMINAL, TAB_NAMES, TERMINALS_PART } from "./entries.ts";
 import { SelectAll } from "./select-all.tsx";
-import { ampIconOf, stepTab, stripOf } from "./strip.ts";
+import { ampTabOf, stepTab, stripOf } from "./strip.ts";
 import { type StripActions, TabStrip } from "./tab-strip.tsx";
 import { useShownSession } from "./thread-tab.tsx";
 import { useTopBand } from "./top-band.ts";
@@ -58,11 +65,24 @@ export function AmpTabs(props: PaneLayoutProps) {
 	const top = props.extendIntoTitleBar === true && !narrow && row !== null;
 	useTopBand(root, band, minimum, top ? row : null);
 	const parts = useRegistry(SessionParts);
+	const { t } = useMessages(messages);
+	const text = useMessageText();
+	// The order the strip last drew its tabs in: a tab keeps its place, a new one comes last.
+	const known = useRef<readonly PaneId[]>([]);
 	const strip = useMemo(() => {
-		const drawn = stripOf(tree, panes, focused);
-		// Amp's icons for its own tabs (Changes, Terminal), as its "+" menu draws them.
-		return { ...drawn, tabs: drawn.tabs.map((tab) => ({ ...tab, icon: ampIconOf(parts ?? [], tab.icon) })) };
-	}, [tree, panes, focused, parts]);
+		const drawn = stripOf(tree, panes, focused, known.current);
+		// Amp's icons and names for its own tabs (Files, Changes, Terminal), as its "+" menu has them.
+		const tabs = drawn.tabs.map((tab) =>
+			ampTabOf(
+				tab,
+				parts ?? [],
+				(entry) => text(entry.title),
+				(each) => t(TAB_NAMES[each]),
+			),
+		);
+		return { ...drawn, tabs };
+	}, [tree, panes, focused, parts, text, t]);
+	known.current = strip.tabs.map((tab) => tab.pane);
 	const { shown, mounted } = strip;
 	const byId = useMemo(() => new Map(panes.map((pane) => [pane.pane, pane])), [panes]);
 	const scopeOf = useKeyedCommandScopes("pane", mounted);

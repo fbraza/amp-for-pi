@@ -30,6 +30,12 @@ export const FIRST_ENTRIES: readonly FirstEntry[] = [
 	{ part: TerminalsPane.part, tab: "terminal", icon: SquareTerminalIcon },
 ];
 
+/** Amp's names of its tabs (a message each), on their "+" rows and on their tabs in place of Pi's entries' own. */
+export const TAB_NAMES = { files: "files", changes: "changesTab", terminal: "terminalTab" } as const satisfies Record<
+	AmpTab,
+	string
+>;
+
 /** The terminals' side entry: once open, its row reads New Terminal and makes another. */
 export const TERMINALS_PART = TerminalsPane.part;
 

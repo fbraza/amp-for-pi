@@ -1,6 +1,7 @@
 // Amp's one strip of tabs over a pane layout's tree, as plain data: every pane the host lists, in one row, those that
-// never close first (a session's transcript, Amp's thread tab), then the others in the tree's order (`panesOf`: the
-// order they opened in, group after group); the one shown, full width (the host's focused pane, else the first); which
+// never close first (a session's transcript, Amp's thread tab), then the others in the order they opened: the order
+// the strip drew them in before (`known`), each new one after them (in the tree's order, `panesOf`, where several
+// came at once: as the strip first draws a session); the one shown, full width (the host's focused pane, else the first); which
 // stay mounted (the shown one, then each other the host keeps mounted, `Pane.keepMounted`), and which tab is pending
 // (`PaneGroup.pending`). And the "+" menu's rows: the session's side entries offered from a menu (`opens: "menu"`),
 // Amp's first (`entries.ts`), Pi's that ours replace left out, each marked open where the area has it already (the
@@ -29,10 +30,21 @@ export type Strip = {
 	readonly mounted: readonly PaneId[];
 };
 
-/** The strip of `tree`'s panes the host lists in `panes`, `focused` shown where it is one of them. */
-export function stripOf(tree: PaneNode, panes: readonly Pane[], focused: PaneId | undefined): Strip {
+/**
+ * The strip of `tree`'s panes the host lists in `panes`, in the order `known` (the strip's last, `Strip.tabs`' panes)
+ * with new ones after, `focused` shown where it is one of them.
+ */
+export function stripOf(
+	tree: PaneNode,
+	panes: readonly Pane[],
+	focused: PaneId | undefined,
+	known: readonly PaneId[] = [],
+): Strip {
 	const byId = new Map(panes.map((pane) => [pane.pane, pane]));
-	const listed = panesOf(tree).flatMap((id) => {
+	const inTree = panesOf(tree);
+	const present = new Set(inTree);
+	const order = [...known.filter((id) => present.has(id)), ...inTree.filter((id) => !known.includes(id))];
+	const listed = order.flatMap((id) => {
 		const pane = byId.get(id);
 		return pane === undefined ? [] : [pane];
 	});
@@ -81,16 +93,18 @@ export type MenuRow = {
 };
 
 /** A side entry of `SessionParts`. */
-type SideEntry = Extract<SessionPart, { readonly slot: "side" }>;
+export type SideEntry = Extract<SessionPart, { readonly slot: "side" }>;
 
 /**
  * The menu's rows from the registry's `parts`, `offered` naming the parts the area offers now (those not open, and
- * those with a tab per piece), written by `text`: Amp's entries first in its order, then the others in plugin order.
+ * those with a tab per piece): Amp's entries first in its order, named as Amp names them (`amp`), then the others in
+ * plugin order, named by their entries (`text`).
  */
 export function menuRowsOf(
 	parts: readonly SessionPart[],
 	offered: ReadonlySet<string>,
 	text: (entry: SideEntry) => string,
+	amp: (tab: AmpTab) => string,
 ): readonly MenuRow[] {
 	const side = parts.filter(
 		(part): part is SideEntry => part.slot === "side" && part.opens === "menu" && !HIDDEN_PARTS.has(part.part),
@@ -104,16 +118,27 @@ export function menuRowsOf(
 		.map((entry) => ({ entry, tab: undefined, icon: entry.icon }));
 	return [...first, ...rest].map(({ entry, tab, icon }) => ({
 		part: entry.part,
-		title: text(entry),
+		title: tab === undefined ? text(entry) : amp(tab),
 		icon,
 		open: !offered.has(entry.part),
 		tab,
 	}));
 }
 
-/** Amp's icon for a tab whose pane shows `icon`, its side entry's (none: the pane's own). */
-export function ampIconOf(parts: readonly SessionPart[], icon: ComponentType | undefined): ComponentType | undefined {
-	if (icon === undefined) return undefined;
-	const entry = parts.find((part) => part.slot === "side" && part.icon === icon);
-	return FIRST_ENTRIES.find((first) => first.part === entry?.part)?.icon ?? icon;
+/**
+ * A tab as Amp draws it where its pane is one of Amp's entries (found by the entry's icon, which the pane carries): Amp's
+ * icon, and Amp's name where the tab has its entry's own (`text`: an entry's title in the reader's words, `amp`: Amp's
+ * name of one of its tabs). Any other tab as it is.
+ */
+export function ampTabOf(
+	tab: StripTab,
+	parts: readonly SessionPart[],
+	text: (entry: SideEntry) => string,
+	amp: (tab: AmpTab) => string,
+): StripTab {
+	if (tab.icon === undefined) return tab;
+	const entry = parts.find((part): part is SideEntry => part.slot === "side" && part.icon === tab.icon);
+	const first = FIRST_ENTRIES.find((each) => each.part === entry?.part);
+	if (entry === undefined || first === undefined) return tab;
+	return { ...tab, icon: first.icon, title: tab.title === text(entry) ? amp(first.tab) : tab.title };
 }

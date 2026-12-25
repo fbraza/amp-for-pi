@@ -404,11 +404,13 @@
 	min-inline-size: 11rem;
 }
 
+/* Elanor's label clips its content: the caps' ring reaches past it. */
 .menu [data-amp-add-item] > span:last-child {
 	display: flex;
 	flex: 1;
 	align-items: center;
 	min-inline-size: 0;
+	overflow: visible;
 }
 
 .rowTitle {

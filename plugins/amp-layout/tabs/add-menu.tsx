@@ -17,7 +17,7 @@ import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/tabs.module.css";
 import { TAB_COMMANDS } from "./commands.ts";
-import { NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
+import { NEW_TERMINAL, TAB_NAMES, TERMINALS_PART } from "./entries.ts";
 import { type MenuRow, menuRowsOf } from "./strip.ts";
 
 /** The "+" over the session's tabs `tabs`. */
@@ -118,12 +118,18 @@ function AddRows({ tabs, handled }: { readonly tabs: SessionTabs; readonly handl
 
 /** The side entries' rows over the registry and what `tabs` offers now. */
 function useMenuRows(tabs: SessionTabs): readonly MenuRow[] {
+	const { t } = useMessages(messages);
 	const parts = useRegistry(SessionParts);
 	const text = useMessageText();
 	return useMemo(() => {
 		const offered = new Set(tabs.entries.map((entry) => entry.part));
-		return menuRowsOf(parts ?? [], offered, (entry) => text(entry.title));
-	}, [parts, tabs.entries, text]);
+		return menuRowsOf(
+			parts ?? [],
+			offered,
+			(entry) => text(entry.title),
+			(tab) => t(TAB_NAMES[tab]),
+		);
+	}, [parts, tabs.entries, text, t]);
 }
 
 /** One side entry's row: its icon, its name, "Open" where open, its command's keys. */

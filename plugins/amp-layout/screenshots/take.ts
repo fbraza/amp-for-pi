@@ -2,7 +2,8 @@
 // switches on: the sidebar open, folding (held in the middle of its motion), folded, the Projects view, two panes open
 // and folded, in dark and light, and the phone's drawer; a working thread's row, its icon pulsing; Amp's Files tab over
 // git repositories; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn
-// in, open, folding, folded and opening. Look at them after a change, and after an update of Pi Roam.
+// in, open, folding, folded and opening; Amp's tabs: the thread's, Files, a terminal and a file in one strip, the "+"
+// menu with an open entry and New Terminal, the thread's ⋯. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -283,8 +284,8 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.screenshot(shot("projects-dark"));
 
 	await browser.click('[data-amp-rail] [aria-label="Threads"]');
-	await browser.click("[data-coding-add]");
-	await pick(browser, "^Files$");
+	await browser.click("[data-amp-add-tab]");
+	await pick(browser, "^Files");
 	await unhover(browser);
 	await settle();
 	await browser.screenshot(shot("panes-dark"));
@@ -494,6 +495,103 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 	await settle();
 	await browser.screenshot(shot("files-file-light"));
 	await browser.colorScheme("dark");
+
+	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
+});
+
+it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
+	const pi = await startTestPi(LOADED);
+	test.after(() => pi.close());
+	const { browser, server } = pi.page;
+	const folder = await filesFolder();
+	const store = await thingsStore(server.host, context);
+	const device = (await store.placesIn(store.pi, context)).find((place) => place.kind === ThisDevice.name);
+	if (device === undefined) throw new Error(`no ${ThisDevice.name}`);
+	const by = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
+	const session = await store.makeWorkspace(
+		{
+			kind: SessionWorkspace.name,
+			workspace: store.pi,
+			name: "Laptop shutdown and the sleep timer",
+			input: { location: { kind: "folder", location: { machine: device.thing, folder } } },
+			by,
+		} as unknown as Parameters<typeof store.makeWorkspace>[0],
+		context,
+	);
+	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
+	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.colorScheme("light");
+	await pi.page.open(targetPath([store.pi, session], { kind: "workspace", workspace: session }));
+	const thread = '[data-amp-tab="thread"]';
+	await shown(browser, `${thread} [data-amp-machine]`);
+	await browser.wait(
+		`document.querySelector('${thread} [data-pane-title]').textContent.startsWith("Laptop shutdown")`,
+	);
+	await unhover(browser);
+	await settle();
+	await closeUp(browser, "tabs-thread-light", 0, 0, 900, 160);
+	// The "+": its tip, then its menu, every row's keys in caps.
+	await hover(browser, "[data-amp-add-tab]");
+	await pause(700);
+	await closeUp(browser, "tabs-add-tip-light", 0, 0, 900, 160);
+	await browser.click("[data-amp-add-tab]");
+	await shown(browser, "[data-amp-add-menu] [data-amp-command-keys]");
+	await pause(300);
+	await closeUpOf(browser, "tabs-menu-light", ["[data-pane-tabs]", "[data-amp-add-menu]"]);
+	await pick(browser, "^Files");
+	await shown(browser, "[data-pane-tab][data-active] [data-pane-close]");
+	await shown(browser, "[data-amp-files]");
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("tabs-files-light"));
+	// Files open: its row says so; then the terminal.
+	await browser.click("[data-amp-add-tab]");
+	await shown(browser, "[data-amp-add-menu] [data-amp-add-open]");
+	await pause(300);
+	await closeUpOf(browser, "tabs-menu-open-light", ["[data-pane-tabs]", "[data-amp-add-menu]"]);
+	await pick(browser, "^Terminal");
+	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 3`);
+	// Files stays mounted, hidden, while the terminal shows.
+	await browser.wait(`document.querySelector("[data-pane-kept] [data-amp-files]") !== null`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("tabs-terminal-light"));
+	await browser.click("[data-amp-add-tab]");
+	await pick(browser, "^New Terminal$");
+	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 3`);
+	// A file from the Files view: a pending tab, in italics.
+	await browser.click('[data-pane-tab]:nth-child(2) [role="tab"]');
+	await shown(browser, '[data-amp-files-name="README.md"]');
+	await browser.click('[data-amp-files-name="README.md"]');
+	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("tabs-file-light"));
+	await closeUp(browser, "tabs-strip-light", 0, 0, 1000, 120);
+	// The thread's ⋯: the session's actions.
+	await browser.click(`${thread} [data-amp-thread-menu]`);
+	await shown(browser, "[data-amp-thread-item]");
+	await pause(300);
+	await closeUpOf(browser, "tabs-thread-menu-light", ["[data-pane-tabs]", "[data-amp-thread-menu-popup]"]);
+	await browser.evaluate(
+		`document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`,
+	);
+	await unhover(browser);
+	// Folded, then dark.
+	await browser.click("[data-amp-toggle]");
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("tabs-folded-light"));
+	await browser.click("[data-amp-toggle]");
+	await browser.colorScheme("dark");
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("tabs-file-dark"));
+	await browser.click("[data-amp-add-tab]");
+	await shown(browser, "[data-amp-add-menu] [data-amp-add-open]");
+	await pause(300);
+	await closeUpOf(browser, "tabs-menu-open-dark", ["[data-pane-tabs]", "[data-amp-add-menu]"]);
 
 	if (browser.errors.length > 0) throw new Error(`the page reported errors:\n${browser.errors.join("\n")}`);
 });

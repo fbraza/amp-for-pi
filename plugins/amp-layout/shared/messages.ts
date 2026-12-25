@@ -117,6 +117,8 @@ export const messages = threadsPlugin.messages({
 		openTab: "Open Tab",
 		tabIsOpen: "Open",
 		newTerminal: "New Terminal",
+		changesTab: "Changes",
+		terminalTab: "Terminal",
 		newThing: "New…",
 		thingsFailed: "The session's things couldn't be listed:",
 		threadActions: "Thread actions",
