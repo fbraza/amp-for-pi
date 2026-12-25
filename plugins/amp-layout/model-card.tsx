@@ -454,7 +454,7 @@ export function ModelSearch({
 			filteredItems={found ?? all}
 			inline
 			inputValue={query}
-			isItemEqualToValue={(a: ListedModel, b: ListedModel) => a.key === b.key}
+			isItemEqualToValue={sameModel}
 			items={all}
 			itemToStringLabel={labelOf}
 			onInputValueChange={setQuery}
@@ -486,6 +486,11 @@ export function ModelSearch({
 			</SearchableDropdown.List>
 		</SearchableDropdown.Root>
 	);
+}
+
+/** Two listed models are one choice: one account's one model. A function of its own, as Base UI wants a stable one. */
+function sameModel(a: ListedModel, b: ListedModel): boolean {
+	return a.key === b.key;
 }
 
 /** A searched model's row: its maker, its name, its account while searching (no group names it then), the check. */
