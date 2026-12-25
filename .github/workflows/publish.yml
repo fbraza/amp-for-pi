@@ -1,0 +1,55 @@
+# Publishes the npm package @fbraza/amp-for-pi (all five plugins) when a tag such as v0.1.0 is pushed.
+# npm trusts this workflow (trusted publishing), so there is no token to store. The plugins' own tags
+# (<folder>-v<version>) publish nothing: they mark each plugin's releases, and every plugin's version must have one.
+name: Publish
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+  id-token: write # npm checks this workflow's identity with it
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the plugins' tags, checked below
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Check that the package, the tag, the changelogs and the plugins' tags agree
+        run: |
+          package=$(node -p "require('./package.json').version")
+          test "v$package" = "$GITHUB_REF_NAME" || { echo "::error::package.json is $package, the tag is $GITHUB_REF_NAME"; exit 1; }
+          grep -q "^## \\[$package\\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no ## [$package] heading"; exit 1; }
+          for folder in plugins/*/; do
+            name=$(basename "$folder")
+            version=$(node -p "require('./${folder}plugin.json').version")
+            grep -q "^## \\[$version\\]" "${folder}CHANGELOG.md" || { echo "::error::${folder}CHANGELOG.md has no ## [$version] heading"; exit 1; }
+            git merge-base --is-ancestor "refs/tags/$name-v$version" HEAD 2>/dev/null || { echo "::error::$name is $version, but no tag $name-v$version is in this release's history"; exit 1; }
+          done
+
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:page
+      - run: npm pack --dry-run
+
+      # A version already on npm is skipped, so a run that failed halfway can be run again.
+      - name: Publish
+        run: |
+          package=$(node -p "const p = require('./package.json'); p.name + '@' + p.version")
+          if npm view "$package" version >/dev/null 2>&1; then
+            echo "$package is already published"
+          else
+            npm publish
+          fi

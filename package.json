@@ -1,9 +1,34 @@
 {
-	"name": "amp-for-pi",
-	"private": true,
+	"name": "@fbraza/amp-for-pi",
+	"version": "0.1.0",
 	"type": "module",
 	"license": "MIT",
 	"description": "Amp for Pi Roam: the Amp look, the Amp layout and the model usage plugins, in one repository.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/fbraza/amp-for-pi.git"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"keywords": [
+		"pi-roam",
+		"pi-roam-plugin",
+		"amp",
+		"theme",
+		"layout",
+		"model-usage"
+	],
+	"files": [
+		"plugins/",
+		"!plugins/*/test/",
+		"!plugins/*/screenshots/",
+		"!plugins/*/shots/",
+		"!plugins/*/AGENTS.md",
+		"README.md",
+		"CHANGELOG.md",
+		"LICENSE"
+	],
 	"exports": {
 		"./amp-layout/contract": "./plugins/amp-layout/contract.ts",
 		"./model-usage/contract": "./plugins/model-usage/contract.ts",

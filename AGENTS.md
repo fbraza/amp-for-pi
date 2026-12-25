@@ -26,8 +26,8 @@ A plugin may import another's file by relative path (`plugins/amp-layout/picker/
 `../../model-usage/contract.web.ts`, the sources `../model-usage/contract.server.ts`): each importer gets its own
 copy, frozen at its build, so plugins share identity only through what Pi serves (component tokens, registries,
 named contexts, contracts Chord binds by name). A path out of the repository is a build error. `package.json`'s
-`exports` names the contracts for another repository to depend on (`amp-for-pi/model-usage/contract.web`), through
-a git dependency on one of this repository's release tags (below).
+`exports` names the contracts for another repository to depend on (`@fbraza/amp-for-pi/model-usage/contract.web`),
+through the npm package pinned to a version (below).
 
 Plugin names never change (`fbraza.*`, in each `plugin.json`): Pi keeps a plugin's data and switches by name.
 
@@ -80,3 +80,13 @@ Each plugin has its own version. Bump `version` in its `plugin.json`, add a date
 section to its `CHANGELOG.md` with what people see change, and tag `<folder>-v<version>` (`amp-layout-v0.6.0`). Never
 move a tag. The `pre-merge/model-usage-v0.1.*` tags come from the history before the merge, when model-usage was a
 repository of its own holding all three usage plugins: history only, not installable (no `package.json` at the root).
+
+The repository is one npm package, `@fbraza/amp-for-pi`, carrying all five plugins (people install it with
+`pi-roam plugin install npm:@fbraza/amp-for-pi`), with a version of its own. To publish one or more plugin releases:
+tag each plugin as above, bump `version` in the root `package.json`, add a dated section to the root `CHANGELOG.md`
+listing the plugin versions it carries, commit, tag `v<version>` (`v0.2.0`) and push the commit and the tags.
+`.github/workflows/publish.yml` checks that the tag is the package's version, that every changelog has its version's
+section and that every plugin's version has its `<folder>-v<version>` tag in the release's history, runs the checks
+and the tests, and publishes through npm's trusted publishing (no token; a version already on npm is skipped, so a
+failed run can be run again). `files` in `package.json` leaves out the tests, the pictures' code, the pictures and the
+AGENTS.md files: look at `npm pack --dry-run` after adding a folder to a plugin.

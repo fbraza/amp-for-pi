@@ -11,5 +11,6 @@ turned on or off alone in Settings → Plugins:
   limits.
 - **Radius usage** (`plugins/usage-radius`): your Radius organization's budgets, membership allowance or credits.
 
-Install the repository's folder once (`pi-roam plugin install <folder>`): every plugin comes with it. Each plugin's
+Install it from npm (`pi-roam plugin install npm:@fbraza/amp-for-pi`, or **Add plugin** on the Plugins page), or a
+clone's folder (`pi-roam plugin install <folder>`): every plugin comes with it. Each plugin's
 README says more. How it is built: `AGENTS.md`.
