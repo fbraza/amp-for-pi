@@ -26,7 +26,7 @@ import { useMarksForMenus } from "../threads/marks-held.ts";
 import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
 import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
-import { useShareRoot } from "./title-bar.tsx";
+import { useShareRail } from "./title-bar.tsx";
 import { Shown } from "./view.ts";
 
 /** The coding app's own Search section: the toolbar draws it as an icon on a desktop. */
@@ -37,7 +37,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 	const [view] = usePageSlot(Shown);
 	const narrow = useNarrowViewport();
 	const { root, sections } = model;
-	useShareRoot(root);
+	useShareRail(model);
 	// On a phone the drawer's Search closes the drawer before the menu opens, which only the coding app's section knows.
 	const header = sections
 		.filter(({ slot, part }) => slot === "header" && (narrow || part !== SEARCH))

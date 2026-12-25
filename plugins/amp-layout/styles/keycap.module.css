@@ -1,0 +1,63 @@
+/*
+ * Amp's key caps (`shared/keycap.tsx`), as its `kbd`: `rounded-sm ring-1 ring-black/10 shadow-sm text-xs px-1 py-1
+ * -my-0.5 text-muted-foreground` (`dark:ring-white/10`), the keys inside `gap-0.5`, the caps of one key `gap-1`, and
+ * "or" between keys `px-0.5 text-muted-foreground/70`. Amp's `rounded-sm` is its 0.5rem radius less 4px.
+ */
+
+.cap {
+	display: inline-flex;
+	align-items: center;
+	margin-block: -0.125rem;
+	padding: 0.25rem;
+	border-radius: 0.25rem;
+	background: transparent;
+	box-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.1),
+		0 1px 3px 0 rgb(0 0 0 / 0.1),
+		0 1px 2px -1px rgb(0 0 0 / 0.1);
+	color: var(--semantic-color-text-secondary);
+	font-family: inherit;
+	font-size: 0.75rem;
+	font-weight: 400;
+	line-height: 1rem;
+	white-space: nowrap;
+}
+
+:root[data-color-scheme="dark"] .cap {
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.1),
+		0 1px 3px 0 rgb(0 0 0 / 0.1),
+		0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme="light"]) .cap {
+		box-shadow:
+			0 0 0 1px rgb(255 255 255 / 0.1),
+			0 1px 3px 0 rgb(0 0 0 / 0.1),
+			0 1px 2px -1px rgb(0 0 0 / 0.1);
+	}
+}
+
+.keys {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.125rem;
+}
+
+.steps {
+	display: inline-flex;
+	gap: 0.25rem;
+}
+
+.list {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.or {
+	padding-inline: 0.125rem;
+	color: color-mix(in srgb, var(--semantic-color-text-secondary) 70%, transparent);
+	font-size: 0.875rem;
+}
