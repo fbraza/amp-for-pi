@@ -104,6 +104,9 @@ apps, `row` in a browser and the Radius shell) and their controls over the top-s
 alone (`--titlebar-area-*`); the pictures draw each host's controls in. The fold's motion (`rail/fold-motion.ts`)
 copies Amp's FLIP; the pictures hold each fold 40 ms in, where Amp's card had gone 40% of its way.
 
+The Amp home plugin (`plugins/amp-home/`) imports some of these files by relative path; its `AGENTS.md` lists them:
+a change of their exports is one of its too.
+
 ## Check it
 
 From the repository's root (its `AGENTS.md`): `npm run check && npm test && npm run test:page`, and
