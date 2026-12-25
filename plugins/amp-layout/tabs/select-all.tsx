@@ -24,7 +24,12 @@ export function SelectAll({ view }: { readonly view: RefObject<HTMLElement | nul
 		const check = () => setSelectable(element.querySelector(REGION) !== null);
 		check();
 		const observer = new MutationObserver(check);
-		observer.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-selectable"] });
+		observer.observe(element, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["data-selectable"],
+		});
 		return () => observer.disconnect();
 	}, [view]);
 	useEffect(() => {

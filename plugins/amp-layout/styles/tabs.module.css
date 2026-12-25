@@ -1,0 +1,438 @@
+/*
+ * Amp's tabs in a session (`tabs/`): one strip over one card, the view shown full width. Measures from Amp's thread
+ * pane (`svelte-z9jyc8`): its card tabs `h-7.5` (30 px: the tab in use `pt-0.5` and square at its foot, the others
+ * `border-y-2` transparent, so their hover fill is a 26 px pill `rounded-md`), `max-w-52`, `text-sm font-medium`, the
+ * icon `size-3.5` and `gap-1.5`, `pl-2` (`px-2` without a ×), the × `ml-0.5 mr-1 h-5 w-4 rounded-sm opacity-70` with a
+ * `size-3` icon; a title cut fades over its last 1.25rem (`data-overflowing`); the "+" (`data-thread-add-tab`) a 26 px
+ * ghost button `rounded-md` in a `h-7.5` box at the strip's foot; the menu `min-w-44`, a row's "Open" and keys
+ * `ml-auto pl-3 text-xs text-muted-foreground`. The tab in use joined to the card (its fill, its line, its feet) is the
+ * frame's (`layout.css`), with the card.
+ */
+
+/* The layout's root fills its host; its own root lies below the window's top row where it draws there. */
+.layout {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 0;
+	min-inline-size: 0;
+	position: relative;
+}
+
+.root {
+	display: flex;
+	flex: 1;
+	min-block-size: 0;
+	min-inline-size: 0;
+	position: relative;
+}
+
+/* Drawing in a shared title row (`data-title-row`, `top-band.ts`): the row's room above is the root's padding, empty,
+ * the window dragging from it; the strip marks its own empty parts. */
+.root[data-title-row] {
+	--app-region: drag;
+
+	padding-block-start: var(--title-row-block-size, 0px);
+}
+
+.root[data-title-row] > * {
+	--app-region: initial;
+}
+
+/* The smallest strip that may go up: a tab's height, five large controls wide (never under 200 px), out of flow. */
+.bandMinimum {
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-end: 0;
+	block-size: 1.875rem;
+	inline-size: max(200px, 5 * var(--semantic-dimension-size-large));
+	visibility: hidden;
+}
+
+/* The one group: the strip over the card. `--pane-inset` is where a view's content starts, as Pi's grid gives it. */
+.group {
+	--pane-inset: var(--semantic-dimension-space-padding-x-large);
+
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.header {
+	padding: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-small);
+	border-block-end: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+/* The card: the query container of the view in it, taking the window's top row's height away (a layout or a screen in
+ * a view never keeps room for the row). */
+.body {
+	--title-row-block-size: initial;
+
+	container-type: inline-size;
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
+	position: relative;
+}
+
+.body:focus {
+	outline: none;
+}
+
+.content {
+	display: contents;
+}
+
+.kept {
+	display: none;
+}
+
+/* The strip: Amp's bar's height, its tabs standing on its foot. */
+.band {
+	display: flex;
+	flex: none;
+	align-items: flex-end;
+	box-sizing: border-box;
+	block-size: var(--amp-bar, 2.25rem);
+	min-inline-size: 0;
+	position: relative;
+}
+
+/* Up in the window's top row: the strip fills the row over the card, its tabs on the row's foot, inside the row's
+ * widest free span (`--band-clear-*`, physical sides as the host's area is the window's). */
+[data-title-row="up"] > .group > .band[data-top-band] {
+	--app-region: drag;
+
+	block-size: var(--title-row-block-size, auto);
+	margin-block-start: calc(-1 * var(--title-row-block-size, 0px));
+	padding-left: var(--band-clear-left, 0px);
+	padding-right: var(--band-clear-right, 0px);
+}
+
+.tabs {
+	display: flex;
+	flex: 0 1 auto;
+	align-self: stretch;
+	align-items: flex-end;
+	min-inline-size: 0;
+}
+
+/* Elanor's list without its underline and spacing: the tabs side by side, giving way to keep the "+" in sight. */
+.list {
+	display: flex;
+	flex: 0 1 auto;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: 0;
+	min-inline-size: 0;
+	border-block-end: 0;
+}
+
+.tab {
+	--app-region: no-drag;
+
+	display: inline-flex;
+	flex: 0 1 auto;
+	align-items: center;
+	box-sizing: border-box;
+	block-size: 1.875rem;
+	min-inline-size: 4.5rem;
+	max-inline-size: 13rem;
+	position: relative;
+	border-block: 2px solid transparent;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px) / calc(var(--amp-radius, 0.5rem));
+	background-clip: padding-box;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+}
+
+/* The thread's tab keeps its name in sight first: a view's tab gives way before it. */
+.tab[data-amp-tab="thread"] {
+	flex-shrink: 0.25;
+}
+
+@media (hover: hover) {
+	.tab:hover:not([data-active]) {
+		background-color: var(--amp-tab-hover, color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent));
+	}
+}
+
+.tab[data-active] {
+	padding-block-start: 0.125rem;
+	border-block: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px) calc(var(--amp-radius, 0.5rem) - 2px) 0 0;
+	color: var(--semantic-color-text-primary);
+}
+
+/* The frame draws a tab's edge on this layer (`layout.css`, the Amp look's `shapes`). */
+.tab::before {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	content: "";
+}
+
+.tabButton {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	align-self: stretch;
+	gap: 0.375rem;
+	min-inline-size: 0;
+	margin: 0;
+	padding-block: 0;
+	padding-inline: 0.5rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	outline: none;
+}
+
+.tabButton::after {
+	content: none;
+}
+
+/* The keyboard's ring goes round the whole tab, inside it. */
+.tab:has(> .tabButton:focus-visible) {
+	outline: 1px solid var(--semantic-color-focus-ring);
+	outline-offset: -1px;
+}
+
+.icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	color: inherit;
+}
+
+.icon svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.title {
+	min-inline-size: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.title[data-overflowing] {
+	mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
+}
+
+.hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The tab's end: its dot and its ×, sharing one place where a pointer hovers. */
+.trail {
+	display: grid;
+	flex: none;
+	place-items: center;
+	margin-inline: 0.125rem 0.25rem;
+}
+
+.trail > :is(.unseen, .close) {
+	grid-area: 1 / 1;
+}
+
+.trail:not(:has(.close)) {
+	margin-inline-end: 0.5rem;
+}
+
+.tab[data-pane-pending] .title {
+	font-style: italic;
+}
+
+.tab:has(> .trail .close) > .tabButton,
+.tab:has(> .more) > .tabButton {
+	padding-inline-end: 0;
+}
+
+.unseen {
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-information);
+}
+
+.close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1rem;
+	block-size: 1.25rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+.close svg {
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+	pointer-events: none;
+}
+
+.close:focus-visible {
+	opacity: 1;
+	outline: 1px solid var(--semantic-color-focus-ring);
+}
+
+@media (hover: hover) {
+	.close:hover {
+		opacity: 1;
+	}
+
+	/* The × on the tab in use and under the pointer; elsewhere the dot, or nothing. */
+	.tab:not(:hover, :focus-within, [data-active]) .close,
+	.tab:not(:hover, :focus-within):has(.unseen) .close {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
+		opacity: 0;
+	}
+}
+
+/* The thread tab's ⋯ (Amp's trailing slot): a small ghost button. */
+.more {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin-inline: 0.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+}
+
+.more svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.more:hover {
+		background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.more:focus-visible {
+	outline: 1px solid var(--semantic-color-focus-ring);
+}
+
+/* The tab in use's feet: drawn by the frame (`layout.css`) where it joins the card; nothing elsewhere. */
+.feet {
+	display: none;
+}
+
+/* The "+": its box Amp's `h-7.5`, at the strip's foot right after the tabs. */
+.end {
+	--app-region: no-drag;
+
+	display: flex;
+	flex: none;
+	align-items: center;
+	align-self: flex-end;
+	block-size: 1.875rem;
+	margin-inline-start: 0.125rem;
+}
+
+.add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	outline: none;
+}
+
+.add svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.add:hover {
+		background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+	}
+}
+
+.add[data-popup-open] {
+	background: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+}
+
+.add:focus-visible {
+	outline: 1px solid var(--semantic-color-focus-ring);
+}
+
+/* The menus: Amp's `min-w-44`. A row's name, then its "Open" and its keys at its end. */
+.menu {
+	min-inline-size: 11rem;
+}
+
+.menu [data-amp-add-item] > span:last-child {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-inline-size: 0;
+}
+
+.rowTitle {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rowOpen {
+	flex: none;
+	margin-inline-start: auto;
+	padding-inline-start: 0.75rem;
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.75rem;
+}
+
+.rowKeys {
+	display: inline-flex;
+	flex: none;
+	margin-inline-start: auto;
+	padding-inline-start: 0.75rem;
+}
+
+.rowOpen + .rowKeys {
+	margin-inline-start: 0;
+}

@@ -95,20 +95,20 @@ function StripTabView({
 			data-first={first ? "" : undefined}
 			data-pane-pending={tab.pending ? "" : undefined}
 			data-pane-tab={pane}
-			onAuxClick={(event) => {
-				if (event.button === MIDDLE && tab.closable) actions.close([pane]);
-			}}
-			onMouseDown={(event) => {
-				// A middle press scrolls the page in some browsers: it closes the tab instead.
-				if (event.button === MIDDLE && tab.closable) event.preventDefault();
-			}}
 		>
 			{/* A press, not the list's value change: a press on the tab in use still makes it the focus. */}
 			<Tabs.Tab
 				className={styles.tabButton}
+				onAuxClick={(event) => {
+					if (event.button === MIDDLE && tab.closable) actions.close([pane]);
+				}}
 				onClick={() => actions.show(pane)}
 				onDoubleClick={() => {
 					if (tab.pending) actions.keep(pane);
+				}}
+				onMouseDown={(event) => {
+					// A middle press scrolls the page in some browsers: it closes the tab instead.
+					if (event.button === MIDDLE && tab.closable) event.preventDefault();
 				}}
 				value={pane}
 			>
@@ -161,12 +161,13 @@ function FadingTitle({ text }: { readonly text: string }) {
 	useLayoutEffect(() => {
 		const element = title.current;
 		if (element === null) return;
-		const mark = () => element.toggleAttribute("data-overflowing", element.scrollWidth > element.clientWidth);
+		// Read again for a new title (one cut at the tab's widest changes no size); an empty one never overflows.
+		const mark = () =>
+			element.toggleAttribute("data-overflowing", text !== "" && element.scrollWidth > element.clientWidth);
 		const observer = new ResizeObserver(mark);
 		observer.observe(element);
 		mark();
 		return () => observer.disconnect();
-		// Read again for a new title: one cut at the tab's widest changes no size.
 	}, [text]);
 	return (
 		<span className={styles.title} data-pane-title="" ref={title}>

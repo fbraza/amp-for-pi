@@ -16,21 +16,20 @@
 // pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
 // Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
 // end is Amp's menu over the same model (`add-menu.tsx`); outside a session's area, the host's own `groupEnd`.
-import { useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
+import { useCommand, useNarrowViewport, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
+import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import {
+	CommandMenu,
 	CommandScopeProvider,
 	commandsAt,
 	type ElementCommandScope,
 	runCommand,
 	useDefaultCommandScope,
 	useKeyedCommandScopes,
-	CommandMenu,
 } from "@earendil-works/pi-roam/v1/web/kit";
 import { type PaneGroupId, type PaneId, type PaneLayoutProps, PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useCommand, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useMemo, useRef } from "react";
 import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
@@ -109,7 +108,8 @@ export function AmpTabs(props: PaneLayoutProps) {
 						data-pane-body=""
 						onPointerDown={(event) => {
 							// A press in the view shown while the host focuses none of the strip's: the focus moves in place.
-							if (event.button === 0 && shown !== undefined && focused !== shown) onFocus(shown, { by: "press" });
+							if (event.button === 0 && shown !== undefined && focused !== shown)
+								onFocus(shown, { by: "press" });
 						}}
 						ref={body}
 						tabIndex={-1}

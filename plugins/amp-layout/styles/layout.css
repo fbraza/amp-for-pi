@@ -164,7 +164,8 @@
 	background: var(--semantic-color-background-canvas);
 }
 
-/* Bands of tabs: on the canvas, no foot line (the card's edge is it), no lines between the tabs. */
+/* The strip of tabs (`tabs/tab-strip.tsx`, in place of Pi's grid's bands): on the canvas, no foot line (the card's edge
+ * is it), no lines between the tabs; the others bare, as Amp's. */
 [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] {
 	z-index: 1;
 	background: transparent;
@@ -172,11 +173,6 @@
 
 [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs]::after {
 	border: 0;
-}
-
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab] {
-	border-radius: var(--amp-radius) var(--amp-radius) 0 0;
-	background: transparent;
 }
 
 @media (forced-colors: none) {
@@ -187,15 +183,55 @@
 	}
 }
 
-/* The tab in use: the card's fill and its hairline, open to it. The card rises 1px under the band (below), so the tab's
- * fill covers the card's top line where it stands. The focused group's tab has full-strength words (the pane grid's
- * own), its edge the card's: one weight of line everywhere. */
+/* The tab in use: the card's fill and its hairline, open to it, as Amp's card tab. The card rises 1px under the strip
+ * (below), so the tab's fill covers the card's top line where it stands; its feet turn out into that line, Amp's
+ * `radius-md` fillets (its `[data-card-tab]::before` and `::after`): the card's fill under a quarter circle of its line.
+ * One weight of line everywhere. */
 [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] {
+	--amp-foot: calc(var(--amp-radius) - 2px);
+
 	background: var(--semantic-color-background-canvas);
 }
 
 [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
 	border-color: var(--amp-line);
+}
+
+@media (forced-colors: none) {
+	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] > [data-amp-tab-feet] {
+		display: block;
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline: calc(-1 * var(--amp-foot));
+		block-size: var(--amp-foot);
+		background:
+			radial-gradient(
+				circle at 0 0,
+				transparent calc(var(--amp-foot) - 1px),
+				var(--amp-line) calc(var(--amp-foot) - 1px) var(--amp-foot),
+				var(--semantic-color-background-canvas) var(--amp-foot)
+			)
+			left top / var(--amp-foot) var(--amp-foot) no-repeat,
+			radial-gradient(
+				circle at 100% 0,
+				transparent calc(var(--amp-foot) - 1px),
+				var(--amp-line) calc(var(--amp-foot) - 1px) var(--amp-foot),
+				var(--semantic-color-background-canvas) var(--amp-foot)
+			)
+			right top / var(--amp-foot) var(--amp-foot) no-repeat;
+		pointer-events: none;
+	}
+
+	/* The first tab, in use, where the card's corner under it is square (the sidebar open): no foot on that side. */
+	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
+		> main
+		[data-pane-tab][data-first][data-active]
+		> [data-amp-tab-feet] {
+		inset-inline-start: 0;
+		background-size:
+			0 0,
+			var(--amp-foot) var(--amp-foot);
+	}
 }
 
 /* Folded, the toggle stands over the top-start group's band where its tabs run on the toggle's row: its tabs start

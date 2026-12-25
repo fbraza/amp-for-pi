@@ -6,9 +6,10 @@
 // here alone. And the thread tab's ⋯: the session's commands it lists, by id, as the session view handles them (Pi's
 // sessions and coding plugins'; one not handled there, as one the reader may not do, is left out), the everyday ones
 // first and, apart, those that take the thread away.
-import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
+
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
+import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
 import { ChangesIcon, FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";

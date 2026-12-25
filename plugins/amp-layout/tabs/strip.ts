@@ -5,14 +5,9 @@
 // (`PaneGroup.pending`). And the "+" menu's rows: the session's side entries offered from a menu (`opens: "menu"`),
 // Amp's first (`entries.ts`), Pi's that ours replace left out, each marked open where the area has it already (the
 // session's tabs offer only those not open, `SessionTabs.entries`).
+
+import { groupsOf, type Pane, type PaneId, type PaneNode, panesOf } from "@earendil-works/pi-roam/v1/web/layout";
 import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
-import {
-	groupsOf,
-	type Pane,
-	type PaneId,
-	type PaneNode,
-	panesOf,
-} from "@earendil-works/pi-roam/v1/web/layout";
 import type { ComponentType } from "react";
 import { type AmpTab, FIRST_ENTRIES, HIDDEN_PARTS } from "./entries.ts";
 
@@ -42,9 +37,10 @@ export function stripOf(tree: PaneNode, panes: readonly Pane[], focused: PaneId 
 		return pane === undefined ? [] : [pane];
 	});
 	const ordered = [...listed.filter((pane) => !pane.closable), ...listed.filter((pane) => pane.closable)];
-	const shown = focused !== undefined && byId.has(focused) && ordered.some((pane) => pane.pane === focused)
-		? focused
-		: ordered[0]?.pane;
+	const shown =
+		focused !== undefined && byId.has(focused) && ordered.some((pane) => pane.pane === focused)
+			? focused
+			: ordered[0]?.pane;
 	const pending = new Set(groupsOf(tree).flatMap((group) => (group.pending === null ? [] : [group.pending])));
 	const tabs = ordered.map(
 		(pane): StripTab => ({
@@ -60,7 +56,10 @@ export function stripOf(tree: PaneNode, panes: readonly Pane[], focused: PaneId 
 	const mounted =
 		shown === undefined
 			? []
-			: [shown, ...ordered.filter((pane) => pane.pane !== shown && pane.keepMounted === true).map((pane) => pane.pane)];
+			: [
+					shown,
+					...ordered.filter((pane) => pane.pane !== shown && pane.keepMounted === true).map((pane) => pane.pane),
+				];
 	return { tabs, shown, mounted };
 }
 
