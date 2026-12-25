@@ -39,6 +39,14 @@ run the above. `test/styles.test.ts` names a token or attribute the styles use t
 pictures show a change of markup. The sidebar's group and row rules are `dbachelder.threads`' markup, which no test here
 covers: look with `AMP_LOOK_WITH=<its folder, without node_modules>`. `test/contrast.test.ts` holds the 4.5:1 adjustments.
 
+A page test (`test:page`, `pageStandIns`) runs in jsdom, where every node carries React's internals. Never compare DOM
+nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside `waitFor` too: on
+failure Node inspects both values at depth 1000, the heap grows without bound, and macOS's low-swap killer kills the
+test process (six `node` processes of a pi-roam page test were killed this way, looking like pi-roam using hundreds
+of GB). A custom message does not stop it. Assert a string or a boolean: `assert.equal(node.getAttribute("data-x"),
+"y")` or `assert.ok(document.activeElement === row, "the focus on the row")`. While debugging a page test, cap the
+heap (`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assertion fails in a second.
+
 ## Releases
 
 Bump `version` in `plugin.json` and `package.json` together, and add a dated `## [<version>] - YYYY-MM-DD` section to
