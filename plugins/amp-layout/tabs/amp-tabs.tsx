@@ -36,11 +36,12 @@ import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
 import { ClosePane, NextTab, OpenChanges, OpenFiles, OpenTerminal, PreviousTab } from "./commands.ts";
 import { type AmpTab, entryOf, NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
+import { useTabOrder } from "./order.ts";
 import { SelectAll } from "./select-all.tsx";
 import { ampTabOf, stepTab, stripOf } from "./strip.ts";
 import { useTabNames } from "./tab-names.ts";
 import { type StripActions, TabStrip } from "./tab-strip.tsx";
-import { useShownSession } from "./thread-tab.tsx";
+import { useShownSession, useShownWorkspace } from "./thread-tab.tsx";
 import { useTopBand } from "./top-band.ts";
 
 /** The group id the strip's card carries (`data-pane-group`): one group, whatever the host's tree holds. */
@@ -61,14 +62,14 @@ export function AmpTabs(props: PaneLayoutProps) {
 	const top = props.extendIntoTitleBar === true && !narrow && row !== null;
 	useTopBand(root, band, minimum, top ? row : null);
 	const names = useTabNames();
-	// The order the strip last drew its tabs in: a tab keeps its place, a new one comes last.
-	const known = useRef<readonly PaneId[]>([]);
+	// The order the strip drew its tabs in, kept per session: a tab keeps its place, a new one comes last.
+	const [known, keepOrder] = useTabOrder(useShownWorkspace());
 	const strip = useMemo(() => {
-		const drawn = stripOf(tree, panes, focused, known.current);
+		const drawn = stripOf(tree, panes, focused, known);
 		// Amp's icons and names for its own tabs (Files, Changes, Terminal), as its "+" menu has them.
 		return { ...drawn, tabs: drawn.tabs.map((tab) => ampTabOf(tab, names)) };
-	}, [tree, panes, focused, names]);
-	known.current = strip.tabs.map((tab) => tab.pane);
+	}, [tree, panes, focused, names, known]);
+	useLayoutEffect(() => keepOrder(strip.order), [strip.order, keepOrder]);
 	const { shown, mounted } = strip;
 	const byId = useMemo(() => new Map(panes.map((pane) => [pane.pane, pane])), [panes]);
 	const shownPane = shown === undefined ? undefined : byId.get(shown);

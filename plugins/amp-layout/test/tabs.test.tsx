@@ -189,6 +189,18 @@ it("shows the view the host focuses next, the one left kept mounted", async () =
 	assert.deepEqual(page.errors, []);
 });
 
+it("keeps the order the views opened in, also once the strip is drawn again", async () => {
+	const calls: Calls = { focus: [], close: [], edits: [] };
+	page.render(strip(TERMINAL, calls, undefined, paneTree([CHAT, TERMINAL])));
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals"));
+	page.render(strip(README, calls));
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md"), "new ones after");
+	page.render(<p>elsewhere</p>);
+	page.render(strip(README, calls));
+	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Terminals|Files|README.md"), "kept on the page");
+	assert.deepEqual(page.errors, []);
+});
+
 it("puts each view's command scope on its element and the card: a walk from inside the view finds its commands", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	page.render(strip(FILES, calls));

@@ -23,15 +23,20 @@ import type { TabNames } from "./tab-names.ts";
 /** One tab of the strip: a band's tab as Pi's layout models it, without the drag's mark (the strip drags nothing). */
 export type StripTab = Omit<PaneTabModel, "mark">;
 
-/** The strip: its tabs in order, the pane shown (none: no pane listed) and the panes mounted, in the strip's order. */
+/**
+ * The strip: its order, its tabs in order, the pane shown (none: no pane listed) and the panes mounted, in the strip's
+ * order.
+ */
 export type Strip = {
+	/** The tree's panes in the strip's order, listed or not yet (`known` for the next drawing). */
+	readonly order: readonly PaneId[];
 	readonly tabs: readonly StripTab[];
 	readonly shown: PaneId | undefined;
 	readonly mounted: readonly PaneId[];
 };
 
 /**
- * The strip of `tree`'s panes the host lists in `panes`, in the order `known` (the strip's last, `Strip.tabs`' panes)
+ * The strip of `tree`'s panes the host lists in `panes`, in the order `known` (the strip's last, `Strip.order`)
  * with new ones after, `focused` shown where it is one of them.
  */
 export function stripOf(
@@ -66,7 +71,7 @@ export function stripOf(
 		}),
 	);
 	const mounted = ordered.filter((pane) => pane.pane === shown || pane.keepMounted === true).map((pane) => pane.pane);
-	return { tabs, shown, mounted };
+	return { order, tabs, shown, mounted };
 }
 
 /**

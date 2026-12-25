@@ -62,7 +62,7 @@ it("shows the focused pane, else the first; mounts it and those the host keeps m
 	assert.deepEqual(stripOf(tree, panes, TERMINAL).mounted, stripOf(tree, panes, FILES).mounted);
 	// A focused pane the host doesn't list is not shown.
 	assert.equal(stripOf(tree, [pane(CHAT)], FILES).shown, CHAT);
-	assert.deepEqual(stripOf(paneTree([]), [], undefined), { tabs: [], shown: undefined, mounted: [] });
+	assert.deepEqual(stripOf(paneTree([]), [], undefined), { order: [], tabs: [], shown: undefined, mounted: [] });
 });
 
 it("steps to the previous and the next tab round the strip", () => {
