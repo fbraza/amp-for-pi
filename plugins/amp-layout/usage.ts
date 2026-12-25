@@ -3,6 +3,7 @@
 // (`USAGE-CONTRACT.md`: a core plugin holding one `ProviderUsage` per account, a source plugin per kind of account);
 // until they are wired in, `useWeeklyUsage` answers nothing and the panel shows no usage line.
 import type { ProviderId } from "@earendil-works/pi-roam/v1/providers";
+import { preview } from "./preview.ts";
 
 /** An account's weekly window (`used` of it, 0 to 1; when it starts again, epoch ms) or its credits left. */
 export type WeeklyUsage =
@@ -15,15 +16,8 @@ export type WeeklyUsage =
  * line. Held only while a caller renders it (the picker's open card).
  */
 export function useWeeklyUsage(_provider: ProviderId, _family?: string): WeeklyUsage | undefined {
-	return previewed();
-}
-
-/**
- * A value set on the page for the pictures alone (`screenshots/take.ts` sets `ampUsagePreview` on the window before it
- * opens the card), so the panel can be looked at with its usage line before any usage plugin answers one.
- */
-function previewed(): WeeklyUsage | undefined {
-	return (globalThis as { ampUsagePreview?: WeeklyUsage }).ampUsagePreview;
+	// The pictures' line (`preview.ts`), so the panel can be looked at with one before any usage plugin answers.
+	return preview()?.usage;
 }
 
 /** How long until `at` from `now`, as Amp writes it: "5d 19h", "3h 20m", "12m"; `undefined` once it is past. */

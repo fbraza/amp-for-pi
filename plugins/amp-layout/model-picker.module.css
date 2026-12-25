@@ -19,26 +19,75 @@
 
 /* The trigger: as wide as its words, which give way before the level does. */
 .trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	box-sizing: border-box;
 	min-inline-size: 0;
 	max-inline-size: 100%;
+	border: var(--semantic-dimension-border-width-default) solid transparent;
+	border-radius: var(--semantic-dimension-radius-medium);
+	color: var(--semantic-color-text-primary);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color var(--semantic-transition-feedback);
 }
 
-/* A toolbar's trigger reads in its secondary text, as the composer footer's controls do. */
+.trigger:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+/* A toolbar's: no fill at rest, Amp's 26px button, in the footer's secondary text. */
 .ghost {
+	padding: 0.125rem calc(var(--semantic-dimension-space-control-padding-inline-small) - 1px);
+	background: none;
 	font: var(--semantic-typography-ui-secondary);
 	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
 }
 
-/* Elanor's field trigger fills its container: here, as wide as its words. */
-.field {
-	inline-size: auto;
+@media (hover: hover) {
+	.ghost:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
 }
 
-/* A read-only choice stands where a trigger's words do: a small control's padding inside. */
+.ghost:active,
+.ghost[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* A form's: a field, as Elanor draws one. */
+.field {
+	padding: calc(var(--semantic-dimension-space-control-padding-block-small) - 1px)
+		calc(var(--semantic-dimension-space-control-padding-inline-small) - 1px);
+	border-color: var(--semantic-color-border-edge);
+	background: var(--semantic-color-background-fill-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+@media (hover: hover) {
+	.field:hover {
+		background: var(--semantic-color-background-fill-secondary-hover);
+	}
+}
+
+.field[data-popup-open] {
+	border-color: var(--semantic-color-focus-ring);
+}
+
+.trigger[inert] {
+	cursor: default;
+}
+
+/* A read-only choice stands where a trigger's words do: its padding inside, no fill. */
 .read {
 	display: inline-flex;
 	min-inline-size: 0;
-	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
+}
+
+.read.ghost:hover {
+	background: none;
 }
 
 /* The maker's mark, the name, " · ", the level. */
@@ -139,6 +188,12 @@
 
 .chevronDown {
 	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-icon-primary);
+}
+
+.rowTrigger .chevronDown {
+	color: inherit;
 }
 
 .chevronDown > svg {
@@ -232,6 +287,7 @@
 }
 
 .item:focus-visible,
+.item[data-amp-highlighted],
 .plainItem:focus-visible,
 .plainItem[data-popup-open] {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
@@ -259,8 +315,11 @@
 	--provider-mark-size: 1.125rem;
 }
 
+/* The account's mark, quiet as Amp's: grey, a coloured symbol (Radius's) too. */
 .account {
 	color: var(--semantic-color-text-secondary);
+	filter: grayscale(1);
+	opacity: 0.75;
 	--provider-mark-size: 1rem;
 }
 
@@ -323,9 +382,10 @@
 /* The one line: over Effort, from the card's edge to the list's. */
 .separator {
 	flex: none;
+	align-self: stretch;
 	block-size: 1px;
-	margin-block: 0.25rem;
-	margin-inline-start: -0.375rem;
+	margin: 0.25rem 0 0.25rem -0.375rem;
+	border: 0;
 	background: var(--semantic-color-border-secondary);
 }
 

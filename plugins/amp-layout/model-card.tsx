@@ -112,6 +112,7 @@ function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readon
 						{list.models.map((model) => (
 							<ModelItem
 								current={model.key === currentKey}
+								highlighted={model.key === shown?.key}
 								item={item(model.key)}
 								key={model.key}
 								model={model}
@@ -176,12 +177,15 @@ function rove(event: KeyboardEvent<HTMLElement>): void {
 function ModelItem({
 	model,
 	current,
+	highlighted,
 	item,
 	onPick,
 	onHighlight,
 }: {
 	readonly model: ListedModel;
 	readonly current: boolean;
+	/** The row the panel shows: filled, as the one under the pointer or with the focus is. */
+	readonly highlighted: boolean;
 	readonly item: ItemProps;
 	readonly onPick: (model: ListedModel) => void;
 	readonly onHighlight: (key: string) => void;
@@ -192,6 +196,7 @@ function ModelItem({
 			{...item}
 			aria-checked={current}
 			className={styles.item}
+			data-amp-highlighted={highlighted ? "" : undefined}
 			data-amp-model={model.info.model}
 			onClick={() => onPick(model)}
 			onFocus={() => {

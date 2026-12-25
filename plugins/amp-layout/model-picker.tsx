@@ -9,7 +9,7 @@
 // while the model reasons or is no longer offered, a new choice at `medium`, and the model in use picked again written
 // never. The words are Pi's own where Pi has them (the providers plugin's messages).
 
-import { announce, Button, Dropdown, Skeleton, Text } from "@earendil-works/elanor-react";
+import { announce, Dropdown, Skeleton, Text } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type ModelChoice, THINKING_LEVELS } from "@earendil-works/pi-roam/v1/harness";
 import { ModelProvider, type ProviderRows, messages as providerMessages } from "@earendil-works/pi-roam/v1/providers";
@@ -29,13 +29,21 @@ import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useMemo
 import { ChevronDownIcon } from "./icons.tsx";
 import { Mark, ModelCard, ModelSearch, type ThinkingLevel } from "./model-card.tsx";
 import styles from "./model-picker.module.css";
+import { preview } from "./preview.ts";
 import { type ListedModel, labelOf, listedOf } from "./short-list.ts";
 
 /** The level a model picked starts with while nothing was chosen. */
 const FIRST_LEVEL: ThinkingLevel = "medium";
 
 /** The picker (see the file's head): the component behind `ModelPicker`'s token. */
-export function AmpModelPicker({
+export function AmpModelPicker(props: ModelPickerProps) {
+	// The pictures' models in place of the test Pi's (`preview.ts`); nowhere else.
+	const shown = preview();
+	if (shown?.rows === undefined || props.models === undefined) return <Picker {...props} />;
+	return <Picker {...props} models={shown.rows} value={shown.value ?? props.value} />;
+}
+
+function Picker({
 	models,
 	value,
 	onChange,
@@ -66,7 +74,10 @@ export function AmpModelPicker({
 	if (onChange === undefined)
 		return (
 			<Group state="read" variant={variant}>
-				<span className={`${styles.read} ${styles[variant]}`} data-providers-picker="read">
+				<span
+					className={variant === "ghost" ? `${styles.read} ${styles.ghost}` : styles.read}
+					data-providers-picker="read"
+				>
 					<Choice chosen={chosen} value={value} variant={variant} />
 				</span>
 			</Group>
@@ -190,8 +201,9 @@ function triggerName(model: string, value: ModelChoice | null, chosen: ListedMod
 }
 
 /**
- * The trigger in `variant`'s look: a toolbar's ghost button, a form's field (with ▾), a Settings row's value (its press
- * stretched over the row, with ▾). `loading`: inert, a skeleton for its words.
+ * The trigger in `variant`'s look: a toolbar's ghost button (the accent fill under the pointer and while its card is
+ * open, as Amp's), a form's field, a Settings row's value (its press stretched over the row); the last two with ▾.
+ * `loading`: inert, a skeleton for its words.
  */
 function Trigger({
 	variant,
@@ -207,30 +219,21 @@ function Trigger({
 	readonly "aria-label"?: string;
 	readonly onClick?: () => void;
 }) {
-	const data = {
-		"data-providers-model-trigger": "",
-		"data-providers-picker": loading ? "loading" : "pick",
-	};
-	if (variant === "rows")
-		return (
-			<button {...props} {...data} className={styles.rowTrigger} type="button">
-				{children}
+	return (
+		<button
+			{...props}
+			className={variant === "rows" ? styles.rowTrigger : `${styles.trigger} ${styles[variant]}`}
+			data-providers-model-trigger=""
+			data-providers-picker={loading ? "loading" : "pick"}
+			type="button"
+		>
+			{children}
+			{variant === "ghost" ? null : (
 				<span className={styles.chevronDown}>
 					<ChevronDownIcon />
 				</span>
-			</button>
-		);
-	return (
-		<Button
-			{...props}
-			{...data}
-			className={`${styles.trigger} ${styles[variant]}`}
-			density="compact"
-			hierarchy={variant === "ghost" ? "tertiary" : "secondary"}
-			iconEnd={variant === "field" ? <ChevronDownIcon /> : undefined}
-		>
-			{children}
-		</Button>
+			)}
+		</button>
 	);
 }
 
