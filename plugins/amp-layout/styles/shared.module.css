@@ -1,0 +1,11 @@
+/* Classes every part of the layout shares. `.srOnly`: words for a screen reader alone (a group's count inside its
+ * fold, a working row's "Running", the rail's statuses said as they change, a tab not seen yet), and the device's file
+ * picker the Files view's Upload File presses: drawn nowhere, still in the page. */
+.srOnly {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

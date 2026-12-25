@@ -214,16 +214,6 @@
 	white-space: nowrap;
 }
 
-/* Words for a screen reader alone: a group's count inside its fold. */
-.hidden {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-}
-
 /* The count: Amp's shows under the pointer, No Project's and the folds' below always. */
 .count {
 	order: 2;

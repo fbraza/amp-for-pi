@@ -11,7 +11,7 @@ import {
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
-import threadsStyles from "../styles/threads.module.css";
+import shared from "../styles/shared.module.css";
 import { type Machines, RowLead } from "../threads/machines.tsx";
 import { Status, Subagent } from "../threads/session-row.tsx";
 import web from "../web.tsx";
@@ -81,7 +81,7 @@ it("pulses a working row's icon and draws no word in its status, a screen reader
 	assert.equal(page.screen.queryByText("Working"), null, "no Working word");
 	const word = status()?.firstElementChild;
 	assert.equal(word?.textContent, "Running", "the word a screen reader reads");
-	assert.equal(word?.className, threadsStyles.hidden, "seen by no one");
+	assert.equal(word?.className, shared.srOnly, "seen by no one");
 	assert.deepEqual(page.errors, []);
 });
 

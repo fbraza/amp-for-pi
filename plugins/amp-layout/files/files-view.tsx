@@ -27,6 +27,7 @@ import { AmpFilesPane } from "../contract.web.ts";
 import { messages } from "../shared/messages.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/files.module.css";
+import shared from "../styles/shared.module.css";
 import { useFolderViews, useViewScreen } from "./listings.ts";
 import { type EntryNode, type FilesNode, type NewEntry, pathOfId, rowId, shownFolders, treeOf } from "./nodes.ts";
 import { useRootGits, useRoots } from "./roots.ts";
@@ -285,7 +286,7 @@ export function FilesView({
 			))}
 			{write === undefined ? null : (
 				<input
-					className={styles.picker}
+					className={shared.srOnly}
 					data-amp-files-upload-input=""
 					multiple
 					onChange={(event) => {

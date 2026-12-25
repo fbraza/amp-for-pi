@@ -29,6 +29,7 @@ import { useModalRouteHref } from "@earendil-works/pi-roam/v1/web/kit";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
+import shared from "../styles/shared.module.css";
 import { useSharedRoot } from "./shared-rail.ts";
 
 type Side = "inline-end" | "top";
@@ -74,7 +75,7 @@ export function PluginsTile({ side }: { readonly side: Side }) {
 				</span>
 			</Tip>
 			{/* Said as it changes, as Pi's chip says it. */}
-			<output aria-live="polite" className={styles.hidden}>
+			<output aria-live="polite" className={shared.srOnly}>
 				{status.kind === "none" ? "" : words}
 			</output>
 		</li>
@@ -178,7 +179,7 @@ export function StatusTile({ side }: { readonly side: Side }) {
 				</Popover.Portal>
 			</Popover.Root>
 			{/* Said as the connection is lost or comes back, as the bar's status said it. */}
-			<output aria-live="polite" className={styles.hidden}>
+			<output aria-live="polite" className={shared.srOnly}>
 				{connection === undefined || connection === "connected" ? "" : said}
 			</output>
 		</li>

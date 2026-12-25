@@ -35,6 +35,7 @@ import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
+import shared from "../styles/shared.module.css";
 import styles from "../styles/threads.module.css";
 import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
@@ -249,7 +250,7 @@ function PlaceFold({
 					<span className={styles.placeName} id={label}>
 						{name}
 					</span>
-					<span className={styles.hidden}>{group.rows.length}</span>
+					<span className={shared.srOnly}>{group.rows.length}</span>
 				</Button>
 				{place.kind === "project" || place.kind === "none" ? (
 					<NewThreadIn

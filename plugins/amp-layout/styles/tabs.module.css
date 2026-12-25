@@ -228,15 +228,6 @@
 	mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
 }
 
-.hidden {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-}
-
 /* The tab's end: its dot and its ×, sharing one place where a pointer hovers. */
 .trail {
 	display: grid;

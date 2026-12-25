@@ -45,7 +45,7 @@ import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/session-row.module.css";
-import threadsStyles from "../styles/threads.module.css";
+import shared from "../styles/shared.module.css";
 import { askAfterMenu } from "./asking.ts";
 import { Collapse } from "./collapse.tsx";
 import { giveBack, settle, snooze } from "./filing.ts";
@@ -300,7 +300,7 @@ export function Status({ row, group, asks }: { readonly row: Row; readonly group
 				</span>
 			);
 		case "working":
-			return <span className={threadsStyles.hidden}>{t("running")}</span>;
+			return <span className={shared.srOnly}>{t("running")}</span>;
 		case "unread":
 			return (
 				<span className={styles.word} data-tone="positive">

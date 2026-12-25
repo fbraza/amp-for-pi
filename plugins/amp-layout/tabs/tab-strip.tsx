@@ -14,6 +14,7 @@ import type { PaneId } from "@earendil-works/pi-roam/v1/web/layout";
 import { type ComponentType, type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { XIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
+import shared from "../styles/shared.module.css";
 import styles from "../styles/tabs.module.css";
 import type { StripTab } from "./strip.ts";
 import { type ShownSession, ThreadLead, ThreadMenu } from "./thread-tab.tsx";
@@ -120,7 +121,7 @@ function StripTabView({
 					<TabIcon icon={tab.icon} />
 				)}
 				<FadingTitle text={title} />
-				{tab.unseen ? <span className={styles.hidden}>{`, ${t("unseenTab")}`}</span> : null}
+				{tab.unseen ? <span className={shared.srOnly}>{`, ${t("unseenTab")}`}</span> : null}
 			</Tabs.Tab>
 			{thread ? <ThreadMenu /> : null}
 			{tab.closable || tab.unseen ? (
