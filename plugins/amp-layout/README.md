@@ -12,8 +12,8 @@ off to get Pi's own sidebar, bar, picker and side-by-side panes back.
 - **More:** which things the sidebar lists with the sessions.
 - At the bottom: **this Pi's status**, a dot (green while connected, amber while connecting, grey while offline); press
   it for a card with this device, the connection and your account (a link to your settings). Then the **Plugins status**
-  (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red while
-  one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
+  (for the owner): grey while nothing is pending, orange while plugins changed, have updates or need a restart, red
+  while one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
 
 The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
 Picking Threads or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list
@@ -23,19 +23,19 @@ sidebar's edge never animates.
 
 ## No title bar
 
-Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the
-Pi Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher)
-are the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand
-beside them; drag the window by that strip or the tabs' row. With the sidebar folded the toggle stays where it is,
-below the window's controls, and the panel's top comes down to its row: the tabs run beside the toggle, under the
-controls, and the strip above stays empty (drag the window by it). When the app shows no bar (full screen with its bar
-away) everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the
-Pi switcher, the home button): the rail and the sidebar start below them there too, and folded, the tabs come down
-beside the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name, the Plugins status or, with the sidebar folded, the name of what is shown. On a
-phone, and in Pi's other apps, Pi's own bar stays.
+Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the Pi
+Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher) are
+the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand beside
+them; drag the window by that strip or the tabs' row. With the sidebar folded the toggle stays where it is, below the
+window's controls, and the panel's top comes down to its row: the tabs run beside the toggle, under the controls, and
+the strip above stays empty (drag the window by it). When the app shows no bar (full screen with its bar away)
+everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the Pi
+switcher, the home button): the rail and the sidebar start below them there too, and folded, the tabs come down beside
+the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name, the Plugins status
+or, with the sidebar folded, the name of what is shown. On a phone, and in Pi's other apps, Pi's own bar stays.
 
-If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the search (⌘K) and send what
-it lists: a pick copies it.
+If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the search (⌘K) and
+send what it lists: a pick copies it.
 
 ## Search
 
@@ -78,10 +78,10 @@ The Threads list groups your sessions as Amp groups threads:
 - **Archived:** archived sessions, with Restore.
 
 A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
-`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread button, how
-many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in that
-folder, a machine's on that machine, and No Project's without a project. Press the header to
-fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.
+`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread
+button, how many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in
+that folder, a machine's on that machine, and No Project's without a project. Press the header to fold the group: its
+rows slide up under it and the chevron turns. A folded group always shows its count.
 
 A row starts with the icon of the machine the session works on: a laptop for this device, a server for an SSH host,
 a cloud for any other kind (a VM, a cloud machine). Then its name and its status in color (Done, Needs you, Failed), or
@@ -102,8 +102,9 @@ icon pulses too. The small button at the row's end folds them.
 ## Tabs
 
 In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the thread's tab first (the
-icon of the machine the session works on, its name, and a **⋯** with Rename, Move, Change location, Archive and
-Delete), then Files, Changes, Terminal, a file… in the order you opened them. The view you pick takes the whole panel:
+icon of the machine the session works on, pulsing while the session works, its name, and a **⋯** with Rename, Move,
+Change location, Snooze, Settle, Pin, Archive and Delete, as the sidebar's rows offer them), then Files, Changes,
+Terminal, a file… in the order you opened them. The view you pick takes the whole panel:
 views never stand side by side while this plugin is on (turn it off and Pi's panes come back as you left them). Files,
 Changes and the terminal keep their state while another tab shows.
 
@@ -131,9 +132,9 @@ Under the composer one button names the model and its thinking level, with its m
   account, context window, whether it thinks and its price per million tokens. Where a usage plugin tells it, the line
   under them says what the account has left this week ("95% left · resets in 5d 19h") or its credits.
 
-The arrow keys move through the list, → opens Effort or Other Models and ← closes it, Enter picks, Escape closes. Picking
-the model in use again changes nothing. A new model keeps the thinking level you had; the first one starts at medium.
-On a phone the card is one column, the usage line under the list.
+The arrow keys move through the list, → opens Effort or Other Models and ← closes it, Enter picks, Escape closes.
+Picking the model in use again changes nothing. A new model keeps the thinking level you had; the first one starts at
+medium. On a phone the card is one column, the usage line under the list.
 
 In Settings (Session defaults, a new project's sheet) the picker keeps Pi's rows: Model opens the same card (on a phone
 the list of every model in a sheet) and Thinking its own short list.
@@ -172,9 +173,9 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 
 The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
-(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
-Turn the Threads plugin off while this one is on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
-own.
+(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
+on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps
+its own.
 
 ## Installation
 
