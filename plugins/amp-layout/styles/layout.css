@@ -9,14 +9,15 @@
 /* The measures and fills every part of the layout draws with, its modules and popups included: Amp's 0.5rem radius
  * (`--radius`, the others `calc()`s of it), its hairline (`--border`), its accent fill (`--accent`, the Amp look's
  * ghost neutral fill: the thread in view, the rail's tiles, the Files view's rows) and the lighter fill under the
- * pointer of its small ghost buttons (`hover:bg-foreground/5`: the toolbars', the tabs'). On the root, so portalled
- * popups read them too; a phone keeps its drawer's rail mounted while shut. The model picker, which any app may draw,
- * keeps Pi's own tokens. */
+ * pointer of its small ghost buttons (`hover:bg-foreground/5`: the toolbars', the tabs'), and its cards' shadow
+ * (`shadow-lg`: the thread card, the Pi's status card). On the root, so portalled popups read them too; a phone keeps
+ * its drawer's rail mounted while shut. The model picker, which any app may draw, keeps Pi's own tokens. */
 :root:has([data-amp-rail]) {
 	--amp-radius: 0.5rem;
 	--amp-line: var(--semantic-color-border-secondary);
 	--amp-accent: var(--semantic-color-background-fill-ghost-neutral-hover);
 	--amp-hover: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+	--amp-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 /* More contrast asked: the lines strengthen, as the Amp look's do. */
