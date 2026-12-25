@@ -5,9 +5,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import type { UsageReading } from "../core/contract.server.ts";
-import type { UsageWindow } from "../core/contract.ts";
-import { checkedWindows, FRESH_MS, RETRY_MS, Readings } from "../core/readings.ts";
+import type { UsageReading } from "../contract.server.ts";
+import type { UsageWindow } from "../contract.ts";
+import { checkedWindows, FRESH_MS, RETRY_MS, Readings } from "../readings.ts";
 
 const WEEK: UsageWindow = { label: "Weekly limit", period: "week", used: 0.25, resetsAt: 5_000 as EpochMs };
 

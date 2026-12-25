@@ -8,14 +8,14 @@ import { after, before, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, until } from "@earendil-works/pi-roam/v1";
 import { ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
-import { UsageSources } from "../core/contract.server.ts";
-import { copiedRepository } from "./repository.ts";
+import { copiedRepository } from "../../../test-kit/repository.ts";
+import { UsageSources } from "../contract.server.ts";
 
 let repository: Awaited<ReturnType<typeof copiedRepository>>;
 let t: TestServer;
 
 before(async () => {
-	repository = await copiedRepository(["core", "anthropic", "radius"]);
+	repository = await copiedRepository(["plugins/model-usage", "plugins/usage-anthropic", "plugins/usage-radius"]);
 	// In a shared plugin root, as an owner's plugins are, not among the plugins under test: those are required, and
 	// a required plugin can't be turned off.
 	t = await testServer({ sharedRoot: dirname(repository.dir) }, context);

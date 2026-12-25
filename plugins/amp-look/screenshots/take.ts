@@ -2,7 +2,7 @@
 // message queued and a second pane, in dark, light and on a phone. Look at them after a change, and after an update of
 // Pi Roam.
 //
-//   CHROMIUM_BIN=<chromium> npm run screenshots
+//   CHROMIUM_BIN=<chromium> npm run screenshots:amp-look
 //
 // `AMP_LOOK_WITH=<folder>[:<folder>…]` adds plugins to look at the look beside them (dbachelder.threads), each a folder
 // without `node_modules`. The pictures are written to `shots/`. A test case, so that a selector which stopped matching
@@ -12,18 +12,18 @@ import { delimiter } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
+import { pick, send, settle, shown, turnOn, unhover } from "../../../test-kit/actions.ts";
+import { startTestPi } from "../../../test-kit/test-pi.ts";
 import { LOOKS } from "../look/looks.ts";
 import { SWITCHES } from "../look/preferences.ts";
 import { THEME_IDS } from "../look/themes.ts";
-import { pick, send, settle, shown, turnOn, unhover } from "./actions.ts";
-import { startTestPi } from "./test-pi.ts";
 
 const OTHER_PLUGINS = (process.env.AMP_LOOK_WITH ?? "").split(delimiter).filter((folder) => folder !== "");
 
 const shot = (name: string): string => fileURLToPath(new URL(`../shots/${name}.png`, import.meta.url));
 
 it("takes pictures of the look", { skip: BROWSER_SKIP }, async (test) => {
-	const pi = await startTestPi(OTHER_PLUGINS);
+	const pi = await startTestPi({ plugins: ["plugins/amp-look"], others: OTHER_PLUGINS });
 	test.after(() => pi.close());
 	const { browser } = pi.page;
 

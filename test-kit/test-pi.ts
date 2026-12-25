@@ -1,10 +1,9 @@
-// A throwaway Pi to look at the plugin in: a test server on a temporary data directory (never your Pi), headless
-// Chromium signed in to it as its owner, and a model that answers from a script.
+// A throwaway Pi to look at the plugins in, for the pictures (`plugins/*/screenshots/take.ts`): a test server on a
+// temporary data directory (never your Pi) with a copy of this repository's plugins (`repository.ts` says why a copy),
+// headless Chromium signed in to it as its owner, and a model that answers from a script.
 
-import { cp, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	callAnswer,
@@ -16,11 +15,7 @@ import {
 	testModelProvider,
 	thingsStore,
 } from "@earendil-works/pi-roam/v1/testing";
-
-const PLUGIN = fileURLToPath(new URL("../", import.meta.url));
-
-/** Folders of the plugin's that are no part of it, `node_modules` above all: a plugin never lies inside another. */
-const LEFT_OUT: ReadonlySet<string> = new Set(["node_modules", "screenshots", "test", "shots"]);
+import { type CopyOptions, copiedRepository } from "./repository.ts";
 
 const ANSWER = `I looked through the repository. Here is the short version.
 
@@ -69,19 +64,31 @@ function opened(plugin: string, others: readonly string[]): Promise<OpenedPage> 
 
 export type TestPi = {
 	readonly page: OpenedPage;
-	/** Closes the browser and the server and removes the plugin's copy. */
+	/** Closes the browser and the server and removes the plugins' copy. */
 	close(): Promise<void>;
 };
 
-/** Starts the test Pi with a copy of this plugin and `others` (plugin folders without `node_modules`). */
-export async function startTestPi(others: readonly string[]): Promise<TestPi> {
-	const root = await mkdtemp(join(tmpdir(), "amp-look-"));
-	const copy = join(root, "amp-look");
-	await cp(PLUGIN, copy, { recursive: true, filter: (source) => !LEFT_OUT.has(basename(source)) });
-	const remove = () => rm(root, { recursive: true, force: true });
+/** What the test Pi loads: this repository's `plugins` (`plugins/<name>`), as `copiedRepository` copies them. */
+export type TestPiOptions = CopyOptions & {
+	readonly plugins: readonly string[];
+	/** Plugin folders from outside this repository (dbachelder.threads), each copied without its `node_modules`. */
+	readonly others?: readonly string[];
+};
+
+/** Starts the test Pi with a copy of `plugins` and the options' others. */
+export async function startTestPi({ plugins, others = [], ...options }: TestPiOptions): Promise<TestPi> {
+	const repository = await copiedRepository(plugins, options);
+	const remove = () => repository.remove();
 	let page: OpenedPage;
 	try {
-		page = await opened(copy, others);
+		const copies = await Promise.all(
+			others.map(async (folder) => {
+				const each = join(repository.dir, "..", basename(folder));
+				await cp(folder, each, { recursive: true, filter: (source) => basename(source) !== "node_modules" });
+				return each;
+			}),
+		);
+		page = await opened(repository.dir, copies);
 	} catch (error) {
 		await remove();
 		throw error;

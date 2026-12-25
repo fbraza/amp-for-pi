@@ -4,9 +4,9 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { anthropicSource } from "../anthropic/server.ts";
-import { anthropicWindows, OAUTH_BETA, USAGE_URL } from "../anthropic/usage.ts";
-import { account, fakeFetch, fixture, usageRead } from "./fakes.ts";
+import { account, fakeFetch, fixture, usageRead } from "../../../test-kit/fakes.ts";
+import { anthropicSource } from "../server.ts";
+import { anthropicWindows, OAUTH_BETA, USAGE_URL } from "../usage.ts";
 
 const TOKEN = "sk-ant-oat01-secret";
 const PATH = new URL(USAGE_URL).pathname;

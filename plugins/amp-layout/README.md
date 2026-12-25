@@ -106,8 +106,10 @@ own.
 
 ## Installation
 
-From this folder:
+This plugin comes with the Amp for Pi Roam repository. From the repository's folder (two levels up from this one):
 
 ```sh
 pi-roam plugin install . --yes
 ```
+
+That installs every plugin of the repository; turn off in Settings → Plugins the ones you don't want.

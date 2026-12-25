@@ -29,8 +29,8 @@ import {
 	thingsStore,
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
-import { ProviderUsage } from "../core/contract.ts";
-import { copiedRepository } from "./repository.ts";
+import { copiedRepository } from "../../../test-kit/repository.ts";
+import { ProviderUsage } from "../contract.ts";
 
 /**
  * The fake source: the faux provider's kind, one weekly window at 40 % for the account, resetting at 1e12, its label
@@ -38,7 +38,7 @@ import { copiedRepository } from "./repository.ts";
  */
 const FAKE_SERVER = `
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { UsageSources } from "../core/contract.server.ts";
+import { UsageSources } from "../model-usage/contract.server.ts";
 
 export default defineFacet((_host, self) => {
 	self.contribute(UsageSources, [
@@ -63,7 +63,9 @@ let owner: PagePerson;
 let pi: WorkspaceId;
 
 before(async () => {
-	repository = await copiedRepository(["core"], [{ folder: "fake", name: "test.usage-fake", server: FAKE_SERVER }]);
+	repository = await copiedRepository(["plugins/model-usage"], {
+		extra: [{ folder: "fake", name: "test.usage-fake", server: FAKE_SERVER }],
+	});
 	t = await testServer({ plugins: [repository.dir, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
 	pi = (await thingsStore(t.host, context)).pi;

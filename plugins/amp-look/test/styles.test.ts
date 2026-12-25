@@ -22,7 +22,7 @@ const SHEETS: readonly Sheet[] = LOOKS.flatMap((look) =>
 
 /** A file of a package installed beside the plugin. */
 const installed = (path: string): string =>
-	fileURLToPath(new URL(`../node_modules/@earendil-works/${path}`, import.meta.url));
+	fileURLToPath(new URL(`../../../node_modules/@earendil-works/${path}`, import.meta.url));
 
 /** Attributes not Pi Roam's to keep: ours, Base UI's state, and the dbachelder.threads plugin's. */
 const NOT_PI_ROAMS = /^data-(amp-look|disabled|threads-)/;

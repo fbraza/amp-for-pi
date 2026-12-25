@@ -2,12 +2,13 @@
 // switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
 // drawer. Look at them after a change, and after an update of Pi Roam.
 //
-//   CHROMIUM_BIN=<chromium> npm run screenshots
+//   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
-// The Amp look comes from `AMP_LOOK` (its folder; by default `../amp-look`), copied without its `node_modules`. The
-// pictures are written to `shots/`. A test case, so that a selector which stopped matching ends at the timeout,
+// The test Pi loads copies of this plugin and the Amp look (`test-kit/test-pi.ts`), with the usage contract the picker
+// imports and the pictures' preview over the shipped one (`preview.pictures.ts`). The pictures are written to `shots/`. A test case, so that a selector which stopped matching ends at the timeout,
 // naming its wait, with the browser and the server closed.
 
+import { readFileSync } from "node:fs";
 import { mkdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,10 +19,17 @@ import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, type Browser, type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing";
-import { hover, pause, pick, send, settle, shown, turnOn, unhover } from "./actions.ts";
-import { startTestPi } from "./test-pi.ts";
+import { hover, pause, pick, send, settle, shown, turnOn, unhover } from "../../../test-kit/actions.ts";
+import { startTestPi, type TestPiOptions } from "../../../test-kit/test-pi.ts";
 
-const LOOK = process.env.AMP_LOOK ?? fileURLToPath(new URL("../../amp-look", import.meta.url));
+/** What every picture's Pi loads: the layout and the look, the picker's usage contract, the pictures' preview. */
+const LOADED: TestPiOptions = {
+	plugins: ["plugins/amp-layout", "plugins/amp-look"],
+	alongside: ["plugins/model-usage"],
+	overlays: {
+		"plugins/amp-layout/picker/preview.ts": readFileSync(new URL("./preview.pictures.ts", import.meta.url), "utf8"),
+	},
+};
 
 /** The macOS app's page, stood in for (`host-stub/`). */
 const HOST_STUB = fileURLToPath(new URL("./host-stub", import.meta.url));
@@ -70,7 +78,7 @@ async function seed(server: TestServer): Promise<void> {
 }
 
 it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
-	const pi = await startTestPi([LOOK]);
+	const pi = await startTestPi(LOADED);
 	test.after(() => pi.close());
 	const { browser } = pi.page;
 	await seed(pi.page.server);
@@ -321,7 +329,7 @@ async function closeUpOf(browser: Browser, name: string, selectors: readonly str
 }
 
 it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) => {
-	const pi = await startTestPi([LOOK]);
+	const pi = await startTestPi(LOADED);
 	test.after(() => pi.close());
 	const { browser } = pi.page;
 	const trigger = "[data-composer] [data-providers-model-trigger]";
@@ -449,7 +457,7 @@ const NATIVE_CONTROLS = `(() => {
 })()`;
 
 it("takes pictures of the layout in the macOS app's window", { skip: BROWSER_SKIP }, async (test) => {
-	const pi = await startTestPi([LOOK, HOST_STUB]);
+	const pi = await startTestPi({ ...LOADED, folders: { "plugins/host-stub": HOST_STUB } });
 	test.after(() => pi.close());
 	const { browser } = pi.page;
 	await seed(pi.page.server);

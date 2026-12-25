@@ -2,7 +2,7 @@
 
 The picker (fbraza.amplayout) shows, for the account that bills the highlighted model, one usage line: Amp's
 "Weekly limit   95% left · resets in 5d 19h" over a bar, or "$12.40 credits left" without a bar. The data comes from
-the usage plugins (folder `../model-usage`): a core plugin `fbraza.modelusage` and one plugin per kind of account
+the usage plugins (`plugins/model-usage` and its siblings): a core plugin `fbraza.modelusage` and one plugin per kind of account
 (`fbraza.usage-anthropic`, `fbraza.usage-radius`, later Google, OpenAI…).
 
 ## The core contract (`fbraza.modelusage`, its `contract.ts`)
@@ -24,8 +24,8 @@ the usage plugins (folder `../model-usage`): a core plugin `fbraza.modelusage` a
 
 ## What the picker asks
 
-`useWeeklyUsage(provider: ProviderId, family?: string)` in amp-layout's `usage.ts` (over the core contract's
-`useWeeklyUsage` / `weeklyUsage`, `@fbraza/model-usage` v0.1.1): the most used of the weekly windows that limit the
+`useWeeklyUsage(provider: ProviderId, family?: string)` in amp-layout's `picker/usage.ts` (over the core contract's
+`useWeeklyUsage` / `weeklyUsage`, imported by relative path): the most used of the weekly windows that limit the
 model, its family's (`model` equal to `family`) and the account's (no `model`), since an account's week stops every
 model and a family's only its own, so a family's untouched window never hides an account's spent one; else the
 credits; else `undefined` (no line). amp-layout shows no line for credits of zero or less. A reading outlives its

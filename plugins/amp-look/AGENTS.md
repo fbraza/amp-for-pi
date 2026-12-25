@@ -24,31 +24,10 @@ Two parts lean on Pi Roam's internals, each covered by `test/hold.test.tsx`:
 
 ## Check it
 
-Built against Pi Roam 1.11.0 (the dev dependency) and type-checked and tested against 1.10.0's runtime (Pi's own copy
-under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 or a newer 1.x.
+From the repository's root (its `AGENTS.md`): `npm run check && npm test && npm run test:page`, and
+`CHROMIUM_BIN=<chromium> npm run screenshots:amp-look` for the pictures, in `shots/`. `test/styles.test.ts` names a
+token or attribute the styles use that Pi Roam no longer has; only the pictures show a change of markup. The sidebar's
+group and row rules are `dbachelder.threads`' markup, which no test here covers: look with
+`AMP_LOOK_WITH=<its folder> npm run screenshots:amp-look`. `test/contrast.test.ts` holds the 4.5:1 adjustments.
 
-
-```sh
-npm install --ignore-scripts
-npm run check && npm test && npm run test:page
-CHROMIUM_BIN=<chromium> npm run screenshots   # then look in shots/
-```
-
-After an update of Pi Roam, set `@earendil-works/pi-roam` in `package.json`'s `devDependencies` to the new version and
-run the above. `test/styles.test.ts` names a token or attribute the styles use that Pi Roam no longer has; only the
-pictures show a change of markup. The sidebar's group and row rules are `dbachelder.threads`' markup, which no test here
-covers: look with `AMP_LOOK_WITH=<its folder, without node_modules>`. `test/contrast.test.ts` holds the 4.5:1 adjustments.
-
-A page test (`test:page`, `pageStandIns`) runs in jsdom, where every node carries React's internals. Never compare DOM
-nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside `waitFor` too: on
-failure Node inspects both values at depth 1000, the heap grows without bound, and macOS's low-swap killer kills the
-test process (six `node` processes of a pi-roam page test were killed this way, looking like pi-roam using hundreds
-of GB). A custom message does not stop it. Assert a string or a boolean: `assert.equal(node.getAttribute("data-x"),
-"y")` or `assert.ok(document.activeElement === row, "the focus on the row")`. While debugging a page test, cap the
-heap (`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assertion fails in a second.
-
-## Releases
-
-Bump `version` in `plugin.json` and `package.json` together, and add a dated `## [<version>] - YYYY-MM-DD` section to
-`CHANGELOG.md` with what people see change. `pi-roam plugin check .` warns that `amp-look` reads `amp_look` in tool
-names; it matters only if the plugin ever gives agents tools, and renaming would reset everyone's switches, so it stays.
+Releases follow the repository's `AGENTS.md`, tagged `amp-look-v<version>`.

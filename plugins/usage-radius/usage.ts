@@ -16,8 +16,8 @@
 
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { RadiusAccessValue } from "@earendil-works/pi-roam/v1/server/radius";
-import type { UsageRead, UsageReading } from "../core/contract.server.ts";
-import type { Credits, UsagePeriod, UsageWindow } from "../core/contract.ts";
+import type { UsageRead, UsageReading } from "../model-usage/contract.server.ts";
+import type { Credits, UsagePeriod, UsageWindow } from "../model-usage/contract.ts";
 
 const PERIODS: ReadonlySet<string> = new Set<UsagePeriod>(["five_hours", "day", "week", "month"]);
 

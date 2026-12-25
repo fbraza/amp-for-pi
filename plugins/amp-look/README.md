@@ -25,13 +25,15 @@ wider; phones keep Pi's sizes. Your own message bubble takes Amp's colors only w
 Open terminals change color with the look. Some of Amp's code colors, and Pi's delete buttons under the near-white
 accent, are adjusted to keep text readable at a 4.5:1 contrast.
 
-Not covered: the phone's tab strip. For Amp's layout too (its rail, the sidebar's toggle at the top, the panel), install
+Not covered: the phone's tab strip. For Amp's layout too (its rail, the sidebar's toggle at the top, the panel), turn on
 the Amp layout plugin beside this one.
 
 ## Installation
 
-From this folder:
+This plugin comes with the Amp for Pi Roam repository. From the repository's folder (two levels up from this one):
 
 ```sh
 pi-roam plugin install . --yes
 ```
+
+That installs every plugin of the repository; turn off in Settings → Plugins the ones you don't want.

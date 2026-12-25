@@ -11,8 +11,8 @@
 // account signed in with an API key has no such limits: nothing is asked for it.
 
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import type { UsageRead, UsageReading } from "../core/contract.server.ts";
-import type { UsageWindow } from "../core/contract.ts";
+import type { UsageRead, UsageReading } from "../model-usage/contract.server.ts";
+import type { UsageWindow } from "../model-usage/contract.ts";
 
 export const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
 

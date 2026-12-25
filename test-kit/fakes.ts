@@ -4,9 +4,9 @@
 import { readFile } from "node:fs/promises";
 import { BACKGROUND_CONTEXT, type Ctx, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import type { ProviderId, RequestAuth } from "@earendil-works/pi-roam/v1/providers";
-import type { UsageAccount, UsageRead } from "../core/contract.server.ts";
+import type { UsageAccount, UsageRead } from "../plugins/model-usage/contract.server.ts";
 
-/** A fixture's JSON, from `test/fixtures/`. */
+/** A fixture's JSON, from `test-kit/fixtures/`. */
 export async function fixture(name: string): Promise<unknown> {
 	return JSON.parse(await readFile(new URL(`fixtures/${name}`, import.meta.url), "utf8"));
 }

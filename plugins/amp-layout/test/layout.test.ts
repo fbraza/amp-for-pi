@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const here = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 /** A file of a package installed beside the plugin. */
-const installed = (path: string): string => here(`node_modules/@earendil-works/${path}`);
+const installed = (path: string): string => here(`../../node_modules/@earendil-works/${path}`);
 
 /** The text of every source file of `directory` with one of `extensions`. */
 function sources(directory: string, extensions: RegExp): string {

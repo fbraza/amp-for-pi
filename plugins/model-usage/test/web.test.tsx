@@ -10,8 +10,8 @@ import type { ProviderId } from "@earendil-works/pi-roam/v1/providers";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
-import { ProviderUsage, type Usage } from "../core/contract.ts";
-import { useProviderUsage, useWeeklyUsage } from "../core/contract.web.ts";
+import { ProviderUsage, type Usage } from "../contract.ts";
+import { useProviderUsage, useWeeklyUsage } from "../contract.web.ts";
 
 const pi = ids.workspace("pi");
 const CLAUDE = "provider-claude" as ProviderId;

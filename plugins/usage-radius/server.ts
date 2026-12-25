@@ -4,7 +4,7 @@
 
 import { contribute, defineFacet } from "@earendil-works/pi-roam/v1";
 import { RadiusAccess, type RadiusAccessValue } from "@earendil-works/pi-roam/v1/server/radius";
-import { type UsageSource, UsageSources } from "../core/contract.server.ts";
+import { type UsageSource, UsageSources } from "../model-usage/contract.server.ts";
 import { radiusUsagePlugin } from "./plugin.ts";
 import { readRadius } from "./usage.ts";
 

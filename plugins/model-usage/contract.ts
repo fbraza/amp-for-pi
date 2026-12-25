@@ -1,8 +1,8 @@
 // The usage format every host may read: how much of a model account's limits is used (`Usage`), and the object a page
 // holds for one model provider's (`ProviderUsage`). Data only, plus the one rule the picker and any other reader share
-// to pick the line it shows (`weeklyUsage`). Another repository takes this file through the npm package
-// `@fbraza/model-usage` (`@fbraza/model-usage/contract`), a copy pinned to a version: Chord binds `ProviderUsage` by
-// its name and version, never by the object.
+// to pick the line it shows (`weeklyUsage`). The plugins of this repository import it by relative path, another
+// repository through an npm dependency on this one (`package.json`'s `exports`): each a copy, and Chord binds
+// `ProviderUsage` by its name and version, never by the object.
 
 import { arr, EpochMs, nul, num, obj, oneOf, opt, Server, type Static, str, union } from "@earendil-works/pi-roam/v1";
 import { ProviderId } from "@earendil-works/pi-roam/v1/providers";

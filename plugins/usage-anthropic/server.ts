@@ -2,7 +2,7 @@
 // for as long as this plugin is on. Turning it off takes Anthropic's limits out of the picker and nothing else.
 
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { type UsageSource, UsageSources } from "../core/contract.server.ts";
+import { type UsageSource, UsageSources } from "../model-usage/contract.server.ts";
 import { readAnthropic } from "./usage.ts";
 
 /** The source: every Anthropic account; a subscription's limits are read, an API key's are none. */

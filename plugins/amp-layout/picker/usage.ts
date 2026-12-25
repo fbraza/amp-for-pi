@@ -1,11 +1,11 @@
 // What the account billing a model has left this week, for the picker's detail panel: Amp's "Weekly limit 95% left ·
 // resets in 5d 19h" over a bar, or "$12.40 credits left" without one. The numbers come from the model usage plugins
-// (`USAGE-CONTRACT.md`; the repository `@fbraza/model-usage`: a core plugin holding one `ProviderUsage` per account, a
-// source plugin per kind of account), whose contract this plugin carries a copy of (its npm dependency). With the core
+// (`plugins/model-usage/USAGE-CONTRACT.md`: a core plugin holding one `ProviderUsage` per account, a source plugin
+// per kind of account), whose contract this plugin carries a copy of (a relative import). With the core
 // plugin off, or no source for the account, the hold answers nothing and the panel shows no usage line.
 
 import type { ProviderId } from "@earendil-works/pi-roam/v1/providers";
-import { useWeeklyUsage as useUsageLine } from "@fbraza/model-usage/contract.web";
+import { useWeeklyUsage as useUsageLine } from "../../model-usage/contract.web.ts";
 import { preview } from "./preview.ts";
 
 /** An account's weekly window (`used` of it, 0 to 1; when it starts again, epoch ms) or its credits left. */

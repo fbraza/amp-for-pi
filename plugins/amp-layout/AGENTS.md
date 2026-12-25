@@ -28,7 +28,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/short-list.ts` | the owner's five models (taglines, descriptions, families) and how they are found among the accounts' models |
 | `picker/other-models.ts` | every model grouped by account, and the search |
 | `picker/makers.ts` | a model's maker from its id or name, and the built-in kind whose `ProviderMark` stands for a maker or an account |
-| `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`@fbraza/model-usage`, `USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
+| `picker/usage.ts` | `useWeeklyUsage` over the model usage plugins' contract (`../../model-usage/contract.web.ts`, a copy; `plugins/model-usage/USAGE-CONTRACT.md`): the week's window or the credits, no line for no credits |
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
 | `shared/icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
@@ -99,36 +99,19 @@ Pi's `useReturnFocus` is private: `useFocusBack` does the same with the Popover,
 so Escape is caught on the card (not in a panel: React bubbles a portal's keys), the trigger's press on its click.
 
 The pictures' short list needs accounts the test Pi doesn't have (its faux provider only). The shipped `preview.ts`
-answers nothing and reads nothing; `screenshots/test-pi.ts` writes `screenshots/preview.pictures.ts` over it in the
-plugin's copy, and `screenshots/take.ts` writes that file's local storage key and reloads the page, so the picker shows
-those rows and that usage. The copy keeps `node_modules/@fbraza` (the usage contract's copy).
+answers nothing and reads nothing; `screenshots/take.ts` has the repository's copy (`test-kit/repository.ts`) take
+`screenshots/preview.pictures.ts` in its place (its `../picker/` imports resolve from either folder), writes that file's
+local storage key and reloads the page, so the picker shows those rows and that usage. The copy carries
+`plugins/model-usage` alongside, unloaded: the usage contract the picker imports.
 
 ## Check it
 
-Built against Pi Roam 1.11.0 (the dev dependency) and type-checked and tested against 1.10.0's runtime (Pi's own copy
-under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 or a newer 1.x.
-
-
-```sh
-npm install --ignore-scripts
-npm run check && npm test && npm run test:page
-CHROMIUM_BIN=<chromium> npm run screenshots   # then look in shots/
-```
-
-`test/layout.test.ts` names an attribute the stylesheets use that Pi Roam no longer writes. Only the pictures show a
-change of markup. `SHOTS_TAG=<tag>` writes the pictures under names of their own, to keep a run apart from the last.
-
-A page test (`test:page`, `pageStandIns`) runs in jsdom, where every node carries React's internals. Never compare DOM
-nodes with `assert.equal`, `assert.deepEqual`, `assert.strictEqual` or their `not…` forms, inside `waitFor` too: on
-failure Node inspects both values at depth 1000, the heap grows without bound, and macOS's low-swap killer kills the
-test process (six `node` processes of `test/model-picker.test.tsx` were killed this way, looking like pi-roam using
-hundreds of GB). A custom message does not stop it. Assert a string or a boolean:
-`assert.equal(node.getAttribute("data-amp-model"), "claude-opus-5-5")` or
-`assert.ok(document.activeElement === row, "the focus on the row")`. While debugging a page test, cap the heap
-(`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assertion fails in a second.
+From the repository's root (its `AGENTS.md`): `npm run check && npm test && npm run test:page`, and
+`CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout` for the pictures, the Amp look beside the layout, in
+`shots/`. `test/layout.test.ts` names an attribute the stylesheets use that Pi Roam no longer writes; only the
+pictures show a change of markup.
 
 ## Releases
 
-Bump `version` in `plugin.json` and `package.json` together, and add a dated `## [<version>] - YYYY-MM-DD` section to
-`CHANGELOG.md` with what people see change. To take a change of the threads plugin, compare its release with 0.6.0 and
-carry the change over by hand: the files here have left its rail, its tabs and its styles.
+As the repository's `AGENTS.md` says, tagged `amp-layout-v<version>`. To take a change of the threads plugin, compare
+its release with 0.6.0 and carry the change over by hand: the files here have left its rail, its tabs and its styles.

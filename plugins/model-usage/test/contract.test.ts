@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import { type Usage, type UsageWindow, weeklyUsage } from "../core/contract.ts";
+import { type Usage, type UsageWindow, weeklyUsage } from "../contract.ts";
 
 const AT = 0 as EpochMs;
 

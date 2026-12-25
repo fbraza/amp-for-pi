@@ -17,7 +17,7 @@ it("opens Forward toward a page, not toward a closed sheet's entry", () => {
 
 it("knows a sheet's entry by Pi Roam's own marker", () => {
 	const sheet = readFileSync(
-		fileURLToPath(new URL("../node_modules/@earendil-works/pi-roam/src/api/v1/web/sheet.ts", import.meta.url)),
+		fileURLToPath(new URL("../../../node_modules/@earendil-works/pi-roam/src/api/v1/web/sheet.ts", import.meta.url)),
 		"utf8",
 	);
 	assert.match(sheet, new RegExp(`export const SHEET_STATE = "${SHEET_STATE}";`));
