@@ -30,6 +30,7 @@ export const messages = threadsPlugin.messages({
 		inactiveEmpty: "Nothing inactive.",
 		archivedEmpty: "No archived sessions.",
 		notPresent: "You are not in this session.",
+		unreachable: "The machine can't be reached now.",
 		more: "More",
 		restore: (name: string) => `Restore and open ${name}`,
 		pin: "Pin",

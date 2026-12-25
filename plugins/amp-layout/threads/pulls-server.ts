@@ -1,5 +1,7 @@
 // The sessions' pull requests on the server: their store, and `SessionPulls`, which reads titles and states with the
-// GitHub CLI on the machine the session worked on, where `gh` is signed in.
+// GitHub CLI on the machine the session worked on, where `gh` is signed in. Whoever asks for a read makes `gh` run on
+// that machine, so only on a machine the machine rule lets them use from the session (`callerReach`, a command): the
+// others' pull requests stay due for someone who may, and the caller hears Pi's refusal.
 import {
 	type Admission,
 	type AdmitSelf,
@@ -24,9 +26,10 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { callerOfPrincipal, type ExecutionEnv, givesTo, Things } from "@earendil-works/pi-roam/v1/server";
-import { MachineConnections, reachMachine } from "@earendil-works/pi-roam/v1/server/environments";
+import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { Pull, PullState, SessionPulls } from "../contract.ts";
 import { threadsPlugin } from "../plugin.ts";
+import { callerReach, reachedMachine } from "../shared/machine-access-server.ts";
 import { messages } from "../shared/messages.ts";
 import { dueAt, pullsNamed } from "./pulls.ts";
 
@@ -42,8 +45,10 @@ export const PullStore = threadsPlugin.local("pull-store", {
 		add: method(obj({ session: SessionId, urls: arr(str()), machine: MachineId })),
 		/** Makes every unmerged one due. */
 		expire: method(obj({ session: SessionId })),
-		/** Takes the due ones, stamped so that no other page's call reads them too. */
-		claim: method(obj({ session: SessionId }), arr(Due)),
+		/** The machines the due ones are on. */
+		due: method(obj({ session: SessionId }), arr(MachineId)),
+		/** Takes the due ones on `machines`, stamped so that no other page's call reads them too. */
+		claim: method(obj({ session: SessionId, machines: arr(MachineId) }), arr(Due)),
 		store: method(obj({ session: SessionId, url: str(), read: Read })),
 		forget: method(obj({ session: SessionId })),
 	},
@@ -106,12 +111,21 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 						if (state !== "merged") tx.update(pulls, { session, url }, { syncedAt: NEVER });
 					return null;
 				}, ctx),
-			claim: ({ session }, ctx) =>
+			due: ({ session }, ctx) =>
+				self.tx(async (tx) => {
+					const now = epochNow();
+					const machines = new Set<MachineId>();
+					for await (const row of tx.rows(pulls, ofSession({ session })))
+						if (dueAt(row) <= now) machines.add(row.machine);
+					return [...machines];
+				}, ctx),
+			claim: ({ session, machines }, ctx) =>
 				self.tx(async (tx) => {
 					const now = epochNow();
 					const due: Static<typeof Due>[] = [];
 					for await (const row of tx.rows(pulls, ofSession({ session })))
-						if (dueAt(row) <= now) due.push({ url: row.url, machine: row.machine });
+						if (dueAt(row) <= now && machines.includes(row.machine))
+							due.push({ url: row.url, machine: row.machine });
 					for (const { url } of due) tx.update(pulls, { session, url }, { syncedAt: now });
 					return due;
 				}, ctx),
@@ -129,7 +143,8 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 	});
 	host.serve(
 		SessionPulls,
-		({ session }, _principal, _admitted, self) => {
+		({ session }, principal, _admitted, self) => {
+			const caller = callerOfPrincipal(principal);
 			const store = self.get(PullStore, {});
 			const things = self.get(Things, {});
 			const keep = self.registry(MachineConnections);
@@ -143,11 +158,25 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 					return null;
 				},
 				refresh: async (_args, ctx) => {
-					for (const { url, machine } of await store.claim({ session }, ctx)) {
-						const on = await reachMachine(things, keep.value, session, machine, ctx);
+					const usable: MachineId[] = [];
+					let refusal: unknown;
+					for (const machine of await store.due({ session }, ctx))
+						try {
+							await callerReach(things, { workspace: session, machine }, caller, "command", ctx);
+							usable.push(machine);
+						} catch (error) {
+							refusal ??= error;
+						}
+					const claimed = usable.length > 0 ? await store.claim({ session, machines: usable }, ctx) : [];
+					for (const { url, machine } of claimed) {
+						// Out of reach now: asked again when due.
+						const on = await reachedMachine(things, keep.value, { workspace: session, machine }, ctx).catch(
+							() => undefined,
+						);
 						const read = on === undefined ? undefined : await readPull(on.env, url, ctx);
 						if (read !== undefined) await store.store({ session, url, read }, ctx);
 					}
+					if (refusal !== undefined) throw refusal;
 					return null;
 				},
 			};
