@@ -3,6 +3,17 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.3.1] - 2026-12-25
+
+The plugins of 0.3.0, published: 0.3.0 never reached npm (one of the release's own tests failed on GitHub's slower
+runner; the plugins were not at fault).
+
+- Amp look 0.4.0
+- Amp layout 0.7.0
+- Model usage 0.1.1
+- Anthropic usage 0.1.1
+- Radius usage 0.1.1
+
 ## [0.3.0] - 2026-12-25
 
 - Amp look 0.4.0
