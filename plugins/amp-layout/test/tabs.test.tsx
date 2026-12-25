@@ -8,8 +8,8 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { namedContext, useCommand } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
+import { commandsAt } from "@earendil-works/pi-roam/v1/web/kit";
 import {
-	type Pane,
 	type PaneEdit,
 	type PaneFocus,
 	type PaneId,
@@ -19,6 +19,7 @@ import {
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import type { ReactNode } from "react";
+import { CHAT, FILES, panesOf, README, TERMINAL, TREE } from "../../../test-kit/panes.ts";
 import { AmpFilesPane } from "../contract.web.ts";
 import { messages } from "../shared/messages.ts";
 import { AmpTabs } from "../tabs/amp-tabs.tsx";
@@ -38,51 +39,21 @@ beforeEach(async () => {
 });
 afterEach(() => page.close(context));
 
-const id = (name: string) => name as PaneId;
-const CHAT = id("transcript");
-const FILES = id(`side:${AmpFilesPane.part}`);
-const TERMINAL = id(`side:${TerminalsPane.part}`);
-const README = id("side:pi.files.file/README.md");
-
 /** The coding app's session tabs' context, by its name (its provider is the area's). */
 const SessionTabsContext = namedContext<SessionTabs | undefined>("pi.coding.session-tabs", undefined);
 
 /** What the host was handed. */
 type Calls = { focus: string[]; close: string[]; edits: string[] };
 
-const pane = (name: PaneId, title: string, more: Partial<Pane> = {}): Pane => ({
-	pane: name,
-	title,
-	closable: name !== CHAT,
-	content: <p data-testid={`content-${title}`}>{title}</p>,
-	...more,
-});
-
-const PANES = [
-	pane(CHAT, "Chat"),
-	pane(FILES, "Files", { keepMounted: true }),
-	pane(TERMINAL, "Terminals", { keepMounted: true }),
-	pane(README, "README.md"),
-];
-
-/** A tree as the coding app places them: README pending beside the chat, the terminal below. */
-const TREE = {
-	kind: "split",
-	direction: "column",
-	shares: [0.7, 0.3],
-	children: [
-		{
-			kind: "split",
-			direction: "row",
-			shares: [0.5, 0.5],
-			children: [
-				{ kind: "group", paneGroup: "g1", tabs: [CHAT], active: CHAT, pending: null },
-				{ kind: "group", paneGroup: "g2", tabs: [FILES, README], active: README, pending: README },
-			],
-		},
-		{ kind: "group", paneGroup: "g3", tabs: [TERMINAL], active: TERMINAL, pending: null },
-	],
-} as unknown as PaneNode;
+/** The panes, each drawing its title (the chat also a button), the view's own command handled in each. */
+const PANES = panesOf((title) => (
+	<Handles ids={[`test.view.${title}`]} made={[]}>
+		<p data-testid={`content-${title}`}>{title}</p>
+		<button data-testid={`press-${title}`} type="button">
+			{title}
+		</button>
+	</Handles>
+));
 
 /**
  * The session's tabs as the area gives them: `open` the parts not offered any more (open), `opened` what `open` got.
@@ -107,12 +78,31 @@ function tabsOf(open: readonly string[], opened: string[]): SessionTabs {
 	};
 }
 
-/** Pi's New terminal, handled where the strip is, as the session view handles it. */
-function NewTerminalHandler({ made, children }: { readonly made: string[]; readonly children: ReactNode }) {
-	useCommand({ id: "pi.terminals.new", title: messages.message("newTerminal") }, () => {
-		made.push("terminal");
+/** Commands `ids` handled where it is drawn (as the session view handles Pi's), each run told to `made`. */
+function Handles({
+	ids,
+	made,
+	children,
+}: {
+	readonly ids: readonly string[];
+	readonly made: string[];
+	readonly children: ReactNode;
+}) {
+	return (
+		<>
+			{ids.map((id) => (
+				<Handle id={id} key={id} made={made} />
+			))}
+			{children}
+		</>
+	);
+}
+
+function Handle({ id, made }: { readonly id: string; readonly made: string[] }) {
+	useCommand({ id, title: messages.message("newTerminal") }, () => {
+		made.push(id);
 	});
-	return <>{children}</>;
+	return null;
 }
 
 function strip(focused: PaneId, calls: Calls, tabs?: SessionTabs, tree: PaneNode = TREE) {
@@ -189,6 +179,46 @@ it("shows the view the host focuses next, the one left kept mounted", async () =
 	assert.deepEqual(page.errors, []);
 });
 
+it("puts each view's command scope on its element and the card: a walk from inside the view finds its commands", async () => {
+	const calls: Calls = { focus: [], close: [], edits: [] };
+	page.render(strip(FILES, calls));
+	const press = await waitFor(() => {
+		const found = page.screen.queryByTestId("press-Files");
+		assert.ok(found !== null);
+		return found;
+	});
+	const ids = (at: Element | null) => commandsAt(at).map((each) => each.command);
+	assert.equal(ids(press).includes("test.view.Files"), true, "the view's own command, from inside it");
+	assert.equal(ids(press).includes("test.view.Terminals"), false, "not a hidden view's");
+	const card = document.querySelector("[data-pane-body]");
+	assert.equal(ids(card).includes("test.view.Files"), true, "from the card");
+	assert.deepEqual(page.errors, []);
+});
+
+it("never moves a kept view's element as the views shown change", async () => {
+	const calls: Calls = { focus: [], close: [], edits: [] };
+	page.render(strip(FILES, calls));
+	await waitFor(() => assert.equal(page.screen.queryByTestId("content-Files") !== null, true));
+	const element = (title: string) =>
+		document.querySelector(`[data-pane-element]:has([data-testid="content-${title}"])`);
+	const files = element("Files");
+	const terminal = element("Terminals");
+	assert.ok(files !== null && terminal !== null);
+	const removed: Node[] = [];
+	const observer = new MutationObserver((records) => {
+		for (const record of records) removed.push(...record.removedNodes);
+	});
+	observer.observe(files.parentElement as Element, { childList: true });
+	for (const focused of [TERMINAL, FILES, TERMINAL, README, FILES]) {
+		page.render(strip(focused, calls));
+		await waitFor(() => assert.equal(tab(focused)?.hasAttribute("data-active"), true));
+	}
+	observer.disconnect();
+	assert.ok(!removed.includes(files) && !removed.includes(terminal), "no kept view taken out of the card");
+	assert.ok(element("Files") === files && element("Terminals") === terminal, "the same elements");
+	assert.deepEqual(page.errors, []);
+});
+
 it("offers Amp's entries in the + menu, their keys in caps, Open on one open, and opens a pick", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	const opened: string[] = [];
@@ -224,9 +254,9 @@ it("reads New Terminal once a terminal is open, no caps, and makes another", asy
 	const opened: string[] = [];
 	const made: string[] = [];
 	page.render(
-		<NewTerminalHandler made={made}>
+		<Handles ids={["pi.terminals.new"]} made={made}>
 			{strip(TERMINAL, calls, tabsOf([TerminalsPane.part], opened), paneTree([CHAT, TERMINAL]))}
-		</NewTerminalHandler>,
+		</Handles>,
 	);
 	const add = await waitFor(() => {
 		const found = document.querySelector("[data-amp-add-tab]");
@@ -243,7 +273,7 @@ it("reads New Terminal once a terminal is open, no caps, and makes another", asy
 	assert.equal(terminal.textContent, "New Terminal");
 	assert.equal(terminal.querySelector("[data-amp-command-keys]") === null, true, "no caps");
 	fireEvent.click(terminal);
-	await waitFor(() => assert.equal(made.join(","), "terminal"));
+	await waitFor(() => assert.equal(made.join(","), "pi.terminals.new"));
 	assert.equal(opened.length, 0, "nothing opened");
 	assert.deepEqual(page.errors, []);
 });

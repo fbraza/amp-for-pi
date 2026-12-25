@@ -9,8 +9,9 @@
 // `data-title-row` on the root, `data-pane-group`, `data-pane-tabs`, `data-pane-header`, `data-pane-body`), so the
 // frame's rules and the fold's motion (`styles/layout.css`, `rail/fold-motion.ts`) keep finding them; where the app
 // asks to draw in the window's top row (`extendIntoTitleBar`), the strip goes up as Pi's top bands do (`top-band.ts`).
-// Each view's content has a command scope of its own (`useKeyedCommandScopes`), the shown one the default, and says
-// whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
+// Each view's content has a command scope of its own (`useKeyedCommandScopes`), on the view's own element, the shown
+// one's also on the card and its header (a key pressed there, or with the card focused, starts in it, as in Pi's grid),
+// the shown one the default, and says whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
 // card, hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
 // changes from inside it (or from nothing). The grid's commands it handles in the grid's place (`commands.ts`): Close
 // pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
@@ -61,6 +62,7 @@ export function AmpTabs(props: PaneLayoutProps) {
 	const band = useRef<HTMLDivElement>(null);
 	const minimum = useRef<HTMLDivElement>(null);
 	const body = useRef<HTMLDivElement>(null);
+	const header = useRef<HTMLDivElement>(null);
 	const row = useTitleRow();
 	const top = props.extendIntoTitleBar === true && !narrow && row !== null;
 	useTopBand(root, band, minimum, top ? row : null);
@@ -85,9 +87,17 @@ export function AmpTabs(props: PaneLayoutProps) {
 	known.current = strip.tabs.map((tab) => tab.pane);
 	const { shown, mounted } = strip;
 	const byId = useMemo(() => new Map(panes.map((pane) => [pane.pane, pane])), [panes]);
+	const shownPane = shown === undefined ? undefined : byId.get(shown);
 	const scopeOf = useKeyedCommandScopes("pane", mounted);
 	useDefaultCommandScope(shown === undefined ? undefined : scopeOf(shown));
 	useFocusFollows(layout, body, shown);
+	const hasHeader = shownPane?.header !== undefined;
+	// The card and the header are the shown view's scope, as its own element is.
+	useLayoutEffect(() => (shown === undefined ? undefined : scopeOf(shown).ref(body.current)), [shown, scopeOf]);
+	useLayoutEffect(
+		() => (shown === undefined || !hasHeader ? undefined : scopeOf(shown).ref(header.current)),
+		[shown, hasHeader, scopeOf],
+	);
 	const actions = useMemo(
 		(): StripActions => ({
 			show: (pane) => onFocus(pane, { by: "tab" }),
@@ -96,7 +106,6 @@ export function AmpTabs(props: PaneLayoutProps) {
 		}),
 		[onFocus, onClose, onChange],
 	);
-	const shownPane = shown === undefined ? undefined : byId.get(shown);
 	const previous = stepTab(strip, -1);
 	const next = stepTab(strip, 1);
 	useCommand(ClosePane, shown !== undefined && shownPane?.closable === true ? () => onClose([shown]) : undefined);
@@ -118,7 +127,7 @@ export function AmpTabs(props: PaneLayoutProps) {
 						top={top}
 					/>
 					{shown === undefined || shownPane?.header === undefined ? null : (
-						<div className={styles.header} data-pane-header={shown} key={shown}>
+						<div className={styles.header} data-pane-header={shown} key={shown} ref={header}>
 							<CommandScopeProvider scope={scopeOf(shown)}>{shownPane.header}</CommandScopeProvider>
 						</div>
 					)}
@@ -167,6 +176,7 @@ function View({
 	readonly content: ReactNode;
 }) {
 	const element = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => scope.ref(element.current), [scope]);
 	return (
 		<div
 			className={showing ? styles.content : styles.kept}

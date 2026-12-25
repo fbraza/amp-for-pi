@@ -2,7 +2,8 @@
 // never close first (a session's transcript, Amp's thread tab), then the others in the order they opened: the order the
 // strip drew them in before (`known`), each new one after them (in the tree's order, `panesOf`, where several came at
 // once: as the strip first draws a session); the one shown, full width (the host's focused pane, else the first); which
-// stay mounted (the shown one, then each other the host keeps mounted, `Pane.keepMounted`), and which tab is pending
+// stay mounted (the shown one and each other the host keeps mounted, `Pane.keepMounted`, in the strip's order, so a
+// switch never moves a kept view's element: a moved frame would reload), and which tab is pending
 // (`PaneGroup.pending`). And the "+" menu's rows: the session's side entries offered from a menu (`opens: "menu"`),
 // Amp's first (`entries.ts`), Pi's that ours replace left out, each marked open where the area has it already (the
 // session's tabs offer only those not open, `SessionTabs.entries`).
@@ -23,7 +24,7 @@ export type StripTab = {
 	readonly active: boolean;
 };
 
-/** The strip: its tabs in order, the pane shown (none: no pane listed) and the panes mounted, the shown one first. */
+/** The strip: its tabs in order, the pane shown (none: no pane listed) and the panes mounted, in the strip's order. */
 export type Strip = {
 	readonly tabs: readonly StripTab[];
 	readonly shown: PaneId | undefined;
@@ -65,13 +66,7 @@ export function stripOf(
 			active: pane.pane === shown,
 		}),
 	);
-	const mounted =
-		shown === undefined
-			? []
-			: [
-					shown,
-					...ordered.filter((pane) => pane.pane !== shown && pane.keepMounted === true).map((pane) => pane.pane),
-				];
+	const mounted = ordered.filter((pane) => pane.pane === shown || pane.keepMounted === true).map((pane) => pane.pane);
 	return { tabs, shown, mounted };
 }
 
