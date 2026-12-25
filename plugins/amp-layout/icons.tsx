@@ -166,6 +166,9 @@ export const ChevronUpIcon = lucide(<path d="m18 15-6-6-6 6" />);
 /** `chevron-down`: a group's fold, turned right while folded. */
 export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />);
 
+/** `chevron-right`: the picker's Effort and Other Models, each opening a panel beside it. */
+export const ChevronRightIcon = lucide(<path d="m9 18 6-6-6-6" />);
+
 /** `archive`: a thread's Archive under the pointer. */
 export const ArchiveIcon = lucide(
 	<>

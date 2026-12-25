@@ -1,0 +1,531 @@
+/*
+ * Amp's model picker (`model-picker.tsx`, `model-card.tsx`): the trigger, the card with its short list and the panel
+ * beside it, Effort's and Other Models' panels, and Settings' rows. Amp's measures (its app's model popover): a rounded
+ * card with a soft shadow, two-line rows 44px high with 8px corners, the highlighted row and the side panel in the
+ * accent fill, no line but the one over Effort. The card's and the panels' classes are repeated to outweigh Elanor's
+ * popover rules, which come in any order with ours.
+ */
+
+/* A `fieldset` (the picker in a form) without a fieldset's own border, margin and padding. */
+.group {
+	display: inline-flex;
+	align-items: center;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
+/* The trigger: as wide as its words, which give way before the level does. */
+.trigger {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+/* A toolbar's trigger reads in its secondary text, as the composer footer's controls do. */
+.ghost {
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+/* Elanor's field trigger fills its container: here, as wide as its words. */
+.field {
+	inline-size: auto;
+}
+
+/* A read-only choice stands where a trigger's words do: a small control's padding inside. */
+.read {
+	display: inline-flex;
+	min-inline-size: 0;
+	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
+}
+
+/* The maker's mark, the name, " · ", the level. */
+.choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-inline-size: 0;
+	--provider-mark-size: 0.875rem;
+}
+
+.name {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dot,
+.level {
+	flex: none;
+}
+
+.dot {
+	margin-inline: -0.125rem;
+}
+
+.muted {
+	flex: 0 1000 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.choice > svg {
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+}
+
+/* A mark's box, in the text's colour. */
+.maker,
+.account {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+}
+
+/*
+ * A Settings row's value as its trigger, as Pi's rows have it: muted and small with ▾, its press stretched over the
+ * whole row (the row's item is its containing block), the row filled under the pointer and ringed for the keyboard.
+ */
+.rowTrigger {
+	position: static;
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.25rem;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	border: 0;
+	padding: 0;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+
+.rowTrigger::after {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	content: "";
+}
+
+@media (hover: hover) {
+	.rowTrigger:hover::after {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.rowTrigger:active::after {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.rowTrigger:focus-visible {
+	outline: none;
+}
+
+.rowTrigger:focus-visible::after {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+.chevronDown {
+	display: inline-flex;
+}
+
+.chevronDown > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* The card: two columns on a desktop, as wide as there is room for up to Amp's; one on a phone. */
+.card.card {
+	inline-size: min(44rem, var(--available-width));
+	max-inline-size: var(--available-width);
+	max-block-size: var(--available-height);
+	padding: 0.375rem;
+	border-radius: calc(var(--semantic-dimension-radius-large) + 0.25rem);
+}
+
+.card.card[data-narrow] {
+	inline-size: min(26rem, var(--available-width));
+}
+
+.columns {
+	display: flex;
+	gap: 0.375rem;
+	min-block-size: 0;
+}
+
+.main {
+	display: flex;
+	flex: 1 1 25rem;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.menu {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-block-size: 0;
+}
+
+/* Every model, when none of the short list is offered: the list scrolls, Effort stays in sight. */
+.menu[data-amp-all] > .list {
+	max-block-size: 22rem;
+	overflow-y: auto;
+}
+
+/* A model's row: its maker, its name over its tagline, its account's mark, the check. */
+.item,
+.plainItem {
+	box-sizing: border-box;
+	inline-size: 100%;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-large);
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	letter-spacing: var(--semantic-typography-ui-primary-letter-spacing);
+	text-align: start;
+	cursor: pointer;
+	outline: none;
+}
+
+.item {
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr) auto 1rem;
+	align-items: center;
+	column-gap: 0.75rem;
+	min-block-size: 2.75rem;
+	padding: 0.375rem 0.625rem;
+}
+
+.plainItem {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 2.25rem;
+	padding-inline: 0.625rem;
+}
+
+@media (hover: hover) {
+	.item:hover,
+	.plainItem:not([aria-disabled="true"]):hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.item:focus-visible,
+.plainItem:focus-visible,
+.plainItem[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.item:active,
+.plainItem:not([aria-disabled="true"]):active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* The fill is the focus's mark; where the system draws its own colours, a ring. */
+@media (forced-colors: active) {
+	.item:focus-visible,
+	.plainItem:focus-visible {
+		outline: 2px solid Highlight;
+	}
+}
+
+.plainItem[aria-disabled="true"] {
+	color: var(--semantic-color-text-secondary);
+	cursor: default;
+}
+
+.item .maker {
+	--provider-mark-size: 1.125rem;
+}
+
+.account {
+	color: var(--semantic-color-text-secondary);
+	--provider-mark-size: 1rem;
+}
+
+.itemText {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.itemName,
+.tagline {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tagline {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+.check {
+	display: inline-flex;
+	flex: none;
+	justify-content: center;
+	inline-size: 1rem;
+}
+
+.check > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* Effort's and Other Models' rows: the words, the value muted, the chevron. */
+.plainLabel {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.plainValue {
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+}
+
+.chevron {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+}
+
+.chevron > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* The one line: over Effort, from the card's edge to the list's. */
+.separator {
+	flex: none;
+	block-size: 1px;
+	margin-block: 0.25rem;
+	margin-inline-start: -0.375rem;
+	background: var(--semantic-color-border-secondary);
+}
+
+/* The panel beside the list: the highlighted model, in the accent fill. */
+.detail {
+	display: flex;
+	flex: 0 0 17.5rem;
+	flex-direction: column;
+	align-self: flex-start;
+	box-sizing: border-box;
+	min-inline-size: 0;
+	min-block-size: 12rem;
+	padding: 0.875rem 1rem 1rem;
+	border-radius: var(--semantic-dimension-radius-large);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.detailHead {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
+}
+
+.detailHead .maker {
+	--provider-mark-size: 1.125rem;
+}
+
+.detailName {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.description {
+	margin: 0.625rem 0 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	letter-spacing: var(--semantic-typography-ui-primary-letter-spacing);
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.25rem 0.75rem;
+	margin: 0.75rem 0 0;
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+.facts > dt {
+	color: var(--semantic-color-text-secondary);
+}
+
+.facts > dd {
+	min-inline-size: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.accountFact {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	--provider-mark-size: 0.875rem;
+}
+
+/* The week's usage: its words over a bar of what is left; on a phone under the list. */
+.usage {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	margin-block-start: 0.875rem;
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+.main > .usage {
+	margin: 0.5rem 0.625rem 0.375rem;
+}
+
+.usageHead {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.25rem 0.75rem;
+}
+
+.usageLabel.usageLabel,
+.usageValue {
+	color: var(--semantic-color-text-secondary);
+	font: inherit;
+}
+
+.usageLeft {
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
+
+.track.track {
+	block-size: 0.375rem;
+	border-radius: 999px;
+}
+
+.indicator.indicator {
+	border-radius: inherit;
+	background: var(--semantic-color-text-positive);
+}
+
+/* Effort's and Other Models' panels. */
+.panel.panel {
+	padding: 0.375rem;
+	border-radius: calc(var(--semantic-dimension-radius-large) + 0.25rem);
+}
+
+.levels.levels {
+	inline-size: 11rem;
+}
+
+.others.others {
+	inline-size: min(22rem, var(--available-width));
+	max-block-size: min(28rem, var(--available-height));
+}
+
+/* Every model, searched: the list scrolls under its search. */
+.searchList {
+	max-block-size: 20rem;
+	overflow-y: auto;
+}
+
+.sheet .searchList {
+	max-block-size: none;
+}
+
+.searchItem {
+	--provider-mark-size: 1rem;
+}
+
+.searchItem .maker {
+	margin-inline-end: 0.25rem;
+}
+
+.searchName {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.searchAccount {
+	flex: 0 1 auto;
+	max-inline-size: 45%;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.groupLabel {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	--provider-mark-size: 0.875rem;
+}
+
+/* A card with no models: what it says, and the way to add a model provider. */
+.none {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-medium);
+}
+
+/* The phone's sheet: a long list scrolls inside it, the search in reach. */
+.sheet {
+	display: flex;
+	flex-direction: column;
+	max-block-size: min(calc((100dvh - var(--drawer-keyboard-inset, 0px)) * 0.6), 36rem);
+}
+
+.sheetNone {
+	display: flex;
+	align-items: center;
+	inline-size: 100%;
+	min-block-size: var(--semantic-dimension-size-large);
+	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.sheetNone:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.sheetNone:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
