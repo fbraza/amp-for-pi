@@ -1,13 +1,13 @@
 // What a caller may do on a machine from a place, and the machine's host to do it with: the one check every server
 // part of the layout runs before it runs a command or reads a path on a machine for someone (the pull requests' `gh`,
 // the Files view's git). Pi keeps its own copies private (`checkUse` in its terminals, `foundAt`/`reached` in `Vcs`),
-// so this is theirs again over what Pi Roam 1.10.0 exports: the machine rule (`checkMachine` over `machineAnswer`,
-// `/v1/server/environments`: Use of a person, Work of an agent, the server always) for a command, Files' rule
-// (`placeReachNow`, `placeAccess`, `/v1/server/files`: Use anywhere, Read inside the place's folders) for a read, and
-// Pi's own words for a refusal. The machine is reached through the keeper (`reachMachine`, `MachineConnections`) only
-// once the caller passed, and again at each use: a host is valid only while its connection lasts. An object admitted
-// with `admitMachine` that reads for its followers (no caller's context) takes its reach from the place's folders it
-// holds (`reachOfFolders`).
+// so this is theirs again over what Pi Roam 1.10.0 exports: the machine rule for a command (`checkCommand`:
+// `checkMachine` over `machineAnswer`, `/v1/server/environments`: Use of a person, Work of an agent, the server
+// always), and Files' rule for reading paths, as an object's admission (`admitMachine` over `placeAccess`,
+// `/v1/server/files`: Use anywhere, Read inside the place's folders), each refusal in Pi's own words. An object
+// admitted so reads for its followers, who have no caller's context: it takes its reach from the place's folders it
+// holds (`reachOfFolders`). The machine is reached through the keeper (`reachMachine`, `MachineConnections`) only once
+// the caller passed, and again at each use: a host is valid only while its connection lasts.
 
 import {
 	type Admission,
@@ -18,7 +18,6 @@ import {
 	type Ctx,
 	constant,
 	deny,
-	forbidden,
 	invalid,
 	type PiRoamPrincipal,
 	type Reference,
@@ -33,49 +32,29 @@ import {
 	machineAnswer,
 	reachMachine,
 } from "@earendil-works/pi-roam/v1/server/environments";
-import {
-	foldersNow,
-	type PlaceFoldersOf,
-	type PlaceReach,
-	placeAccess,
-	placeReachNow,
-} from "@earendil-works/pi-roam/v1/server/files";
+import { foldersNow, type PlaceFoldersOf, type PlaceReach, placeAccess } from "@earendil-works/pi-roam/v1/server/files";
 import type { MachineAt } from "./at.ts";
 import { messages } from "./messages.ts";
 
-/**
- * What the caller is about to do: `command`, run a program (the machine rule: Use, Work for an agent); `read`, read
- * paths (Files' rule: Use anywhere, or Read inside the place's folders, each path through `reachablePath`).
- */
-export type MachineNeed = "command" | "read";
-
-/** What a caller passed with: all of the machine (`use`), or only the place's folders (`read`, full paths). */
+/** What a reader reaches: all of the machine (`use`), or only the place's folders (`read`, full paths). */
 export type CallerReach = Exclude<PlaceReach, { readonly kind: "none" }>;
 
 /**
- * What `caller` reaches on `at.machine` from `at.workspace` now for `need`; refused with Pi's own words and code
- * (`forbidden`, its `{ message }` the machine rule's or Files') when the caller may not. A `command` passes with Use
- * alone (`{ kind: "use" }`); a `read` with Read too, its folders as they are now.
+ * Passes when `caller` may run a command on `at.machine` from `at.workspace` now (the machine rule: a person's Use, an
+ * agent's Work, the server always); else refused with Pi's own code and words (`forbidden`, the rule's `{ message }`).
  */
-export async function callerReach(
+export async function checkCommand(
 	things: Reference<typeof Things>,
 	at: MachineAt,
 	caller: Caller,
-	need: MachineNeed,
 	ctx: Ctx,
-): Promise<CallerReach> {
-	if (need === "command") {
-		checkMachine(at.machine, caller, await machineAnswer(things, at.workspace, at.machine, caller, ctx));
-		return USE;
-	}
-	const reach = await placeReachNow(things, at, caller, ctx);
-	if (reach.kind === "none") throw forbidden(reach.denial.text, { message: reach.denial.message });
-	return reach;
+): Promise<void> {
+	checkMachine(at.machine, caller, await machineAnswer(things, at.workspace, at.machine, caller, ctx));
 }
 
 /**
  * `at.machine`'s host as the server reaches it from `at.workspace` now; refused in the layout's words
- * (`unreachable`) when it can't. It checks no caller: `callerReach` first, or `machineFor`.
+ * (`unreachable`) when it can't. It checks no caller: `checkCommand` first, or an object's `admitMachine`.
  */
 export async function reachedMachine(
 	things: Reference<typeof Things>,

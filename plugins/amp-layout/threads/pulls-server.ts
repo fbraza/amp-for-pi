@@ -1,6 +1,6 @@
 // The sessions' pull requests on the server: their store, and `SessionPulls`, which reads titles and states with the
 // GitHub CLI on the machine the session worked on, where `gh` is signed in. Whoever asks for a read makes `gh` run on
-// that machine, so only on a machine the machine rule lets them use from the session (`callerReach`, a command): the
+// that machine, so only on a machine the machine rule lets them use from the session (`checkCommand`): the
 // others' pull requests stay due for someone who may, and the caller is answered `refused`, a value, so a Viewer's page
 // stops asking rather than failing every minute. A pull request is stored only on one of the session's machines (one of
 // its folders is there: `PlaceFoldersOf`, the session's location and its subagents'), so nobody present can point a
@@ -36,7 +36,7 @@ import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environmen
 import { foldersNow, PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
 import { Pull, PullState, SessionPulls } from "../contract.ts";
 import { threadsPlugin } from "../plugin.ts";
-import { callerReach, reachedMachine } from "../shared/machine-access-server.ts";
+import { checkCommand, reachedMachine } from "../shared/machine-access-server.ts";
 import { messages } from "../shared/messages.ts";
 import { dueAt, pullsNamed } from "./pulls.ts";
 
@@ -172,7 +172,7 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
 					let refused = false;
 					for (const machine of await store.due({ session }, ctx))
 						try {
-							await callerReach(things, { workspace: session, machine }, caller, "command", ctx);
+							await checkCommand(things, { workspace: session, machine }, caller, ctx);
 							usable.push(machine);
 						} catch (error) {
 							if (!isChordError(error) || error.code !== "forbidden") throw error;
