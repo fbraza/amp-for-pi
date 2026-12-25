@@ -14,7 +14,7 @@
 // the shown one the default, and says whether it shows (`PaneShown`); a view the host keeps mounted (`keepMounted`: Files, Changes, Terminals) stays in the
 // card, hidden, while another shows, so its state lives on. The DOM's focus follows into the card when the shown view
 // changes from inside it (or from nothing). The grid's commands it handles in the grid's place (`commands.ts`): Close
-// pane, Previous and Next tab, and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
+// pane, Previous and Next tab, Go to tab… (`go-to-tab.tsx`), and Select all in a view's selectable region; and Amp's Open Files, Open Changes and
 // Open Terminal with their keys, over the session's tabs (`useSessionTabs`, the area's model): the "+" at the strip's
 // end is Amp's menu over the same model (`add-menu.tsx`); outside a session's area, the host's own `groupEnd`.
 import { useCommand, useNarrowViewport, useRegistry } from "@earendil-works/pi-roam/v1/web";
@@ -36,6 +36,7 @@ import styles from "../styles/tabs.module.css";
 import { AddTab } from "./add-menu.tsx";
 import { ClosePane, NextTab, OpenChanges, OpenFiles, OpenTerminal, PreviousTab } from "./commands.ts";
 import { type AmpTab, entryOf, NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
+import { useGoToTab } from "./go-to-tab.tsx";
 import { useTabOrder } from "./order.ts";
 import { SelectAll } from "./select-all.tsx";
 import { ampTabOf, stepTab, stripOf } from "./strip.ts";
@@ -96,6 +97,7 @@ export function AmpTabs(props: PaneLayoutProps) {
 	useCommand(ClosePane, shown !== undefined && shownPane?.closable === true ? () => onClose([shown]) : undefined);
 	useCommand(PreviousTab, previous === undefined ? undefined : () => onFocus(previous, { by: "tab" }));
 	useCommand(NextTab, next === undefined ? undefined : () => onFocus(next, { by: "tab" }));
+	useGoToTab(strip.tabs, actions.show);
 	const tabs = useSessionTabs();
 	useTabCommands(tabs, layout, names.parts);
 	const session = useShownSession();

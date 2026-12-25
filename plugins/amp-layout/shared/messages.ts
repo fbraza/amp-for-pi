@@ -126,6 +126,7 @@ export const messages = threadsPlugin.messages({
 		openTerminal: "Open Terminal",
 		closeTab: "Close tab",
 		previousTab: "Previous tab",
+		goToTab: "Go to tab…",
 		nextTab: "Next tab",
 		selectAll: "Select all",
 		files: "Files",

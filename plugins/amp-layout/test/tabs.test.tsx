@@ -189,6 +189,20 @@ it("shows the view the host focuses next, the one left kept mounted", async () =
 	assert.deepEqual(page.errors, []);
 });
 
+it("handles Pi's Go to tab… over the strip: a key's number shows that tab, the menu a page of them", async () => {
+	const calls: Calls = { focus: [], close: [], edits: [] };
+	page.render(strip(FILES, calls));
+	await waitFor(() => assert.equal(tab(FILES)?.hasAttribute("data-active"), true));
+	const goTo = commandsAt(document.querySelector("[data-pane-body]")).find((each) => each.command === "pi.layout.tab");
+	assert.ok(goTo !== undefined, "handled where the card is");
+	goTo.handler.run(3);
+	goTo.handler.run(2);
+	assert.equal(calls.focus.join(","), `${README}:tab`, "the third tab; the second, shown, stays");
+	const answer = goTo.handler.run(undefined);
+	assert.equal(typeof answer === "object" && answer !== null && "page" in answer, true, "a page of the tabs");
+	assert.deepEqual(page.errors, []);
+});
+
 it("keeps the order the views opened in, also once the strip is drawn again", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	page.render(strip(TERMINAL, calls, undefined, paneTree([CHAT, TERMINAL])));
