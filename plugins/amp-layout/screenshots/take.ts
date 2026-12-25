@@ -1,6 +1,6 @@
 // Pictures of the coding app in Amp's layout, in a test Pi (never yours): alone, then beside the Amp look with both its
 // switches on: the sidebar open, folded, the Projects view, two panes open and folded, in dark and light, and the phone's
-// drawer; a working thread's row, its icon pulsing; then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
+// drawer; a working thread's row, its icon pulsing; the search palette (empty, typing, each filter, dark, ⌘K); then in the macOS app's window and in the Radius shell's frame, each with the host's controls drawn in. Look at them after a change, and after an update of Pi Roam.
 //
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout
 //
@@ -371,6 +371,14 @@ it("takes pictures of the search palette", { skip: BROWSER_SKIP }, async (test) 
 		await settle();
 		await browser.screenshot(shot(`palette-${filter}-light`));
 	}
+	// Search Threads… lists the messages that match, in the palette.
+	await browser.click(`${panel} [data-amp-filter="all"]`);
+	await browser.type(field, "checkout");
+	await browser.click(`${panel} [data-amp-palette-row="search"]`);
+	await shown(browser, `${panel} [data-amp-palette-row="hit"]`);
+	await unhover(browser);
+	await settle();
+	await browser.screenshot(shot("palette-hits-light"));
 	// Escape closes it; ⌘K opens it again (the palette's command, not Pi's menu), dark this time, and closes it.
 	await browser.escape();
 	await browser.wait(`document.querySelector(${JSON.stringify(panel)}) === null`);

@@ -9,7 +9,7 @@ import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { markOf, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
@@ -207,16 +207,21 @@ function ProjectRow({ item, ...context }: RowContext & { readonly item: PlaceIte
 export function HitRows({
 	query,
 	at,
+	count,
 	select,
 	pick,
 }: {
 	readonly query: string;
 	readonly at: number;
+	/** Told how many hits it lists. */
+	readonly count: (hits: number) => void;
 	readonly select: (index: number) => void;
 	readonly pick: (href: string) => void;
 }) {
 	const { t } = useMessages(messages);
 	const hits: Hits = useMessageHits(query);
+	const listed = hits.kind === "ready" ? hits.hits.length : 0;
+	useEffect(() => count(listed), [count, listed]);
 	if (hits.kind !== "ready" || hits.hits.length === 0)
 		return (
 			<output className={styles.empty}>

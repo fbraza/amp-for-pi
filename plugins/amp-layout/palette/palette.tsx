@@ -28,9 +28,9 @@ import { CommandIcon, GitFolderIcon, GripIcon, MessagesIcon, SearchIcon } from "
 import { KeyCap } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
-import { type Machines, useMachineNames } from "../threads/session-row.tsx";
+import { useMachineNames } from "../threads/session-row.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
-import { type Places, usePlaces } from "./places.ts";
+import { usePlaces } from "./places.ts";
 import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";
 import { CommandRow, HitRows, PlaceRow, SearchRow, type ShownRow } from "./rows.tsx";
 
@@ -128,7 +128,9 @@ function Body({
 	// A new query or filter selects the first row again.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: what a new list is, not what it holds
 	useLayoutEffect(() => setSelected(0), [text, chosen, mode]);
-	const count = mode.kind === "hits" ? (list.current?.querySelectorAll("[role=option]").length ?? 0) : rows.length;
+	// The hits' count is the search's, which their rows report.
+	const [hitCount, setHitCount] = useState(0);
+	const count = mode.kind === "hits" ? hitCount : rows.length;
 	const at = Math.min(selected, Math.max(count - 1, 0));
 	useLayoutEffect(() => {
 		list.current?.querySelector(`[data-index="${at}"]`)?.scrollIntoView?.({ block: "nearest" });
@@ -232,6 +234,7 @@ function Body({
 				{mode.kind === "hits" ? (
 					<HitRows
 						at={at}
+						count={setHitCount}
 						pick={(href) => pick("hit", () => navigate(href))}
 						query={mode.query}
 						select={setSelected}
@@ -241,7 +244,7 @@ function Body({
 						{t(filter === "threads" ? "noThreads" : filter === "projects" ? "noProjects" : "noCommands")}
 					</output>
 				) : (
-					<Rows at={at} rows={rows} showHeadings={filter === "all" || filter === "commands"}>
+					<Rows rows={rows} showHeadings={filter === "all" || filter === "commands"}>
 						{(row, index) => {
 							const shownRow: ShownRow = { row, index, selected: index === at };
 							const item = row.item;
@@ -306,7 +309,6 @@ function Rows({
 	children,
 }: {
 	readonly rows: readonly Row[];
-	readonly at: number;
 	readonly showHeadings: boolean;
 	readonly children: (row: Row, index: number) => ReactNode;
 }) {
@@ -409,5 +411,3 @@ function useFades(list: React.RefObject<HTMLDivElement | null>, rows: unknown) {
 	useLayoutEffect(update, [rows]);
 	return { ...fades, update };
 }
-
-export type { Machines, Places };
