@@ -89,6 +89,7 @@ A source is a plugin of its own, so it can be turned off alone. In this reposito
 4. Tests in its `test/<name>.test.ts` on fixtures (`test-kit/fixtures/`) with `fakeFetch` (`test-kit/fakes.ts`), and
    the source in `plugins/model-usage/test/sources.test.ts`'s copy and list.
 
-In another repository: depend on this repository pinned to a tag (a plain npm dependency, copied into the importer:
-never a path into this folder, never a `file:` link, which is "a path out of the root") and import `UsageSources`
-from `<this repository's package name>/model-usage/contract.server` (`package.json`'s `exports`).
+In another repository: depend on this repository through git, pinned to a release tag (`model-usage-v<version>`, the repository's `AGENTS.md`) (a plain npm
+dependency, copied into the importer: never a path into this folder, never a `file:` link, which is "a path out of the
+root"), and import `UsageSources` from
+`amp-for-pi/model-usage/contract.server` (`package.json`'s `exports`).

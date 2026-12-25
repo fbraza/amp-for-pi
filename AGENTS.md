@@ -7,7 +7,10 @@ the repository, each plugin's for its own parts.
 ## How it is put together
 
 One repository, five plugins (Pi Roam's layout D: `chord.plugins` in `package.json` is `plugins/*`), each switchable
-on its own. One `npm install` at the root serves them all; there are no per-plugin `package.json` files.
+on its own. One `npm install` at the root serves them all; no plugin has a `package.json` of its own (the
+pictures' test-only host stub, `plugins/amp-layout/screenshots/host-stub/`, does). Every folder under `plugins/` must
+be a plugin, with a facet file: a folder without one is a discovery problem, and an install is refused on any problem.
+Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 
 | Where | What |
 | --- | --- |
@@ -23,7 +26,8 @@ A plugin may import another's file by relative path (`plugins/amp-layout/picker/
 `../../model-usage/contract.web.ts`, the sources `../model-usage/contract.server.ts`): each importer gets its own
 copy, frozen at its build, so plugins share identity only through what Pi serves (component tokens, registries,
 named contexts, contracts Chord binds by name). A path out of the repository is a build error. `package.json`'s
-`exports` names the contracts for another repository to depend on (`<this repository>/model-usage/contract.web`).
+`exports` names the contracts for another repository to depend on (`amp-for-pi/model-usage/contract.web`), through
+a git dependency on one of this repository's release tags (below).
 
 Plugin names never change (`fbraza.*`, in each `plugin.json`): Pi keeps a plugin's data and switches by name.
 
@@ -64,14 +68,15 @@ heap (`NODE_OPTIONS=--max-old-space-size=512 npm run test:page`) so a bad assert
 
 ## Install and apply
 
-The Pi installs the repository's folder once: `pi-roam plugin install <folder> --yes` (it runs `npm install
---omit=dev` here; run `npm install --ignore-scripts` again afterwards for the dev tools). After a code change,
-`pi-roam apply`. After a change of `package.json` ("needs install"), `pi-roam plugin remove <folder>` then install
-again: the plugins' data stays.
+The Pi installs the repository's folder once: `pi-roam plugin install <folder> --yes` links it in place (a folder
+source, watched); Pi Roam never runs npm in it. After a code change, `pi-roam apply`. After a change of the root
+`package.json` (a script, a dev dependency), every plugin here says its dependencies changed: run
+`npm install --ignore-scripts` here if needed, then restart the Pi (`pi-roam restart`). A name another source already
+claims refuses the install: remove that source first (`pi-roam plugin remove <folder>`). Data stays by plugin name.
 
 ## Releases
 
 Each plugin has its own version. Bump `version` in its `plugin.json`, add a dated `## [<version>] - YYYY-MM-DD`
 section to its `CHANGELOG.md` with what people see change, and tag `<folder>-v<version>` (`amp-layout-v0.6.0`). Never
-move a tag. The `model-usage-v0.1.*` tags come from the repository's history before the merge, when it held all three
-usage plugins.
+move a tag. The `pre-merge/model-usage-v0.1.*` tags come from the history before the merge, when model-usage was a
+repository of its own holding all three usage plugins: history only, not installable (no `package.json` at the root).

@@ -82,7 +82,7 @@ which needs the row's link stretched over its column: Pi draws it as wide as its
 
 The model picker replaces `ModelPicker` (`/v1/web/providers`) with `{ replaces: true }`; Pi exposes no built-in to fall
 back on, so `ghost`, `field` and `rows` are all ours and keep the token's contract (read on in `model-picker.tsx`'s head).
-Pi's words come from the providers plugin's own messages (`messages` of `/v1/providers`), ours from `messages.ts`. The
+Pi's words come from the providers plugin's own messages (`messages` of `/v1/providers`), ours from `shared/messages.ts`. The
 card is Pi's `Popover` (its `usePopup` rules) with Elanor's fade and scale. Pi lets no plugin use Base UI's submenu
 parts, so Effort and Other Models are popovers nested in the card's: Base UI's popovers know their nesting, so a press
 in a panel is no press outside the card. Other Models is Elanor's `SearchableDropdown` drawn `inline` in its panel (no
@@ -98,7 +98,7 @@ the card's hairline, never the focus colour. Its rows are memoized: a keystroke 
 Pi's `useReturnFocus` is private: `useFocusBack` does the same with the Popover, whose wrapper hands no close reason,
 so Escape is caught on the card (not in a panel: React bubbles a portal's keys), the trigger's press on its click.
 
-The pictures' short list needs accounts the test Pi doesn't have (its faux provider only). The shipped `preview.ts`
+The pictures' short list needs accounts the test Pi doesn't have (its faux provider only). The shipped `picker/preview.ts`
 answers nothing and reads nothing; `screenshots/take.ts` has the repository's copy (`test-kit/repository.ts`) take
 `screenshots/preview.pictures.ts` in its place (its `../picker/` imports resolve from either folder), writes that file's
 local storage key and reloads the page, so the picker shows those rows and that usage. The copy carries

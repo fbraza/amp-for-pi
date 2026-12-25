@@ -5,7 +5,7 @@
 // elsewhere, so the plugins themselves import those contracts as any plugin does.
 //
 // The copy keeps the repository's paths (`plugins/<name>`), so a plugin's relative import of another's contract
-// (`../model-usage/contract.web.ts`) still resolves inside it.
+// (`../../model-usage/contract.web.ts` from `plugins/amp-layout/picker/`) still resolves inside it.
 
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

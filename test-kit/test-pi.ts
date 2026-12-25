@@ -71,7 +71,7 @@ export type TestPi = {
 /** What the test Pi loads: this repository's `plugins` (`plugins/<name>`), as `copiedRepository` copies them. */
 export type TestPiOptions = CopyOptions & {
 	readonly plugins: readonly string[];
-	/** Plugin folders from outside this repository (dbachelder.threads), each copied without its `node_modules`. */
+	/** Plugin folders from outside this repository (dbachelder.threads), each copied without `node_modules` and `.git`. */
 	readonly others?: readonly string[];
 };
 
@@ -83,8 +83,9 @@ export async function startTestPi({ plugins, others = [], ...options }: TestPiOp
 	try {
 		const copies = await Promise.all(
 			others.map(async (folder) => {
-				const each = join(repository.dir, "..", basename(folder));
-				await cp(folder, each, { recursive: true, filter: (source) => basename(source) !== "node_modules" });
+				const each = join(repository.dir, "..", `other-${basename(folder)}`);
+				const skipped = (source: string) => basename(source) === "node_modules" || basename(source) === ".git";
+				await cp(folder, each, { recursive: true, filter: (source) => !skipped(source) });
 				return each;
 			}),
 		);

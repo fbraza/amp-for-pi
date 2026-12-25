@@ -5,7 +5,7 @@
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-look
 //
 // `AMP_LOOK_WITH=<folder>[:<folder>…]` adds plugins to look at the look beside them (dbachelder.threads), each a folder
-// without `node_modules`. The pictures are written to `shots/`. A test case, so that a selector which stopped matching
+// (copied without its `node_modules` and `.git`). The pictures are written to `shots/`. A test case, so that a selector which stopped matching
 // ends at the timeout, naming its wait, with the browser and the server closed.
 
 import { delimiter } from "node:path";
