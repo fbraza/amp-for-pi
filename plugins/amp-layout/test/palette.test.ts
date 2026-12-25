@@ -13,7 +13,6 @@ const command = (key: string, title: string, more: Partial<CommandItem> = {}): C
 	terms: [],
 	section: sectionOf(key),
 	priority: 0,
-	prompt: false,
 	...more,
 });
 
@@ -34,7 +33,6 @@ const OFFERED: Offered = {
 		command("pi.layout.next-tab", "Next tab"),
 		command("pi.chrome.plugins", "Plugins"),
 		command("fbraza.amplayout.measures", "Amp layout: Window measures"),
-		command("other.prompt", "Ask about", { prompt: true }),
 	],
 	sessions: [
 		place("session", "s1", "Removed Steam games", 10),
@@ -87,7 +85,7 @@ it("shows at most six recent sessions", () => {
 	assert.equal(recent[0]?.item.key, "s8");
 });
 
-it("puts strong commands, then titles holding the query and Search Threads…, then weak matches and Prompt", () => {
+it("puts strong commands, then titles holding the query and Search Threads…, then weak matches", () => {
 	assert.deepEqual(keys("all", "rem"), [
 		// "Remove session", a search term's substring: strong, a Command.
 		"commands:pi.sessions.delete",
@@ -95,14 +93,11 @@ it("puts strong commands, then titles holding the query and Search Threads…, t
 		"-:search-threads",
 		// "Rename session" holds r…e…m in order: weak.
 		"commands:pi.sessions.rename",
-		"prompt:other.prompt",
 	]);
-	const search = resultsOf("all", "rem", OFFERED).find((row) => row.item.kind === "search");
-	assert.equal(search?.withQuery, true);
 });
 
 it("keeps a view in Views, and heads Prompt with Search Threads… when no title holds the query", () => {
-	assert.deepEqual(keys("all", "browse"), ["views:pi.files.browse", "prompt:search-threads", "-:other.prompt"]);
+	assert.deepEqual(keys("all", "browse"), ["views:pi.files.browse", "prompt:search-threads"]);
 });
 
 it("keeps each filter's type alone", () => {

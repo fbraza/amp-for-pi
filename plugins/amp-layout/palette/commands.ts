@@ -3,7 +3,10 @@
 // whenever the page's scopes change (`useCommandsVersion`), as Pi's command menu reads its root page. Left out: a
 // command taking args a pick can't give (a pick runs the handler with none), the palette's own command, and Pi's
 // message search (`pi.search.messages`), which the palette's own "Search Threads…" stands in for. Each keeps its title,
-// search terms and priority (Pi's), and its group (`sections.ts`); a command taking the query (`forQuery`) is Prompt's.
+// search terms and priority (Pi's), and its group (`sections.ts`). A command taking the query (`forQuery`) is offered
+// by its title, as Pi's menu offers it when named, never as a Prompt row carrying the query: a pick runs its handler
+// with no args and Pi's menu opens the page it answers with no query (`OpenCommandMenu` takes none), so the query
+// would be dropped. Its page opens empty, to be typed into.
 import { checkValue } from "@earendil-works/pi-roam/v1";
 import { type Command, useMessageText, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import {
@@ -50,7 +53,6 @@ export function useOfferedCommands(
 				terms: (declaration.searchTerms ?? []).map(text),
 				section: sectionOf(declaration.id),
 				priority: declaration.priority ?? 0,
-				prompt: declaration.forQuery !== undefined,
 			};
 			offered.set(declaration.id, { item, handled, declaration });
 		}

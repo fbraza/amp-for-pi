@@ -68,14 +68,13 @@ function Option({
 	);
 }
 
-/** A command: its title (and the query, for a command taking it), its keys at the right. */
+/** A command: its title, its keys at the right. */
 export function CommandRow({ offered, ...context }: RowContext & { readonly offered: OfferedCommand }) {
 	const { item } = offered;
 	return (
 		<Option {...context} kind="command">
 			<span className={styles.title}>
 				<span className={styles.titleText}>{item.title}</span>
-				{context.shown.row.withQuery ? <span className={styles.query}>{context.query}</span> : null}
 			</span>
 			<span className={styles.end}>
 				<CommandKeys command={item.key} />
@@ -259,4 +258,4 @@ export function HitRows({
 }
 
 /** A hit's row in the list's terms: none of the root's groups. */
-const HIT_ROW: Row = { item: { kind: "search", key: "search-threads" }, heading: undefined, withQuery: false };
+const HIT_ROW: Row = { item: { kind: "search", key: "search-threads" }, heading: undefined };
