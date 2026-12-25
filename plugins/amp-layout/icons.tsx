@@ -1,0 +1,186 @@
+// Icons Pi Roam has none for, drawn as its own are: the text's colour, the size of their box.
+import type { ReactNode } from "react";
+
+const icon = (paths: ReactNode) =>
+	function Icon() {
+		return (
+			<svg
+				aria-hidden="true"
+				fill="none"
+				height="1em"
+				stroke="currentColor"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				strokeWidth="1.8"
+				viewBox="0 0 24 24"
+				width="1em"
+			>
+				{paths}
+			</svg>
+		);
+	};
+
+export const PullIcon = icon(
+	<>
+		<circle cx="6" cy="5.5" r="2.5" />
+		<circle cx="18" cy="18.5" r="2.5" />
+		<path d="M6 8v13M6 9c0 6 4 9.5 9.5 9.5" />
+	</>,
+);
+
+export const ClockIcon = icon(
+	<>
+		<circle cx="12" cy="12" r="9" />
+		<path d="M12 7v5l3 2" />
+	</>,
+);
+
+// Amp's icons: Lucide's (ISC licence, THIRD_PARTY_LICENSES.txt), as Amp draws them, 1.75 wide. Their box sizes them.
+const lucide = (paths: ReactNode) =>
+	function Icon() {
+		return (
+			<svg
+				aria-hidden="true"
+				fill="none"
+				stroke="currentColor"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				strokeWidth="1.75"
+				viewBox="0 0 24 24"
+			>
+				{paths}
+			</svg>
+		);
+	};
+
+/** Threads: `message-square-text`. */
+export const ThreadsIcon = lucide(
+	<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8" />,
+);
+
+/** Activity: `newspaper`. */
+export const ActivityIcon = lucide(
+	<>
+		<path d="M15 18h-5m8-4h-8m-6 8h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" />
+		<rect height="4" rx="1" width="8" x="10" y="6" />
+	</>,
+);
+
+/** Projects: `folders`. */
+export const ProjectsIcon = lucide(
+	<>
+		<path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z" />
+		<path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1" />
+	</>,
+);
+
+/** More: `ellipsis`. */
+export const EllipsisIcon = lucide(
+	<>
+		<circle cx="12" cy="12" r="1" />
+		<circle cx="19" cy="12" r="1" />
+		<circle cx="5" cy="12" r="1" />
+	</>,
+);
+
+/** The sidebar's toggle: `panel-left`. */
+export const PanelLeftIcon = lucide(
+	<>
+		<rect height="18" rx="2" width="18" x="3" y="3" />
+		<path d="M9 3v18" />
+	</>,
+);
+
+/** Back: `arrow-left`. */
+export const ArrowLeftIcon = lucide(<path d="m12 19-7-7 7-7m7 7H5" />);
+
+/** Forward: `arrow-right`. */
+export const ArrowRightIcon = lucide(<path d="M5 12h14m-7-7 7 7-7 7" />);
+
+/** New thread: `square-pen`. */
+export const SquarePenIcon = lucide(
+	<>
+		<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+		<path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+	</>,
+);
+
+/** Settings: `settings`. */
+export const SettingsIcon = lucide(
+	<>
+		<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+		<circle cx="12" cy="12" r="3" />
+	</>,
+);
+
+/** Search: `search`. */
+export const SearchIcon = lucide(
+	<>
+		<path d="m21 21-4.34-4.34" />
+		<circle cx="11" cy="11" r="8" />
+	</>,
+);
+
+/** A project's folder: Lucide's `folder`, as Amp heads a directory's threads. */
+export const FolderIcon = lucide(
+	<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
+);
+
+/** No Project: the folder dashed, as Amp's. */
+export const NoProjectIcon = lucide(
+	<path
+		d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+		strokeDasharray="3 2.75"
+	/>,
+);
+
+/** A remote machine (an SSH host): a runner, a box under two arcs, drawn after Amp's. */
+export const RunnerIcon = lucide(
+	<>
+		<rect height="7" rx="3" width="18" x="3" y="13" />
+		<path d="M7.5 16.5h3" />
+		<path d="M9 9.6a4.2 4.2 0 0 1 6 0" />
+		<path d="M6.2 6.8a8.2 8.2 0 0 1 11.6 0" />
+	</>,
+);
+
+/** A machine of any other kind (a VM, a cloud machine): an orb, drawn after Amp's Orb executor. */
+export const OrbIcon = lucide(
+	<>
+		<circle cx="12" cy="12" r="9" />
+		<path d="M6.4 5c4.4 1.7 7.6 6.2 8.1 14.3" />
+	</>,
+);
+
+/** This device: Lucide's `laptop`. */
+export const DeviceIcon = lucide(
+	<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2zM20.054 15.987H3.946" />,
+);
+
+/** New thread in a project: Lucide's `plus`. */
+export const PlusIcon = lucide(<path d="M5 12h14M12 5v14" />);
+
+/** A fold: Lucide's `chevron-up`, turned down while folded. */
+export const ChevronUpIcon = lucide(<path d="m18 15-6-6-6 6" />);
+
+/** `chevron-down`: a group's fold, turned right while folded. */
+export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />);
+
+/** `archive`: a thread's Archive under the pointer. */
+export const ArchiveIcon = lucide(
+	<>
+		<rect height="5" rx="1" width="20" x="2" y="3" />
+		<path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4" />
+	</>,
+);
+
+/** `check`: a thread's Settle under the pointer. */
+export const CheckLineIcon = lucide(<path d="M20 6 9 17l-5-5" />);
+
+/** `clock`: a thread's Snooze under the pointer. */
+export const ClockLineIcon = lucide(
+	<>
+		<circle cx="12" cy="12" r="10" />
+		<path d="M12 6v6l4 2" />
+	</>,
+);

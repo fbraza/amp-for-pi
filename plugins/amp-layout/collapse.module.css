@@ -1,0 +1,67 @@
+/* Amp's fold: the rows' box grows from nothing to their height (a grid row from 0fr to 1fr) as they fade in and come
+ * down a little from under the header; folding runs it back. Ease out, about a fifth of a second. */
+.collapse {
+	display: grid;
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+.collapse {
+	--amp-collapse-reach: 3px;
+}
+
+/* While it moves, the clip reaches a little past the rows, so their rings and fills aren't cut at the edges, and up by
+ * `--amp-collapse-reach` (a subagent's tree line rises into its parent's row). What it reaches over lets the pointer
+ * through to what is under it. At rest nothing is clipped. */
+.inner {
+	min-block-size: 0;
+	margin: calc(-1 * var(--amp-collapse-reach)) -3px -3px;
+	padding: var(--amp-collapse-reach) 3px 3px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.inner > * {
+	pointer-events: auto;
+}
+
+.collapse[data-amp-settled] > .inner {
+	overflow: visible;
+}
+
+.collapse[data-amp-moves] {
+	transition:
+		grid-template-rows 220ms cubic-bezier(0.2, 0, 0, 1),
+		opacity 180ms ease-out;
+}
+
+.collapse[data-amp-moves] > .inner {
+	transition: translate 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.collapse[data-amp-collapse="closed"] {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+
+.collapse[data-amp-collapse="closed"] > .inner {
+	translate: 0 -0.5rem;
+}
+
+@starting-style {
+	.collapse[data-amp-moves][data-amp-collapse="open"] {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+
+	.collapse[data-amp-moves][data-amp-collapse="open"] > .inner {
+		translate: 0 -0.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.collapse[data-amp-moves],
+	.collapse[data-amp-moves] > .inner {
+		transition: none;
+	}
+}

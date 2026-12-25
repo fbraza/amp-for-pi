@@ -1,0 +1,556 @@
+/* Amp's sidebar: its toolbar (`sidebar-toolbar`: 26 px ghost buttons with 14 px icons, the new thread's round and
+ * filled), then the list 8 px in from the edges. A group's header is Amp's: its name in muted text, a hairline to the
+ * end of the line, its count; a press folds it. No other lines. */
+.rail {
+	--rail-row-start: 0.5rem;
+	--rail-row-end: 0.5rem;
+	--rail-step: calc(var(--semantic-dimension-size-icon) + var(--semantic-dimension-space-control-gap-large));
+	--rail-group-gap: 0.75rem;
+	--amp-hover: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
+
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100%;
+	font: var(--semantic-typography-ui-primary);
+}
+
+/* The sidebar's scroller holds the rail in a box of its own, the phone's drawer holds it directly. */
+:has(> .rail) {
+	display: flex;
+	flex-direction: column;
+}
+
+:has(> .rail):not([data-coding-rail-scroll]) {
+	min-block-size: 100%;
+}
+
+/* It stays at the top while the list scrolls under it, as the toggle laid over its start does. */
+.toolbar {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	display: flex;
+	flex: none;
+	background: var(--semantic-color-background-canvas);
+	align-items: center;
+	justify-content: flex-end;
+	padding-inline-end: 0.75rem;
+}
+
+.tools {
+	display: flex;
+	flex: none;
+	align-items: center;
+}
+
+.history {
+	display: flex;
+	align-items: center;
+	margin-inline-end: 0.375rem;
+}
+
+.tool,
+.search [data-icon-button] {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	outline: none;
+}
+
+.tool > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.tool:hover:not(:disabled),
+	.search [data-icon-button]:hover {
+		background: var(--amp-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.tool:active:not(:disabled),
+.tool[data-popup-open] {
+	background: var(--amp-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.tool:disabled {
+	color: var(--semantic-color-text-primary);
+	opacity: 0.25;
+	cursor: default;
+}
+
+.tool:focus-visible,
+.search [data-icon-button]:focus-visible {
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+/* New thread: Amp's default button, round, a little apart. */
+.primary {
+	margin-inline-start: 0.25rem;
+	border-radius: 50%;
+	background: var(--semantic-color-background-fill-primary);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+@media (hover: hover) {
+	.primary:hover:not(:disabled) {
+		background: var(--semantic-color-background-fill-primary-hover);
+		color: var(--semantic-color-text-on-primary-fill);
+	}
+}
+
+.primary:active:not(:disabled) {
+	background: var(--semantic-color-background-fill-primary-active);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+/* Search: the command menu's own icon button, drawn as Amp's with Amp's glyph. */
+.search {
+	position: relative;
+	display: inline-flex;
+}
+
+/* Without the command menu (its plugin off) the button is none, and its glyph goes too. */
+.search:not(:has([data-icon-button])) {
+	display: none;
+}
+
+.search [data-icon-button]::before {
+	display: none;
+}
+
+.search [data-icon-button] svg {
+	visibility: hidden;
+}
+
+/* Amp's glyph over the button's own, which stays for its size; under the pointer it brightens with the button. */
+.searchGlyph {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--semantic-color-text-secondary);
+	pointer-events: none;
+}
+
+.searchGlyph > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+@media (hover: hover) {
+	.search:hover .searchGlyph {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+/* What other plugins add to the rail's header, and on a phone the coding app's Search: a row each under the toolbar,
+ * their words and icons muted at the rows' start. */
+.header {
+	display: flex;
+	flex-direction: column;
+	padding-inline: 0.5rem;
+}
+
+.header :where([data-icon-start]) {
+	justify-content: flex-start;
+	gap: 0.5rem;
+	padding-inline: var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+}
+
+.browse {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 0.25rem 0.5rem 0;
+}
+
+.places {
+	flex: 1 0 auto;
+}
+
+.bottom {
+	margin-block-start: auto;
+	padding-block-end: 0.5rem;
+}
+
+.groups:not(:empty) + .places {
+	margin-block-start: var(--rail-group-gap);
+}
+
+.section:empty,
+.groups:empty {
+	display: none;
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.rail :is(ul, .list) {
+	gap: 0;
+}
+
+.sectionTitle {
+	padding-inline: var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 400;
+}
+
+.groups {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+/* A group's header, Amp's: the name, a hairline to the line's end, the count. */
+.fold.fold {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.5rem;
+	inline-size: 100%;
+	min-block-size: 1.75rem;
+	padding-block: 0;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 400;
+}
+
+.fold.fold::after {
+	flex: 1;
+	order: 1;
+	block-size: 1px;
+	background: var(--semantic-color-border-secondary);
+	content: "";
+}
+
+@media (hover: hover) {
+	.fold.fold:hover {
+		background: transparent;
+		color: var(--semantic-color-text-primary);
+	}
+
+	.fold.fold:hover::after {
+		background: color-mix(in srgb, var(--semantic-color-border-secondary) 95%, var(--semantic-color-text-primary) 5%);
+	}
+}
+
+/* A place's group: Amp's space above each but the first. */
+.places > [data-amp-place] + [data-amp-place] {
+	margin-block-start: 0.625rem;
+}
+
+/* A place's group's header, Amp's: the fold's icon, name and hairline, then under the pointer a new thread, the
+ * count and the chevron. The fold's press covers the whole header (its `::before`, over
+ * the header's box), the new thread above it; the count and the chevron let a press through to it. */
+.placeHead {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding-inline-end: var(--rail-row-end);
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+}
+
+/* No scale of its own (Elanor's touch press gives one): a scaled button would hold its cover in its own box. */
+.placeHead > .fold.fold {
+	position: static;
+	scale: none;
+	flex: 1;
+	min-inline-size: 0;
+	padding-inline-end: 0;
+}
+
+.placeHead > .fold.fold::before {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	content: "";
+}
+
+.placeHead > .fold.fold:focus-visible {
+	outline: none;
+}
+
+.placeHead:has(> .fold:focus-visible) {
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+@media (hover: hover) {
+	.placeHead:hover > .fold.fold {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.placeIcon {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.placeIcon > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.placeName {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Words for a screen reader alone: a group's count inside its fold. */
+.hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The count: Amp's shows under the pointer, No Project's and the folds' below always. */
+.count {
+	order: 2;
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.placeEnd {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.25rem;
+	color: var(--semantic-color-text-secondary);
+	pointer-events: none;
+}
+
+.placeEnd > .count {
+	order: 0;
+}
+
+.placeEnd > .count:not([data-amp-count-shown]) {
+	display: none;
+}
+
+/* A folded group always shows how many it holds: its rows are out of sight. */
+.placeEnd:not([data-amp-open]) > .count {
+	display: inline;
+}
+
+/* The chevron: down while open, turned right while folded, turning as the rows fold. */
+.chevron {
+	display: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.chevron > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	transition: rotate 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.placeEnd:not([data-amp-open]) .chevron > svg {
+	rotate: -90deg;
+}
+
+.placeEnd:not([data-amp-open]):dir(rtl) .chevron > svg {
+	rotate: 90deg;
+}
+
+/* A new thread there: Amp's square pen, a 20 px ghost button, with its tip above. */
+.placeAction {
+	position: relative;
+	z-index: 1;
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 4px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+}
+
+.placeAction > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.placeAction:hover {
+	background: var(--amp-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.placeAction:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+@media (hover: hover) {
+	.placeHead:is(:hover, :has(:focus-visible)) .count {
+		display: inline;
+	}
+
+	.placeHead:is(:hover, :has(:focus-visible)) :is(.placeAction, .chevron) {
+		display: inline-flex;
+	}
+}
+
+/* Without a pointer the new thread and the chevron stay, the new thread a touch target of the rows' height. */
+@media (hover: none) {
+	.placeAction {
+		display: inline-flex;
+		inline-size: 2rem;
+		block-size: 2rem;
+	}
+
+	.chevron {
+		display: inline-flex;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chevron > svg {
+		transition: none;
+	}
+}
+
+/* Amp's "N Need You": small, muted, its number in figures of one width, a dot while any; pressed, the list shows only
+ * what needs you, and the button keeps the accent fill. */
+.needs {
+	position: relative;
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	min-block-size: 1.75rem;
+	margin: 0;
+	padding-inline: var(--rail-row-start);
+	border: 0;
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+
+.needs[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+@media (hover: hover) {
+	.needs:hover {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.needs:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
+}
+
+.needsDot {
+	position: absolute;
+	inset-block-start: 0.375rem;
+	inset-inline-end: 0;
+	inline-size: 6px;
+	block-size: 6px;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-information);
+}
+
+.note {
+	display: block;
+	padding: 0.375rem var(--rail-row-end) 0.375rem var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.more.more {
+	justify-content: flex-start;
+	padding-inline: var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+}
+
+.archived {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.archivedLine.archivedLine {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.375rem;
+	inline-size: 100%;
+	min-block-size: 2rem;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	border-radius: calc(var(--amp-radius, 0.5rem) - 2px);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+@media (hover: hover) {
+	.archivedLine.archivedLine:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.name {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-align: start;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Forced colours draw no shadow: the focus rings are outlines there. */
+@media (forced-colors: active) {
+	.needs:focus-visible,
+	.placeAction:focus-visible,
+	.tool:focus-visible,
+	.search [data-icon-button]:focus-visible,
+	.placeHead:has(> .fold:focus-visible) {
+		outline: 2px solid Highlight;
+	}
+}
+
+@media (width < 48rem) {
+	.fold.fold,
+	.archivedLine.archivedLine {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}

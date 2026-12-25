@@ -1,0 +1,73 @@
+# Amp layout
+
+Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
+and the main area as a panel. Turn the plugin off to get Pi's own sidebar back.
+
+## The rail
+
+- **Threads:** the sidebar lists your sessions by what they need from you.
+- **Activity:** Pi's Inbox, with a dot while a request waits.
+- **Projects:** the sidebar lists the project tree, and what other plugins add to it.
+- **More:** which things the sidebar lists with the sessions.
+- **Settings** and the **Pi mark** (Home) at the bottom.
+
+The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
+Picking Threads or Projects while the sidebar is folded opens it.
+
+## The sidebar
+
+At the top: back and forward (on a desktop), more to make, search (the command menu, ⌘K) and the round new thread
+button. The top stays in place while the list scrolls.
+
+The Threads list groups your sessions as Amp groups threads:
+
+- **N Need You:** how many sessions ask you something, failed, or have an answer you haven't read. Press it to see
+  only those; press it again to see all.
+- **Pinned:** sessions you pinned, while there are any.
+- **A group per project**, named by its folder (`AGENTS_STUFF`).
+- **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as Amp groups
+  threads by their working folder.
+- **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
+  SteamOS desktop), named by the machine.
+- **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
+- **Inactive:** sessions you snoozed or settled, folded. A snoozed session comes back when its time is up, or early if
+  it fails or asks you something. A settled one comes back with a new message.
+- **Archived:** archived sessions, with Restore.
+
+Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread button, how
+many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in that
+folder, a machine's on that machine, and No Project's without a project. Press the header to
+fold the group: its rows slide up under it and the chevron turns. A folded group always shows its count.
+
+A row starts with the icon of the machine the session works on: a laptop for this device, a runner for an SSH host,
+an orb for any other kind (a VM, a cloud machine). Then its name and its status in color (Working, Done, Needs you,
+Failed), or how long ago it was active. A second line shows only what the group doesn't: a session's own folder outside
+a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.
+
+Under the pointer a row offers Snooze, Settle and Archive, small icons with their tips. Keep the pointer on a row for
+half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
+the machine it runs on and its folder.
+Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
+
+A session's subagents stand under it, joined by a line; press one to open its tab in the session. The small button at
+the row's end folds them.
+
+## With the Amp look
+
+The layout uses Pi's design tokens, so it takes the colors and type of the Amp look when that plugin's switches are on.
+
+## Credits
+
+The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
+[Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
+(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
+on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
+own.
+
+## Installation
+
+From this folder:
+
+```sh
+pi-roam plugin install . --yes
+```

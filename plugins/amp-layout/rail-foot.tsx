@@ -1,0 +1,212 @@
+// The coding app's rail foot replaced by Amp's rail: Threads, Activity (Pi's Inbox) and Projects at the top, More (which
+// things the sidebar lists) under them, Settings and the Pi mark (Home) at the bottom. Threads and Projects choose what
+// the sidebar lists (`view.ts`); one of them is current while the main area shows a session, Activity while it shows
+// the Inbox, Settings while it shows Pi's Settings. The rail also draws the sidebar's toggle, Elanor's trigger, which
+// the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put.
+import { Sidebar } from "@earendil-works/elanor-react";
+import {
+	CheckIcon,
+	homePath,
+	Menu,
+	PiMark,
+	useLinkHref,
+	useMessages,
+	usePageSlot,
+} from "@earendil-works/pi-roam/v1/web";
+import { useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
+import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
+import { type ComponentType, useRef, useState } from "react";
+import { ActivityIcon, EllipsisIcon, PanelLeftIcon, ProjectsIcon, SettingsIcon, ThreadsIcon } from "./icons.tsx";
+import { messages } from "./messages.ts";
+import styles from "./rail-foot.module.css";
+import { Tip } from "./tip.tsx";
+import { Shown, type View } from "./view.ts";
+
+type Things = RailFootModel["things"]["shown"];
+
+/** The things the sidebar may list, in the order More offers them. */
+const THINGS: readonly { readonly shown: Things; readonly label: "thingsNone" | "thingsContent" | "thingsAll" }[] = [
+	{ shown: "none", label: "thingsNone" },
+	{ shown: "content", label: "thingsContent" },
+	{ shown: "all", label: "thingsAll" },
+];
+
+export function AmpRail({ model }: { readonly model: RailFootModel }) {
+	const { t } = useMessages(messages);
+	const href = useLinkHref();
+	const [view, setView] = usePageSlot(Shown);
+	const toggle = useRef<HTMLButtonElement>(null);
+	// Folded, the toggle stands in the window's top row over the main area: its room there is a region of the row, so
+	// the tabs that go up into the row keep out of it (the pane grid clears its top bands of the row's regions).
+	const [room, setRoom] = useState<HTMLSpanElement | null>(null);
+	const { frame, settings, inbox, things } = model;
+	const drawer = frame.kind === "drawer";
+	const collapsed = frame.kind === "sidebar" && frame.collapsed;
+	// The main area shows the Inbox or Settings. In a phone's drawer the list shows above the rail whatever the main area
+	// shows, and the Inbox's and Settings' toggles close the drawer first: there a pick only changes the list.
+	const away = !drawer && (inbox?.pressed === true || settings?.pressed === true);
+	const side = drawer ? "top" : "inline-end";
+	useTitleRowRegion(collapsed ? room : null);
+	// Threads or Projects: what the sidebar lists, back from the Inbox or Settings, the sidebar open to show it.
+	const show = (next: View) => {
+		setView(next);
+		if (drawer) return;
+		if (inbox?.pressed === true) inbox.toggle();
+		else if (settings?.pressed === true) settings.toggle();
+		if (collapsed) toggle.current?.click();
+	};
+	return (
+		<nav aria-label={t("navigation")} className={styles.rail} data-amp-rail={frame.kind}>
+			<ul className={styles.tiles}>
+				<Tile
+					current={!away && view === "threads"}
+					icon={ThreadsIcon}
+					label={t("threads")}
+					onClick={() => show("threads")}
+					side={side}
+				/>
+				{inbox === undefined ? null : (
+					<Tile
+						current={inbox.pressed}
+						data={{ "data-coding-inbox-entry": "" }}
+						dot={inbox.waiting}
+						icon={ActivityIcon}
+						label={inbox.waiting ? t("activityWaiting") : t("activity")}
+						onClick={inbox.toggle}
+						side={side}
+						tip={t("activity")}
+					/>
+				)}
+				<Tile
+					current={!away && view === "tree"}
+					icon={ProjectsIcon}
+					label={t("tree")}
+					onClick={() => show("tree")}
+					side={side}
+				/>
+			</ul>
+			<div className={styles.more}>
+				<Menu.Root>
+					<Menu.Trigger
+						render={
+							<button aria-label={t("moreNav")} className={styles.tile} data-amp-rail-more="" type="button" />
+						}
+					>
+						<EllipsisIcon />
+					</Menu.Trigger>
+					<Menu.Portal>
+						<Menu.Positioner align="start" side={side} sideOffset={6}>
+							<Menu.Popup>
+								<Menu.Group>
+									<Menu.GroupLabel>{t("inSidebar")}</Menu.GroupLabel>
+									{THINGS.map(({ shown, label }) => (
+										<Menu.Item
+											aria-current={shown === things.shown ? "true" : undefined}
+											closeOnClick
+											icon={shown === things.shown ? <CheckIcon /> : <span />}
+											key={shown}
+											onClick={() => things.show(shown)}
+										>
+											{t(label)}
+										</Menu.Item>
+									))}
+								</Menu.Group>
+							</Menu.Popup>
+						</Menu.Positioner>
+					</Menu.Portal>
+				</Menu.Root>
+			</div>
+			<div className={styles.space} />
+			<ul className={styles.tiles} data-amp-rail-foot="">
+				{settings === undefined ? null : (
+					<Tile
+						current={settings.pressed}
+						data={{ "data-coding-pi-settings": settings.pressed ? "on" : "off" }}
+						icon={SettingsIcon}
+						label={t("settings")}
+						onClick={settings.toggle}
+						side={side}
+					/>
+				)}
+				<li>
+					<Tip
+						label={t("home")}
+						side={side}
+						trigger={
+							// biome-ignore lint/a11y/useAnchorContent: the trigger renders the mark inside it; the label names it.
+							<a
+								aria-label={t("home")}
+								className={styles.mark}
+								data-coding-pi-mark=""
+								href={href(homePath([]))}
+							/>
+						}
+					>
+						<PiMark size={16} />
+					</Tip>
+				</li>
+			</ul>
+			{collapsed ? <span aria-hidden="true" data-amp-toggle-room="" ref={setRoom} /> : null}
+			{frame.kind === "sidebar" ? (
+				<Sidebar.Trigger
+					aria-expanded={!collapsed}
+					aria-label={t(collapsed ? "showSidebar" : "hideSidebar")}
+					// biome-ignore lint/a11y/useValidAriaValues: a disclosure announces aria-expanded, not Elanor's pressed state.
+					aria-pressed={undefined}
+					className={styles.toggle}
+					data-amp-toggle=""
+					data-coding-rail-collapse=""
+					ref={toggle}
+				>
+					<PanelLeftIcon />
+				</Sidebar.Trigger>
+			) : null}
+		</nav>
+	);
+}
+
+/** One of the rail's tiles: a 44 px square, its icon 20 px, filled while current or under the pointer. */
+function Tile({
+	label,
+	tip = label,
+	icon: Icon,
+	current,
+	dot = false,
+	onClick,
+	side,
+	data,
+}: {
+	readonly label: string;
+	readonly tip?: string;
+	readonly icon: ComponentType;
+	readonly current: boolean;
+	readonly dot?: boolean;
+	readonly onClick: () => void;
+	readonly side: "inline-end" | "top";
+	readonly data?: Readonly<Record<`data-${string}`, string>>;
+}) {
+	return (
+		<li>
+			<Tip
+				label={tip}
+				side={side}
+				trigger={
+					<button
+						aria-current={current ? "page" : undefined}
+						aria-label={label}
+						className={styles.tile}
+						data-active={current ? "" : undefined}
+						onClick={onClick}
+						type="button"
+						{...data}
+					/>
+				}
+			>
+				<span className={styles.glyph}>
+					<Icon />
+					{dot ? <span aria-hidden="true" className={styles.dot} data-coding-inbox-badge="" /> : null}
+				</span>
+			</Tip>
+		</li>
+	);
+}
