@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0] - 2026-12-25
+
+- **Activity shows your usage**, after Amp's: Activity in the rail opens a page of your sessions over 7, 14, 30 or 90
+  days, in tokens or cost, a lane of dots per session (a tip says its name, tokens, cost and when), and the totals by
+  provider and by model. Usage of sessions you haven't opened lately is gathered in the background, one session at a
+  time, and the page says how far it is.
+- Pi's Inbox no longer has a tile in the rail (Open Inbox in ⌘K still opens it); its waiting dot is gone.
+- **Archived sessions can be restored or deleted** from the Threads list: Restore and Delete under the pointer or the
+  keyboard's focus (Delete asks first), and a right click's menu: Restore, Restore and pin, Restore and rename…, Restore
+  and move…, Delete…. Where your role doesn't allow moving things, the row stays plain text.
+- Projects no longer lists Pi's own things (agent tools, mcp.json, machines… under "Global") when More is set to
+  "Sessions and all things", which showed in the macOS app (it keeps that choice apart from your browsers). Each
+  project's and session's things still show.
+
 ## [0.7.1] - 2026-12-25
 
 - Files: a change made just as a repository begins to be followed no longer leaves git's colours out of date until the

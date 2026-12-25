@@ -1,6 +1,6 @@
 {
 	"name": "@fbraza/amp-for-pi",
-	"version": "0.3.2",
+	"version": "0.4.0",
 	"type": "module",
 	"license": "MIT",
 	"description": "Amp for Pi Roam: the Amp look, the Amp layout, the Amp home page and the model usage plugins, in one repository.",
