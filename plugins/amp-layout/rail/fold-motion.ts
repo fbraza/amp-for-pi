@@ -15,8 +15,8 @@
 // The parts, by Pi's attributes: the list (the sidebar's child holding `[data-coding-rail-scroll]`), each card (a pane
 // group's `[data-pane-body]`, its surface drawn by the group while it moves, `data-amp-fold-card`), each child of a tab
 // band (`[data-pane-tabs]`) and a pane's header; with no card (the Inbox, Settings, the start), the main area's screen;
-// and the main area's strip over a panel with no tabs (a `::before`; the Activity page's too), which a host's controls
-// stand on folded and which folds away open (`layout.css`).
+// and a panel with no tabs: the main area's surface (its `::before`, the panel over the frame) moving as a card's does,
+// and the Activity page's cut at its top (`layout.css`).
 // A tab strip drawn in the band's place keeps moving as long as it keeps the band's attribute.
 
 import { type Command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
@@ -43,8 +43,9 @@ const LIST = "[data-coding-rail-scroll]";
 const BODY = "[data-pane-body]";
 const GROUP = "[data-pane-group]";
 const MOVING = "[data-pane-tabs] > *, [data-pane-header]";
-/** The main area with a strip (`layout.css`): showing a panel with no tabs, its own or the Activity page. */
-const STRIPPED = ":is(:not(:has([data-pane-tabs])), :has(> [data-amp-activity]))";
+/** The main area that is all panel, its surface its `::before` (`layout.css`); the Activity page, cut at its top. */
+const PANELED = ":not(:has([data-pane-tabs]))";
+const ACTIVITY = ":scope > [data-amp-activity]";
 /** What a card's content moves as: the transcript's column, centred in its pane, at its foot. */
 const ANCHOR = "[data-composer]";
 
@@ -88,8 +89,10 @@ type Frame = {
 	readonly at: number;
 	readonly boxes: ReadonlyMap<Element, Box>;
 	readonly corners: ReadonlyMap<Element, string>;
-	/** Each panel's strip's transform: folded away, or not. */
-	readonly strips: ReadonlyMap<Element, string>;
+	/** The main area's surface's box, where it is all panel. */
+	readonly surface: Box | undefined;
+	/** The Activity page's cut (`clip-path`). */
+	readonly cut: string | undefined;
 };
 
 /** The parts of the frame that move, found afresh each time (a session's panes come and go). */
@@ -98,7 +101,9 @@ type Parts = {
 	readonly cards: readonly HTMLElement[];
 	readonly screens: readonly HTMLElement[];
 	readonly moving: readonly HTMLElement[];
-	readonly stripped: readonly HTMLElement[];
+	/** The main area where it is all panel, its surface moving; the Activity page. */
+	readonly paneled: HTMLElement | undefined;
+	readonly activity: HTMLElement | undefined;
 };
 
 /** Whether `element` stands in no card: a layout nested in a pane moves with its pane. */
@@ -118,7 +123,8 @@ function partsOf(app: HTMLElement, sidebar: HTMLElement): Parts {
 		cards,
 		screens: main === undefined || cards.length > 0 ? [] : [...main.children].filter(isHTML),
 		moving: within(MOVING),
-		stripped: main !== undefined && isHTML(main) && main.matches(STRIPPED) ? [main] : [],
+		paneled: main !== undefined && isHTML(main) && main.matches(PANELED) ? main : undefined,
+		activity: main?.querySelector<HTMLElement>(ACTIVITY) ?? undefined,
 	};
 }
 
@@ -143,12 +149,28 @@ function measure(app: HTMLElement, sidebar: HTMLElement): Frame {
 		if (anchor !== null) boxes.set(anchor, boxOf(anchor));
 	}
 	for (const card of parts.cards) corners.set(card, getComputedStyle(card).borderRadius);
-	const strips = new Map(parts.stripped.map((panel) => [panel, stripOf(panel)] as const));
-	return { collapsed: sidebar.hasAttribute("data-collapsed"), at: performance.now(), boxes, corners, strips };
+	return {
+		collapsed: sidebar.hasAttribute("data-collapsed"),
+		at: performance.now(),
+		boxes,
+		corners,
+		surface: parts.paneled === undefined ? undefined : surfaceOf(parts.paneled),
+		cut: parts.activity === undefined ? undefined : getComputedStyle(parts.activity).clipPath,
+	};
 }
 
-/** A panel's strip's transform (`layout.css`). */
-const stripOf = (panel: Element): string => getComputedStyle(panel, "::before").transform;
+/** The box of `main`'s surface (its `::before`, placed by its insets: `layout.css`). */
+function surfaceOf(main: Element): Box {
+	const at = boxOf(main);
+	const inset = getComputedStyle(main, "::before");
+	const side = (value: string) => Number.parseFloat(value) || 0;
+	return {
+		left: at.left + side(inset.left),
+		top: at.top + side(inset.top),
+		right: at.right - side(inset.right),
+		bottom: at.bottom - side(inset.bottom),
+	};
+}
 
 /** Whether a pseudo-element can be animated (`KeyframeEffect.pseudoElement`): a card's surface is its group's. */
 function surfacesMove(): boolean {
@@ -245,18 +267,27 @@ function animate(
 			);
 		}
 	}
-	// A panel's strip folds or unfolds from its top.
-	if (surfacesMove()) {
-		for (const panel of parts.stripped) {
-			const was = before.strips.get(panel);
-			const now = stripOf(panel);
-			if (was !== undefined && was !== now)
-				animations.push(
-					panel.animate([{ transform: was }, { transform: now }], { ...timing, pseudoElement: "::before" }),
-				);
+	// A panel with no tabs: the main area's surface goes from its old box to its new one, the frame showing round it;
+	// the Activity page's cut from where it was.
+	if (parts.paneled !== undefined && before.surface !== undefined && surfacesMove()) {
+		const now = surfaceOf(parts.paneled);
+		if (!sameBox(before.surface, now)) {
+			const within = boxOf(parts.paneled);
+			const sides = (box: Box) => {
+				const { top, right, bottom, left } = insetsIn(box, within);
+				return { top: px(top), right: px(right), bottom: px(bottom), left: px(left) };
+			};
+			animations.push(
+				parts.paneled.animate([sides(before.surface), sides(now)], { ...timing, pseudoElement: "::before" }),
+			);
 		}
 	}
-	// A screen moves within the main area, which cuts it while it does (`layout.css`).
+	if (parts.activity !== undefined && before.cut !== undefined) {
+		const now = getComputedStyle(parts.activity).clipPath;
+		if (now !== before.cut)
+			animations.push(parts.activity.animate([{ clipPath: before.cut }, { clipPath: now }], timing));
+	}
+	// A screen moves along with its panel's surface, uncut: what reaches past the main area moves under the list.
 	for (const screen of parts.screens) {
 		const was = before.boxes.get(screen);
 		if (was === undefined) continue;
