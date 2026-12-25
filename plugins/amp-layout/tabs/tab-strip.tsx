@@ -10,7 +10,7 @@
 import { Tabs } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import type { PaneId } from "@earendil-works/pi-roam/v1/web/layout";
+import type { PaneTabActions } from "@earendil-works/pi-roam/v1/web/layout";
 import { type ComponentType, type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { XIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
@@ -19,12 +19,8 @@ import styles from "../styles/tabs.module.css";
 import type { StripTab } from "./strip.ts";
 import { type ShownSession, ThreadLead, ThreadMenu } from "./thread-tab.tsx";
 
-/** What a tab's presses do, by pane: show it (a history step), close it, keep it (a pending one). */
-export type StripActions = {
-	readonly show: (pane: PaneId) => void;
-	readonly close: (panes: readonly PaneId[]) => void;
-	readonly keep: (pane: PaneId) => void;
-};
+/** What a tab's presses do, as Pi's layout models a band's: show, close, keep (the strip drags nothing). */
+export type StripActions = Omit<PaneTabActions, "drag">;
 
 /** The strip (see the file's head): `band` its element, `top` whether it may go up into the window's top row. */
 export function TabStrip({

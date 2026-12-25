@@ -7,10 +7,9 @@
 // scope stands over the page's). Then, after a line, the session's things not open, as Pi offers them, and New… where
 // the reader may make a thing in the session. Amp's Desktop, Mac and Artifacts rows have nothing in Pi to open: left
 // out.
-import { AddIcon, Menu, useKindIcon, useMessages, useMessageText, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import { AddIcon, Menu, useKindIcon, useMessages, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenu, type HandledCommand } from "@earendil-works/pi-roam/v1/web/kit";
-import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useMemo } from "react";
 import { handledRun, useCommandsAtPress } from "../shared/commands-at.ts";
 import { PlusIcon } from "../shared/icons.tsx";
@@ -19,8 +18,9 @@ import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/tabs.module.css";
 import { TAB_COMMANDS } from "./commands.ts";
-import { NEW_TERMINAL, TAB_NAMES, TERMINALS_PART } from "./entries.ts";
+import { NEW_TERMINAL, TERMINALS_PART } from "./entries.ts";
 import { type MenuRow, menuRowsOf } from "./strip.ts";
+import { useTabNames } from "./tab-names.ts";
 
 /** The "+" over the session's tabs `tabs`. */
 export function AddTab({ tabs }: { readonly tabs: SessionTabs }) {
@@ -116,18 +116,8 @@ function AddRows({ tabs, handled }: { readonly tabs: SessionTabs; readonly handl
 
 /** The side entries' rows over the registry and what `tabs` offers now. */
 function useMenuRows(tabs: SessionTabs): readonly MenuRow[] {
-	const { t } = useMessages(messages);
-	const parts = useRegistry(SessionParts);
-	const text = useMessageText();
-	return useMemo(() => {
-		const offered = new Set(tabs.entries.map((entry) => entry.part));
-		return menuRowsOf(
-			parts ?? [],
-			offered,
-			(entry) => text(entry.title),
-			(tab) => t(TAB_NAMES[tab]),
-		);
-	}, [parts, tabs.entries, text, t]);
+	const names = useTabNames();
+	return useMemo(() => menuRowsOf(new Set(tabs.entries.map((entry) => entry.part)), names), [tabs.entries, names]);
 }
 
 /** One side entry's row: its icon, its name, "Open" where open, its command's keys. */

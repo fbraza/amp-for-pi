@@ -9,11 +9,15 @@
 
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
+import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
 import { threadsPlugin } from "../plugin.ts";
 import { ChangesIcon, FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
+
+/** A side entry of `SessionParts`. */
+export type SideEntry = Extract<SessionPart, { readonly slot: "side" }>;
 
 /** Pi's side entries the menu leaves out: ours stands in their place. */
 export const HIDDEN_PARTS: ReadonlySet<string> = new Set([FilesPane.part]);

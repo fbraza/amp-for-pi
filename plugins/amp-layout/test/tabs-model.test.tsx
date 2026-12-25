@@ -14,6 +14,7 @@ import { AmpFilesPane } from "../contract.web.ts";
 import { FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
 import { HIDDEN_PARTS, TERMINALS_PART, THREAD_FILING } from "../tabs/entries.ts";
 import { ampTabOf, menuRowsOf, stepTab, stripOf } from "../tabs/strip.ts";
+import type { TabNames } from "../tabs/tab-names.ts";
 import { actionsFor } from "../threads/actions.ts";
 import { railRowOf } from "../threads/rail-rows.ts";
 
@@ -93,12 +94,12 @@ const parts: readonly SessionPart[] = [
 	side(AmpFilesPane.part, "Files", { icon: FilesTabIcon }),
 ];
 
-const named = (part: SessionPart) => (part.slot === "side" ? String(part.title) : "");
-const amp = (tab: string) => `amp:${tab}`;
+/** The tabs' names as `useTabNames` gives them, here the entries' titles as they are and Amp's tagged. */
+const names: TabNames = { parts, entry: (entry) => String(entry.title), amp: (tab) => `amp:${tab}` };
 
 it("lists Amp's entries first in its order, the others after, Pi's Files and entries opened otherwise left out", () => {
 	const offered = new Set(["pi.debug.session-info", "pi.vcs.changes", TERMINALS_PART]);
-	const rows = menuRowsOf(parts, offered, named, amp);
+	const rows = menuRowsOf(offered, names);
 	assert.deepEqual(
 		rows.map((row) => [row.part, row.title, row.open, row.tab]),
 		[
@@ -119,11 +120,11 @@ it("draws Amp's icon and name on its own tabs, a tab's own name kept", () => {
 	);
 	const terminal = strip.tabs[1];
 	assert.ok(terminal !== undefined);
-	assert.equal(ampTabOf({ ...terminal, title: "Terminals" }, parts, named, amp).title, "amp:terminal");
-	assert.equal(ampTabOf({ ...terminal, title: "build" }, parts, named, amp).title, "build");
+	assert.equal(ampTabOf({ ...terminal, title: "Terminals" }, names).title, "amp:terminal");
+	assert.equal(ampTabOf({ ...terminal, title: "build" }, names).title, "build");
 	const chat = strip.tabs[0];
 	assert.ok(chat !== undefined);
-	assert.equal(ampTabOf(chat, parts, named, amp), chat);
+	assert.equal(ampTabOf(chat, names), chat);
 });
 
 it("offers in the thread's ⋯ the row menu's filing actions that apply, the way back first, Pin last", () => {
