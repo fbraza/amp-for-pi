@@ -18,7 +18,8 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none in the frame's `desktop` form, the row without its end pieces in `row`, the built-in elsewhere; the rail's presence and root, shared |
 | `rail/rail-status.tsx` | the rail's foot: the Pi's status and its card (connection, this device, the account), the owner's Plugins status |
 | `rail/measures.tsx` | Cmd+K's Window measures: the host's titlebar area and the frame's form, listed and copied |
-| `styles/layout.css` | the frame: the rail beside the sidebar, the toggle's place, the main area's cards and tabs |
+| `rail/fold-motion.ts`, `rail/fold-geometry.ts` | the sidebar's fold in Amp's motion: what moves and when (`useFoldMotion`, mounted by the rail), and the arithmetic of where each part starts, tested alone |
+| `styles/layout.css` | the frame: the rail beside the sidebar, the toggle's place, the main area's cards and tabs, the fold's marks while it moves |
 | `threads/places.ts` | the Threads list's groups by where a session works: its project, a remote machine, No Project |
 | `threads/project-name.ts` | a project's name as the list shows it, its folder's last part |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold motion: a group's rows slide up under its header and fade |
@@ -64,16 +65,45 @@ the Radius shell) the built-in must still draw: the shared row measures its head
 up. The host's own controls lie over the page's top-start, beside its titlebar area (`--titlebar-area-*`, the host
 bridge's): the apps' traffic lights, Back/Forward and Pi switcher, native, and the Radius shell's Radius home, Pi
 switcher and home (the shell frames the page, `row` form, 44 px on a desktop). The rules every host shares need no
-form: the rail's tiles start below the area's height and the folded toggle (and its room in the row) after its `x`,
-each `0px` in a browser, which has none; the open toolbar sits right under the sidebar's title row spacer where the
-sidebar keeps one (the shell, the apps: `--amp-toolbar-top`), at the row's foot where the row is free (a browser).
-Only the apps' own form, `[data-frame]:not([data-bar])`, reuses the spacer for the strip, centres the tabs on it,
-keeps the open sidebar wider than the controls, folded lowers the tabs and the toggle so the cards' top edge passes
-6 px below the controls' strip (the apps' glass controls fill most of it), and marks the tab band
-`--app-region: drag` (Pi marks it only in the row form); in the shell the shared row keeps the tabs that go up after the controls and the toggle's room. No
-right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
+form: the rail's tiles start below the area's height (`0px` in a browser, which has none). The toggle never moves
+(Amp's doesn't): it stands on the sidebar toolbar's row, `--amp-toolbar-row`, open and folded, at the window's top
+row's foot in a browser, right under the row where a host draws its controls over it (the shell, the apps); the open
+toolbar sits there too, under the sidebar's title row spacer where the sidebar keeps one (`--amp-toolbar-top`).
+Whether a host draws controls is told by its titlebar area alone: `--amp-hosted-*` add `0 * var(--titlebar-area-height)`,
+invalid in a browser, so each reader's fallback holds there. Folded under a host's controls the tabs come down to the
+toggle's row, starting after it, and the row above stays empty: in the shell the toggle's room (a region of the shared
+row, `rail-foot.tsx`) takes the whole row (`--amp-hosted-row`), so the pane grid keeps every top band down
+(`data-title-row="down"`) and the top-start band clears the toggle (`--amp-hosted-clear`); in the apps the main area's
+top padding is the toolbar's row. A region counts only where it crosses the row vertically (the chrome's
+`SharedRow.free`): the room stays at the row's foot whatever its width. In a browser the room is the toggle's own box
+and the tabs going up keep out of it, as before. Only the apps' own form, `[data-frame]:not([data-bar])`, reuses the
+spacer for the strip, centres the open tabs on it, keeps the open sidebar wider than the controls, and marks the tab
+band `--app-region: drag` (Pi marks it only in the row form). The tab band's container (`[data-pane-tabs]`, the pane
+grid's) is what the folded rules place and the fold's motion moves: a tab strip drawn in its place keeps both by
+keeping the attribute. No right-side clearance is kept for the Windows app's caption buttons. The coding app's title row spacer
 (`--title-row-block-size`) is reused for the strip over the sidebar. Screens' names the bar showed while the sidebar is
 folded (the Inbox, Settings, the start) are gone with it.
+
+The fold's motion (`fold-motion.ts`) copies Amp's (its app's sidebar FLIP, `PW`/`FW`: 300 ms on
+`cubic-bezier(0.32, 0.72, 0, 1)`, the sidebar's content fading in 150 ms, `fill: backwards`). Pi folds the sidebar
+(`data-collapsed` on `[data-coding-sidebar]`) from our toggle, its commands and their keys, so the motion follows the
+attribute (a `MutationObserver`), not a press; by then the new layout is in, so the frame is measured at each input's
+capture (`pointerdown`, `click`, `keydown` on the window) and a fold without a fresh measure (1.5 s) just shows, as
+with reduced motion. The new boxes are read in a `ResizeObserver` made after the fold: Pi places a top band's
+clearances in its own observers, which run first, still before the frame is drawn. Every part goes from its old box
+to its new one on the same easing, so what lines up at both ends lines up throughout: the list slides by its width
+under the rail and fades (folding, it stays drawn at its old width, `--amp-fold-list`, beyond its emptied column; the
+rail and the list are stacked by `z-index` on their grid items while `data-amp-fold` marks the app); each child of a
+tab band and a pane's header translate; a card's surface is its group's `::before` (`data-amp-fold-card` on the
+group, the card's border made transparent), its insets animated from the old box to the new in the card's own colours
+(`pseudoElement`, so corners and line are never scaled), and the card itself, laid out at its new width so nothing
+rewraps, translates as its content's anchor does (the composer: the transcript's centred column at the pane's foot;
+else the card's corner) and is cut to the surface with a `clip-path` inset one line in (the clip makes the card a
+backdrop root, so it keeps its own fill for the composer's glass). A band that stays down scrolls sideways (Pi's
+`overflow-x: auto`): it is made `visible` while its parts move. With no card (the Inbox, Settings), the screen
+translates inside the main area, which clips it meanwhile. A resize ends the motion. `screenshots/take.ts` holds each
+fold 40 ms in (`folding-dark`, `mac-window-folding-dark`, `mac-window-opening-dark`, `radius-folding-dark`,
+`radius-opening-dark`), where Amp's card had gone 40% of its way.
 
 A group's new thread opens Pi's start screen (`~new/<place>`) for a project and No Project. That address takes a place,
 never a location, so a folder's or a machine's (`NewThreadThere`) makes the session itself at the rail's root as the

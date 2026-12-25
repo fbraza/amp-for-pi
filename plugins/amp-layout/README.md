@@ -16,17 +16,22 @@ sidebar, bar and picker back.
   one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home).
 
 The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
-Picking Threads or Projects while the sidebar is folded opens it.
+Picking Threads or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list
+slides under the rail and fades while the chat's panel grows to the left (or shrinks back), its text never rewrapping on
+the way, and the tabs move along. With reduced motion asked (your system's setting) it folds at once; dragging the
+sidebar's edge never animates.
 
 ## No title bar
 
 Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the
 Pi Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher)
 are the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand
-beside them; drag the window by that strip or the tabs' row. When the app shows no bar (full screen with its bar away)
-everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the Pi
-switcher, the home button): the rail and the sidebar start below them there too, and the folded sidebar's toggle stands
-after them. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at its end. On a
+beside them; drag the window by that strip or the tabs' row. With the sidebar folded the toggle stays where it is,
+below the window's controls, and the panel's top comes down to its row: the tabs run beside the toggle, under the
+controls, and the strip above stays empty (drag the window by it). When the app shows no bar (full screen with its bar
+away) everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the
+Pi switcher, the home button): the rail and the sidebar start below them there too, and folded, the tabs come down
+beside the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name or the Plugins status at its end. On a
 phone, and in Pi's other apps, Pi's own bar stays.
 
 If the window's top looks wrong in the app or in Radius, run **Amp layout: Window measures** from the command menu (⌘K) and send what
