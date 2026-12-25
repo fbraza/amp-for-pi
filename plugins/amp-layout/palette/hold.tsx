@@ -1,5 +1,5 @@
 // The palette's page hold, for the page's life in the page-level command scope: it handles the palette's commands (⌘K:
-// opens it, and closes it pressed again while open, `opener.ts` says why it wins over Pi's menu's; Search Threads…:
+// opens it, and closes it pressed again while open, `opener.ts` says why it wins over Pi's menu's; Search Messages…:
 // opens it on the message search, ⇧⌘K on a Mac), answers the
 // sidebar's search button (the facet's channel), keeps where the focus was as it opened and draws it, one sheet
 // (`useSheet`: Back closes it). It can open on a desktop with this plugin's rail on the page (its model shared,
@@ -20,7 +20,7 @@ import { CommandMenu, commandsAt, runCommand } from "@earendil-works/pi-roam/v1/
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedRail } from "../rail/shared-rail.ts";
 import { handledRun } from "../shared/handled-run.ts";
-import { OpenPalette, type PaletteChannel, type PaletteStart, SearchThreads } from "./opener.ts";
+import { OpenPalette, type PaletteChannel, type PaletteStart, SearchMessages } from "./opener.ts";
 import { Palette, type Pick } from "./palette.tsx";
 
 /** The sheet's name, the hold's own. */
@@ -58,7 +58,7 @@ export function PaletteHold({ channel }: { readonly channel: PaletteChannel }) {
 		},
 		[sheet],
 	);
-	useCommand(SearchThreads, can ? () => open(focusedNow(), "hits") : undefined);
+	useCommand(SearchMessages, can ? () => open(focusedNow(), "hits") : undefined);
 	useCommand(
 		OpenPalette,
 		can

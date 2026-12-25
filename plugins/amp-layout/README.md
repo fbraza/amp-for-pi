@@ -43,16 +43,15 @@ The sidebar's search and ⌘K open Amp's search over the page; ⌘K again, Escap
 everything, or pick a filter at the right of the field:
 
 - **All:** with nothing typed, **Recent** (the six sessions you touched last) and then every command available where
-  you were, by group: **Views**, **Global**, **Thread** (the session you're in), **Thread Panes**, **Navigation** and
+  you were, by group: **Views**, **Global**, **Session** (the one you're in), **Session Panes**, **Navigation** and
   **Plugins** (managing plugins, and every plugin's own commands), each with its keys. Typing shows the best matches
-  first: the commands, the sessions and workspaces whose title holds what you typed, **Search Threads…**, then the
+  first: the commands, the sessions and workspaces whose title holds what you typed, **Search Messages…**, then the
   closer matches.
 - **Commands:** the commands alone. Typing `>` first in All does the same.
-- **Threads And Spaces:** your sessions, the most recent first, and your workspaces. A session in a workspace reads
+- **Sessions:** your sessions, the most recent first, and your workspaces. A session in a workspace reads
   "Workspace › title"; at the right, where the session works, as the sidebar groups it.
-- **Projects:** your projects, with their folder, and the machine their folder is on.
 
-**Search Threads…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
+**Search Messages…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
 its session at that message. On a Mac, ⇧⌘K opens the search straight on it, or searches for what you typed while it is
 open. Use ↑ and ↓ to move, Enter to pick. With a session selected, ⌘C (Ctrl+C off a Mac) copies its link. On a phone
 the search is Pi's own command menu.

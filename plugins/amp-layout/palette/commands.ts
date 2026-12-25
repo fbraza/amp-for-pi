@@ -2,7 +2,7 @@
 // (`commandsAt` beneath the palette's own overlay, the nearest handler of each, the nearest scope's first), read again
 // whenever the page's scopes change (`useCommandsVersion`), as Pi's command menu reads its root page. Left out: a
 // command taking args a pick can't give (a pick runs the handler with none), the palette's own command, and Pi's
-// message search (`pi.search.messages`), which the palette's own "Search Threads…" stands in for. Each keeps its title,
+// message search (`pi.search.messages`), which the palette's own "Search Messages…" stands in for. Each keeps its title,
 // search terms and priority (Pi's), and its group (`sections.ts`). A command taking the query (`forQuery`) is offered
 // by its title, as Pi's menu offers it when named, never as a Prompt row carrying the query: a pick runs its handler
 // with no args and Pi's menu opens the page it answers with no query (`OpenCommandMenu` takes none), so the query
@@ -21,7 +21,7 @@ import { OpenPalette } from "./opener.ts";
 import type { CommandItem } from "./results.ts";
 import { sectionOf } from "./sections.ts";
 
-/** Pi's message search, which "Search Threads…" stands in for. */
+/** Pi's message search, which "Search Messages…" stands in for. */
 const MESSAGE_SEARCH = "pi.search.messages";
 
 /** A command offered: the palette's item, its handler where the focus was, and its declaration. */

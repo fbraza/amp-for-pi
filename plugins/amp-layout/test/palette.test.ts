@@ -40,7 +40,6 @@ const OFFERED: Offered = {
 		place("session", "s3", "Lettre du Père Noël", 20),
 	],
 	spaces: [place("space", "w1", "Research")],
-	projects: [place("project", "p1", "Cite"), place("project", "p2", "Agents")],
 	current: "s2" as WorkspaceId,
 };
 
@@ -50,8 +49,8 @@ const keys = (filter: Parameters<typeof resultsOf>[0], query: string, offered = 
 it("places Pi's commands in Amp's groups, by id then by plugin, and any other plugin's in Plugins", () => {
 	assert.equal(sectionOf("pi.files.browse"), "views");
 	assert.equal(sectionOf("pi.terminals.open"), "views");
-	assert.equal(sectionOf("pi.terminals.paste"), "thread");
-	assert.equal(sectionOf("pi.sessions.rename"), "thread");
+	assert.equal(sectionOf("pi.terminals.paste"), "session");
+	assert.equal(sectionOf("pi.sessions.rename"), "session");
 	assert.equal(sectionOf("pi.sessions.switch"), "global");
 	assert.equal(sectionOf("pi.layout.split-right"), "panes");
 	assert.equal(sectionOf("pi.layout.next-tab"), "navigation");
@@ -67,8 +66,8 @@ it("lists Recent, newest first without the session in view, then the commands by
 		"recent:s1",
 		"views:pi.files.browse",
 		"global:pi.coding.new-session",
-		"thread:pi.sessions.rename",
-		"thread:pi.sessions.delete",
+		"session:pi.sessions.rename",
+		"session:pi.sessions.delete",
 		"panes:pi.layout.split-right",
 		"navigation:pi.layout.next-tab",
 		"plugins:pi.chrome.plugins",
@@ -85,27 +84,25 @@ it("shows at most six recent sessions", () => {
 	assert.equal(recent[0]?.item.key, "s8");
 });
 
-it("puts strong commands, then titles holding the query and Search Threads…, then weak matches", () => {
+it("puts strong commands, then titles holding the query and Search Messages…, then weak matches", () => {
 	assert.deepEqual(keys("all", "rem"), [
 		// "Remove session", a search term's substring: strong, a Command.
 		"commands:pi.sessions.delete",
-		"threads:s1",
-		"-:search-threads",
+		"sessions:s1",
+		"-:search-messages",
 		// "Rename session" holds r…e…m in order: weak.
 		"commands:pi.sessions.rename",
 	]);
 });
 
-it("keeps a view in Views, and heads Prompt with Search Threads… when no title holds the query", () => {
-	assert.deepEqual(keys("all", "browse"), ["views:pi.files.browse", "prompt:search-threads"]);
+it("keeps a view in Views, and heads Prompt with Search Messages… when no title holds the query", () => {
+	assert.deepEqual(keys("all", "browse"), ["views:pi.files.browse", "prompt:search-messages"]);
 });
 
 it("keeps each filter's type alone", () => {
-	assert.deepEqual(keys("projects", ""), ["-:p1", "-:p2"]);
-	assert.deepEqual(keys("projects", "ag"), ["-:p2"]);
-	assert.deepEqual(keys("threads", ""), ["-:s2", "-:s3", "-:s1", "-:w1"]);
-	assert.deepEqual(keys("threads", "noel"), ["-:s3"]);
-	assert.deepEqual(keys("threads", "zzz"), ["-:search-threads"]);
+	assert.deepEqual(keys("sessions", ""), ["-:s2", "-:s3", "-:s1", "-:w1"]);
+	assert.deepEqual(keys("sessions", "noel"), ["-:s3"]);
+	assert.deepEqual(keys("sessions", "zzz"), ["-:search-messages"]);
 	assert.deepEqual(
 		keys("commands", ""),
 		keys("all", "").filter((key) => !key.startsWith("recent:")),
@@ -130,5 +127,5 @@ it("ranks a command's title before a search term's, then by priority", () => {
 
 it("reads a leading > as a Commands query", () => {
 	assert.deepEqual(readQuery(" > split ", "all"), { filter: "commands", query: "split" });
-	assert.deepEqual(readQuery("rem", "threads"), { filter: "threads", query: "rem" });
+	assert.deepEqual(readQuery("rem", "sessions"), { filter: "sessions", query: "rem" });
 });

@@ -292,7 +292,7 @@ export const GripIcon = lucide(
 /** The palette's Commands filter: Lucide's `command`. */
 export const CommandIcon = lucide(<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />);
 
-/** The palette's Threads And Spaces filter: Lucide's `messages-square`. */
+/** The palette's Sessions filter: Lucide's `messages-square`. */
 export const MessagesIcon = lucide(
 	<>
 		<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
