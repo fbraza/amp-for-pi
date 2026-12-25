@@ -6,16 +6,20 @@
 //
 // Pi draws the sidebar (Elanor's `Sidebar`, `data-collapsed` on `[data-coding-sidebar]`) and folds it from our toggle,
 // its commands and their keys alike, so the motion follows the attribute, not a press. What a fold changes is laid out
-// before the attribute is seen (a `MutationObserver`), so the frame as it was is measured as each person's input
-// arrives (a press, a key), before anything handles it: a fold no input led to (another tab's, the page's first) just
-// shows. Reduced motion shows it at once; dragging the sidebar's edge folds nothing, so it never moves this way.
+// before the attribute is seen (a `MutationObserver`), so the frame as it was is measured as an input that may fold it
+// arrives, before anything handles it: a press of the toggle (the rail's tiles press it too), a key bound to Pi's
+// sidebar commands, a pick in a command menu or a menu (a click, Enter). Nothing else measures the frame, so typing,
+// clicking and the arrow keys cost nothing; a fold no such input led to (another tab's, the page's first) just shows.
+// Reduced motion shows it at once; dragging the sidebar's edge folds nothing, so it never moves this way.
 //
 // The parts, by Pi's attributes: the list (the sidebar's child holding `[data-coding-rail-scroll]`), each card (a pane
 // group's `[data-pane-body]`, its surface drawn by the group while it moves, `data-amp-fold-card`), each child of a tab
 // band (`[data-pane-tabs]`) and a pane's header; with no card (the Inbox, Settings, the start), the main area's screen.
 // A tab strip drawn in the band's place keeps moving as long as it keeps the band's attribute.
 
-import { type RefObject, useEffect } from "react";
+import { type Command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
+import { type RefObject, useCallback, useEffect } from "react";
+import { messages } from "../shared/messages.ts";
 import {
 	type Box,
 	clipAtStart,
@@ -45,15 +49,28 @@ const FOLD = "data-amp-fold";
 const CARD = "data-amp-fold-card";
 const LIST_WIDTH = "--amp-fold-list";
 
-/** Each input a fold may follow: a press (its pointer, its click: the toggle, a rail tile), a key (its shortcut, a pick). */
-const INPUTS = ["pointerdown", "click", "keydown"] as const;
+/**
+ * Pi's sidebar commands (the coding app's Show sidebar and Hide sidebar), by the names their keys are bound to in Pi's
+ * key settings; our words for them, as the toggle's.
+ */
+export const SHOW_SIDEBAR: Command = { id: "pi.coding.show-sidebar", title: messages.message("showSidebar") };
+export const HIDE_SIDEBAR: Command = { id: "pi.coding.hide-sidebar", title: messages.message("hideSidebar") };
 
-/** Whether `event` may fold the sidebar: any but a character typed in a field (the composer's words never do). */
-function mayFold(event: Event): boolean {
-	if (!(event instanceof KeyboardEvent) || event.key.length !== 1 || event.metaKey || event.ctrlKey || event.altKey)
-		return true;
-	const at = event.target;
-	return !(at instanceof HTMLElement && (at.isContentEditable || at.matches("input, textarea, select")));
+/** The inputs a fold may follow: a press, a key. */
+const INPUTS = ["click", "keydown"] as const;
+
+/** Where a press folds: the toggle (a rail tile presses it too). Where a press or Enter picks a command: a menu. */
+const TOGGLE = "[data-amp-toggle]";
+const PICKS = '[role="dialog"], [role="menu"]';
+
+/** Whether a key is one of Pi's sidebar commands' keys (`useKeyMatch`). */
+export type FoldKey = (event: KeyboardEvent) => boolean;
+
+/** Whether `event` may fold the sidebar (see the file's head); `foldKey` knows the sidebar commands' keys. */
+function mayFold(event: Event, foldKey: FoldKey): boolean {
+	const at = event.target instanceof Element ? event.target : null;
+	if (event instanceof KeyboardEvent) return foldKey(event) || (event.key === "Enter" && at?.closest(PICKS) != null);
+	return at?.closest(`${TOGGLE}, ${PICKS}`) != null;
 }
 
 /** How long a frame measured at an input stands for the frame a fold changes (a command may run a moment after). */
@@ -250,19 +267,17 @@ function play(app: HTMLElement, sidebar: HTMLElement, before: Frame, fold: "fold
 	const marked: HTMLElement[] = [];
 	let animations: Animation[] = [];
 	let done = false;
-	const end = () => {
+	// Ended (finished, stopped, or a resize, which lays everything out anew: the motion's ends no longer hold), every
+	// animation goes, the surfaces' held at their end (`fill: "both"`) too, and so do the marks.
+	const stop = () => {
 		if (done) return;
 		done = true;
 		observer.disconnect();
 		window.removeEventListener("resize", stop);
+		for (const animation of animations) animation.cancel();
 		app.removeAttribute(FOLD);
 		app.style.removeProperty(LIST_WIDTH);
 		for (const group of marked) group.removeAttribute(CARD);
-	};
-	// A resize lays everything out anew: the motion's ends no longer hold, so it ends there.
-	const stop = () => {
-		for (const animation of animations) animation.cancel();
-		end();
 	};
 	// Pi places some parts after a fold in its own resize observers (a top band's clearances in the window's top row):
 	// the frame is measured once they have, in an observer made after theirs, still before the frame is drawn.
@@ -270,7 +285,7 @@ function play(app: HTMLElement, sidebar: HTMLElement, before: Frame, fold: "fold
 		observer.disconnect();
 		if (done) return;
 		animations = animate(app, sidebar, before, fold, marked);
-		Promise.all(animations.map((animation) => animation.finished)).then(end, end);
+		Promise.all(animations.map((animation) => animation.finished)).then(stop, stop);
 	});
 	observer.observe(app);
 	window.addEventListener("resize", stop);
@@ -279,16 +294,16 @@ function play(app: HTMLElement, sidebar: HTMLElement, before: Frame, fold: "fold
 
 /**
  * While called, folding or opening `sidebar` (the coding app's, in `[data-coding-app]`) moves as Amp's: see the file's
- * head. Answers the end of it.
+ * head. `foldKey` tells the keys of Pi's sidebar commands. Answers the end of it.
  */
-export function watchFold(sidebar: HTMLElement): () => void {
+export function watchFold(sidebar: HTMLElement, foldKey: FoldKey): () => void {
 	const app = sidebar.parentElement;
 	if (app === null || !sidebar.matches(SIDEBAR)) return () => {};
 	let frame: Frame | undefined;
 	let collapsed = sidebar.hasAttribute("data-collapsed");
 	let stop: (() => void) | undefined;
 	const take = (event: Event) => {
-		if (mayFold(event)) frame = measure(app, sidebar);
+		if (mayFold(event, foldKey)) frame = measure(app, sidebar);
 	};
 	const observer = new MutationObserver(() => {
 		const now = sidebar.hasAttribute("data-collapsed");
@@ -314,8 +329,11 @@ export function watchFold(sidebar: HTMLElement): () => void {
 
 /** While mounted with `rail` set, the sidebar the rail stands in folds and opens in Amp's motion. */
 export function useFoldMotion(rail: RefObject<HTMLElement | null>, on: boolean): void {
+	const show = useKeyMatch(SHOW_SIDEBAR);
+	const hide = useKeyMatch(HIDE_SIDEBAR);
+	const foldKey = useCallback((event: KeyboardEvent) => show(event) || hide(event), [show, hide]);
 	useEffect(() => {
 		const sidebar = on ? rail.current?.closest<HTMLElement>(SIDEBAR) : null;
-		return sidebar == null ? undefined : watchFold(sidebar);
-	}, [rail, on]);
+		return sidebar == null ? undefined : watchFold(sidebar, foldKey);
+	}, [rail, on, foldKey]);
 }
