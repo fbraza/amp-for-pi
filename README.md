@@ -4,7 +4,8 @@ Amp's look and layout for Pi Roam, and the model usage its model picker shows. F
 turned on or off alone in Settings → Plugins:
 
 - **Amp look** (`plugins/amp-look`): Amp's colors, type and shapes over Pi, with its color themes.
-- **Amp layout** (`plugins/amp-layout`): Amp's rail and threads sidebar, no title bar, and Amp's model picker.
+- **Amp layout** (`plugins/amp-layout`): Amp's rail and threads sidebar, tabs, search palette, Files and model picker,
+  with no title bar.
 - **Model usage** (`plugins/model-usage`): how much of your model accounts' limits you have used, read only while a
   page shows it, for whoever may see the account.
 - **Anthropic usage** (`plugins/usage-anthropic`): a Claude subscription's weekly, per-model weekly and five-hour

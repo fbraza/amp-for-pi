@@ -15,7 +15,7 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | Where | What |
 | --- | --- |
 | `plugins/amp-look/` | `fbraza.amp-look`: Amp's skin and shapes, the color themes (its `AGENTS.md`) |
-| `plugins/amp-layout/` | `fbraza.amplayout`: the rail, the threads sidebar, no title bar, the model picker (its `AGENTS.md`) |
+| `plugins/amp-layout/` | `fbraza.amplayout`: the rail, the threads sidebar, tabs, the search palette, Files, the model picker, no title bar (its `AGENTS.md`) |
 | `plugins/model-usage/` | `fbraza.modelusage`: the usage format and `ProviderUsage` (`USAGE-CONTRACT.md`, its `AGENTS.md` for all three usage plugins) |
 | `plugins/usage-anthropic/`, `plugins/usage-radius/` | the usage sources, one plugin per kind of account |
 | `test-kit/repository.ts` | a copy of the repository's plugins for a test server (below, why a copy) |

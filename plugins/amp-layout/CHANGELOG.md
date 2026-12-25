@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.6.0] - 2026-12-25
+
+- **Tabs as in Amp.** A session's views open as tabs in one strip: the thread's tab first (its machine, its name, a ⋯
+  with Rename, Move, Change location, Snooze…, Settle, Pin, Archive and Delete…), then the views in the order you opened
+  them, kept per session. The view you pick takes the whole panel; side-by-side panes are gone while Amp layout is on
+  and come back when you turn it off. The tab in use joins the panel like a folder tab; × on it and under the pointer,
+  middle-click closes, a file's italic tab is kept with a double-click. Views kept open in the background (Files,
+  Changes, terminals) keep their state and scroll. Pi's Go to tab… works on the strip.
+- **Amp's "+" menu** (Open Tab): Files ⌃⇧F, Changes ⌃⇧G, Terminal ⌃⇧T (on a Mac), each with its keys in caps, "Open" on
+  a view already open, New Terminal once a terminal is open, and Pi's New… last.
+- **Amp's search palette.** The sidebar's search and ⌘K open it (⌘K again, Escape or Back close it): filters for
+  Commands, Threads And Spaces and Projects; with nothing typed, your six latest sessions, then every command available
+  where you were, grouped as in Amp, each with its keys; typing shows the best matches first. Search Threads… (⇧⌘K on a
+  Mac) lists matching messages across your sessions and opens a session at the hit. A project shows its folder and its
+  machine. With a session selected, ⌘C (Ctrl+C elsewhere) copies its link.
+- **Amp's Files**, a tab of its own in place of Pi's Files in the "+" menu: the thread's folder and each git repository
+  in it as roots in name order, Lucide's icons, Amp's rows; git's letters and colours on files and the folders holding
+  them (M, A, D, R), deleted files still listed and struck through, updating as files change; ignored files hidden until
+  Show Ignored Files shows them dimmed; Collapse All; a folder holding only one folder opens as one row with it; New
+  File, New Folder, Upload File (with a single root), dropping files on a folder, each row's ⋮ menu (Copy Path,
+  Download, Upload Files…). Tap a file to open it in Pi's file tab, drag a row into the composer to mention it. A
+  session's Viewer sees the tree without the writing tools; when git's status can't be read the tab says why and offers
+  Retry, and retries by itself.
+- **The sidebar folds as in Amp.** Hiding and showing slide the list under the rail and fade it while the panel grows
+  (or shrinks back) without rewrapping its text, the tabs moving along; with reduced motion it changes at once. In the
+  macOS app and in Radius the toggle no longer moves: it stays below the window's controls, and the tabs come down
+  beside it, leaving the top row free to drag the window; a screen without tabs starts below the toggle too. The top
+  row no longer names the open thread while the sidebar is hidden.
+- **A working thread's icon pulses** as in Amp, in the sidebar (subagents too) and on its tab; the "Working" word is
+  gone (a screen reader still says it is running). With reduced motion it only fades.
+- **Amp's git folder icon** on a project's or folder's group whose folder is a git repository.
+- Machine icons are Lucide's: a server for an SSH host, a cloud for any other kind of machine.
+- **Security:** the pull request lookup runs `gh` only on a machine you may use from that session, records pull requests
+  only on the session's machines, and a session's Viewer no longer has it failing every minute. An unreadable answer
+  from the GitHub CLI no longer stops a session's other pull requests from refreshing.
+
 ## [0.5.2] - 2026-12-25
 
 - In the macOS app with the sidebar hidden, the chat card's top edge no longer runs under the app's Back, Forward and
