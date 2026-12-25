@@ -9,7 +9,7 @@ export type Preset = {
 };
 
 /** Far enough away that only the person wakes it (T3 Code's own value). */
-export const INDEFINITE = Date.UTC(9999, 11, 31, 23, 59, 59);
+const INDEFINITE = Date.UTC(9999, 11, 31, 23, 59, 59);
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;

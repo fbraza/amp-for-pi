@@ -17,7 +17,7 @@ const CHANGES = command("edit|ready|merge|close|reopen");
 /** These print other pull requests' addresses, so output beside them proves nothing. */
 const LISTS = /\bgh\s+(?:pr\s+(?:list|status)|search\s+prs|api)\b/;
 
-export const urlOf = (repo: string, number: number | string) => `https://github.com/${repo}/pull/${number}`;
+const urlOf = (repo: string, number: number | string) => `https://github.com/${repo}/pull/${number}`;
 
 /** The pull requests `text` links to, each once. */
 export function pullsNamed(text: string): readonly string[] {

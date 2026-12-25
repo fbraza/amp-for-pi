@@ -41,7 +41,7 @@ import { type Git, gitOn } from "./git-command.ts";
 import { parseStatus } from "./git-status.ts";
 
 /** The most of git's status output kept: about 40,000 entries of 100 characters. */
-export const STATUS_MAX = 4 * 1024 * 1024;
+const STATUS_MAX = 4 * 1024 * 1024;
 
 /** How long a burst of file changes is waited out before the status is read again. */
 const SETTLE_MS = 300;

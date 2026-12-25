@@ -97,6 +97,6 @@ export function RowLead({
 }
 
 /** A machine's kind, as its icon shows it. */
-export function kindOf(machine: string, machines: Machines): "device" | "runner" | "orb" {
+function kindOf(machine: string, machines: Machines): "device" | "runner" | "orb" {
 	return machines.here.has(machine) ? "device" : machines.ssh.has(machine) ? "runner" : "orb";
 }

@@ -8,7 +8,7 @@ import { CommandGroup, CommandItem } from "@earendil-works/pi-roam/v1/web/comman
 import { threadsPlugin } from "../plugin.ts";
 import { messages } from "../shared/messages.ts";
 
-export const MEASURES_COMMAND: Command = {
+const MEASURES_COMMAND: Command = {
 	id: threadsPlugin.id("window-measures"),
 	title: messages.message("measures"),
 	icon: InfoIcon,

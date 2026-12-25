@@ -231,7 +231,7 @@ async function readPull(env: ExecutionEnv, url: string, context: Context): Promi
 const STATES: Readonly<Record<string, PullState>> = { OPEN: "open", MERGED: "merged", CLOSED: "closed" };
 
 /** `gh pr view`'s answer. */
-export function readOf(out: string): Static<typeof Read> | undefined {
+function readOf(out: string): Static<typeof Read> | undefined {
 	const { title, state, isDraft } = JSON.parse(out) as { title: string; state: string; isDraft: boolean };
 	const known = STATES[state];
 	if (known === undefined) return undefined;

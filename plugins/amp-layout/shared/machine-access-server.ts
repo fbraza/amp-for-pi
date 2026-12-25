@@ -137,7 +137,7 @@ function unreachable(at: MachineAt, why: string) {
 }
 
 /** Use's reach: all of the machine; one value. */
-export const USE: CallerReach = { kind: "use" };
+const USE: CallerReach = { kind: "use" };
 
 /** One value each, so an unchanged access re-admits nobody. */
 const USE_ADMITTED: Admission<FilesAdmitted> = allow({ access: "use" });

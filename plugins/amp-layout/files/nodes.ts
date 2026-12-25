@@ -74,7 +74,7 @@ export function pathOfId(id: string): string {
 }
 
 /** The root a row's id names. */
-export function rootOfId(id: string): string {
+function rootOfId(id: string): string {
 	const cut = id.indexOf("\n");
 	return cut < 0 ? id : id.slice(0, cut);
 }

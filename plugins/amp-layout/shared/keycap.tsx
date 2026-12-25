@@ -13,7 +13,7 @@ import styles from "../styles/keycap.module.css";
 import { messages } from "./messages.ts";
 
 /** One cap holding `keys` side by side (a step's modifiers and its key, or a word: Esc). */
-export function KeyCap({ keys }: { readonly keys: readonly ReactNode[] }) {
+function KeyCap({ keys }: { readonly keys: readonly ReactNode[] }) {
 	return (
 		<kbd className={styles.cap} data-amp-keycap="">
 			<span className={styles.keys}>
@@ -29,7 +29,7 @@ export function KeyCap({ keys }: { readonly keys: readonly ReactNode[] }) {
 }
 
 /** A key's steps as caps, one per step, on this device (`apple`). */
-export function KeyCaps({ steps, apple }: { readonly steps: KeySteps; readonly apple: boolean }) {
+function KeyCaps({ steps, apple }: { readonly steps: KeySteps; readonly apple: boolean }) {
 	return (
 		<span className={styles.steps}>
 			{steps.map((step, at) => (
@@ -41,7 +41,7 @@ export function KeyCaps({ steps, apple }: { readonly steps: KeySteps; readonly a
 }
 
 /** A step's keys as this device writes them: its modifiers in order, then its key. */
-export function stepKeys(step: KeyStep, apple: boolean): readonly string[] {
+function stepKeys(step: KeyStep, apple: boolean): readonly string[] {
 	const { modifiers, key } = stepParts(step, apple);
 	return [...modifiers, key];
 }

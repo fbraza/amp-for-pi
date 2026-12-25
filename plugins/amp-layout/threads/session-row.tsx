@@ -559,7 +559,7 @@ function CardBody({
 }
 
 /** How long ago `at` was, as Amp's card says it ("just now", "6m ago", "3h ago", "2d ago"); none for no time. */
-export function agoOf(
+function agoOf(
 	at: number,
 	now: number,
 ): { readonly unit: "justNow" | "minutesAgo" | "hoursAgo" | "daysAgo"; readonly count: number } | undefined {

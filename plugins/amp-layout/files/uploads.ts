@@ -167,7 +167,7 @@ export type PutFile = (
 ) => Promise<number>;
 
 /** The whole file `PUT` with `XMLHttpRequest`, for its upload progress and abort (Pi's `putFile`). */
-export const putFile: PutFile = (url, file, onProgress, signal) => {
+const putFile: PutFile = (url, file, onProgress, signal) => {
 	signal.throwIfAborted();
 	return new Promise<number>((resolve, reject) => {
 		const request = new XMLHttpRequest();

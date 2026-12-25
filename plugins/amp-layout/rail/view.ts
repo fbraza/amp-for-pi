@@ -3,7 +3,7 @@
 import { oneOf } from "@earendil-works/pi-roam/v1";
 import { threadsWeb } from "../shared/web-plugin.ts";
 
-export const VIEWS = ["threads", "tree"] as const;
+const VIEWS = ["threads", "tree"] as const;
 
 export type View = (typeof VIEWS)[number];
 
