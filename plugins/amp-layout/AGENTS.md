@@ -34,6 +34,7 @@ stylesheet in `styles/` (several are shared across folders: the rail's sidebar u
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage line: none as the plugin ships; the pictures' copy of the plugin gets the second file in its place, which reads them from local storage |
 | `shared/icons.tsx` | Amp's Lucide icons, and the threads plugin's own |
 | `shared/repository.ts` | `useIsRepository`: whether a folder is a git repository (holds `.git`), asked through the files plugin's `Files` once per place, machine and folder |
+| `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller (the pull requests' `gh`, the Files view's git): the machine rule or Files' rule from the place, Pi's refusal, then the machine's host |
 | `shared/tip.tsx` | Amp's tips on icon buttons (Elanor's tooltip, which the Amp look draws as Amp's) |
 | `shared/messages.ts`, `shared/web-plugin.ts` | the texts people read, and the page's plugin handle that names its page slots |
 | `screenshots/host-stub/` | a test-only plugin standing in for the macOS app: a separate bar asked for, a titlebar area |
@@ -72,6 +73,18 @@ the plain folder; nothing polls, so a folder made a repository meanwhile shows a
 asks the same hook. The header's icon box carries `data-amp-place-icon` (`placeMark`: `repository`, `folder`,
 `machine`, `none`) for the tests and the pictures; `screenshots/take.ts` gives Cite's folder and the root's folder group
 a `.git` folder.
+
+Whoever makes the server run something on a machine must be let use it from that place, as Pi's own plugins check
+(its copies, terminals' `checkUse` and `Vcs`'s `foundAt`, are private): `shared/machine-access-server.ts` is ours.
+`callerReach(things, at, caller, need, ctx)` reads it now: `"command"` is the machine rule (`checkMachine` over
+`machineAnswer`: a person's Use, an agent's Work, the server always), `"read"` Files' rule (`placeReachNow`: Use, or
+Read with the place's folders, each path then through `reachablePath`); a refusal is Pi's `forbidden` with Pi's
+message. `reachedMachine` reaches the machine only after that (our `unreachable` words), `machineFor` does both, and
+`admitMachine` is Files' own admission (a person's Use or Read, live, as `FilesAdmitted`) for an object reading a
+machine. `SessionPulls`' `refresh` runs `gh` only on the machines its caller may use from the session: the store's
+`due` names the due pull requests' machines, `claim` stamps only those on the usable ones, so a Viewer's refresh
+leaves the rest due for someone who may and ends in the first refusal. `test/pulls-server.test.ts` puts a stand-in
+`gh` on the server's `PATH`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
 
 A row's Archive reads its place (`useWorkspace` of its parent, a hold shared by the rows of one place) for its Move, as
 the row menu's Archive does; the session open leaves for its place first. The thread card is Elanor's tooltip with the
