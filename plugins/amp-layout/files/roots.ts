@@ -1,6 +1,8 @@
 // The Files view's roots and their repositories. As Amp's Files lists a workspace's trees, each a root of its own: the
-// session's folder first, then each folder in it that is a git repository (`useRepositories`, one `.git` answer per
-// folder for the page's life, shared with the Threads list), by name. Each root's repository is the layout's
+// session's folder and each folder in it that is a git repository (`useRepositories`, one `.git` answer per folder for
+// the page's life, shared with the Threads list). Amp makes them the folders of a root no one sees (its
+// `rootIsVirtual`), listed in its tree's order, names in the locale's order (`ei`'s `localeCompare`): so the session's
+// folder stands among the repositories by its name (`amp-for-pi`, `Main Repo`, `pi-cite`, as in Amp). Each root's repository is the layout's
 // `RepoStatus` of its folder, followed while the view shows (its entries arranged once per read, `indexRepo`); a root
 // in no repository, or whose read failed, is drawn without colours.
 
@@ -33,9 +35,8 @@ export function useRoots(
 		const main: Root = { path: folder, name: lastName(folder) || folder };
 		const nested = folders
 			.filter((each) => repositories.has(each))
-			.map((each) => ({ path: each, name: lastName(each) }))
-			.sort((a, b) => a.name.localeCompare(b.name));
-		return [main, ...nested];
+			.map((each) => ({ path: each, name: lastName(each) }));
+		return [main, ...nested].sort((a, b) => a.name.localeCompare(b.name));
 	}, [folder, folders, repositories]);
 }
 

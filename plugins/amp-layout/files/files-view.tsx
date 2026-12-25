@@ -14,7 +14,7 @@ import { Files } from "@earendil-works/pi-roam/v1/files";
 import { useErrorText, useHeld, useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { FilePane } from "@earendil-works/pi-roam/v1/web/files";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type DragEvent, useCallback, useMemo, useRef, useState } from "react";
+import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
 import { messages } from "../shared/messages.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
@@ -34,6 +34,9 @@ export const ShowIgnored = threadsWeb.pageSlot("files-show-ignored", {
 
 /** What the view reads of `Files`: what the person reaches (`use`, or `read` of the place's folders). */
 const ACCESS = ["access"] as const;
+
+/** A row picked: its id, the entry it stands for, its root. */
+type Picked = Pick<EntryNode, "id" | "path" | "root" | "type">;
 
 /** A name that can't be an entry's: empty, `.`, `..`, or holding a separator. */
 const BAD_NAME = /^\.{1,2}$|[/\\\0]/;
@@ -57,7 +60,8 @@ export function FilesView({
 	const canWrite = held.kind === "ready" && held.held.data.access.kind === "use";
 	const [expanded, setExpanded] = useState<readonly string[]>([]);
 	const [current, setCurrent] = useState<string>();
-	const [selected, setSelected] = useState<EntryNode>();
+	// The row picked last (Amp's selection): filled as current, where New File and New Folder make their entry.
+	const [selected, setSelected] = useState<Picked>();
 	const [creating, setCreating] = useState<NewEntry>();
 	const [refused, setRefused] = useState<string>();
 	const [showIgnored, setShowIgnored] = usePageSlot(ShowIgnored);
@@ -86,6 +90,11 @@ export function FilesView({
 			}),
 		[roots, listings, gits, open, showIgnored, currentPath, creating, uploads.uploads, t],
 	);
+	// A compacted row's next folder opens with it (Amp's compaction: an open folder listing one folder alone).
+	const { opening } = tree;
+	useEffect(() => {
+		if (opening.length > 0) setExpanded((now) => [...now, ...opening.filter((id) => !now.includes(id))]);
+	}, [opening]);
 	const single = roots.length === 1;
 	// Where New File, New Folder and Upload File put their entry: the folder picked last, a file's folder; the one root
 	// while it is the only one (Amp's `targetDirectoryPath`).
@@ -156,7 +165,11 @@ export function FilesView({
 					const view = listings.get(made.folder);
 					if (view !== undefined && view.kind !== "loading" && view.calls !== undefined)
 						void view.calls.refresh({}, BACKGROUND_CONTEXT).catch(() => {});
-					if (made.type === "file") openFile({ id: rowId(made.root, answer.path), path: answer.path }, "pending");
+					if (made.type === "file") {
+						const id = rowId(made.root, answer.path);
+						setSelected({ id, path: answer.path, root: made.root, type: "file" });
+						openFile({ id, path: answer.path }, "pending");
+					}
 				});
 			},
 			stopNaming: () => {
@@ -234,6 +247,7 @@ export function FilesView({
 				<FilesTree
 					actions={actions}
 					current={current}
+					selected={selected?.id}
 					expanded={expanded}
 					machine={machine}
 					naming={refused}

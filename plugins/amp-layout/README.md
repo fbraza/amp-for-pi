@@ -106,8 +106,10 @@ the list of every model in a sheet) and Thinking its own short list.
 A session's area offers **Files** in its "+" menu, beside Pi's own Files: Amp's file tree of the folder the thread works
 in.
 
-- **Roots:** the thread's folder, and each git repository in it as a root of its own, by name. With a single root its
-  entries are the top rows.
+- **Roots:** the thread's folder, and each git repository in it as a root of its own, all in the order of their names.
+  With a single root its entries are the top rows.
+- The row you picked last is highlighted. A folder holding nothing but one folder opens as one row with it
+  (`plugins / amp-layout`).
 - **Git's colours**, as in Amp: a modified file and the folders holding it in Amp's yellow with an **M**, an added or
   untracked one green with an **A**, a deleted one red and struck through with a **D** (still listed in its folder), a
   renamed one muted with an **R**. A folder holding several kinds of changes shows M. A repository inside another one
@@ -134,7 +136,7 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 
 The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
-(ISC), as Amp uses them; the Files tab's are drawn after Amp's own. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
+(ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`.
 Turn the Threads plugin off while this one is on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps its
 own.
 

@@ -4,8 +4,9 @@
 // each row carries its git state (`row-status.ts`); a folder lists what git says was deleted beside what is on disk
 // (struck through; a folder holding only deleted files never opens); folders come first, then names in the locale's
 // order. Ignored rows are left out until the person shows them, but for a folder where every entry is ignored and the
-// folders holding the open file. A row's id is its root's and its path's: one folder can show in two roots (a
-// repository is a root of its own and a folder of the session's).
+// folders holding the open file. An open folder listing one folder alone is one row with it (`a / b`, Amp's
+// compaction): the view opens that folder too (`opening`). A row's id is its root's and its path's: one folder can show
+// in two roots (a repository is a root of its own and a folder of the session's).
 
 import { appendedPath, pathBelow } from "@earendil-works/pi-roam/v1";
 import type { FolderEntry } from "@earendil-works/pi-roam/v1/files";
@@ -22,8 +23,13 @@ export type RootGit = { readonly root: string; readonly index: RepoIndex };
 /** An entry's row: on disk, or listed from git's deleted entries (`ghost`); a root's row is `top`. */
 export type EntryNode = {
 	readonly kind: "entry";
+	/** The first folder's of a compacted row. */
 	readonly id: string;
+	/** Its names joined by `/`: what type-ahead finds. */
 	readonly name: string;
+	/** The names it shows: one, or a compacted row's folders, `a / b`. */
+	readonly segments: readonly string[];
+	/** The entry it stands for: a compacted row's last folder. */
 	readonly path: string;
 	/** The root it shows under. */
 	readonly root: string;
@@ -120,8 +126,15 @@ export type TreeInput = {
 	readonly more: string;
 };
 
-/** The tree's rows, and whether any folder listed holds an ignored entry (Amp shows its toggle only then). */
-export type Tree = { readonly nodes: readonly FilesNode[]; readonly ignoredSeen: boolean };
+/**
+ * The tree's rows, whether any folder listed holds an ignored entry (Amp shows its toggle only then), and the folders
+ * to open with the one open folder above them that lists them alone (a compacted row's next step).
+ */
+export type Tree = {
+	readonly nodes: readonly FilesNode[];
+	readonly ignoredSeen: boolean;
+	readonly opening: readonly string[];
+};
 
 const CLEAN: RowGit = { mark: undefined, ignored: false };
 
@@ -138,6 +151,7 @@ type Listed = {
 export function treeOf(input: TreeInput): Tree {
 	const { roots, gits, expanded } = input;
 	let ignoredSeen = false;
+	const opening: string[] = [];
 	const gitOf = (root: string, path: string, folder: boolean): RowGit => {
 		const git = gits.get(root);
 		const relative = git === undefined ? undefined : pathBelow(git.root, path);
@@ -172,10 +186,7 @@ export function treeOf(input: TreeInput): Tree {
 				});
 				return rows;
 			case "listed": {
-				const listed = listedIn(folder, view.rows, root);
-				if (listed.some((entry) => entry.git.ignored)) ignoredSeen = true;
-				const shown = input.showIgnored ? listed : withoutIgnored(listed, holdsCurrent);
-				for (const entry of shown) rows.push(entryNode(entry, root, false));
+				for (const entry of shownIn(folder, view.rows, root)) rows.push(entryNode(entry, root, false));
 				if (view.more)
 					rows.push({ kind: "more", id: `more:${rowId(root, folder)}`, name: input.more, calls: view.calls });
 				return rows;
@@ -203,12 +214,26 @@ export function treeOf(input: TreeInput): Tree {
 		}
 		return added ? listed.sort(byAmpOrder) : listed;
 	};
+	/** What folder `folder` lists of `rows` as the person shows them (ignored entries left out or not). */
+	const shownIn = (folder: string, rows: readonly FolderEntry[], root: string): readonly Listed[] => {
+		const listed = listedIn(folder, rows, root);
+		if (listed.some((entry) => entry.git.ignored)) ignoredSeen = true;
+		return input.showIgnored ? listed : withoutIgnored(listed, holdsCurrent);
+	};
+	/** The one folder open folder `folder` lists, if that is all it lists (a step of Amp's compaction, `qr`). */
+	const onlyFolderIn = (folder: string, root: string): Listed | undefined => {
+		const view = input.listings.get(folder);
+		if (view?.kind !== "listed" || view.more) return undefined;
+		const [only, ...others] = shownIn(folder, view.rows, root);
+		return only !== undefined && others.length === 0 && only.type === "directory" && !only.ghost ? only : undefined;
+	};
 	const entryNode = (entry: Listed, root: string, top: boolean): EntryNode => {
 		const id = rowId(root, entry.path);
 		const node = {
 			kind: "entry" as const,
 			id,
 			name: entry.name,
+			segments: [entry.name],
 			path: entry.path,
 			root,
 			type: entry.type,
@@ -217,12 +242,34 @@ export function treeOf(input: TreeInput): Tree {
 			top,
 		};
 		if (entry.type !== "directory" || entry.ghost) return node;
-		const open = top ? roots.length === 1 || expanded.has(id) : expanded.has(id);
-		return { ...node, children: open ? childrenOf(entry.path, root) : NONE };
+		if (!expanded.has(id)) return { ...node, children: NONE };
+		// An open folder listing one folder alone shows as one row with it, `a / b`, the last one's rows under it (Amp's
+		// compaction, at most 16 deep); that folder opens with it.
+		let last = entry;
+		const segments = [entry.name];
+		while (segments.length < COMPACT_MAX) {
+			const only = onlyFolderIn(last.path, root);
+			if (only === undefined) break;
+			const step = rowId(root, only.path);
+			if (!expanded.has(step)) {
+				opening.push(step);
+				break;
+			}
+			last = only;
+			segments.push(only.name);
+		}
+		return {
+			...node,
+			name: segments.join("/"),
+			segments,
+			path: last.path,
+			git: last.git,
+			children: childrenOf(last.path, root),
+		};
 	};
 	if (roots.length === 1 && roots[0] !== undefined) {
 		const only = roots[0];
-		return { nodes: childrenOf(only.path, only.path), ignoredSeen };
+		return { nodes: childrenOf(only.path, only.path), ignoredSeen, opening };
 	}
 	const nodes = roots.map((root) =>
 		entryNode(
@@ -231,8 +278,11 @@ export function treeOf(input: TreeInput): Tree {
 			true,
 		),
 	);
-	return { nodes, ignoredSeen };
+	return { nodes, ignoredSeen, opening };
 }
+
+/** The most folders one compacted row joins (Amp's). */
+const COMPACT_MAX = 16;
 
 const NONE: readonly FilesNode[] = [];
 
