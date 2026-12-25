@@ -16,10 +16,19 @@ html:root[data-amp-look~="skin"] [data-coding-app="desktop"] [data-pane-tabs] {
 	--semantic-color-background-surface: var(--amp-look-shell);
 }
 
-/* A screen with no panes (the start screen, the Inbox) is all panel. */
-html:root[data-amp-look~="skin"] [data-coding-app="desktop"] :is([data-pane-body], [data-pane-tab][data-active]),
+/* A screen with no panes (the start screen, the Inbox) is all panel. The main area is painted at the least specificity
+ * (its scope, then `:where`): a layout drawing that panel itself (the Amp layout plugin's surface over the frame) clears
+ * it. */
+html:root[data-amp-look~="skin"] [data-coding-app="desktop"] :is([data-pane-body], [data-pane-tab][data-active]) {
+	--semantic-color-background-canvas: var(--amp-look-panel);
+	background-color: var(--semantic-color-background-canvas);
+}
+
 html:root[data-amp-look~="skin"] [data-coding-app="desktop"] > main:not(:has([data-pane-tabs])) {
 	--semantic-color-background-canvas: var(--amp-look-panel);
+}
+
+html:root[data-amp-look~="skin"] :where([data-coding-app="desktop"] > main:not(:has([data-pane-tabs]))) {
 	background-color: var(--semantic-color-background-canvas);
 }
 

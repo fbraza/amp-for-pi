@@ -296,12 +296,6 @@
 	padding-inline-start: var(--amp-hosted-clear, 0px);
 }
 
-/* Folded, a screen with no tabs (the Inbox, Settings, the start screen) starts below the toggle's row, past its own
- * title row's room (in a browser that row is the room, where it is tall enough). */
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main:not(:has([data-pane-tabs])) {
-	padding-block-start: max(0px, var(--amp-toolbar-row) + var(--amp-bar) - var(--app-title-row, 0px));
-}
-
 /* A panel with no tabs: the main area holding none (all panel: the start screen, the Inbox, Settings), and the
  * Activity page over the main area. Its panel is a surface of its own (the main area's `::before`, in the panel's
  * colour, the canvas token there) over the main area left clear, so what lies outside the surface is the frame itself,
@@ -317,11 +311,11 @@
 	--amp-panel-top: var(--amp-hosted-panel-top, 0px);
 }
 
-/* The look paints the main area with no tabs in the panel's colour (amp-look's `frame.css`): the surface does here. */
+/* A look painting the main area with no tabs in the panel's colour (amp-look's `frame.css`) leaves it to the surface. */
 [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main:not(:has([data-pane-tabs])) {
 	position: relative;
 	isolation: isolate;
-	background-color: transparent !important;
+	background-color: transparent;
 }
 
 [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main:not(:has([data-pane-tabs]))::before {
@@ -335,6 +329,12 @@
 
 [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main > [data-amp-activity] {
 	clip-path: inset(var(--amp-panel-top) 0 0);
+}
+
+/* Folded, a screen with no tabs (the Inbox, Settings, the start screen) starts below the toggle's row, past its own
+ * title row's room (in a browser that row is the room, where it is tall enough). */
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main:not(:has([data-pane-tabs])) {
+	padding-block-start: max(0px, var(--amp-toolbar-row) + var(--amp-bar) - var(--app-title-row, 0px));
 }
 
 /* A pane group's content: the card. Its top-start corner is square where the first tab, in use, joins it. */

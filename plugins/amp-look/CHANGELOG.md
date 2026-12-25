@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.1] - 2026-12-25
+
+- Nothing you see changes: the start screen's panel colour now gives way to the Amp layout plugin where it draws that
+  panel itself (so its window's controls stand on the frame there, in every theme).
+
 ## [0.4.0] - 2026-12-24
 
 - **Amp color theme**, a new setting (also in ⌘K) with Amp's seven themes: Daydream, Deadpan, Reibey Red, Remarkable

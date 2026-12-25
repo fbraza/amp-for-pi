@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "fbraza.amp-look",
-	"version": "0.4.0",
+	"version": "0.4.1",
 	"title": "Amp look",
 	"icon": "draw",
 	"description": "Gives Pi Roam the look of Amp: its color themes, type, and its shapes for the composer, messages, tabs and sidebar. Two personal settings, each off until a person turns it on."

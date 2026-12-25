@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.2] - 2026-12-25
+
+- The changes of 0.8.1, which never reached npm, its styles tidied (nothing you see changes).
+
 ## [0.8.1] - 2026-12-25
 
 - **The Pi mark opens Amp home** at the bottom of the rail while that plugin is on (else what your Pi opens on, as
