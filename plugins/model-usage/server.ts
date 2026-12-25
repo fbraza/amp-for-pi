@@ -24,7 +24,7 @@ import { type InterfaceHolder, ServerRuntime, Things, thingAs } from "@earendil-
 import { type UsageAccount, type UsageSource, UsageSources } from "./contract.server.ts";
 import { ProviderUsage, type Usage } from "./contract.ts";
 import { admitReader, serveUsageReader } from "./reader.ts";
-import { FRESH_MS, Readings } from "./readings.ts";
+import { RETRY_MS, Readings } from "./readings.ts";
 
 /** How long one read of an account's service may take before it counts as failed. */
 const READ_MS = 20_000;
@@ -50,7 +50,8 @@ export function serveProviderUsage(host: FacetHost<PiRoamPrincipal>, readings: R
 			const usage = self.follow(sources, async (list, observer, context) => {
 				const first = await usageNow(list, context);
 				let last = first;
-				// Asked again once the kept reading is stale; the kept one answers anyone who holds it meanwhile.
+				// Asked every minute while held: the kept reading answers until it is stale (five minutes; a failure's,
+				// one), so the service is asked again as soon as it may be, and an unchanged answer sends nothing.
 				const timer = setInterval(() => {
 					void usageNow(list, context).then(
 						(now) => {
@@ -60,7 +61,7 @@ export function serveProviderUsage(host: FacetHost<PiRoamPrincipal>, readings: R
 						},
 						() => {},
 					);
-				}, FRESH_MS);
+				}, RETRY_MS);
 				return { value: first, detach: () => clearInterval(timer) };
 			});
 			return { usage };
@@ -89,17 +90,21 @@ async function usageOf(
 			if (account === null) return null;
 			const source = list.find(({ value }) => matches(value, account))?.value;
 			if (source === undefined) return null;
-			return readings.usage(`${provider} ${source.id}`, () =>
-				source.read({
-					account,
-					ctx,
-					context: read,
-					authorize: async () => {
-						const ref = await asProvider({ workspace: PI_WORKSPACE, thing: provider }, ctx);
-						// The server is granted every member: `authorize` is there.
-						return ref.authorize!({}, ctx);
-					},
-				}),
+			return readings.usage(
+				`${provider} ${source.id}`,
+				() =>
+					source.read({
+						account,
+						ctx,
+						context: read,
+						authorize: async () => {
+							const ref = await asProvider({ workspace: PI_WORKSPACE, thing: provider }, ctx);
+							// The server is granted every member: `authorize` is there.
+							return ref.authorize!({}, ctx);
+						},
+					}),
+				// Let go of by its holder (not past its deadline): a failure then is no answer of the service's.
+				() => context.abortSignal?.aborted === true,
 			);
 		}, read);
 	} finally {

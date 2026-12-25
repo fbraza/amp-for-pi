@@ -29,9 +29,10 @@ export class Readings {
 
 	/**
 	 * The usage kept under `key` while it is fresh, else `read`'s, kept from then on. Callers asking while a read runs
-	 * share it. A read that fails answers the last good windows and credits with its error.
+	 * share it. A read that fails answers the last good windows and credits with its error; one that failed because
+	 * its caller went away (`abandoned`) is not kept, so the next caller reads again rather than see that failure.
 	 */
-	usage(key: string, read: () => Promise<UsageReading>): Promise<Usage> {
+	usage(key: string, read: () => Promise<UsageReading>, abandoned: () => boolean = () => false): Promise<Usage> {
 		const kept = this.#kept.get(key);
 		if (kept !== undefined && this.#now() - kept.readAt < (kept.error === null ? FRESH_MS : RETRY_MS)) {
 			return Promise.resolve(kept);
@@ -39,7 +40,7 @@ export class Readings {
 		const running = this.#reading.get(key);
 		if (running !== undefined) return running;
 		const reading = this.#read(read, kept).then((usage) => {
-			this.#kept.set(key, usage);
+			if (usage.error === null || !abandoned()) this.#kept.set(key, usage);
 			return usage;
 		});
 		this.#reading.set(key, reading);
