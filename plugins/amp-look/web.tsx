@@ -10,6 +10,7 @@ import { messages } from "./messages.ts";
 import "./styles/skin/colors.css";
 import "./styles/skin/themes.css";
 import "./styles/skin/corners.css";
+import "./styles/skin/frame.css";
 import "./styles/skin/tooltips.css";
 import "./styles/skin/type.css";
 import "./styles/shapes/composer.css";

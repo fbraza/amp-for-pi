@@ -3,7 +3,9 @@
 ## [0.4.0] - 2026-12-24
 
 - **Amp color theme**, a new setting (also in ⌘K) with Amp's seven themes: Daydream, Deadpan, Reibey Red, Remarkable
-  Dusk, Downtown, Glass-Steagall Blue and Lights Out. Lights Out is the default, so the look stays as it was.
+  Dusk, Downtown, Glass-Steagall Blue and Lights Out. Lights Out is the default.
+- Amp's two tones on a desktop: the sidebar, tab bands and margins round the chat in a darker shade of the theme, the
+  chat on a lighter panel. In dark, Lights Out stays black throughout, as in Amp.
 
 ## [0.3.0] - 2026-12-24
 

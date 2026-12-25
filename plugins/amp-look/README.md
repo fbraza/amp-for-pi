@@ -16,6 +16,9 @@ type **Amp look**.
 **Amp color theme** picks among Daydream, Deadpan, Reibey Red, Remarkable Dusk, Downtown, Glass-Steagall Blue and
 Lights Out (the default). It applies while Amp colors and type is on.
 
+On a desktop each theme has two tones, as Amp does: one round the chat (sidebar, tabs, margins) and a lighter one for
+the chat itself. Amp layout draws the chat as a rounded panel. In dark, Lights Out is black throughout.
+
 Light, Dark or System follows Pi's own Theme setting. The denser type applies with a mouse in a window 48rem wide or
 wider; phones keep Pi's sizes. Your own message bubble takes Amp's colors only with both switches on.
 

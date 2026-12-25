@@ -13,9 +13,11 @@ type Tokens = ReadonlyMap<string, Readonly<Record<Scheme, string>>>;
 /** Each token's opaque `light-dark()` pair; the translucent ones are no text and no fill under text. */
 const tokens = (css: string): Tokens =>
 	new Map(
-		[...css.matchAll(/--semantic-color-([a-z0-9-]+): light-dark\((#[0-9a-f]{3,6}), (#[0-9a-f]{3,6})\);/g)].map(
-			([, name = "", light = "", dark = ""]) => [name, { light, dark }],
-		),
+		[
+			...css.matchAll(
+				/--(?:semantic-color|amp-look)-([a-z0-9-]+): light-dark\((#[0-9a-f]{3,6}), (#[0-9a-f]{3,6})\);/g,
+			),
+		].map(([, name = "", light = "", dark = ""]) => [name, { light, dark }]),
 	);
 
 const BASE = tokens(read("colors.css"));
@@ -64,6 +66,10 @@ const PAIRS: readonly (readonly [text: string, fill: string])[] = [
 	["text-primary", "background-canvas"],
 	["text-secondary", "background-canvas"],
 	["text-link", "background-canvas"],
+	// The two tones of a desktop, and the composer.
+	...["shell", "panel", "composer"].flatMap((fill) =>
+		["text-primary", "text-secondary", "text-link"].map((text) => [text, fill] as const),
+	),
 ];
 
 for (const theme of THEME_IDS) {

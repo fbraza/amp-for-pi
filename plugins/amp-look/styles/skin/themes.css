@@ -2,6 +2,9 @@
  * Values from ampcode.com's stylesheets; fills between them are mixed, and text moved where it fell under 4.5:1. */
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="daydream"] {
+	--amp-look-shell: light-dark(#f0f5ed, #070c0c);
+	--amp-look-panel: light-dark(#f9fdf6, #0c1516);
+	--amp-look-composer: light-dark(#fafaf8, #0b0d0b);
 	--amp-look-bubble: light-dark(#edf0ed, #1e1e24);
 	--amp-look-bubble-text: light-dark(#1f2d1f, #dce5dc);
 	--semantic-color-background-canvas: light-dark(#fafaf8, #0b0d0b);
@@ -38,6 +41,9 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="daydream"] {
 }
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="deadpan"] {
+	--amp-look-shell: light-dark(#f3f3f3, #0a0a0a);
+	--amp-look-panel: light-dark(#fcfcfc, #121212);
+	--amp-look-composer: light-dark(#fafafa, #0c0c0c);
 	--amp-look-bubble: light-dark(#e6e6e6, #2e2e2e);
 	--amp-look-bubble-text: light-dark(#1c1c1c, #e8e8e8);
 	--semantic-color-background-canvas: light-dark(#fafafa, #0c0c0c);
@@ -73,6 +79,9 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="deadpan"] {
 }
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="reibey-red"] {
+	--amp-look-shell: light-dark(#faefee, #170a0b);
+	--amp-look-panel: light-dark(#fff9f8, #211112);
+	--amp-look-composer: light-dark(#fffafa, #160b0c);
 	--amp-look-bubble: light-dark(#f8e3e2, #3d1f20);
 	--amp-look-bubble-text: light-dark(#3b1816, #f2dfde);
 	--semantic-color-background-canvas: light-dark(#fffafa, #160b0c);
@@ -114,6 +123,9 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="reibey-red"] {
 }
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="remarkable-dusk"] {
+	--amp-look-shell: light-dark(#f3f1f8, #14111f);
+	--amp-look-panel: light-dark(#fbfafe, #1e1a2e);
+	--amp-look-composer: light-dark(#fbfafe, #0e0c17);
 	--amp-look-bubble: light-dark(#ede9f7, #302745);
 	--amp-look-bubble-text: light-dark(#241a3d, #e7e2f3);
 	--semantic-color-background-canvas: light-dark(#fbfafe, #0e0c17);
@@ -155,6 +167,9 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="remarkable-dusk"] {
 }
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="downtown"] {
+	--amp-look-shell: light-dark(#f3f3ed, #090e14);
+	--amp-look-panel: light-dark(#fcfbf6, #0f161e);
+	--amp-look-composer: light-dark(#fcfbf6, #090d12);
 	--amp-look-bubble: light-dark(#fbf0cb, #37311f);
 	--amp-look-bubble-text: light-dark(#372a0c, #f1ecda);
 	--semantic-color-background-canvas: light-dark(#fcfbf6, #090d12);
@@ -193,6 +208,9 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="downtown"] {
 }
 
 html:root[data-amp-look~="skin"][data-amp-look-theme="glass-steagall-blue"] {
+	--amp-look-shell: light-dark(#eef1f5, #090f16);
+	--amp-look-panel: light-dark(#f8f9fc, #111a25);
+	--amp-look-composer: light-dark(#f8fafc, #0b121a);
 	--amp-look-bubble: light-dark(#dfe7f1, #253241);
 	--amp-look-bubble-text: light-dark(#172536, #e2e8ee);
 	--semantic-color-background-canvas: light-dark(#f8fafc, #0b121a);

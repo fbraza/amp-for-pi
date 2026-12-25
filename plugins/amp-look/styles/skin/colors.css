@@ -3,6 +3,11 @@
  * the `color-scheme` the brand sets for each, and the selector is more specific than the brand's own rules. */
 
 html:root[data-amp-look~="skin"] {
+	/* A desktop's two tones (`frame.css`): round the chat, the chat's panel, and the composer on it. */
+	--amp-look-shell: light-dark(#f7f7f7, #000000);
+	--amp-look-panel: light-dark(#ffffff, #000000);
+	--amp-look-composer: light-dark(#ffffff, #000000);
+
 	/* Surfaces: theme-6 is white, or pure black. */
 	--semantic-color-background-canvas: light-dark(#fff, #000);
 	--semantic-color-background-surface: light-dark(#f5f5f5, #0a0a0a);
