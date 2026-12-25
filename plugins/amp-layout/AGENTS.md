@@ -97,8 +97,12 @@ message. `reachedMachine` reaches the machine only after that (our `unreachable`
 `admitMachine` is Files' own admission (a person's Use or Read, live, as `FilesAdmitted`) for an object reading a
 machine. `SessionPulls`' `refresh` runs `gh` only on the machines its caller may use from the session: the store's
 `due` names the due pull requests' machines, `claim` stamps only those on the usable ones, so a Viewer's refresh
-leaves the rest due for someone who may and ends in the first refusal. `test/pulls-server.test.ts` puts a stand-in
-`gh` on the server's `PATH`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
+leaves the rest due for someone who may and answers `{ refused: true }`, a value: the page (`pull-links.tsx`) asks no
+more while the rows it was refused at stay. `found` stores a pull request only on one of the session's machines (a
+folder of the session's there, `PlaceFoldersOf`: its location's and its subagents'), else Pi's `forbidden`, so nobody
+present points a later reader's `gh` elsewhere; the worker drops a refusal, never failing the agent's tool.
+`test/pulls-server.test.ts` puts a stand-in `gh` on the server's `PATH`, `test/pull-links.test.tsx` stands in
+`SessionPulls`; `test/machine-access.test.ts` serves a probe over the module from a test plugin.
 
 Amp's Files (`files/`) is a side entry of a session's area of our own (`sidePart` with `AmpFilesPane`, `keepMounted`,
 no piece): Pi's own Files pane can't be replaced (a part's first registration wins), so it stands beside it in the "+"
