@@ -1,7 +1,7 @@
 /* Amp's Files (`files/`), its measures from Amp's file tree: the toolbar `flex h-9 items-center gap-0.5 border-b
  * border-border/70 px-1.5`; a row `flex items-center gap-1 py-1 pl-2 pr-3 text-sm`, `padding-left: depth * 12 + 8px`,
  * a 12 px chevron (a spacer for a file) and a 14 px icon, muted (`text-muted-foreground`, the text's colour under the
- * pointer), filled with the accent at 70% under the pointer and whole for the current row, rounded; git's colours and
+ * pointer), filled with the accent at 70% under the pointer and whole for the row picked last, rounded; git's colours and
  * letters (`W_`: added green, deleted red and struck through, modified Amp's yellow, renamed muted; `font-medium`), the
  * letter in a 16 px square (`h-4 min-w-4 rounded border border-current/40 px-1 text-xxs font-semibold`), ignored rows
  * at 60%. Elanor's `FileTree` draws the rows' frame: ours start at `.tree` to outweigh its module's rules. */
@@ -99,12 +99,13 @@
 	}
 
 	.tree .row:not([data-amp-git]):hover,
-	.tree .row[data-current]:not([data-amp-git]) {
+	.tree .row[data-amp-selected]:not([data-amp-git]) {
 		color: var(--semantic-color-text-primary);
 	}
 }
 
-.tree .row[data-current] {
+/* The row picked last, file or folder (Amp's selection, `data-file-tree-active-row`): the accent whole. */
+.tree .row[data-amp-selected] {
 	background: var(--amp-files-accent);
 }
 
@@ -183,6 +184,12 @@
 .icon > svg {
 	inline-size: 100%;
 	block-size: 100%;
+}
+
+/* A compacted row's `/` between its folders' names (`px-0.5 text-muted-foreground`). */
+.separator {
+	padding-inline: 0.125rem;
+	color: var(--semantic-color-text-secondary);
 }
 
 .badge {

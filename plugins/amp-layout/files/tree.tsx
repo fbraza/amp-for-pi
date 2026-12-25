@@ -68,6 +68,7 @@ export function FilesTree({
 	nodes,
 	expanded,
 	current,
+	selected,
 	naming,
 	onExpanded,
 	actions,
@@ -78,6 +79,8 @@ export function FilesTree({
 	readonly expanded: readonly string[];
 	/** The open file's row id: the tree's current row. */
 	readonly current: string | undefined;
+	/** The row picked last, filled as Amp fills its selection. */
+	readonly selected: string | undefined;
 	/** Why the new entry's name was refused, if it was. */
 	readonly naming: string | undefined;
 	readonly onExpanded: (expanded: string[]) => void;
@@ -129,6 +132,7 @@ export function FilesTree({
 							onDrop={dropped}
 							open={open}
 							over={over === node.id}
+							picked={selected === node.id}
 						/>
 					);
 				case "new":
@@ -148,7 +152,7 @@ export function FilesTree({
 					return <MoreRow calls={node.calls} name={node.name} />;
 			}
 		},
-		[actions, drag, dragging, dropped, naming, over],
+		[actions, drag, dragging, dropped, naming, over, selected],
 	);
 	return (
 		<FileTree.Root
@@ -177,6 +181,7 @@ function EntryRow({
 	node,
 	open,
 	over,
+	picked,
 	actions,
 	onDragStart,
 	onDragOver,
@@ -185,6 +190,7 @@ function EntryRow({
 	readonly node: EntryNode;
 	readonly open: boolean;
 	readonly over: boolean;
+	readonly picked: boolean;
 	readonly actions: TreeActions;
 	readonly onDragStart: (node: EntryNode) => (event: DragEvent) => void;
 	readonly onDragOver: (node: EntryNode) => (event: DragEvent) => void;
@@ -206,6 +212,7 @@ function EntryRow({
 			data-amp-git={mark}
 			data-amp-ignored={ignored ? "" : undefined}
 			data-amp-root={node.top ? "" : undefined}
+			data-amp-selected={picked ? "" : undefined}
 			draggable={live}
 			onClick={() => {
 				if (!live) return;
@@ -232,7 +239,15 @@ function EntryRow({
 				<span className={styles.spacer} />
 			)}
 			<span className={styles.icon}>{folder ? open ? <FolderOpenIcon /> : <FolderIcon /> : <FileCodeIcon />}</span>
-			<FileTree.ItemLabel className={styles.name}>{node.name}</FileTree.ItemLabel>
+			<FileTree.ItemLabel className={styles.name}>
+				{node.segments.map((name, at) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: a compacted row's names, by place.
+					<span key={at}>
+						{at === 0 ? null : <span className={styles.separator}>/</span>}
+						{name}
+					</span>
+				))}
+			</FileTree.ItemLabel>
 			{mark === undefined ? null : (
 				<span aria-label={t(BADGE_WORDS[mark])} className={styles.badge} data-amp-git-badge="" role="img">
 					{LETTERS[mark]}
