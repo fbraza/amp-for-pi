@@ -1,11 +1,11 @@
 // The Radius source: which accounts it knows, the three answers it reads in order (budgets, the member's seat, the
-// balance) and how each parses. The "none" fixtures and the balance's shape are Radius's own answers for a real
+// balance), which failures leave the next one to try (403, 404) and which fail the read, and how each parses. The "none" fixtures and the balance's shape are Radius's own answers for a real
 // account on 2026-12-25 (read through its MCP tools, which name the same routes; amounts changed); the budgets and the
 // seat are built from the API's schema, as that account has neither.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Context } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT, type Context, withCancel } from "@earendil-works/pi-roam/v1";
 import type { RadiusAccessValue } from "@earendil-works/pi-roam/v1/server/radius";
 import { account, fakeFetch, fixture, usageRead } from "../../../test-kit/fakes.ts";
 import { RADIUS_MODELS, radiusSource } from "../server.ts";
@@ -129,6 +129,52 @@ describe("asking Radius", () => {
 			[BALANCE]: { status: 403, body: {} },
 		});
 		await assert.rejects(radiusSource(access, none.fetch).read(usageRead(RADIUS).read), /answered 403/);
+	});
+
+	it("goes on past an answer that isn't there", async () => {
+		// No route for the budgets or the membership: the fake answers 404.
+		const { fetch, requests } = fakeFetch({ [BALANCE]: { body: await fixture("radius-balance.json") } });
+		assert.equal((await radiusSource(access, fetch).read(usageRead(RADIUS).read)).credits?.remaining, 12.4);
+		assert.equal(requests.length, 3);
+	});
+
+	it("fails the read when the budgets can't be read, never telling the seat or the balance in their place", async () => {
+		const others = {
+			[MEMBERSHIP]: { body: await fixture("radius-membership-seat.json") },
+			[BALANCE]: { body: await fixture("radius-balance.json") },
+		};
+		const failures = [
+			[{ status: 500, body: {} }, /answered 500/],
+			[{ status: 429, body: {} }, /answered 429/],
+			[{ body: null, text: "<html>" }, /no JSON/],
+			[{ unreachable: true }, /couldn't be reached/],
+		] as const;
+		for (const [answer, words] of failures) {
+			const { fetch, requests } = fakeFetch({ [BUDGETS]: answer, ...others });
+			await assert.rejects(radiusSource(access, fetch).read(usageRead(RADIUS).read), words);
+			assert.equal(requests.length, 1, `nothing asked after ${words}`);
+		}
+	});
+
+	it("fails the read when the seat can't be read, never telling the balance in its place", async () => {
+		const { fetch, requests } = fakeFetch({
+			[BUDGETS]: { body: await fixture("radius-budgets-none.json") },
+			[MEMBERSHIP]: { status: 503, body: {} },
+			[BALANCE]: { body: await fixture("radius-balance.json") },
+		});
+		await assert.rejects(radiusSource(access, fetch).read(usageRead(RADIUS).read), /answered 503/);
+		assert.equal(requests.length, 2);
+	});
+
+	it("tells the read's own end as it is, not as the network's", async () => {
+		const ended = new Error("the account's service took too long to answer");
+		const { context, cancel } = withCancel(BACKGROUND_CONTEXT);
+		cancel(ended);
+		const fetch = (async (_input: unknown, init?: RequestInit) => {
+			throw init?.signal?.reason;
+		}) as typeof globalThis.fetch;
+		const { read } = usageRead(RADIUS);
+		await assert.rejects(radiusSource(access, fetch).read({ ...read, context }), /took too long/);
 	});
 
 	it("stops at a refused sign-in, in words without the bearer", async () => {

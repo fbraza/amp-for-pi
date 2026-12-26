@@ -7,17 +7,17 @@ beside it. The repository's `AGENTS.md` holds what is common to all its plugins.
 
 Three plugins, so each can be turned off alone. The sources import the core's contract by relative path
 (`../model-usage/contract.server.ts`): each gets its own copy, and Chord binds `UsageSources` by name. The Amp
-layout's picker imports `contract.web.ts` the same way.
+layout's picker imports `contract.web.ts` and `contract.ts` the same way.
 
 | Where | What |
 | --- | --- |
 | `plugins/model-usage/` | `fbraza.modelusage`: the usage format, `ProviderUsage`, the sources' registry, who may read, the kept readings |
-| `contract.ts` | `UsageWindow`, `Credits`, `Usage`, `ProviderUsage` (params `{ provider }`, state `{ usage }`), `weeklyUsage` (the line a picker shows) |
+| `contract.ts` | `UsageWindow`, `Credits`, `Usage`, `ProviderUsage` (params `{ provider }`, state `{ usage }`), `weeklyUsage` (the line a picker shows: the week's window, else another period's, else the credits) |
 | `contract.web.ts` | `useProviderUsage(provider)`, `useWeeklyUsage(provider, family?)` |
 | `contract.server.ts` | `UsageSources` and what a source is (`UsageSource`, `UsageAccount`, `UsageRead`, `UsageReading`) |
 | `server.ts` | the registry's service, `ProviderUsage`'s factory: the account, the first source that matches, the read |
 | `reader.ts` | `ProviderUsage`'s admission: the caller's Read on the provider, at its place, live |
-| `readings.ts` | the readings kept per provider and source: five minutes, a failure one, reads shared |
+| `readings.ts` | the readings kept per provider and source: five minutes, a failure one, reads shared; a failure's figures, the last good read's at its time, a quarter of an hour at most |
 | `plugins/usage-anthropic/` | `fbraza.usage-anthropic`: a Claude subscription's limits from Anthropic's OAuth usage endpoint |
 | `plugins/usage-radius/` | `fbraza.usage-radius`: the Radius organization's budgets, else the member's seat, else the balance |
 | each plugin's `test/`, `test-kit/fakes.ts`, `test-kit/fixtures/` | the parsers on fixtures, the line's choice, the readings, the server end to end, the hooks on page stand-ins |
@@ -37,6 +37,19 @@ held, and the readings answer until stale, so a service is asked at most every f
 every minute), and never while nobody holds the object. A read past 20 s fails. A failure keeps the last good
 figures beside its words; one caused by its holder letting go is not kept. The readings live in the server facet's
 closure, one per facet generation, never in a module.
+
+A failed reading's `readAt` is its figures' time (the last good read's), never the failure's, however many failures
+follow: the kept reading holds when its service was last asked apart (`askedAt`), which is what the minute counts
+from. The figures go once they are older than `KEPT_MS` (a quarter of an hour), and a window alone once its
+`resetsAt` is past; with none left `readAt` is the failure's time. So an expired sign-in shows the last figures as of
+their time for a quarter of an hour, then its words alone. `weeklyUsage` picks among the figures and says nothing of
+`error` or `readAt`: a reader that shows a line must look at both (the Amp layout's `picker/usage.ts`, `shownUsage`:
+"As of 14:32 · <the error>" under the figures, the bar dimmed, or "Usage not read: <the error>" alone).
+
+`weeklyUsage` takes, of the windows that limit the model (its family's and the account's), the most used weekly one;
+without a weekly one, the most used of the other periods (the month's first among equals, then the day's, then the
+five hours'); else the credits. A reader names the line by the window's `period` (the picker: "Monthly limit",
+"Daily limit", "5-hour limit"), never "Weekly limit" unseen.
 
 The sources' parsers are tolerant: they take the keys they know and skip the rest, so a service changing a field
 loses that field only. A source's error message is what people may see: never a token or a key in it, and a refusal
@@ -64,7 +77,11 @@ has something:
    `current_period_end`, labelled with its tier.
 3. `/billing/balance`: `balance.available` in `currency`.
 
-A 403 moves on to the next; a 401 stops (the sign-in is refused). The shapes were read on 2026-12-25 with the Radius
+A 403 or a 404 moves on to the next (not the member's to read, or not there; all three so refused, the read fails
+with the last refusal). Anything else fails the whole read at once: a 401 (the sign-in is refused), a 429, a 5xx, a
+request that got no answer, an answer that is no JSON. Going on would keep a seat or a balance as a good reading of
+an account whose budgets just couldn't be read. An account with no budget for the week still shows a line: its most
+used budget of another period, or its seat's month (`weeklyUsage`). The shapes were read on 2026-12-25 with the Radius
 MCP tools that name the same routes (`budgets_usage_list`, `billing_membership_read`, `billing_balance_read`); that
 account had no budgets and no seat, so `radius-budgets-member.json` and `radius-membership-seat.json` are built from
 the tools' output schemas. The source matches the kind `pi.radius.models` by name (the Pi's own Radius sign-in), not

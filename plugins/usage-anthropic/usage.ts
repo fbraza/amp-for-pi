@@ -36,10 +36,16 @@ export async function readAnthropic(read: UsageRead, fetch: typeof globalThis.fe
 	const { auth } = await read.authorize();
 	const token = auth.apiKey;
 	if (token === undefined || token === "") throw new Error("Anthropic: the account gave no sign-in to read its usage");
+	const signal = read.context.abortSignal;
 	const response = await fetch(USAGE_URL, {
 		headers: { authorization: `Bearer ${token}`, "anthropic-beta": OAUTH_BETA, accept: "application/json" },
 		redirect: "error",
-		...(read.context.abortSignal === undefined ? {} : { signal: read.context.abortSignal }),
+		...(signal === undefined ? {} : { signal }),
+	}).catch((error: unknown) => {
+		// The read's own end (its deadline) is told in the core's words; anything else is the network's, whose words
+		// ("fetch failed") tell people nothing.
+		if (signal?.aborted === true) throw error;
+		throw new Error("Anthropic couldn't be reached for the usage");
 	});
 	if (!response.ok) throw new Error(refusal(response.status));
 	const body: unknown = await response.json().catch(() => {

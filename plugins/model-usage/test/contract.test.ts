@@ -1,5 +1,5 @@
 // The line a picker shows (`weeklyUsage`): the most used of the weekly windows that limit the model (its family's and
-// the account's), else the credits, else none.
+// the account's), else of their windows of another period, else the credits, else none.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -42,11 +42,45 @@ describe("weeklyUsage", () => {
 		assert.deepEqual(weeklyUsage(usage([ACCOUNT, tight])), { kind: "window", window: tight });
 	});
 
-	it("falls back to the credits without a weekly window, then to no line", () => {
-		assert.deepEqual(weeklyUsage(usage([FIVE], CREDITS)), { kind: "credits", credits: CREDITS });
-		assert.equal(weeklyUsage(usage([FIVE])), undefined);
+	it("falls back to a window of another period without a weekly one: a seat's month", () => {
+		const seat = window({ label: "Monthly allowance · Pro", period: "month", used: 0.25 });
+		assert.deepEqual(weeklyUsage(usage([seat])), { kind: "window", window: seat });
+		assert.deepEqual(weeklyUsage(usage([seat]), "opus"), { kind: "window", window: seat });
+		// A limit before the credits: it is what stops the account.
+		assert.deepEqual(weeklyUsage(usage([FIVE], CREDITS)), { kind: "window", window: FIVE });
+	});
+
+	it("takes the most used of the other periods' windows that limit the model, the longest of equals", () => {
+		const month = window({ label: "Company", period: "month", used: 0.2 });
+		const day = window({ label: "Engineering", period: "day", used: 0.2 });
+		const fable = window({ label: "5-hour limit · Fable", period: "five_hours", used: 1, model: "fable" });
+		assert.deepEqual(weeklyUsage(usage([FIVE, day, month])), { kind: "window", window: FIVE });
+		assert.deepEqual(weeklyUsage(usage([day, month])), { kind: "window", window: month });
+		// Untouched budgets: the month's, not whichever comes first.
+		const idle = [window({ period: "five_hours", used: 0 }), window({ period: "month", used: 0 })];
+		assert.deepEqual(weeklyUsage(usage(idle)), { kind: "window", window: idle[1] });
+		// Another family's window limits no other model.
+		assert.deepEqual(weeklyUsage(usage([fable, month]), "opus"), { kind: "window", window: month });
+		assert.deepEqual(weeklyUsage(usage([fable, month]), "fable"), { kind: "window", window: fable });
+	});
+
+	it("keeps to the week when there is one, however used the others are", () => {
+		const spent = window({ label: "Company", period: "month", used: 1 });
+		assert.deepEqual(weeklyUsage(usage([spent, FIVE, ACCOUNT])), { kind: "window", window: ACCOUNT });
+	});
+
+	it("falls back to the credits without a window that limits the model, then to no line", () => {
+		assert.deepEqual(weeklyUsage(usage([], CREDITS)), { kind: "credits", credits: CREDITS });
+		assert.deepEqual(weeklyUsage(usage([OPUS], CREDITS), "haiku"), { kind: "credits", credits: CREDITS });
+		assert.equal(weeklyUsage(usage([])), undefined);
 		// A family's window alone answers no other family.
 		assert.equal(weeklyUsage(usage([OPUS]), "haiku"), undefined);
+	});
+
+	it("picks among the figures whatever the last read said: a failure is the reader's to show", () => {
+		const failed: Usage = { ...usage([ACCOUNT]), error: "Anthropic answered 500 for the usage" };
+		assert.deepEqual(weeklyUsage(failed), { kind: "window", window: ACCOUNT });
+		assert.equal(weeklyUsage({ ...usage([]), error: "Anthropic answered 500 for the usage" }), undefined);
 	});
 
 	it("answers no line without usage", () => {

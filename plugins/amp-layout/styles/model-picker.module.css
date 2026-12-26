@@ -508,9 +508,26 @@
 	font-weight: 500;
 }
 
+/* A failed read's words, alone or under an earlier read's figures: three lines at most, the rest in its title. */
+.usageNote {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
 .track.track {
 	block-size: 0.375rem;
 	border-radius: 999px;
+}
+
+/* An earlier read's figures: not the account's now. */
+.usage[data-stale] .track,
+.usage[data-stale] .usageLeft {
+	opacity: 0.55;
 }
 
 .indicator.indicator {

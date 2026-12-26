@@ -84,7 +84,7 @@ async function usageOf(
 	// The read runs to its deadline even when its holder lets go (a pointer moving between rows swaps the hold): its
 	// answer is kept for the next holder, so passing over an account never asks its service again and again.
 	const { context: read, cancel } = withCancel(BACKGROUND_CONTEXT);
-	const deadline = setTimeout(() => cancel(new Error("model usage: the account's service took too long")), READ_MS);
+	const deadline = setTimeout(() => cancel(new Error("the account's service took too long to answer")), READ_MS);
 	try {
 		return await host.root(async (ctx) => {
 			const account = await accountOf(provider, asProvider, ctx);

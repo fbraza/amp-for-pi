@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { BACKGROUND_CONTEXT, withCancel } from "@earendil-works/pi-roam/v1";
 import { account, fakeFetch, fixture, usageRead } from "../../../test-kit/fakes.ts";
 import { anthropicSource } from "../server.ts";
 import { anthropicWindows, OAUTH_BETA, USAGE_URL } from "../usage.ts";
@@ -94,6 +95,18 @@ describe("asking Anthropic", () => {
 				return true;
 			});
 		}
+	});
+
+	it("says so when Anthropic can't be reached, and tells the read's own end as it is", async () => {
+		const { fetch } = fakeFetch({ [PATH]: { unreachable: true } });
+		const { read } = usageRead(account(), { auth: { apiKey: TOKEN } });
+		await assert.rejects(anthropicSource(fetch).read(read), /Anthropic couldn't be reached/);
+		const { context, cancel } = withCancel(BACKGROUND_CONTEXT);
+		cancel(new Error("the account's service took too long to answer"));
+		const ended = (async (_input: unknown, init?: RequestInit) => {
+			throw init?.signal?.reason;
+		}) as typeof globalThis.fetch;
+		await assert.rejects(anthropicSource(ended).read({ ...read, context }), /took too long/);
 	});
 
 	it("fails when the account gives no token", async () => {

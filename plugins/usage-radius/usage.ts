@@ -10,6 +10,11 @@
 //    monthly window that resets when the membership's period ends.
 // 3. The organization's balance (`/billing/balance`): the credits available.
 //
+// Only an answer Radius has (budgets that cover nobody, no seat) or says the member may not read or isn't there (403,
+// 404) leaves the next one to try. Anything else fails the whole read (a refused sign-in, a 5xx, a network failure, an
+// answer that is no JSON): going on would tell a seat or a balance as the usage of an account whose budgets just
+// couldn't be read, kept as a good reading.
+//
 // The shapes are those Radius's API answered on 2026-12-25 (its MCP tools `budgets_usage_list`,
 // `billing_membership_read` and `billing_balance_read` name the same routes); the parse takes what it knows and skips
 // the rest.
@@ -20,6 +25,9 @@ import type { UsageRead, UsageReading } from "../model-usage/contract.server.ts"
 import type { Credits, UsagePeriod, UsageWindow } from "../model-usage/contract.ts";
 
 const PERIODS: ReadonlySet<string> = new Set<UsagePeriod>(["five_hours", "day", "week", "month"]);
+
+/** The statuses that say an answer isn't the member's to read, or isn't there: the next answer is tried. */
+const NOT_FOR_THE_MEMBER: ReadonlySet<number> = new Set([403, 404]);
 
 /** Reads the usage of the Radius organization `access` is signed in to, as its member, with `fetch`. */
 export async function readRadius(
@@ -32,15 +40,15 @@ export async function readRadius(
 	const organization = `/v1/organizations/${encodeURIComponent(access.organization)}`;
 	const get = (path: string) => getJson(fetch, access.gateway, bearer, path, read.context.abortSignal);
 	const member = encodeURIComponent(access.principal);
-	// A refusal of one answer (a member who may not read billing) leaves the next one to try; a refused sign-in
-	// would refuse them all.
-	let refused: Error | undefined;
+	// A refusal of one answer (a member who may not read billing, a route this organization hasn't) leaves the next
+	// one to try; any other failure is the read's.
+	let refused: Refused | undefined;
 	const tried = async <T>(path: string, parse: (body: unknown) => T): Promise<T | undefined> => {
 		try {
 			return parse(await get(path));
 		} catch (error) {
-			if (error instanceof Refused && error.status === 401) throw error;
-			refused = error instanceof Error ? error : new Error(String(error));
+			if (!(error instanceof Refused) || !NOT_FOR_THE_MEMBER.has(error.status)) throw error;
+			refused = error;
 			return undefined;
 		}
 	};
@@ -57,7 +65,10 @@ export async function readRadius(
 	return { windows: [], credits: null };
 }
 
-/** One GET of Radius's API, its JSON; a refusal throws in words people may read, from its status alone. */
+/**
+ * One GET of Radius's API, its JSON; a refusal throws `Refused` in words people may read, from its status alone, and
+ * a request that got no answer says so.
+ */
 async function getJson(
 	fetch: typeof globalThis.fetch,
 	gateway: string,
@@ -69,6 +80,11 @@ async function getJson(
 		headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
 		redirect: "error",
 		...(signal === undefined ? {} : { signal }),
+	}).catch((error: unknown) => {
+		// The read's own end (its deadline) is told in the core's words; anything else is the network's, whose words
+		// ("fetch failed") tell people nothing.
+		if (signal?.aborted === true) throw error;
+		throw new Error("Radius couldn't be reached for the usage");
 	});
 	if (!response.ok) throw new Refused(response.status);
 	return response.json().catch(() => {

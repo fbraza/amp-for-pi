@@ -2,8 +2,8 @@
 // a muted tagline, the billing account's mark and a check on the model in use; under a hairline Effort (the thinking
 // level, Pi's levels in Pi's words) and Other Models (every model, searched), each opening a panel beside it; on the
 // right what the highlighted row is (the one under the pointer, else the one with the focus): its full name, what it is
-// for, its account, context, thinking and price, and what the account has left this week (`usage.ts`). On a phone one
-// column: no panel beside the list, the usage line under it.
+// for, its account, context, thinking and price, and what the account has left this week (`usage.ts`; a read of it
+// that failed says so). On a phone one column: no panel beside the list, the usage line under it.
 //
 // The list is a menu: one row takes the Tab stop, the arrows move it (Home, End, → opens a panel, ← closes one), Enter
 // picks. The panels are popovers of their own nested in the card's (Base UI's popovers know their nesting: a press in
@@ -24,7 +24,7 @@ import { useNow } from "../threads/use-now.ts";
 import { accountKind, makerKind, makerOf } from "./makers.ts";
 import { groupsOf, searched } from "./other-models.ts";
 import { contextWords, familyOf, type ListedModel, labelOf, listedOf, shortListOf } from "./short-list.ts";
-import { moneyWords, untilWords, useWeeklyUsage } from "./usage.ts";
+import { moneyWords, timeWords, untilWords, useWeeklyUsage, type WeeklyUsage } from "./usage.ts";
 
 /** A thinking level (the harness's). */
 export type ThinkingLevel = ModelChoice["thinking"];
@@ -611,34 +611,71 @@ function priceWords(dollars: number): string {
 }
 
 /**
- * What the model's account has left this week (`useWeeklyUsage`): "Weekly limit" and "95% left · resets in 5d 19h"
- * over a bar of what is left, amber under a quarter, red under a tenth; or "$12.40 credits left" alone; else nothing.
+ * What the model's account has left this week (`useWeeklyUsage`), as `UsageShown` draws it; nothing while there is
+ * none to show.
  */
 export function UsageLine({ model }: { readonly model: ListedModel }) {
-	const { t } = useMessages(messages);
 	const usage = useWeeklyUsage(model.provider, familyOf(model));
-	const resetsAt = usage?.kind === "window" ? (usage.resetsAt ?? undefined) : undefined;
+	return usage === undefined ? null : <UsageShown usage={usage} />;
+}
+
+/** The label of a limit's window by its period; a week's without one. */
+const LIMIT_LABEL = {
+	five_hours: "fiveHourLimit",
+	day: "dailyLimit",
+	week: "weeklyLimit",
+	month: "monthlyLimit",
+} as const;
+
+/**
+ * One usage line: "Weekly limit" (or its period's: monthly, daily, 5-hour) and "95% left · resets in 5d 19h" over a
+ * bar of what is left, amber under a quarter, red under a tenth; or "$12.40 credits left" alone. After a read that
+ * failed: its words alone when there are no figures; under figures of an earlier read their time and the words, the
+ * bar dimmed, since they are not the account's now.
+ */
+export function UsageShown({ usage }: { readonly usage: WeeklyUsage }) {
+	const { t } = useMessages(messages);
+	const resetsAt = usage.kind === "window" ? (usage.resetsAt ?? undefined) : undefined;
 	const now = useNow(resetsAt);
-	if (usage === undefined) return null;
+	if (usage.kind === "failed")
+		return (
+			<div className={styles.usage} data-amp-usage="failed">
+				<span className={styles.usageNote} title={usage.error}>
+					{t("usageFailed", usage.error)}
+				</span>
+			</div>
+		);
+	const stale =
+		usage.stale === undefined ? undefined : t("usageStale", timeWords(usage.stale.readAt), usage.stale.error);
+	const note =
+		stale === undefined ? null : (
+			<span className={styles.usageNote} data-amp-usage-stale="" title={usage.stale?.error}>
+				{stale}
+			</span>
+		);
 	if (usage.kind === "credits")
 		return (
 			<div className={styles.usage} data-amp-usage="credits">
 				<span className={styles.usageValue}>{t("creditsLeft", moneyWords(usage.remaining, usage.currency))}</span>
+				{note}
 			</div>
 		);
 	const left = Math.max(0, Math.min(100, Math.round((1 - usage.used) * 100)));
 	const resets = resetsAt === undefined ? undefined : untilWords(resetsAt, now);
-	const said = resets === undefined ? t("left", left) : `${t("left", left)} · ${t("resetsIn", resets)}`;
+	const figures = resets === undefined ? t("left", left) : `${t("left", left)} · ${t("resetsIn", resets)}`;
+	// A meter's children are presentational: what the note says is in its value's words too.
+	const said = stale === undefined ? figures : `${figures} · ${stale}`;
 	return (
 		<Meter.Root
 			className={styles.usage}
 			data-amp-usage="window"
+			data-stale={stale === undefined ? undefined : ""}
 			getAriaValueText={() => said}
 			semantic={left < 10 ? "negative" : left < 25 ? "warning" : undefined}
 			value={left}
 		>
 			<span className={styles.usageHead}>
-				<Meter.Label className={styles.usageLabel}>{t("weeklyLimit")}</Meter.Label>
+				<Meter.Label className={styles.usageLabel}>{t(LIMIT_LABEL[usage.period ?? "week"])}</Meter.Label>
 				<span className={styles.usageValue}>
 					<span className={styles.usageLeft}>{t("left", left)}</span>
 					{resets === undefined ? null : ` · ${t("resetsIn", resets)}`}
@@ -647,6 +684,7 @@ export function UsageLine({ model }: { readonly model: ListedModel }) {
 			<Meter.Track className={styles.track}>
 				<Meter.Indicator className={styles.indicator} />
 			</Meter.Track>
+			{note}
 		</Meter.Root>
 	);
 }

@@ -42,17 +42,26 @@ export function usageRead(forAccount: UsageAccount, auth: RequestAuth = { auth: 
 export type Asked = { readonly url: string; readonly headers: Readonly<Record<string, string>> };
 
 /**
+ * What a fake `fetch` answers for a path: a status (200) and a JSON body (`text`: these words in its place, as an
+ * answer that is no JSON), or no answer at all (`unreachable`: the request fails as the network's do).
+ */
+export type Answer =
+	| { readonly status?: number; readonly body: unknown; readonly text?: string }
+	| { readonly unreachable: true };
+
+/**
  * A `fetch` answering each path (and query) of `answers` with its status and JSON body, 404 elsewhere, and the
  * requests it was asked.
  */
-export function fakeFetch(answers: Readonly<Record<string, { readonly status?: number; readonly body: unknown }>>) {
+export function fakeFetch(answers: Readonly<Record<string, Answer>>) {
 	const requests: Asked[] = [];
 	const fetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
 		const url = new URL(input instanceof Request ? input.url : input);
 		requests.push({ url: url.href, headers: Object.fromEntries(new Headers(init?.headers).entries()) });
 		const answer = answers[url.pathname + url.search];
 		if (answer === undefined) return new Response("not found", { status: 404 });
-		return new Response(JSON.stringify(answer.body), {
+		if ("unreachable" in answer) throw new TypeError("fetch failed");
+		return new Response(answer.text ?? JSON.stringify(answer.body), {
 			status: answer.status ?? 200,
 			headers: { "content-type": "application/json" },
 		});

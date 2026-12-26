@@ -2,7 +2,7 @@
 
 Reads a Claude subscription's limits for Model usage: the weekly limit, the weekly limit of each model family Anthropic
 counts apart (Opus, Sonnet), and the five-hour limit. The Amp layout's model picker shows the weekly one for the
-highlighted Claude model.
+highlighted Claude model (the five-hour one for an account with no weekly limit).
 
 It needs the **Model usage** plugin, and an Anthropic model provider signed in with your Claude account (Settings, Model
 providers, Anthropic, Sign in). A provider set up with an API key has no such limits: it shows no usage.

@@ -1,6 +1,6 @@
 // The page's hooks (`contract.web.ts`) on a page: `useWeeklyUsage` shows the line `weeklyUsage` picks from the provider's
 // usage as the server serves it, follows it live, shows none for an account no source knows, and none for a reader the
-// server refuses. The usage is a test source's (`test-kit/usage-source/`), the accounts test model providers'.
+// server refuses; `useProviderUsage` tells a failed read's words. The usage is a test source's (`test-kit/usage-source/`), the accounts test model providers'.
 // roam-test: plugins test-kit/usage-source node_modules/@earendil-works/pi-roam/src/api/v1/testing/faux-model-provider
 
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { ProviderId } from "@earendil-works/pi-roam/v1/providers";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import { madeProvider, setUsage } from "../../../test-kit/usage.node.ts";
+import { failUsage, madeProvider, setUsage } from "../../../test-kit/usage.node.ts";
 import type { UsageReading } from "../contract.server.ts";
 import { ProviderUsage } from "../contract.ts";
 import { useProviderUsage, useWeeklyUsage } from "../contract.web.ts";
@@ -37,7 +37,8 @@ function Line({ provider, family }: { readonly provider: ProviderId; readonly fa
 /** The usage as the hook answers it: not there (loading, off, refused), no source, or read. */
 function Raw({ provider }: { readonly provider: ProviderId }) {
 	const usage = useProviderUsage(provider);
-	return <p data-line="raw">{usage === undefined ? "not there" : usage === null ? "no source" : "read"}</p>;
+	const read = usage?.error ?? "read";
+	return <p data-line="raw">{usage === undefined ? "not there" : usage === null ? "no source" : read}</p>;
 }
 
 /** A page of a Viewer of Team, and a model provider there. */
@@ -80,6 +81,22 @@ it("shows no line for an account no source knows", async () => {
 	await shows(at, "account", "none");
 	// The line and the raw usage share the page's one hold.
 	assert.equal(at.frames.holds().filter(({ contract }) => contract === ProviderUsage.name).length, 1);
+});
+
+it("tells a failed read's words, with no figures and no line", async () => {
+	const { page: at, claude } = await opened();
+	await failUsage("Anthropic refused the sign-in: sign in to the Anthropic provider again");
+	at.render(
+		<>
+			<Raw provider={claude} />
+			<Line provider={claude} />
+		</>,
+	);
+	await shows(at, "raw", "Anthropic refused the sign-in: sign in to the Anthropic provider again");
+	await shows(at, "account", "none");
+	await setUsage(USAGE);
+	await shows(at, "raw", "read");
+	await shows(at, "account", "Weekly limit 5%");
 });
 
 it("shows no line to a reader the server refuses", async () => {
