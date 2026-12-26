@@ -2,7 +2,7 @@
 // person's preferences answer.
 
 import { ampLookPlugin } from "../plugin.ts";
-import { knownLooks, type Looks } from "./looks.ts";
+import { DEFAULT_LOOKS, knownLooks, type Looks } from "./looks.ts";
 import { knownTheme, type ThemeId } from "./themes.ts";
 
 /** The `localStorage` key; the origin's storage is every plugin's, so it carries the plugin's name. */
@@ -11,10 +11,13 @@ export const REMEMBERED_LOOKS = ampLookPlugin.id("remembered");
 /** The theme's key, beside the looks'. */
 export const REMEMBERED_THEME = ampLookPlugin.id("remembered-theme");
 
-/** The looks kept, else none: the browser may refuse its storage (a private mode, a sandboxed frame). */
+/**
+ * The looks kept; the default ones where nothing was kept yet; none where the browser refuses its storage (a private
+ * mode, a sandboxed frame).
+ */
 export function rememberedLooks(): Looks {
 	try {
-		return knownLooks(localStorage.getItem(REMEMBERED_LOOKS) ?? "");
+		return knownLooks(localStorage.getItem(REMEMBERED_LOOKS) ?? DEFAULT_LOOKS);
 	} catch {
 		return "";
 	}

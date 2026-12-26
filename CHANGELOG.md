@@ -3,6 +3,16 @@
 The npm package `@fbraza/amp-for-pi` carries all six plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.5.0] - 2026-12-26
+
+- Amp look 0.5.0: **Amp icons**, Lucide's in place of Pi's own, on until you turn them off; three Catppuccin color
+  themes: Frappé, Macchiato and Mocha
+- Amp layout 0.8.3: its pull request and snooze clock icons are Lucide's too
+- Amp home 0.1.1
+- Model usage 0.1.1
+- Anthropic usage 0.1.1
+- Radius usage 0.1.1
+
 ## [0.4.2] - 2026-12-25
 
 The plugins of 0.4.1, published: 0.4.1 never reached npm (a style warning stopped its release's checks).

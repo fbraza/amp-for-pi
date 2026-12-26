@@ -17,9 +17,9 @@ function drawn(kept: string | null): string | undefined {
 }
 
 it("names the parts that are on, in one order", () => {
-	assert.equal(looksOn({ skin: "off", shapes: "off" }), "");
-	assert.equal(looksOn({ skin: "off", shapes: "on" }), "shapes");
-	assert.equal(looksOn({ skin: "on", shapes: "on" }), "skin shapes");
+	assert.equal(looksOn({ skin: "off", shapes: "off", icons: "off" }), "");
+	assert.equal(looksOn({ skin: "off", shapes: "on", icons: "off" }), "shapes");
+	assert.equal(looksOn({ skin: "on", shapes: "on", icons: "on" }), "skin shapes icons");
 });
 
 it("takes only known words from storage", () => {
@@ -31,7 +31,10 @@ it("draws the remembered look before the first paint, and nothing else", () => {
 	assert.equal(drawn("skin shapes"), "skin shapes");
 	assert.equal(drawn("shapes <b>"), "shapes");
 	assert.equal(drawn(""), undefined);
-	assert.equal(drawn(null), undefined);
+});
+
+it("draws the icons alone where this browser has seen no look yet", () => {
+	assert.equal(drawn(null), "icons");
 });
 
 it("leaves the page alone where the browser refuses storage", () => {

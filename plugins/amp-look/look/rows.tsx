@@ -25,6 +25,7 @@ export function lookRows(self: FacetSelf): void {
 		component: (named) => <ThemeChoice {...named} />,
 	});
 	lookRow(self, "shapes", messages.message("shapes"), messages.message("shapesMeaning"));
+	lookRow(self, "icons", messages.message("icons"), messages.message("iconsMeaning"));
 }
 
 function lookRow(self: FacetSelf, look: Look, title: MessageData, description: MessageData): void {

@@ -8,6 +8,7 @@ import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { rememberedTheme as rememberedPiTheme, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useLayoutEffect, useState } from "react";
 import { type PiTheme, showBarColor } from "./browser-bar.ts";
+import { showIcons } from "./icons.ts";
 import { type Looks, looksOn, type Switch } from "./looks.ts";
 import { SWITCHES, THEME } from "./preferences.ts";
 import { rememberedLooks, rememberedTheme, rememberLooks, rememberTheme } from "./remembered.ts";
@@ -17,11 +18,14 @@ import { THEMES, type ThemeId } from "./themes.ts";
 export function LookHold(): null {
 	const skin = useSaved(SWITCHES.skin);
 	const shapes = useSaved(SWITCHES.shapes);
-	const live = skin === undefined || shapes === undefined ? undefined : looksOn({ skin, shapes });
+	const icons = useSaved(SWITCHES.icons);
+	const live =
+		skin === undefined || shapes === undefined || icons === undefined ? undefined : looksOn({ skin, shapes, icons });
 	const looks = useLastSeenLooks(live);
 	const theme = useLastSeenTheme(useSaved(THEME));
 	const skinned = looks.split(" ").includes("skin");
 	useLooksOnRoot(looks, skinned ? theme : undefined);
+	useIcons(looks.split(" ").includes("icons"));
 	useBarColor(skinned ? theme : undefined);
 	return null;
 }
@@ -71,6 +75,11 @@ function useLooksOnRoot(looks: Looks, theme: ThemeId | undefined): void {
 			repaintTerminals();
 		};
 	}, [looks, theme]);
+}
+
+/** Lucide's icons while `on`. */
+function useIcons(on: boolean): void {
+	useLayoutEffect(() => (on ? showIcons() : undefined), [on]);
 }
 
 /** The bar color of Amp's `theme` (none: Amp's colors are off), by Pi's theme (the chrome's, as last seen here). */

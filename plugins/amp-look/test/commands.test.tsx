@@ -27,17 +27,22 @@ const look = (): string | undefined => document.documentElement.dataset.ampLook;
 it("turns each part on and off from Cmd+K", async () => {
 	const { screen, user } = page;
 	for (const [title, word] of [
-		["Amp shapes", "shapes"],
-		["Amp colors and type", "skin shapes"],
+		["Amp shapes", "shapes icons"],
+		["Amp colors and type", "skin shapes icons"],
 	] as const) {
 		await searched(title);
 		await user.click(await screen.findByRole("option", { name: title }));
 		await user.click(await screen.findByRole("option", { name: "On" }));
 		await waitFor(() => assert.equal(look(), word));
 	}
-	await searched("Amp look");
-	await user.click(await screen.findByRole("option", { name: "Amp shapes" }));
-	await user.click(await screen.findByRole("option", { name: "Off" }));
-	await waitFor(() => assert.equal(look(), "skin"));
+	for (const [title, word] of [
+		["Amp shapes", "skin icons"],
+		["Amp icons", "skin"],
+	] as const) {
+		await searched("Amp look");
+		await user.click(await screen.findByRole("option", { name: title }));
+		await user.click(await screen.findByRole("option", { name: "Off" }));
+		await waitFor(() => assert.equal(look(), word));
+	}
 	assert.deepEqual(page.errors, []);
 });

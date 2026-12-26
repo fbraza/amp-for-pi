@@ -204,7 +204,7 @@ export async function withLook(pi: TestPi, back: boolean): Promise<void> {
 	const { browser } = pi.page;
 	await pi.page.open("/?app=pi.coding.app&modal=pi.chrome.me/preferences");
 	for (const look of ["colors", "shapes"]) await turnOn(browser, `fbraza.amp-look.${look}`);
-	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes"`);
+	await browser.wait(`document.documentElement.dataset.ampLook === "skin shapes icons"`);
 	if (back) await browser.evaluate("history.back()");
 }
 

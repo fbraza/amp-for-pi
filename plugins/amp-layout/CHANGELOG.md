@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.3] - 2026-12-26
+
+- The pull request and snooze clock icons are Lucide's, as the rest of the layout's.
+
 ## [0.8.2] - 2026-12-25
 
 - The changes of 0.8.1, which never reached npm, its styles tidied (nothing you see changes).

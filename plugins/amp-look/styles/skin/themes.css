@@ -247,3 +247,238 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="glass-steagall-blue"] {
 	--semantic-color-border-secondary: light-dark(#39556e33, #8b96a72e);
 	--semantic-color-border-edge: light-dark(#082a492e, #f3f6f929);
 }
+
+/* Catppuccin (catppuccin.com/palette), its roles as Amp's: the frame in Mantle, the panel in Base, fills in the
+ * Surfaces, the accent monochrome in Text, the focus ring Mauve, links Blue, the states Green, Yellow and Red. The light
+ * side of each is Latte. Accents darkened (light) or lightened (dark) where they fell under 4.5:1. */
+
+html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-frappe"] {
+	--amp-look-shell: light-dark(#e6e9ef, #292c3c);
+	--amp-look-panel: light-dark(#eff1f5, #303446);
+	--amp-look-composer: light-dark(#eff1f5, #292c3c);
+	--amp-look-bubble: light-dark(#dee2f6, #414559);
+	--amp-look-bubble-text: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-background-canvas: light-dark(#eff1f5, #292c3c);
+	--semantic-color-background-surface: light-dark(#e6e9ef, #2d3142);
+	--semantic-color-background-skeleton: light-dark(#ccd0da, #414559);
+	--semantic-color-text-primary: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-text-secondary: light-dark(#5c5f77, #a5adce);
+	--semantic-color-border-secondary: light-dark(#7c7f9333, #949cbb2e);
+	--semantic-color-border-edge: light-dark(#4c4f6926, #c6d0f529);
+	--semantic-color-border-primary: light-dark(#9ca0b0, #737994);
+	--semantic-color-background-fill-secondary: light-dark(#ccd0da, #414559);
+	--semantic-color-background-fill-secondary-hover: light-dark(#c4c8d3, #51576d);
+	--semantic-color-background-fill-secondary-active: light-dark(#bcc0cc, #5a6077);
+	--semantic-color-background-fill-secondary-information: light-dark(#bcc4e4, #464a61);
+	--semantic-color-background-fill-secondary-information-hover: light-dark(#bbc4e9, #4e526c);
+	--semantic-color-background-fill-secondary-information-active: light-dark(#bac3ee, #545772);
+	--semantic-color-text-on-secondary-fill: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-text-on-secondary-fill-information: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-background-fill-ghost-hover: light-dark(rgb(76 79 105 / 0.08), rgb(198 208 245 / 0.08));
+	--semantic-color-background-fill-ghost-active: light-dark(rgb(76 79 105 / 0.13), rgb(198 208 245 / 0.13));
+	--semantic-color-background-fill-ghost-information-hover: light-dark(rgb(76 79 105 / 0.08), rgb(198 208 245 / 0.08));
+	--semantic-color-background-fill-ghost-information-active: light-dark(
+		rgb(76 79 105 / 0.13),
+		rgb(198 208 245 / 0.13)
+	);
+	--semantic-color-background-fill-ghost-neutral-hover: light-dark(rgb(76 79 105 / 0.08), rgb(198 208 245 / 0.08));
+	--semantic-color-background-fill-ghost-neutral-active: light-dark(rgb(76 79 105 / 0.13), rgb(198 208 245 / 0.13));
+	--semantic-color-background-fill-primary: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-background-fill-primary-hover: light-dark(#60627a, #b3bcdf);
+	--semantic-color-background-fill-primary-active: light-dark(#686b7e, #a3accc);
+	--semantic-color-background-fill-primary-information: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-background-fill-primary-information-hover: light-dark(#60627a, #b3bcdf);
+	--semantic-color-background-fill-primary-information-active: light-dark(#686b7e, #a3accc);
+	--semantic-color-background-fill-selected: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-background-fill-selected-hover: light-dark(#60627a, #b3bcdf);
+	--semantic-color-background-fill-selected-active: light-dark(#686b7e, #a3accc);
+	--semantic-color-text-on-primary-fill: light-dark(#eff1f5, #292c3c);
+	--semantic-color-icon-on-selected-fill: light-dark(#eff1f5, #292c3c);
+	--semantic-color-focus-ring: light-dark(#8839ef, #ca9ee6);
+	--semantic-color-focus-halo: light-dark(rgb(136 57 239 / 0.5), rgb(202 158 230 / 0.5));
+	--semantic-color-text-link: light-dark(#1c5ee1, #8caaee);
+	--semantic-color-text-information: light-dark(#1c5ee1, #8caaee);
+	--semantic-color-icon-information: light-dark(#1c5ee1, #8caaee);
+	--semantic-color-border-information: light-dark(#1c5ee1, #8caaee);
+	--semantic-color-text-positive: light-dark(#2f7620, #a6d189);
+	--semantic-color-border-positive: light-dark(#2f7620, #a6d189);
+	--semantic-color-text-warning: light-dark(#915c13, #e5c890);
+	--semantic-color-border-warning: light-dark(#915c13, #e5c890);
+	--semantic-color-text-negative: light-dark(#ce0f38, #e78284);
+	--semantic-color-border-negative: light-dark(#ce0f38, #e78284);
+	--semantic-color-background-fill-primary-negative: light-dark(#d20f39, #e78284);
+	--semantic-color-background-fill-primary-negative-hover: light-dark(#bd0e33, #e98f90);
+	--semantic-color-background-fill-primary-negative-active: light-dark(#a80c2e, #ec9b9d);
+	--semantic-color-background-fill-primary-positive: light-dark(#317b21, #a6d189);
+	--semantic-color-background-fill-primary-positive-hover: light-dark(#2c6f1e, #afd695);
+	--semantic-color-background-fill-primary-positive-active: light-dark(#27621a, #b8daa1);
+	--semantic-color-background-fill-primary-warning: light-dark(#955f13, #e5c890);
+	--semantic-color-background-fill-primary-warning-hover: light-dark(#865611, #e8ce9b);
+	--semantic-color-background-fill-primary-warning-active: light-dark(#774c0f, #ead3a6);
+	--semantic-color-background-fill-primary-neutral: light-dark(#5c5f77, #a5adce);
+	--semantic-color-background-fill-primary-neutral-hover: light-dark(#53566b, #aeb5d3);
+	--semantic-color-background-fill-primary-neutral-active: light-dark(#4a4c5f, #b7bdd8);
+	--semantic-color-text-code: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-text-code-comment: light-dark(#545664, #afb5cc);
+	--semantic-color-text-code-function: light-dark(#1750bf, #9bb5f0);
+	--semantic-color-text-code-keyword: light-dark(#712fc6, #cea6e8);
+	--semantic-color-text-code-number: light-dark(#963b06, #f0a37b);
+	--semantic-color-text-code-string: light-dark(#28631b, #a6d189);
+	--semantic-color-text-code-type: light-dark(#7b4e10, #e5c890);
+	--semantic-color-text-code-variable: light-dark(#4c4f69, #c6d0f5);
+	--semantic-color-text-code-punctuation: light-dark(#545664, #afb5cc);
+}
+
+html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-macchiato"] {
+	--amp-look-shell: light-dark(#e6e9ef, #1e2030);
+	--amp-look-panel: light-dark(#eff1f5, #24273a);
+	--amp-look-composer: light-dark(#eff1f5, #1e2030);
+	--amp-look-bubble: light-dark(#dee2f6, #363a4f);
+	--amp-look-bubble-text: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-background-canvas: light-dark(#eff1f5, #1e2030);
+	--semantic-color-background-surface: light-dark(#e6e9ef, #222436);
+	--semantic-color-background-skeleton: light-dark(#ccd0da, #363a4f);
+	--semantic-color-text-primary: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-text-secondary: light-dark(#5c5f77, #a5adcb);
+	--semantic-color-border-secondary: light-dark(#7c7f9333, #939ab72e);
+	--semantic-color-border-edge: light-dark(#4c4f6926, #cad3f529);
+	--semantic-color-border-primary: light-dark(#9ca0b0, #6e738d);
+	--semantic-color-background-fill-secondary: light-dark(#ccd0da, #363a4f);
+	--semantic-color-background-fill-secondary-hover: light-dark(#c4c8d3, #494d64);
+	--semantic-color-background-fill-secondary-active: light-dark(#bcc0cc, #52576e);
+	--semantic-color-background-fill-secondary-information: light-dark(#bcc4e4, #3c3f58);
+	--semantic-color-background-fill-secondary-information-hover: light-dark(#bbc4e9, #444864);
+	--semantic-color-background-fill-secondary-information-active: light-dark(#bac3ee, #4d516f);
+	--semantic-color-text-on-secondary-fill: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-text-on-secondary-fill-information: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-background-fill-ghost-hover: light-dark(rgb(76 79 105 / 0.08), rgb(202 211 245 / 0.08));
+	--semantic-color-background-fill-ghost-active: light-dark(rgb(76 79 105 / 0.13), rgb(202 211 245 / 0.13));
+	--semantic-color-background-fill-ghost-information-hover: light-dark(rgb(76 79 105 / 0.08), rgb(202 211 245 / 0.08));
+	--semantic-color-background-fill-ghost-information-active: light-dark(
+		rgb(76 79 105 / 0.13),
+		rgb(202 211 245 / 0.13)
+	);
+	--semantic-color-background-fill-ghost-neutral-hover: light-dark(rgb(76 79 105 / 0.08), rgb(202 211 245 / 0.08));
+	--semantic-color-background-fill-ghost-neutral-active: light-dark(rgb(76 79 105 / 0.13), rgb(202 211 245 / 0.13));
+	--semantic-color-background-fill-primary: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-background-fill-primary-hover: light-dark(#60627a, #b5bedd);
+	--semantic-color-background-fill-primary-active: light-dark(#686b7e, #a4acca);
+	--semantic-color-background-fill-primary-information: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-background-fill-primary-information-hover: light-dark(#60627a, #b5bedd);
+	--semantic-color-background-fill-primary-information-active: light-dark(#686b7e, #a4acca);
+	--semantic-color-background-fill-selected: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-background-fill-selected-hover: light-dark(#60627a, #b5bedd);
+	--semantic-color-background-fill-selected-active: light-dark(#686b7e, #a4acca);
+	--semantic-color-text-on-primary-fill: light-dark(#eff1f5, #1e2030);
+	--semantic-color-icon-on-selected-fill: light-dark(#eff1f5, #1e2030);
+	--semantic-color-focus-ring: light-dark(#8839ef, #c6a0f6);
+	--semantic-color-focus-halo: light-dark(rgb(136 57 239 / 0.5), rgb(198 160 246 / 0.5));
+	--semantic-color-text-link: light-dark(#1c5ee1, #8aadf4);
+	--semantic-color-text-information: light-dark(#1c5ee1, #8aadf4);
+	--semantic-color-icon-information: light-dark(#1c5ee1, #8aadf4);
+	--semantic-color-border-information: light-dark(#1c5ee1, #8aadf4);
+	--semantic-color-text-positive: light-dark(#2f7620, #a6da95);
+	--semantic-color-border-positive: light-dark(#2f7620, #a6da95);
+	--semantic-color-text-warning: light-dark(#915c13, #eed49f);
+	--semantic-color-border-warning: light-dark(#915c13, #eed49f);
+	--semantic-color-text-negative: light-dark(#ce0f38, #ed8796);
+	--semantic-color-border-negative: light-dark(#ce0f38, #ed8796);
+	--semantic-color-background-fill-primary-negative: light-dark(#d20f39, #ed8796);
+	--semantic-color-background-fill-primary-negative-hover: light-dark(#bd0e33, #ef93a1);
+	--semantic-color-background-fill-primary-negative-active: light-dark(#a80c2e, #f19fab);
+	--semantic-color-background-fill-primary-positive: light-dark(#317b21, #a6da95);
+	--semantic-color-background-fill-primary-positive-hover: light-dark(#2c6f1e, #afdea0);
+	--semantic-color-background-fill-primary-positive-active: light-dark(#27621a, #b8e1aa);
+	--semantic-color-background-fill-primary-warning: light-dark(#955f13, #eed49f);
+	--semantic-color-background-fill-primary-warning-hover: light-dark(#865611, #f0d8a9);
+	--semantic-color-background-fill-primary-warning-active: light-dark(#774c0f, #f1ddb2);
+	--semantic-color-background-fill-primary-neutral: light-dark(#5c5f77, #a5adcb);
+	--semantic-color-background-fill-primary-neutral-hover: light-dark(#53566b, #aeb5d0);
+	--semantic-color-background-fill-primary-neutral-active: light-dark(#4a4c5f, #b7bdd5);
+	--semantic-color-text-code: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-text-code-comment: light-dark(#545664, #a0a6c0);
+	--semantic-color-text-code-function: light-dark(#1750bf, #8aadf4);
+	--semantic-color-text-code-keyword: light-dark(#712fc6, #c6a0f6);
+	--semantic-color-text-code-number: light-dark(#963b06, #f5a97f);
+	--semantic-color-text-code-string: light-dark(#28631b, #a6da95);
+	--semantic-color-text-code-type: light-dark(#7b4e10, #eed49f);
+	--semantic-color-text-code-variable: light-dark(#4c4f69, #cad3f5);
+	--semantic-color-text-code-punctuation: light-dark(#545664, #a0a6c0);
+}
+
+html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-mocha"] {
+	--amp-look-shell: light-dark(#e6e9ef, #181825);
+	--amp-look-panel: light-dark(#eff1f5, #1e1e2e);
+	--amp-look-composer: light-dark(#eff1f5, #181825);
+	--amp-look-bubble: light-dark(#dee2f6, #313244);
+	--amp-look-bubble-text: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-background-canvas: light-dark(#eff1f5, #181825);
+	--semantic-color-background-surface: light-dark(#e6e9ef, #1c1c2a);
+	--semantic-color-background-skeleton: light-dark(#ccd0da, #313244);
+	--semantic-color-text-primary: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-text-secondary: light-dark(#5c5f77, #a6adc8);
+	--semantic-color-border-secondary: light-dark(#7c7f9333, #9399b22e);
+	--semantic-color-border-edge: light-dark(#4c4f6926, #cdd6f429);
+	--semantic-color-border-primary: light-dark(#9ca0b0, #6c7086);
+	--semantic-color-background-fill-secondary: light-dark(#ccd0da, #313244);
+	--semantic-color-background-fill-secondary-hover: light-dark(#c4c8d3, #45475a);
+	--semantic-color-background-fill-secondary-active: light-dark(#bcc0cc, #4f5165);
+	--semantic-color-background-fill-secondary-information: light-dark(#bcc4e4, #36384f);
+	--semantic-color-background-fill-secondary-information-hover: light-dark(#bbc4e9, #3f415c);
+	--semantic-color-background-fill-secondary-information-active: light-dark(#bac3ee, #484b68);
+	--semantic-color-text-on-secondary-fill: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-text-on-secondary-fill-information: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-background-fill-ghost-hover: light-dark(rgb(76 79 105 / 0.08), rgb(205 214 244 / 0.08));
+	--semantic-color-background-fill-ghost-active: light-dark(rgb(76 79 105 / 0.13), rgb(205 214 244 / 0.13));
+	--semantic-color-background-fill-ghost-information-hover: light-dark(rgb(76 79 105 / 0.08), rgb(205 214 244 / 0.08));
+	--semantic-color-background-fill-ghost-information-active: light-dark(
+		rgb(76 79 105 / 0.13),
+		rgb(205 214 244 / 0.13)
+	);
+	--semantic-color-background-fill-ghost-neutral-hover: light-dark(rgb(76 79 105 / 0.08), rgb(205 214 244 / 0.08));
+	--semantic-color-background-fill-ghost-neutral-active: light-dark(rgb(76 79 105 / 0.13), rgb(205 214 244 / 0.13));
+	--semantic-color-background-fill-primary: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-background-fill-primary-hover: light-dark(#60627a, #b7bfdb);
+	--semantic-color-background-fill-primary-active: light-dark(#686b7e, #a5acc6);
+	--semantic-color-background-fill-primary-information: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-background-fill-primary-information-hover: light-dark(#60627a, #b7bfdb);
+	--semantic-color-background-fill-primary-information-active: light-dark(#686b7e, #a5acc6);
+	--semantic-color-background-fill-selected: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-background-fill-selected-hover: light-dark(#60627a, #b7bfdb);
+	--semantic-color-background-fill-selected-active: light-dark(#686b7e, #a5acc6);
+	--semantic-color-text-on-primary-fill: light-dark(#eff1f5, #181825);
+	--semantic-color-icon-on-selected-fill: light-dark(#eff1f5, #181825);
+	--semantic-color-focus-ring: light-dark(#8839ef, #cba6f7);
+	--semantic-color-focus-halo: light-dark(rgb(136 57 239 / 0.5), rgb(203 166 247 / 0.5));
+	--semantic-color-text-link: light-dark(#1c5ee1, #89b4fa);
+	--semantic-color-text-information: light-dark(#1c5ee1, #89b4fa);
+	--semantic-color-icon-information: light-dark(#1c5ee1, #89b4fa);
+	--semantic-color-border-information: light-dark(#1c5ee1, #89b4fa);
+	--semantic-color-text-positive: light-dark(#2f7620, #a6e3a1);
+	--semantic-color-border-positive: light-dark(#2f7620, #a6e3a1);
+	--semantic-color-text-warning: light-dark(#915c13, #f9e2af);
+	--semantic-color-border-warning: light-dark(#915c13, #f9e2af);
+	--semantic-color-text-negative: light-dark(#ce0f38, #f38ba8);
+	--semantic-color-border-negative: light-dark(#ce0f38, #f38ba8);
+	--semantic-color-background-fill-primary-negative: light-dark(#d20f39, #f38ba8);
+	--semantic-color-background-fill-primary-negative-hover: light-dark(#bd0e33, #f497b1);
+	--semantic-color-background-fill-primary-negative-active: light-dark(#a80c2e, #f5a2b9);
+	--semantic-color-background-fill-primary-positive: light-dark(#317b21, #a6e3a1);
+	--semantic-color-background-fill-primary-positive-hover: light-dark(#2c6f1e, #afe6aa);
+	--semantic-color-background-fill-primary-positive-active: light-dark(#27621a, #b8e9b4);
+	--semantic-color-background-fill-primary-warning: light-dark(#955f13, #f9e2af);
+	--semantic-color-background-fill-primary-warning-hover: light-dark(#865611, #fae5b7);
+	--semantic-color-background-fill-primary-warning-active: light-dark(#774c0f, #fae8bf);
+	--semantic-color-background-fill-primary-neutral: light-dark(#5c5f77, #a6adc8);
+	--semantic-color-background-fill-primary-neutral-hover: light-dark(#53566b, #afb5ce);
+	--semantic-color-background-fill-primary-neutral-active: light-dark(#4a4c5f, #b8bdd3);
+	--semantic-color-text-code: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-text-code-comment: light-dark(#545664, #969cb4);
+	--semantic-color-text-code-function: light-dark(#1750bf, #89b4fa);
+	--semantic-color-text-code-keyword: light-dark(#712fc6, #cba6f7);
+	--semantic-color-text-code-number: light-dark(#963b06, #fab387);
+	--semantic-color-text-code-string: light-dark(#28631b, #a6e3a1);
+	--semantic-color-text-code-type: light-dark(#7b4e10, #f9e2af);
+	--semantic-color-text-code-variable: light-dark(#4c4f69, #cdd6f4);
+	--semantic-color-text-code-punctuation: light-dark(#545664, #969cb4);
+}

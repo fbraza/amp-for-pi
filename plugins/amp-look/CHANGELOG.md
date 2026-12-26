@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - 2026-12-26
+
+- **Amp icons**, a new setting (also in ⌘K): Lucide's icons, as Amp draws them, in place of Pi's own, across the
+  page. **On until you turn it off.** Brand marks, pictures and emoji stay as they are.
+- Three new themes under **Amp color theme**: Catppuccin Frappé, Catppuccin Macchiato and Catppuccin Mocha. Each is
+  Catppuccin Latte in light; in dark, the sidebar and margins in the flavor's Mantle and the chat in its Base, with
+  Catppuccin's Mauve focus ring, Blue links and its colors for code.
+
 ## [0.4.1] - 2026-12-25
 
 - Nothing you see changes: the start screen's panel colour now gives way to the Amp layout plugin where it draws that

@@ -1,8 +1,11 @@
 // The parts of the look, each with a switch of its own: the word it puts into `data-amp-look` on `<html>`, which every
 // rule of its stylesheets (`styles/<word>/`) is scoped by.
 
-/** The parts, in the order their words are written. `skin`: colors, type and corners. `shapes`: the forms of things. */
-export const LOOKS = ["skin", "shapes"] as const;
+/**
+ * The parts, in the order their words are written. `skin`: colors, type and corners. `shapes`: the forms of things.
+ * `icons`: Lucide's icons.
+ */
+export const LOOKS = ["skin", "shapes", "icons"] as const;
 
 export type Look = (typeof LOOKS)[number];
 
@@ -12,7 +15,10 @@ export const SWITCH_VALUES = ["off", "on"] as const;
 export type Switch = (typeof SWITCH_VALUES)[number];
 
 /** What `data-amp-look` may hold: the words of the parts that are on, in order. */
-export type Looks = "" | Look | "skin shapes";
+export type Looks = "" | Look | "skin shapes" | "skin icons" | "shapes icons" | "skin shapes icons";
+
+/** The parts on until a person says otherwise. */
+export const DEFAULT_LOOKS = "icons" satisfies Looks;
 
 /** `data-amp-look`'s value for the switches; `""` when none is on. */
 export function looksOn(switches: Readonly<Record<Look, Switch>>): Looks {

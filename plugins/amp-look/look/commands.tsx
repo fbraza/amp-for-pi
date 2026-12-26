@@ -5,6 +5,7 @@
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import {
+	AutoAwesomeIcon,
 	CheckIcon,
 	type Command,
 	command,
@@ -37,6 +38,12 @@ export const LOOK_COMMANDS: Readonly<Record<Look, Command>> = {
 		icon: ShapesIcon,
 		searchTerms: [messages.message("ampLook")],
 	},
+	icons: {
+		id: ampLookPlugin.id("switch-icons"),
+		title: messages.message("icons"),
+		icon: AutoAwesomeIcon,
+		searchTerms: [messages.message("ampLook")],
+	},
 };
 
 /** The color theme's command; its title is its row's. */
@@ -57,6 +64,7 @@ export function LookCommandsHold(): null {
 	const person = useMe()?.kind === "person";
 	useCommand(LOOK_COMMANDS.skin, person ? () => ({ page: <SwitchPage look="skin" /> }) : undefined);
 	useCommand(LOOK_COMMANDS.shapes, person ? () => ({ page: <SwitchPage look="shapes" /> }) : undefined);
+	useCommand(LOOK_COMMANDS.icons, person ? () => ({ page: <SwitchPage look="icons" /> }) : undefined);
 	useCommand(THEME_COMMAND, person ? () => ({ page: <ThemePage /> }) : undefined);
 	return null;
 }

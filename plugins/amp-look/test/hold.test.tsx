@@ -1,4 +1,4 @@
-// The switches on a page: off by default, and `<html>` follows the person's preferences live; with Amp's colors
+// The switches on a page: only the icons on by default, and `<html>` follows the person's preferences live; with Amp's colors
 // on, the browser's bar wears them, and open terminals hear of every change.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
@@ -37,7 +37,9 @@ const barTags = (): string[] =>
 const ampTags = (): string[] => barTags().filter((tag) => tag.startsWith("amp "));
 
 it("wears each part only while the person has it on", async () => {
-	assert.equal(look(), undefined);
+	await waitFor(() => assert.equal(look(), "icons"));
+	await setPreference(page, SWITCHES.icons, "off");
+	await waitFor(() => assert.equal(look(), undefined));
 	await setPreference(page, SWITCHES.skin, "on");
 	await waitFor(() => assert.equal(look(), "skin"));
 	await setPreference(page, SWITCHES.shapes, "on");
@@ -51,6 +53,7 @@ it("wears each part only while the person has it on", async () => {
 
 it("wears the person's theme while Amp's colors are on, the bar with it", async () => {
 	const theme = (): string | undefined => document.documentElement.dataset.ampLookTheme;
+	await setPreference(page, SWITCHES.icons, "off");
 	await setPreference(page, THEME, "reibey-red");
 	await setPreference(page, SWITCHES.shapes, "on");
 	await waitFor(() => assert.equal(look(), "shapes"));
@@ -69,14 +72,15 @@ it("wears the person's theme while Amp's colors are on, the bar with it", async 
 });
 
 it(REMEMBERING, async () => {
-	// Both are off by default: once they answer, the remembered look leaves the page and the storage.
-	await waitFor(() => assert.equal(look(), undefined));
-	await waitFor(() => assert.equal(localStorage.getItem(REMEMBERED_LOOKS), ""));
+	// Colors and shapes are off by default: once the switches answer, the remembered look leaves the page and the storage.
+	await waitFor(() => assert.equal(look(), "icons"));
+	await waitFor(() => assert.equal(localStorage.getItem(REMEMBERED_LOOKS), "icons"));
 	await setPreference(page, SWITCHES.shapes, "on");
-	await waitFor(() => assert.equal(localStorage.getItem(REMEMBERED_LOOKS), "shapes"));
+	await waitFor(() => assert.equal(localStorage.getItem(REMEMBERED_LOOKS), "shapes icons"));
 });
 
 it("gives the browser's bar Amp's canvas while its colors are on, ahead of Pi's", async () => {
+	await setPreference(page, SWITCHES.icons, "off");
 	const pis = barTags();
 	await setPreference(page, SWITCHES.shapes, "on");
 	await waitFor(() => assert.equal(look(), "shapes"));
@@ -110,6 +114,7 @@ it("gives the browser's bar Amp's canvas while its colors are on, ahead of Pi's"
 
 it("tells open terminals each time the look changes, the page's scheme left as it was", async () => {
 	const root = document.documentElement;
+	await setPreference(page, SWITCHES.icons, "off");
 	for (const theme of ["system", "light"] as const) {
 		await setPreference(page, Theme, theme);
 		const scheme = theme === "system" ? null : theme;

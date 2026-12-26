@@ -1,57 +1,46 @@
-// Icons Pi Roam has none for, drawn as its own are: the text's colour, the size of their box.
+// Amp's icons: Lucide's (ISC licence, THIRD_PARTY_LICENSES.txt), as Amp draws them, 1.75 wide. Their box sizes them,
+// but the few drawn in a line of text or in Pi's own rows, which are the size of that text.
 import type { ReactNode } from "react";
 
-const icon = (paths: ReactNode) =>
+const lucide = (paths: ReactNode, size?: "1em") =>
 	function Icon() {
 		return (
 			<svg
 				aria-hidden="true"
 				fill="none"
-				height="1em"
-				stroke="currentColor"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				strokeWidth="1.8"
-				viewBox="0 0 24 24"
-				width="1em"
-			>
-				{paths}
-			</svg>
-		);
-	};
-
-export const PullIcon = icon(
-	<>
-		<circle cx="6" cy="5.5" r="2.5" />
-		<circle cx="18" cy="18.5" r="2.5" />
-		<path d="M6 8v13M6 9c0 6 4 9.5 9.5 9.5" />
-	</>,
-);
-
-export const ClockIcon = icon(
-	<>
-		<circle cx="12" cy="12" r="9" />
-		<path d="M12 7v5l3 2" />
-	</>,
-);
-
-// Amp's icons: Lucide's (ISC licence, THIRD_PARTY_LICENSES.txt), as Amp draws them, 1.75 wide. Their box sizes them.
-const lucide = (paths: ReactNode) =>
-	function Icon() {
-		return (
-			<svg
-				aria-hidden="true"
-				fill="none"
+				height={size}
 				stroke="currentColor"
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				strokeWidth="1.75"
 				viewBox="0 0 24 24"
+				width={size}
 			>
 				{paths}
 			</svg>
 		);
 	};
+
+/** A pull request: `git-pull-request`, the size of its text. */
+export const PullIcon = lucide(
+	<>
+		<circle cx="18" cy="18" r="3" />
+		<circle cx="6" cy="6" r="3" />
+		<path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12" />
+	</>,
+	"1em",
+);
+
+/** Lucide's `clock`. */
+const CLOCK = (
+	<>
+		<circle cx="12" cy="12" r="10" />
+		<path d="M12 6v6l4 2" />
+	</>
+);
+
+/** A snoozed thread, and Snooze: `clock`, the size of its text. */
+export const ClockIcon = lucide(CLOCK, "1em");
 
 /** Threads: `message-square-text`. */
 export const ThreadsIcon = lucide(
@@ -180,12 +169,7 @@ export const ArchiveIcon = lucide(
 export const CheckLineIcon = lucide(<path d="M20 6 9 17l-5-5" />);
 
 /** `clock`: a thread's Snooze under the pointer. */
-export const ClockLineIcon = lucide(
-	<>
-		<circle cx="12" cy="12" r="10" />
-		<path d="M12 6v6l4 2" />
-	</>,
-);
+export const ClockLineIcon = lucide(CLOCK);
 
 // The Files view's icons: Lucide's, the nearest to Amp's own (whose artwork stays Amp's), drawn as the ones above. Its
 // closed folder and its chevron are `FolderIcon` and `ChevronRightIcon`.

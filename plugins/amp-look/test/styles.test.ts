@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { ICON_SHEET } from "../look/icon-sheet.ts";
 import { LOOKS, type Look } from "../look/looks.ts";
 
 type Sheet = { readonly look: Look; readonly name: string; readonly css: string };
@@ -12,13 +13,17 @@ type Sheet = { readonly look: Look; readonly name: string; readonly css: string 
 const STYLES = fileURLToPath(new URL("../styles/", import.meta.url));
 
 /** Every stylesheet, comments left out; its folder names the part it belongs to. */
-const SHEETS: readonly Sheet[] = LOOKS.flatMap((look) =>
+const SHEETS: readonly Sheet[] = LOOKS.filter((look) => look !== "icons").flatMap((look) =>
 	readdirSync(join(STYLES, look)).map((file) => ({
 		look,
 		name: `${look}/${file}`,
-		css: readFileSync(join(STYLES, look, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""),
+		css: uncommented(readFileSync(join(STYLES, look, file), "utf8")),
 	})),
 );
+
+function uncommented(css: string): string {
+	return css.replace(/\/\*[\s\S]*?\*\//g, "");
+}
 
 /** A file of a package installed beside the plugin. */
 const installed = (path: string): string =>
@@ -46,7 +51,9 @@ it("imports every stylesheet on the page", () => {
 });
 
 it("scopes every rule by its part of the look", () => {
-	for (const { look, name, css } of SHEETS) {
+	// The icons' sheet is a script's text, adopted by the page (`look/icons.ts`).
+	const icons: Sheet = { look: "icons", name: "look/icon-sheet.ts", css: uncommented(ICON_SHEET) };
+	for (const { look, name, css } of [...SHEETS, icons]) {
 		const lists = [...css.matchAll(/([^{};]+)\{/g)].map(([, list = ""]) => list.trim());
 		for (const list of lists.filter((list) => !list.startsWith("@")))
 			for (const selector of selectors(list))

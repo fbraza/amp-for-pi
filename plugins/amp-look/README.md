@@ -1,7 +1,7 @@
 # Amp look
 
-Gives Pi Roam the look of Amp, in two parts that each have a switch. Both are personal settings, **off until
-you turn them on**, and change only your own pages.
+Gives Pi Roam the look of Amp, in three parts that each have a switch. All are personal settings and change only your
+own pages. **Amp icons are on until you turn them off**; the other two are off until you turn them on.
 
 ## Turn it on
 
@@ -12,9 +12,13 @@ type **Amp look**.
   scale, tighter corners and Amp's small tips. The browser's bar on a phone or an installed app turns black or white to match.
 - **Amp shapes:** the composer and its round Send button, message bubbles, a narrower column, rounded tabs, and the
   sidebar's New button and group rules.
+- **Amp icons:** Lucide's icons, as Amp draws them, in place of Pi's own (Google's Material Symbols). Brand marks,
+  illustrations, emoji and text characters stay as they are, as do Pi's icons when printing or with the system's forced
+  colors (high contrast).
 
 **Amp color theme** picks among Daydream, Deadpan, Reibey Red, Remarkable Dusk, Downtown, Glass-Steagall Blue and
-Lights Out (the default). It applies while Amp colors and type is on.
+Lights Out (the default), and three Catppuccin themes: Frappé, Macchiato and Mocha, each Catppuccin Latte in light. It
+applies while Amp colors and type is on.
 
 On a desktop each theme has two tones, as Amp does: one round the chat (sidebar, tabs, margins) and a lighter one for
 the chat itself. Amp layout draws the chat as a rounded panel.
