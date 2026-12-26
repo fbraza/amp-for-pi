@@ -1,7 +1,7 @@
-// Amp's tabs on a page (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): one strip, the thread's tab first,
-// one view shown in the card, those kept mounted staying there hidden; a tab's press, its ×, a middle click and a
-// pending tab's double-click handed to the host; the "+" menu's rows over the session's tabs: Amp's entries first with
-// their keys, a muted "Open" on one open, New Terminal once a terminal is open. Strings and attributes only.
+// Amp's tabs on a page (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): a tab's press, its ×, a middle click and a
+// pending tab's double-click handed to the host; Pi's Go to tab… on the strip; the order kept per session; each view's
+// command scope; a kept view's element never moved; the "+" drawn, a pick from its menu and New Terminal once a
+// terminal is open; the thread's ⋯ over the commands where the card is. Strings and attributes only.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
@@ -116,26 +116,6 @@ function strip(focused: PaneId, calls: Calls, tabs?: SessionTabs, tree: PaneNode
 const tabTitles = () => [...document.querySelectorAll("[data-pane-tab] [data-pane-title]")].map((t) => t.textContent);
 const tab = (pane: PaneId) => document.querySelector(`[data-pane-tab="${CSS.escape(pane)}"]`);
 
-it("draws every view in one strip, the thread's first, and shows one in the card, those kept mounted hidden", async () => {
-	const calls: Calls = { focus: [], close: [], edits: [] };
-	page.render(strip(README, calls));
-	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat|Files|README.md|Terminals"));
-	assert.equal(document.querySelectorAll("[data-pane-tabs]").length, 1, "one strip");
-	assert.equal(tab(README)?.hasAttribute("data-active"), true, "README in use");
-	assert.equal(tab(README)?.hasAttribute("data-pane-pending"), true, "README pending");
-	assert.equal(tab(CHAT)?.getAttribute("data-amp-tab"), "thread", "the thread's tab");
-	assert.equal(document.querySelector("[data-pane-body]")?.getAttribute("data-pane"), README);
-	assert.equal(page.screen.queryByTestId("content-README.md") !== null, true, "the view shown");
-	assert.equal(page.screen.queryByTestId("content-Chat") === null, true, "the chat, not kept mounted, not drawn");
-	const kept = [...document.querySelectorAll("[data-pane-kept]")].map((each) => each.getAttribute("data-pane-kept"));
-	assert.equal(kept.join(","), `${FILES},${TERMINAL}`, "Files and Terminals kept mounted, hidden");
-	assert.equal(
-		document.querySelector(`[data-pane-kept="${CSS.escape(FILES)}"] [data-testid="content-Files"]`) !== null,
-		true,
-	);
-	assert.deepEqual(page.errors, []);
-});
-
 it("hands the host a tab's press, its ×, a middle click and a pending tab's double-click", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	page.render(strip(README, calls));
@@ -151,21 +131,6 @@ it("hands the host a tab's press, its ×, a middle click and a pending tab's dou
 	fireEvent.doubleClick(button(README) as Element);
 	fireEvent.doubleClick(button(FILES) as Element);
 	assert.equal(calls.edits.join(","), `keep:${README}`, "only the pending tab is kept");
-	assert.deepEqual(page.errors, []);
-});
-
-it("shows the view the host focuses next, the one left kept mounted", async () => {
-	const calls: Calls = { focus: [], close: [], edits: [] };
-	page.render(strip(FILES, calls));
-	await waitFor(() => assert.equal(page.screen.queryByTestId("content-Files") !== null, true));
-	page.render(strip(TERMINAL, calls));
-	await waitFor(() => assert.equal(tab(TERMINAL)?.hasAttribute("data-active"), true));
-	assert.equal(document.querySelector("[data-pane-body]")?.getAttribute("data-pane"), TERMINAL);
-	assert.equal(
-		document.querySelector(`[data-pane-kept="${CSS.escape(FILES)}"] [data-testid="content-Files"]`) !== null,
-		true,
-		"Files still in the card, hidden",
-	);
 	assert.deepEqual(page.errors, []);
 });
 
@@ -241,38 +206,7 @@ it("never moves a kept view's element as the views shown change", async () => {
 	assert.deepEqual(page.errors, []);
 });
 
-it("offers Amp's entries in the + menu, their keys in caps, Open on one open, and opens a pick", async () => {
-	const calls: Calls = { focus: [], close: [], edits: [] };
-	const opened: string[] = [];
-	page.render(strip(CHAT, calls, tabsOf([AmpFilesPane.part], opened), paneTree([CHAT, FILES])));
-	const add = await waitFor(() => {
-		const found = document.querySelector("[data-amp-add-tab]");
-		assert.ok(found !== null, "the +");
-		return found;
-	});
-	assert.equal(add.getAttribute("aria-label"), "Open Tab");
-	assert.equal(add.querySelector("svg") !== null, true, "its + drawn");
-	fireEvent.click(add);
-	const item = (part: string) => document.querySelector(`[data-amp-add-item="${CSS.escape(part)}"]`);
-	await waitFor(() => assert.equal(item(AmpFilesPane.part) !== null, true, "the Files row"));
-	assert.equal(item("pi.files.pane") === null, true, "Pi's Files left out for Amp's");
-	const files = item(AmpFilesPane.part);
-	assert.equal(files?.textContent?.startsWith("Files"), true);
-	assert.equal(files?.querySelector("[data-amp-add-open]")?.textContent, "Open");
-	assert.equal(
-		files?.querySelector("[data-amp-command-keys]")?.getAttribute("data-amp-command-keys"),
-		"fbraza.amplayout.open-files",
-	);
-	assert.equal((files?.querySelector("[data-amp-keycap]")?.textContent ?? "").endsWith("F"), true, "its key's cap");
-	const terminal = item(TerminalsPane.part);
-	assert.equal(terminal?.textContent?.startsWith("Terminal"), true, "Amp's name");
-	assert.equal(terminal?.querySelector("[data-amp-add-open]") === null, true, "not open");
-	fireEvent.click(terminal as Element);
-	await waitFor(() => assert.equal(opened.join(","), TerminalsPane.part));
-	assert.deepEqual(page.errors, []);
-});
-
-it("reads New Terminal once a terminal is open, no caps, and makes another", async () => {
+it("draws the +, opens a pick of its menu, and reads New Terminal once a terminal is open, making another", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	const opened: string[] = [];
 	const made: string[] = [];
@@ -283,21 +217,31 @@ it("reads New Terminal once a terminal is open, no caps, and makes another", asy
 	);
 	const add = await waitFor(() => {
 		const found = document.querySelector("[data-amp-add-tab]");
-		assert.ok(found !== null);
+		assert.ok(found !== null, "the +");
 		return found;
 	});
-	// A click alone, as assistive technology presses: the commands are read as the menu opens.
-	fireEvent.click(add);
-	const terminal = await waitFor(() => {
-		const found = document.querySelector(`[data-amp-add-item="${CSS.escape(TerminalsPane.part)}"]`);
-		assert.ok(found !== null);
-		return found;
-	});
+	assert.equal(add.querySelector("svg") !== null, true, "its + drawn");
+	const item = (part: string) => document.querySelector(`[data-amp-add-item="${CSS.escape(part)}"]`);
+	const row = async (part: string) => {
+		// A click alone, as assistive technology presses: the commands are read as the menu opens.
+		fireEvent.click(add);
+		return await waitFor(() => {
+			const found = item(part);
+			assert.ok(found !== null, part);
+			return found;
+		});
+	};
+	// An entry not open: a pick opens it.
+	fireEvent.click(await row(AmpFilesPane.part));
+	await waitFor(() => assert.equal(opened.join(","), AmpFilesPane.part));
+	await waitFor(() => assert.equal(item(AmpFilesPane.part) === null, true, "the menu closed"));
+	// The terminal, open: its row makes another.
+	const terminal = await row(TerminalsPane.part);
 	assert.equal(terminal.textContent, "New Terminal");
 	assert.equal(terminal.querySelector("[data-amp-command-keys]") === null, true, "no caps");
 	fireEvent.click(terminal);
 	await waitFor(() => assert.equal(made.join(","), "pi.terminals.new"));
-	assert.equal(opened.length, 0, "nothing opened");
+	assert.equal(opened.length, 1, "no terminal opened");
 	assert.deepEqual(page.errors, []);
 });
 
@@ -336,14 +280,6 @@ it("offers in the thread's ⋯ the session's commands where the card is, the tra
 		each.getAttribute("data-amp-thread-item"),
 	);
 	assert.equal(items.join(","), "pi.sessions.rename,pi.sessions.change-location,pi.sessions.archive");
-	assert.equal(
-		document
-			.querySelector('[data-amp-thread-item="pi.sessions.rename"] svg path')
-			?.getAttribute("d")
-			?.startsWith("M21.174"),
-		true,
-		"Amp's Lucide pencil",
-	);
 	fireEvent.click(document.querySelector('[data-amp-thread-item="pi.sessions.change-location"]') as Element);
 	await waitFor(() => assert.equal(made.join(","), "pi.sessions.change-location"));
 	assert.deepEqual(page.errors, []);

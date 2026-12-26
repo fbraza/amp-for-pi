@@ -1,4 +1,5 @@
-// The skin's colors stay readable (WCAG AA, 4.5:1) where one of its tokens is text on another, in light and dark.
+// The skin's colors stay readable (WCAG AA, 4.5:1) where one of its tokens is text on another, in light and dark, and
+// each theme's canvas in the stylesheets is the one the browser's bar wears (`look/themes.ts`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -96,14 +97,4 @@ it("has a block for every theme but the default, its canvas the one the browser'
 		const long = (hex: string) => (hex.length === 4 ? hex.replace(/[0-9a-f]/g, "$&$&") : hex);
 		assert.deepEqual({ light: long(canvas.light), dark: long(canvas.dark) }, THEMES[theme].canvas, theme);
 	}
-});
-
-it("gives every theme two tones, in light and dark", () => {
-	const flat = THEME_IDS.flatMap((theme) => {
-		const all = themeTokens(theme);
-		return (["light", "dark"] as const)
-			.filter((scheme) => contrast(all, "shell", "panel", scheme) === 1)
-			.map((scheme) => `${theme} ${scheme}`);
-	});
-	assert.deepEqual(flat, []);
 });

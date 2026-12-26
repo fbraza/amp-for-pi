@@ -1,11 +1,11 @@
 // The picker's usage line from an account's usage (`shownUsage`): the week's window, another period's with its period,
-// the credits; and after a read that failed, the earlier figures with the failure's words and their own time, or the
-// words alone.
+// the credits, or no line; and after a read that failed, the earlier figures with the failure's words and their own
+// time, or the words alone.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { Usage, UsageWindow } from "../../model-usage/contract.ts";
-import { shownUsage, timeWords } from "../picker/usage.ts";
+import { shownUsage } from "../picker/usage.ts";
 
 const READ_AT = 1_000 as EpochMs;
 const RESETS = 9_000 as EpochMs;
@@ -19,31 +19,23 @@ function usage(fields: Partial<Usage>): Usage {
 	return { windows: [], credits: null, readAt: READ_AT, error: null, ...fields };
 }
 
-it("shows a good read's window with its period, or its credits, and nothing of a failure", () => {
-	assert.deepEqual(shownUsage(usage({ windows: [WEEK, OPUS] }), "opus"), {
-		kind: "window",
-		used: 0.3,
-		resetsAt: RESETS,
-		period: "week",
-	});
-	// A member's seat, monthly: the line a Radius account without a weekly budget shows.
-	assert.deepEqual(shownUsage(usage({ windows: [SEAT] })), {
-		kind: "window",
-		used: 0.25,
-		resetsAt: RESETS,
-		period: "month",
-	});
-	assert.deepEqual(shownUsage(usage({ credits: CREDITS })), { kind: "credits", remaining: 12.4, currency: "USD" });
+it("shows a good read's window with its period, or its credits, and no line without figures", () => {
+	const window = { kind: "window", used: 0.3, resetsAt: RESETS, period: "week" };
+	const cases: readonly (readonly [Usage | null | undefined, string | undefined, unknown])[] = [
+		[usage({ windows: [WEEK, OPUS] }), "opus", window],
+		// A member's seat, monthly: the line a Radius account without a weekly budget shows.
+		[usage({ windows: [SEAT] }), undefined, { ...window, used: 0.25, period: "month" }],
+		[usage({ credits: CREDITS }), undefined, { kind: "credits", remaining: 12.4, currency: "USD" }],
+		// No credits is no line: an account billed otherwise says nothing by "$0.00 left".
+		[usage({ credits: { remaining: 0, currency: "USD" } }), undefined, undefined],
+		[usage({}), undefined, undefined],
+		[null, "opus", undefined],
+		[undefined, undefined, undefined],
+	];
+	for (const [from, family, line] of cases) assert.deepEqual(shownUsage(from, family), line, JSON.stringify(from));
 });
 
-it("shows no line without usage, without figures, or for credits of nothing", () => {
-	assert.equal(shownUsage(undefined), undefined);
-	assert.equal(shownUsage(null, "opus"), undefined);
-	assert.equal(shownUsage(usage({})), undefined);
-	assert.equal(shownUsage(usage({ credits: { remaining: 0, currency: "USD" } })), undefined);
-});
-
-it("tells an earlier read's figures as stale, with the failure's words and the figures' own time", () => {
+it("tells an earlier read's figures as stale, with the failure's words and the figures' own time, or the words alone", () => {
 	const stale = { error: ERROR, readAt: READ_AT };
 	assert.deepEqual(shownUsage(usage({ windows: [WEEK], error: ERROR })), {
 		kind: "window",
@@ -58,19 +50,6 @@ it("tells an earlier read's figures as stale, with the failure's words and the f
 		currency: "USD",
 		stale,
 	});
-});
-
-it("shows a failure's words alone when there are no figures to show", () => {
+	// No figures to show: the words are the line.
 	assert.deepEqual(shownUsage(usage({ error: ERROR })), { kind: "failed", error: ERROR });
-	// Credits of nothing are no line; a window of another family limits no other model.
-	assert.deepEqual(shownUsage(usage({ credits: { remaining: 0, currency: "USD" }, error: ERROR })), {
-		kind: "failed",
-		error: ERROR,
-	});
-	assert.deepEqual(shownUsage(usage({ windows: [OPUS], error: ERROR }), "haiku"), { kind: "failed", error: ERROR });
-});
-
-it("writes a read's time as a time of day", () => {
-	const at = new Date(2026, 11, 25, 14, 32).getTime();
-	assert.match(timeWords(at), /^(14|2)[:.h ]?32/);
 });

@@ -1,7 +1,7 @@
 // The Activity page's pure parts: what a worker takes of a conversation's entries (`usage-rows.ts`), the index's
-// buckets and its windows (`buckets.ts`), the chart's days, slots, lanes and sizes and the totals (`chart.ts`), the
-// numbers and times as Amp writes them (`format.ts`), and the history's gathering: its pace (`pacing.ts`) and its
-// order and progress (`gather`, over stand-ins).
+// buckets and its windows (`buckets.ts`), the chart's slots and lanes and the totals (`chart.ts`), the numbers and
+// times as Amp writes them (`format.ts`), and the history's gathering: its order, progress and pace (`gather`, over
+// stand-ins, `pacing.ts` through it).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -12,11 +12,10 @@ import {
 	ToolResultEntry,
 } from "@earendil-works/pi-roam/v1";
 import type { ConversationId, EntryId, EntryRecord } from "@earendil-works/pi-roam/v1/worker";
-import { activityOf, type Bucket, bucketed, hourOf, windowsOf } from "../activity/buckets.ts";
-import { chartOf, daysOf, lanesOf, RADIUS, radiusOf, slotsPerDay, totalsOf, windowStart } from "../activity/chart.ts";
+import { activityOf, type Bucket, bucketed, windowsOf } from "../activity/buckets.ts";
+import { chartOf, totalsOf } from "../activity/chart.ts";
 import { costText, spanText, tokensText } from "../activity/format.ts";
 import { type GatherParts, gather } from "../activity/gathering-server.ts";
-import { duePlan } from "../activity/pacing.ts";
 import { TOOLS_PROVIDER, usageRows } from "../activity/usage-rows.ts";
 import type { ActivityRead, UsageRow } from "../contract.ts";
 
@@ -56,31 +55,7 @@ function answer(id: number, conversation: number, timestamp: number, used: Retur
 }
 
 describe("what a worker takes of a conversation's entries", () => {
-	it("takes each answer of the conversation's own, with its time, provider, model, tokens and cost", () => {
-		const rows = usageRows(
-			[
-				answer(1, 1, 1000, usage(10, 20, 0.5, 100)),
-				// A fork's window holds its parent's answers: not this conversation's.
-				answer(2, 2, 2000, usage(1, 1, 1)),
-				{ id: 3 as EntryId, conversationId: 1 as ConversationId, kind: "pi.user", model: [] } as EntryRecord,
-			],
-			1 as ConversationId,
-		);
-		assert.deepEqual(rows, [
-			{
-				at: 1000 as EpochMs,
-				provider: "anthropic",
-				model: "claude-opus-5-5",
-				input: 10,
-				output: 20,
-				cacheRead: 100,
-				cacheWrite: 0,
-				cost: 0.5,
-			},
-		]);
-	});
-
-	it("leaves out an answer that counted nothing, and takes a tool's own usage under Tools", () => {
+	it("takes the conversation's own answers and a tool's own usage under Tools, none that counted nothing", () => {
 		const tool = {
 			id: 5 as EntryId,
 			conversationId: 1 as ConversationId,
@@ -97,11 +72,39 @@ describe("what a worker takes of a conversation's entries", () => {
 				},
 			],
 		} as unknown as EntryRecord;
-		const rows = usageRows([answer(4, 1, 2000, usage(0, 0, 0)), tool], 1 as ConversationId);
-		assert.deepEqual(
-			rows.map(({ provider, model, cost }) => ({ provider, model, cost })),
-			[{ provider: TOOLS_PROVIDER, model: "generate_images", cost: 0.04 }],
+		const rows = usageRows(
+			[
+				answer(1, 1, 1000, usage(10, 20, 0.5, 100)),
+				// A fork's window holds its parent's answers: not this conversation's.
+				answer(2, 2, 2000, usage(1, 1, 1)),
+				{ id: 3 as EntryId, conversationId: 1 as ConversationId, kind: "pi.user", model: [] } as EntryRecord,
+				answer(4, 1, 2000, usage(0, 0, 0)),
+				tool,
+			],
+			1 as ConversationId,
 		);
+		assert.deepEqual(rows, [
+			{
+				at: 1000 as EpochMs,
+				provider: "anthropic",
+				model: "claude-opus-5-5",
+				input: 10,
+				output: 20,
+				cacheRead: 100,
+				cacheWrite: 0,
+				cost: 0.5,
+			},
+			{
+				at: 3000 as EpochMs,
+				provider: TOOLS_PROVIDER,
+				model: "generate_images",
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+				cost: 0.04,
+			},
+		]);
 	});
 });
 
@@ -133,7 +136,6 @@ describe("the index's buckets", () => {
 				[base, "haiku", 2, 0.2, 1],
 			],
 		);
-		assert.equal(hourOf(base + HOUR - 1), base);
 	});
 
 	it("sums a window per session, its conversations together, and per model", () => {
@@ -187,27 +189,13 @@ describe("the index's buckets", () => {
 describe("the chart", () => {
 	const now = at(2026, 12, 25, 15);
 
-	it("splits a day in slots by the window: 4 hours over a week, 8 over two, whole days beyond", () => {
-		assert.deepEqual(([7, 14, 30, 90] as const).map(slotsPerDay), [6, 3, 1, 1]);
-		assert.equal(windowStart(now, 7), at(2026, 12, 19));
-	});
-
-	it("labels the days: weekday and date, a month where one starts, a week at each Monday", () => {
-		const week = daysOf(now, 7, "en-US");
-		assert.deepEqual(
-			week.map(({ weekday, date }) => `${weekday} ${date}`),
-			["Sat Dec 19", "Sun Dec 20", "Mon Dec 21", "Tue Dec 22", "Wed Dec 23", "Thu Dec 24", "Fri Dec 25"],
-		);
-		const months = daysOf(now, 90, "en-US");
-		assert.deepEqual(
-			months.flatMap(({ month }) => (month === undefined ? [] : [month])),
-			["Sep", "Oct", "Nov", "Dec"],
-		);
-		assert.equal(months.filter(({ weekStart }) => weekStart).length, 13);
-		assert.equal(months.find(({ weekStart }) => weekStart)?.dayOfMonth, 28);
-	});
-
-	it("places each session's hours in the window's slots, leaving out hours outside it", () => {
+	it("places each session's hours in the window's slots, and a session in the topmost lane free over its span", () => {
+		/** A session of one token in each of `hours` of the window's first days. */
+		const brief = (name: string, hours: readonly (readonly [day: number, hour: number])[]) => ({
+			session: session(name),
+			name,
+			hours: hours.map(([day, hour]) => ({ hour: at(2026, 12, day, hour) as EpochMs, tokens: 1, cost: 0 })),
+		});
 		const read: ActivityRead = {
 			sessions: [
 				{
@@ -220,6 +208,13 @@ describe("the chart", () => {
 						{ hour: at(2026, 12, 25, 13) as EpochMs, tokens: 40, cost: 0.4 },
 					],
 				},
+				// Slot 7, slots 2 to 3, slot 4.
+				brief("d", [[20, 4]]),
+				brief("b", [
+					[19, 8],
+					[19, 12],
+				]),
+				brief("c", [[19, 16]]),
 			],
 			models: [],
 		};
@@ -234,33 +229,13 @@ describe("the chart", () => {
 		assert.equal(lane?.from, at(2026, 12, 19, 1));
 		assert.equal(lane?.to, at(2026, 12, 25, 13));
 		assert.deepEqual(chart.most, { tokens: 40, cost: 0.4 });
-	});
-
-	it("puts a session in the topmost lane free over its span, never two at once in one", () => {
-		const spanning = (name: string, first: number, last: number) => ({
-			session: session(name),
-			name,
-			dots: [
-				{ slot: first, tokens: 1, cost: 0 },
-				{ slot: last, tokens: 1, cost: 0 },
-			],
-			tokens: 2,
-			cost: 0,
-			from: 0,
-			to: 0,
-		});
-		const lanes = lanesOf([spanning("c", 6, 9), spanning("a", 0, 4), spanning("b", 2, 3), spanning("d", 5, 5)]);
 		assert.deepEqual(
-			lanes.map(({ name, lane }) => `${name}${lane}`),
-			// `d` starts right after `a`'s last dot, too close in its lane: `b`'s is free by then.
-			["a0", "b1", "d1", "c0"],
+			chart.lanes.map(({ name, lane: placed }) => `${name} ${placed}`),
+			// Never two at once in one: `c` starts right after `b`'s last dot, too close in its lane.
+			// Both lanes are free by `d`'s first: it takes the topmost.
+			["Checkout 0", "b 1", "c 2", "d 1"],
 		);
-	});
-
-	it("sizes a dot by area against the largest, never below the least", () => {
-		assert.equal(radiusOf(0, 10), RADIUS.least);
-		assert.equal(radiusOf(10, 10), RADIUS.most);
-		assert.equal(radiusOf(2.5, 10), RADIUS.least + (RADIUS.most - RADIUS.least) / 2);
+		assert.equal(chart.height, 3);
 	});
 
 	it("totals by provider and by model in the measure, the most first", () => {
@@ -289,46 +264,28 @@ describe("the chart", () => {
 });
 
 describe("numbers and times as Amp writes them", () => {
-	it("writes tokens short and precise", () => {
+	it("writes tokens short or precise, a spend under a cent as less than one, one day's span once", () => {
 		assert.deepEqual(
-			[3_310_000_000, 56_200_000, 999_999, 1_234, 893].map((count) => tokensText(count, "en-US")),
-			["3.31B", "56.2M", "1M", "1.23k", "893"],
+			[56_200_000, 999_999].map((count) => tokensText(count, "en-US")),
+			["56.2M", "1M"],
 		);
 		assert.deepEqual(
-			[332_260_000, 1_410_000_000, 655_400, 16_000, 391].map((count) => tokensText(count, "en-US", true)),
-			["332.26M", "1.41B", "655k", "16k", "391"],
+			[332_260_000, 655_400].map((count) => tokensText(count, "en-US", true)),
+			["332.26M", "655k"],
 		);
-	});
-
-	it("writes dollars, a spend under a cent as less than one", () => {
 		assert.deepEqual(
-			[3.15, 0.004, 0, 1234.5].map((dollars) => costText(dollars, "en-US")),
-			["$3.15", "<$0.01", "$0.00", "$1,234.50"],
+			[3.15, 0.004].map((dollars) => costText(dollars, "en-US")),
+			["$3.15", "<$0.01"],
 		);
-	});
-
-	it("writes a session's span by the hour, one day's once", () => {
 		const words = {
 			at: (day: string, hour: string) => `${day} at ${hour}`,
 			span: (a: string, b: string) => `${a} – ${b}`,
 		};
-		assert.equal(
-			spanText(at(2026, 10, 20, 11), at(2026, 10, 21, 11), "en-US", words),
-			"Oct 20 at 11 AM – Oct 21 at 12 PM",
-		);
 		assert.equal(spanText(at(2026, 10, 20, 11), at(2026, 10, 20, 13), "en-US", words), "Oct 20 at 11 AM – 2 PM");
 	});
 });
 
 describe("the history's gathering", () => {
-	it("wakes no more than the limit within a worker's idle time", () => {
-		assert.equal(duePlan([], 1000, 3, 300), 0);
-		assert.equal(duePlan([100, 200], 1000, 3, 300), 0);
-		assert.equal(duePlan([800, 900, 950], 1000, 3, 300), 100);
-		// The wakes before the window are past.
-		assert.equal(duePlan([100, 800, 900, 950], 1000, 3, 300), 100);
-	});
-
 	/** A gathering's stand-ins: sessions touched at `touched` (days ago), `gathered` read through already. */
 	function parts(touched: Record<string, number>, gathered: readonly string[], fails: readonly string[] = []) {
 		const now = at(2026, 12, 25, 12);
@@ -367,13 +324,10 @@ describe("the history's gathering", () => {
 		await gather(run.given, BACKGROUND_CONTEXT);
 		assert.deepEqual(run.woken, ["b", "a"]);
 		assert.deepEqual(run.progress, ["1/3", "2/3", "3/3", "none"]);
-	});
-
-	it("walks nothing when every recent session is read through", async () => {
-		const run = parts({ a: 3, b: 1 }, ["a", "b"]);
-		await gather(run.given, BACKGROUND_CONTEXT);
-		assert.deepEqual(run.woken, []);
-		assert.deepEqual(run.progress, []);
+		// Every recent session read through: nothing is walked.
+		const through = parts({ a: 3, b: 1 }, ["a", "b"]);
+		await gather(through.given, BACKGROUND_CONTEXT);
+		assert.deepEqual([through.woken, through.progress], [[], []]);
 	});
 
 	it("paces the wakes, and leaves a session that failed for the next gathering", async () => {

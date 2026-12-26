@@ -22,7 +22,7 @@ export const FOLD_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
 const STILL = 0.5;
 
 /** `px` rounded to the screen's pixels, so a part at rest never stands between two. */
-export function toDevice(px: number, ratio: number): number {
+function toDevice(px: number, ratio: number): number {
 	return Math.round(px * ratio) / ratio;
 }
 

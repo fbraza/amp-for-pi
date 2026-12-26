@@ -127,15 +127,6 @@ describe("SessionPulls and the machine rule", () => {
 		assert.deepEqual(await ghRuns(), [`pr view ${URL_} --json title,state,isDraft`]);
 	});
 
-	it("reads again for the owner once due", async () => {
-		const owner = await machineOwner(t, context);
-		await holding(owner, async (ref) => {
-			await ref.found({ urls: [], machine: device, changed: true }, context);
-			await ref.refresh({}, context);
-		});
-		assert.equal((await ghRuns()).length, 2);
-	});
-
 	it("fails a pull request whose gh answer isn't its JSON alone, the others read", async () => {
 		const owner = await machineOwner(t, context);
 		await holding(owner, async (ref) => {

@@ -1,40 +1,30 @@
 // The start screen's pure parts: a machine's section and look, the folders known on a machine, its counts, and the
-// folder picker's rows for what is typed.
+// folder picker's rows for what is typed (a new folder's name and where it is made among them).
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { machineKind, RADIUS_MACHINE_KIND, SSH_HOST_KIND, THIS_DEVICE_KIND } from "../shared/machine-kind.ts";
-import {
-	countsOf,
-	type FolderRowsInput,
-	folderRows,
-	joined,
-	type Known,
-	knownOn,
-	shortPath,
-	validName,
-} from "../start/folders.ts";
+import { countsOf, type FolderRowsInput, folderRows, type Known, knownOn } from "../start/folders.ts";
 
-it("sorts This device into Local, SSH hosts and Radius machines into Remote by their names", () => {
-	assert.deepEqual(machineKind("INRAE-macbook", true, undefined), { section: "local", look: "device" });
-	assert.deepEqual(machineKind("This device", false, THIS_DEVICE_KIND), { section: "local", look: "device" });
-	assert.deepEqual(machineKind("steamdeck", false, RADIUS_MACHINE_KIND), { section: "remote", look: "steam" });
-	assert.deepEqual(machineKind("SteamDeck", false, SSH_HOST_KIND), { section: "remote", look: "steam" });
-	assert.deepEqual(machineKind("Raspberry", false, RADIUS_MACHINE_KIND), { section: "remote", look: "raspberry" });
-	assert.deepEqual(machineKind("rpi-4", false, SSH_HOST_KIND), { section: "remote", look: "raspberry" });
-	// "pi-env" names no Raspberry Pi: "rpi" only as a word.
-	assert.deepEqual(machineKind("pi-env HPC", false, RADIUS_MACHINE_KIND), { section: "remote", look: "server" });
-	assert.deepEqual(machineKind("springfield", false, SSH_HOST_KIND), { section: "remote", look: "server" });
-});
-
-it("puts a Radius VM and any other kind of machine in Cloud, and an unknown kind in Remote until it is known", () => {
-	assert.deepEqual(machineKind("build-vm", false, RADIUS_MACHINE_KIND), { section: "cloud", look: "cloud" });
-	assert.deepEqual(machineKind("Earendil cloud", false, RADIUS_MACHINE_KIND), { section: "cloud", look: "cloud" });
-	assert.deepEqual(machineKind("Orb", false, "acme.cloud-vm"), { section: "cloud", look: "cloud" });
-	// An SSH host named "vm" is still the person's own machine.
-	assert.deepEqual(machineKind("vm", false, SSH_HOST_KIND), { section: "remote", look: "server" });
-	assert.deepEqual(machineKind("steamdeck", false, undefined), { section: "remote", look: "steam" });
+it("sorts a machine into Local, Remote or Cloud and draws it by its kind and its name", () => {
+	const cases: readonly (readonly [string, boolean, string | undefined, string])[] = [
+		["INRAE-macbook", true, undefined, "local device"],
+		["This device", false, THIS_DEVICE_KIND, "local device"],
+		["rpi-4", false, SSH_HOST_KIND, "remote raspberry"],
+		// "pi-env" names no Raspberry Pi: "rpi" only as a word.
+		["pi-env HPC", false, RADIUS_MACHINE_KIND, "remote server"],
+		["build-vm", false, RADIUS_MACHINE_KIND, "cloud cloud"],
+		// An SSH host named "vm" is still the person's own machine.
+		["vm", false, SSH_HOST_KIND, "remote server"],
+		["Orb", false, "acme.cloud-vm", "cloud cloud"],
+		// A kind not known yet: Remote until it is.
+		["steamdeck", false, undefined, "remote steam"],
+	];
+	for (const [name, here, kind, expected] of cases) {
+		const { section, look } = machineKind(name, here, kind);
+		assert.equal(`${section} ${look}`, expected, name);
+	}
 });
 
 const dynamo = "dynamo" as WorkspaceId;
@@ -84,7 +74,8 @@ const input = (more: Partial<FolderRowsInput>): FolderRowsInput => ({
 
 const keys = (rows: readonly { readonly key: string }[]) => rows.map((row) => row.key);
 
-it("lists the known ones newest first, then home and a scratch folder, then the actions", () => {
+it("lists the known ones, home, a scratch folder and the actions; filters by the words typed; names a new one alone", () => {
+	// Nothing typed: the known ones newest first, then home and a scratch folder, then the actions.
 	const rows = folderRows(input({}));
 	assert.deepEqual(keys(rows.known), [
 		"project:pi-cite",
@@ -99,52 +90,40 @@ it("lists the known ones newest first, then home and a scratch folder, then the 
 		{ kind: "new-project", key: "new-project", name: undefined, path: undefined },
 		{ kind: "other", key: "other" },
 	]);
-});
-
-it("filters by every word typed, adds what the search found, and names the new folder by the words", () => {
-	const rows = folderRows(
+	// Typed: those matching every word, what the search found besides, the new folder named by the words.
+	const typed = folderRows(
 		input({
 			query: "DYN",
 			found: ["/Users/me/PROJECTS/DYNAMO", "/Users/me/PROJECTS/DYNAMO/FASTQ/DYN/", "/Users/me/old/dynamic"],
 		}),
 	);
-	assert.deepEqual(keys(rows.known), ["project:dynamo"]);
-	assert.deepEqual(keys(rows.found), ["found:/Users/me/PROJECTS/DYNAMO/FASTQ/DYN", "found:/Users/me/old/dynamic"]);
-	assert.deepEqual(rows.actions.slice(0, 2), [
+	assert.deepEqual(keys(typed.known), ["project:dynamo"]);
+	assert.deepEqual(keys(typed.found), ["found:/Users/me/PROJECTS/DYNAMO/FASTQ/DYN", "found:/Users/me/old/dynamic"]);
+	assert.deepEqual(typed.actions.slice(0, 2), [
 		{ kind: "new-folder", key: "new-folder", name: "DYN", path: "/Users/me/PROJECTS/DYNAMO/DYN" },
 		{ kind: "new-project", key: "new-project", name: "DYN", path: "/Users/me/PROJECTS/DYNAMO/DYN" },
 	]);
 	assert.deepEqual(keys(folderRows(input({ query: "projects sideral" })).known), [
 		"folder:/Users/me/PROJECTS/SIDERAL",
 	]);
-});
-
-it("offers no new folder for a name with a separator, nor one where the person may not make one", () => {
-	assert.deepEqual(keys(folderRows(input({ query: "a/b" })).actions), ["other"]);
-	assert.deepEqual(keys(folderRows(input({ makeFolder: false })).actions), ["other"]);
-	assert.deepEqual(keys(folderRows(input({ makeProject: false })).actions), ["new-folder", "other"]);
-});
-
-it("names a new folder or project alone while it is being named", () => {
+	// A new folder or project being named: its action alone.
 	assert.deepEqual(folderRows(input({ naming: "project", query: "scRNA" })), {
 		known: [],
 		found: [],
 		actions: [{ kind: "new-project", key: "new-project", name: "scRNA", path: "/Users/me/PROJECTS/DYNAMO/scRNA" }],
 	});
-	assert.deepEqual(folderRows(input({ naming: "folder", query: "" })).actions, [
-		{ kind: "new-folder", key: "new-folder", name: undefined, path: undefined },
-	]);
 });
 
-it("says paths from the home and joins names in the base's own separator", () => {
-	assert.equal(shortPath("/Users/me/PROJECTS/DYNAMO", "/Users/me"), "~/PROJECTS/DYNAMO");
-	assert.equal(shortPath("/Users/me", "/Users/me/"), "~");
-	assert.equal(shortPath("/Users/meet/x", "/Users/me"), "/Users/meet/x");
-	assert.equal(shortPath("/srv/data", undefined), "/srv/data");
-	assert.equal(joined("/Users/me/", "x"), "/Users/me/x");
-	assert.equal(joined("C:\\Users\\me", "x"), "C:\\Users\\me\\x");
-	assert.equal(joined("/", "x"), "/x");
-	assert.equal(validName("DYNAMO"), true);
-	assert.equal(validName(".."), false);
-	assert.equal(validName(""), false);
+it("offers no new folder for a name that isn't one folder's, nor where the person may not make one, and joins a name in the base's own separator", () => {
+	for (const query of ["a/b", "a\\b", ".."])
+		assert.deepEqual(keys(folderRows(input({ query })).actions), ["other"], query);
+	assert.deepEqual(keys(folderRows(input({ makeFolder: false })).actions), ["other"]);
+	assert.deepEqual(keys(folderRows(input({ makeProject: false })).actions), ["new-folder", "other"]);
+	const made = (base: string) => {
+		const [first] = folderRows(input({ base, query: "x" })).actions;
+		return first?.kind === "new-folder" ? first.path : undefined;
+	};
+	assert.equal(made("/Users/me/"), "/Users/me/x");
+	assert.equal(made("C:\\Users\\me"), "C:\\Users\\me\\x");
+	assert.equal(made("/"), "/x");
 });

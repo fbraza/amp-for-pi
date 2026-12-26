@@ -16,7 +16,7 @@ export type Place =
 	| { readonly kind: "none" };
 
 /** A place's key: its group's, and its fold's. */
-export function placeKey(place: Place): string {
+function placeKey(place: Place): string {
 	switch (place.kind) {
 		case "project":
 			return `project:${place.project}`;

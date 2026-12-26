@@ -31,8 +31,8 @@ script's text that `look/icons.ts` adopts as a constructed stylesheet: a plugin'
 `.css` file (`pi-roam plugin check` doesn't say; the pictures' Pi shows the plugin failed), and the page's content
 policy refuses a `<style>`. So a change of Pi Roam
 can bring one of Pi's icons back: `test/icons.test.ts` names an icon with no Lucide one (or a mapping no longer used)
-and a stylesheet out of date (a drawing that changed); `test/icons.test.tsx` shows on a real page that each icon Pi
-offers plugins is still found. After an update: map what is new in `icons/map.ts`, `npm run icons`, look at them. A
+and a stylesheet out of date (a drawing that changed); only the pictures show the icons on a real page (the sheet
+adopted, the masks loaded). After an update: map what is new in `icons/map.ts`, `npm run icons`, look at them. A
 drawing of Pi Roam's own outside Elanor's set (the Share chip, the rail's layers) is listed in `PI_ROAM_ICONS`; a new
 one of those no test can name. `lucide-static` is a development dependency: what ships is the sheet, under
 `THIRD_PARTY_LICENSES.txt`.

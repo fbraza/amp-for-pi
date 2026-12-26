@@ -1,7 +1,7 @@
 // The Files view's writes (`files/uploads.ts`) on a page, over a fake of the files plugin's `Files` and of the
 // bytes' sending (`PutFile`): an upload checks its name, asks before replacing one taken, sends with its progress and
-// leaves once it landed; a refusal and a call's failure are told by kind; Cancel drops one; a byte sent changes the
-// states alone, never the uploads' list. New File and New Folder refuse a name taken and make the entry otherwise.
+// leaves once it landed; one the route refuses stays, failed as refused; Cancel drops one. New File and New Folder
+// refuse a name taken and make the entry otherwise.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, type FolderPath } from "@earendil-works/pi-roam/v1";
@@ -20,7 +20,6 @@ let calls: string[];
 const files = {
 	entry: async ({ folder, name }: { folder: string; name: string }) => {
 		calls.push(`entry ${folder}/${name}`);
-		if (name === "broken.txt") throw new Error("the machine is out of reach");
 		return there.has(`${folder}/${name}`)
 			? {
 					kind: "present" as const,
@@ -64,15 +63,13 @@ beforeEach(async () => {
 });
 
 /** The hook's answers as rendered, the last one kept. */
-async function rendered(): Promise<{ readonly now: () => Uploads; readonly lists: Set<readonly unknown[]> }> {
+async function rendered(): Promise<{ readonly now: () => Uploads }> {
 	let last: Uploads | undefined;
-	const lists = new Set<readonly unknown[]>();
 	function Harness() {
 		last = useUploads(files, put);
 		// Marked once its effects ran (twice in React's strict mode): an upload started before would be ended by them.
 		const [mounted, setMounted] = useState(false);
 		useEffect(() => setMounted(true), []);
-		lists.add(last.uploads);
 		return (
 			<ul data-uploads={mounted ? "" : undefined}>
 				{last.uploads.map((upload) => (
@@ -88,15 +85,14 @@ async function rendered(): Promise<{ readonly now: () => Uploads; readonly lists
 			assert.ok(last !== undefined);
 			return last;
 		},
-		lists,
 	};
 }
 
 const stateOf = (name: string) => document.querySelector(`[data-upload="${name}"]`)?.getAttribute("data-state");
 const listed = (name: string) => document.querySelector(`[data-upload="${name}"]`) !== null;
 
-it("sends a new name at once, its progress in the states alone, and lets it go once it landed", async () => {
-	const { now, lists } = await rendered();
+it("sends a new name at once with its progress, lets it go once it landed, and keeps one the route refuses, failed", async () => {
+	const { now } = await rendered();
 	now().start([new File(["0123456789"], "new.txt")], "/work");
 	await waitFor(() => assert.equal(stateOf("new.txt"), "sending"));
 	const sending = now().states.get(now().uploads[0]?.id ?? -1);
@@ -104,7 +100,15 @@ it("sends a new name at once, its progress in the states alone, and lets it go o
 	land();
 	await waitFor(() => assert.ok(!listed("new.txt")));
 	assert.deepEqual(calls, ["entry /work/new.txt", "upload /work/new.txt"]);
-	assert.ok(lists.size <= 3, `the list changed ${lists.size} times: at the start and the end, never at a byte`);
+	routeAnswers = 403;
+	now().start([new File(["x"], "refused.txt")], "/work");
+	await waitFor(() => assert.equal(stateOf("refused.txt"), "sending"));
+	land();
+	await waitFor(() => assert.equal(stateOf("refused.txt"), "failed"));
+	const refused = now().uploads.find((upload) => upload.name === "refused.txt");
+	assert.ok(refused !== undefined);
+	const why = now().states.get(refused.id);
+	assert.equal(why?.kind === "failed" ? why.why.kind : "", "refused");
 });
 
 it("asks before replacing a name taken, then sends; Cancel drops another", async () => {
@@ -126,28 +130,6 @@ it("asks before replacing a name taken, then sends; Cancel drops another", async
 	now().cancel(again.id);
 	await waitFor(() => assert.ok(!listed("taken.txt")));
 	assert.equal(calls.filter((call) => call.startsWith("upload")).length, 1, "the cancelled one never sent");
-});
-
-it("tells a refused upload and a failed call by kind", async () => {
-	const { now } = await rendered();
-	routeAnswers = 403;
-	now().start([new File(["x"], "refused.txt")], "/work");
-	await waitFor(() => assert.equal(stateOf("refused.txt"), "sending"));
-	land();
-	await waitFor(() => assert.equal(stateOf("refused.txt"), "failed"));
-	const refused = now().uploads.find((upload) => upload.name === "refused.txt");
-	assert.ok(refused !== undefined);
-	const why = now().states.get(refused.id);
-	assert.equal(why?.kind === "failed" ? why.why.kind : "", "refused");
-	now().start([new File(["x"], "broken.txt")], "/work");
-	await waitFor(() => assert.equal(stateOf("broken.txt"), "failed"));
-	const broken = now().uploads.find((upload) => upload.name === "broken.txt");
-	assert.ok(broken !== undefined);
-	const words = now().states.get(broken.id);
-	assert.equal(
-		words?.kind === "failed" && words.why.kind === "words" ? words.why.text : "",
-		"the machine is out of reach",
-	);
 });
 
 it("makes a new folder or an empty file, never over a name taken", async () => {

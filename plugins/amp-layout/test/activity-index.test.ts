@@ -118,13 +118,10 @@ describe("the activity index", () => {
 		}
 	});
 
-	it("shows a person only the sessions they may read", async () => {
+	it("shows a person only the sessions they may read, and lets only a session's worker feed the index", async () => {
 		const outsider = await person(t, { name: "Outsider" }, context);
 		const activity = await read(outsider, () => true);
 		assert.deepEqual(activity, { sessions: [], models: [] });
-	});
-
-	it("lets only a session's worker feed the index, and only people read the activity", async () => {
 		const me = await owner(t, context);
 		await assert.rejects(
 			holding(

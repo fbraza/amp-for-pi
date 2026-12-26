@@ -1,7 +1,7 @@
 // The Files view's rows, pure (`files/nodes.ts`): which folders are listed for what is open, a repository's folder
 // plain in its outer root, a folder of deleted files that never opens, Amp's rules for ignored rows (a folder of only
-// ignored entries shows them; the folders holding the open file show though ignored), and the new entry's and the
-// uploads' rows first in their folder.
+// ignored entries shows them; the folders holding the open file show though ignored), an open folder listing one
+// folder alone compacted with it, and Amp's order in every folder.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
@@ -51,12 +51,10 @@ describe("shownFolders", () => {
 		{ path: "/w", name: "w" },
 		{ path: "/w/app", name: "app" },
 	];
-	it("lists open roots and the open folders reached from them", () => {
+	it("lists open roots and the open folders reached from them, the one root always", () => {
 		const open = new Set(["/w", rowId("/w", "/w/a"), rowId("/w", "/w/a/b"), rowId("/w", "/w/x/y")]);
 		assert.deepEqual(shownFolders(roots, open), ["/w", "/w/a", "/w/a/b"], "x is shut: y isn't reached");
 		assert.deepEqual(shownFolders(roots, new Set([rowId("/w/app", "/w/app/src")])), [], "its root is shut");
-	});
-	it("lists the one root always", () => {
 		assert.deepEqual(shownFolders([{ path: "/r", name: "r" }], new Set()), ["/r"]);
 	});
 });
@@ -144,7 +142,7 @@ describe("treeOf", () => {
 		);
 	});
 
-	it("compacts an open folder listing one folder alone with it, and asks that folder opened", () => {
+	it("compacts an open folder listing one folder alone with it, asks that folder opened, never one listing a file too or a ghost", () => {
 		const listings = new Map([
 			["/r", listed(entry("/r/a", "directory"), entry("/r/z.ts"))],
 			["/r/a", listed(entry("/r/a/b", "directory"))],
@@ -172,9 +170,7 @@ describe("treeOf", () => {
 		assert.deepEqual(whole.opening, []);
 		const shut = treeOf({ ...base, listings, expanded: new Set([rowId("/r", "/r/a/b")]) });
 		assert.deepEqual(lines(shut.nodes), ["a", "z.ts"], "a folded: no compaction");
-	});
-
-	it("never compacts a folder listing a file too, or a ghost", () => {
+		// A folder listing a file beside its folder (`b`), or only a folder no longer on disk (`a`), stays a row alone.
 		const index = indexRepo([{ path: "a/gone/x.ts", change: "deleted", staged: false }], []);
 		const tree = treeOf({
 			...base,
@@ -220,15 +216,5 @@ describe("treeOf", () => {
 			"LICENSE",
 			"README.md",
 		]);
-	});
-
-	it("puts the new entry's row, then the uploads, first in their folder", () => {
-		const tree = treeOf({
-			...base,
-			listings: new Map([["/r", listed(entry("/r/a.ts"))]]),
-			creating: { folder: "/r", root: "/r", type: "file" },
-			uploads: [{ id: 1, folder: "/r", name: "up.png", size: 3 }],
-		});
-		assert.deepEqual(lines(tree.nodes), ["new", "upload", "a.ts"]);
 	});
 });

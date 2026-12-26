@@ -19,8 +19,11 @@ afterEach(async () => {
 	if (folder !== undefined) await removed(folder);
 });
 
+/** Whether the server answers a refresh `refused`, as the case sets it. */
+let refused = false;
+
 /** The page showing a session's one pull request, never read yet; each refresh, listed, is answered `{ refused }`. */
-async function shown(refused: boolean): Promise<readonly unknown[]> {
+async function shown(): Promise<readonly unknown[]> {
 	const page = await componentPage();
 	folder = await madeFolder({});
 	const session = (await madeSession(page.team, "Checkout", folder)) as string as SessionId;
@@ -39,17 +42,16 @@ async function showAgain(): Promise<void> {
 	await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
-it("asks again for a due pull request each time the page shows again", async () => {
-	const refreshes = await shown(false);
+it("asks again for a due pull request each time the page shows again, and no more once the server answers refused", async () => {
+	refused = false;
+	const refreshes = await shown();
 	await waitFor(() => assert.equal(refreshes.length, 1));
 	await showAgain();
 	await waitFor(() => assert.equal(refreshes.length, 2));
-});
-
-it("asks no more once the server answers refused", async () => {
-	const refreshes = await shown(true);
-	await waitFor(() => assert.equal(refreshes.length, 1));
+	refused = true;
+	await showAgain();
+	await waitFor(() => assert.equal(refreshes.length, 3, "the ask answered refused"));
 	await showAgain();
 	await showAgain();
-	assert.equal(refreshes.length, 1, "no second ask");
+	assert.equal(refreshes.length, 3, "no ask after it");
 });

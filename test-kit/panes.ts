@@ -5,7 +5,7 @@
 import type { Pane, PaneId, PaneNode } from "@earendil-works/pi-roam/v1/web/layout";
 
 /** A pane id from its text. */
-export const paneId = (name: string): PaneId => name as PaneId;
+const paneId = (name: string): PaneId => name as PaneId;
 
 /** The transcript's pane, the one that never closes. */
 export const CHAT = paneId("transcript");

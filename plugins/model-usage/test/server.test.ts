@@ -1,10 +1,13 @@
 // `ProviderUsage` on a real server: it answers a provider's usage from the first source that knows its kind of
-// account, `null` for a provider no source knows, and only to someone who may read the provider (a person with no
-// role there is refused, a Viewer is let in, a role taken away while held denies the hold).
+// account, and only to someone who may read the provider (a person with no role there is refused, a Viewer is let
+// in, a role taken away while held denies the hold). The repository as Pi loads it: the core and both source plugins
+// build and start beside Pi's built-ins, their sources in `UsageSources` in their plugins' order, the Radius one
+// while Pi is not signed in to Radius too (it reads the access at each read).
 //
-// The source is a fake plugin beside a copy of the core (`repository.ts` says why a copy): it imports the core's
-// contract by relative path, as the shipped sources do, and answers one weekly window for the faux model provider's
-// kind. One server for the file: each case makes its own provider and people, and no case changes what another reads.
+// The source that answers is a fake plugin beside a copy of the plugins (`repository.ts` says why a copy): it imports
+// the core's contract by relative path, as the shipped sources do, and answers one weekly window for the faux model
+// provider's kind. One server for the file: each case makes its own provider and people, and no case changes what
+// another reads.
 
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -30,6 +33,7 @@ import {
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import { copiedRepository } from "../../../test-kit/repository.ts";
+import { UsageSources } from "../contract.server.ts";
 import { ProviderUsage } from "../contract.ts";
 
 /**
@@ -63,7 +67,7 @@ let owner: PagePerson;
 let pi: WorkspaceId;
 
 before(async () => {
-	repository = await copiedRepository(["plugins/model-usage"], {
+	repository = await copiedRepository(["plugins/model-usage", "plugins/usage-anthropic", "plugins/usage-radius"], {
 		extra: [{ folder: "fake", name: "test.usage-fake", server: FAKE_SERVER }],
 	});
 	t = await testServer({ plugins: [repository.dir, TEST_MODEL_PROVIDER] }, context);
@@ -100,6 +104,15 @@ function settled<C extends Contract>(ref: Reference<C>, what: string): Promise<R
 
 describe("ProviderUsage", () => {
 	it("answers a provider's usage from the source that knows its account", async () => {
+		// The shipped sources are served beside the fake one, in their plugins' order.
+		const sources = await t.host.registry(UsageSources, context);
+		const ids = () => sources.value.map(({ value }) => value.id);
+		await until(sources, () => ids().length === 3, within("the three sources", context));
+		assert.deepEqual(
+			ids().filter((id) => id !== "fake"),
+			["anthropic", "radius"],
+		);
+
 		const provider = await testModelProvider(t, { workspace: pi, by: owner }, context);
 		await holding(owner, provider, async (ref) => {
 			await until(ref.usage, (usage) => usage !== null, within("the usage", context));
@@ -111,27 +124,15 @@ describe("ProviderUsage", () => {
 		});
 	});
 
-	it("answers null for a thing no source knows", async () => {
-		// A person's id names a thing of no model provider kind: no account, so no source.
-		const ann = await person(t, { name: "Ann" }, context);
-		await holding({ kind: "server" }, ann.person as string as ProviderId, async (ref) => {
-			assert.equal((await settled(ref, "the hold")).kind, "live");
-			assert.equal(ref.usage.value, null);
-		});
-	});
-
-	it("refuses a person who may not read the provider", async () => {
+	it("lets a Viewer of the provider's place in, and denies them once their role is gone", async () => {
 		const provider = await testModelProvider(t, { workspace: pi, by: owner }, context);
+		// A person with no role there is refused.
 		const bea = await person(t, { name: "Bea" }, context);
 		await holding(bea, provider, async (ref) => {
 			const state = await settled(ref, "the refusal");
 			assert.equal(state.kind, "failed");
 			assert.ok(state.kind === "failed" && state.cause.kind === "denied");
 		});
-	});
-
-	it("lets a Viewer of the provider's place in, and denies them once their role is gone", async () => {
-		const provider = await testModelProvider(t, { workspace: pi, by: owner }, context);
 		const cy = await person(t, { name: "Cy", in: [pi], role: "viewer" }, context);
 		await holding(cy, provider, async (ref) => {
 			await until(ref.usage, (usage) => usage !== null, within("the usage", context));

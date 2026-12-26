@@ -18,7 +18,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export const WINDOW_MS = (90 + 1) * DAY;
 
 /** How many slots a day has in a window: 4 hours each over 7 days, 8 over 14, whole days beyond. */
-export function slotsPerDay(range: Range): number {
+function slotsPerDay(range: Range): number {
 	return range === 7 ? 6 : range === 14 ? 3 : 1;
 }
 
@@ -159,7 +159,7 @@ export function chartOf(read: ActivityRead, now: number, range: Range): Chart {
  * Lanes for `sessions`: by their first dot (then their name), each in the topmost lane whose last dot is a slot or more
  * before its first, so a lane holds sessions one after another, never two at once.
  */
-export function lanesOf(sessions: readonly Omit<Lane, "lane">[]): Lane[] {
+function lanesOf(sessions: readonly Omit<Lane, "lane">[]): Lane[] {
 	const ordered = [...sessions].sort(
 		(a, b) => (a.dots[0]?.slot ?? 0) - (b.dots[0]?.slot ?? 0) || a.name.localeCompare(b.name),
 	);
@@ -176,7 +176,7 @@ export function lanesOf(sessions: readonly Omit<Lane, "lane">[]): Lane[] {
 }
 
 /** The smallest and largest dot's radius, in pixels. */
-export const RADIUS = { least: 2.5, most: 7.5 } as const;
+const RADIUS = { least: 2.5, most: 7.5 } as const;
 
 /** A dot's radius for `value` of `most`: its area grows with the value, never below the least. */
 export function radiusOf(value: number, most: number): number {

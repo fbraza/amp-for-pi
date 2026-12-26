@@ -55,7 +55,7 @@ export type FollowTiming = {
 };
 
 /** `RepoStatus`' clock: a burst waited 300 ms (2 s at most), a poll every 10 s, a watch retried after 1 to 30 min. */
-export const TIMING: FollowTiming = {
+const TIMING: FollowTiming = {
 	settleMs: 300,
 	settleMaxMs: 2_000,
 	pollMs: 10_000,

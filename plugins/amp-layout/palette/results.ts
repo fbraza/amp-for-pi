@@ -66,7 +66,7 @@ export type Offered = {
 };
 
 /** How many sessions Recent shows, Amp's. */
-export const RECENT = 6;
+const RECENT = 6;
 
 const SEARCH: SearchItem = { kind: "search", key: "search-messages" };
 

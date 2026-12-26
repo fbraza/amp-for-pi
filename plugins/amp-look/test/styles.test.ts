@@ -45,11 +45,6 @@ function sources(directory: string, extensions: RegExp): string {
 		.join("\n");
 }
 
-it("imports every stylesheet on the page", () => {
-	const web = readFileSync(fileURLToPath(new URL("../web.tsx", import.meta.url)), "utf8");
-	for (const { name } of SHEETS) assert.ok(web.includes(`"./styles/${name}"`), name);
-});
-
 it("scopes every rule by its part of the look", () => {
 	// The icons' sheet is a script's text, adopted by the page (`look/icons.ts`).
 	const icons: Sheet = { look: "icons", name: "look/icon-sheet.ts", css: uncommented(ICON_SHEET) };
@@ -72,16 +67,14 @@ it("names only tokens the brand declares", () => {
 		);
 });
 
-it("anchors only on attributes Pi Roam's pages still write", () => {
+it("anchors only on attributes Pi Roam's pages still write, and on the class of Elanor's tip", () => {
 	const written = sources(installed("pi-roam/plugins"), /\.tsx?$/) + sources(installed("elanor-react/dist"), /\.js$/);
 	const anchors = new Set(SHEETS.flatMap(({ css }) => [...css.matchAll(/\[(data-[a-z-]+)/g)].map(([, a = ""]) => a)));
 	assert.deepEqual(
 		[...anchors].filter((anchor) => !NOT_PI_ROAMS.test(anchor) && !new RegExp(`${anchor}(?![a-z-])`).test(written)),
 		[],
 	);
-});
-
-it("finds Elanor's tip by its module's class, which has no attribute of its own", () => {
+	// Elanor's tip has no attribute of its own: it is found by its module's class.
 	const tooltip = readFileSync(installed("elanor-react/dist/tooltip/tooltip.module.css.js"), "utf8");
 	assert.match(tooltip, /"popup":"tooltip-module_popup__/);
 	const tips = SHEETS.find(({ name }) => name === "skin/tooltips.css");

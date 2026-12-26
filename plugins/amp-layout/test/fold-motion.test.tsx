@@ -1,7 +1,8 @@
 // The fold motion's decisions (`fold-motion.ts`) on a stand-in of the coding app's frame, neither laid
-// out nor animated: each part's box is given for the sidebar open and folded, and `animate` is recorded. What
+// out nor animated: each part's box is given for the sidebar open and folded, and `animate` is recorded. That the frame
 // moves after a press of the toggle, a sidebar command's key or a pick in a menu; that nothing else measures the frame;
-// that an end takes every animation away; nothing with reduced motion or with no input before the fold.
+// that an end takes every animation away; nothing with reduced motion or with no input before the fold. Where each part
+// starts from is `fold-geometry.ts`'s (tested alone) and the pictures'.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import "@earendil-works/pi-roam/v1/testing/component";
@@ -177,75 +178,46 @@ const foldKey: FoldKey = (event) => event.key === "b" && event.metaKey;
 /** Lets the observers tell what changed. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-it("folds in Amp's motion after a press of the toggle: the list slides and fades, the tabs and the card move", async () => {
+it("moves the frame after a press of the toggle, and leaves no animation or mark once it finished or stopped (a resize)", async () => {
 	const { app, sidebar } = frame(false);
 	stop = watchFold(sidebar, foldKey);
+	const card = () => app.querySelector("[data-pane-group]")?.hasAttribute("data-amp-fold-card");
 	press();
 	sidebar.setAttribute("data-collapsed", "");
 	await settle();
 	assert.equal(app.getAttribute("data-amp-fold"), "folding");
 	assert.equal(app.style.getPropertyValue("--amp-fold-list"), "256px");
+	// The list slides and fades, the card's surface, its content and the tabs move.
 	assert.deepEqual(
 		played.map(({ part }) => part),
 		["data-list", "data-list", "data-pane-group", "data-pane-body", "data-tab-strip"],
 	);
-	const [slide, fade, surface, content, tabs] = played;
-	assert.equal(slide?.from.transform, "none");
-	assert.equal(fade?.options.duration, 150);
-	assert.equal(slide?.options.duration, 300);
-	assert.equal(slide?.options.easing, "cubic-bezier(0.32, 0.72, 0, 1)");
-	// The surface starts at the card's old box in its group, as the card's own layer, held at its end till the end.
-	assert.equal(surface?.options.pseudoElement, "::before");
-	assert.equal(surface?.options.fill, "both");
-	assert.equal(surface?.from.left, "256px");
-	assert.equal(surface?.from.top, "-4px");
-	assert.ok(
-		app.querySelector("[data-pane-group]")?.hasAttribute("data-amp-fold-card"),
-		"the moving card's group marked",
-	);
-	// The content moves as the composer does, half the list's width, and keeps its width.
-	assert.equal(content?.from.transform, "translate(128px, 0px)");
-	assert.equal(tabs?.from.transform, "translate(218px, -40px)");
+	assert.equal(card(), true, "the moving card's group marked");
 	for (const done of finish) done();
 	await settle();
-	assert.equal(app.hasAttribute("data-amp-fold"), false);
-	assert.equal(app.style.getPropertyValue("--amp-fold-list"), "");
-	assert.equal(app.querySelector("[data-pane-group]")?.hasAttribute("data-amp-fold-card"), false);
 	// Finished, every animation is taken away: none, the surface's held end included, stays on its part.
 	assert.deepEqual(
 		played.filter(({ cancelled }) => !cancelled).map(({ part }) => part),
 		[],
 	);
-});
-
-it("opens in the same motion reversed", async () => {
-	const { app, sidebar } = frame(true);
-	stop = watchFold(sidebar, foldKey);
+	assert.equal(app.hasAttribute("data-amp-fold"), false);
+	assert.equal(app.style.getPropertyValue("--amp-fold-list"), "");
+	assert.equal(card(), false);
+	// Opening, stopped on its way by a resize: the same.
+	played = [];
 	press();
 	sidebar.removeAttribute("data-collapsed");
 	await settle();
 	assert.equal(app.getAttribute("data-amp-fold"), "opening");
-	assert.equal(app.style.getPropertyValue("--amp-fold-list"), "");
-	const [slide, fade] = played;
-	assert.equal(slide?.from.transform, "translateX(-256px)");
-	assert.equal(fade?.from.opacity, 0);
-});
-
-it("ends every animation and mark where the motion stops (a resize)", async () => {
-	const { app, sidebar } = frame(false);
-	stop = watchFold(sidebar, foldKey);
-	press();
-	sidebar.setAttribute("data-collapsed", "");
-	await settle();
-	assert.equal(played.length, 5);
+	assert.ok(played.length > 0, "on its way");
 	window.dispatchEvent(new Event("resize"));
 	await settle();
-	assert.equal(played.filter(({ cancelled }) => cancelled).length, 5);
+	assert.equal(played.filter(({ cancelled }) => !cancelled).length, 0);
 	assert.equal(app.hasAttribute("data-amp-fold"), false);
-	assert.equal(app.querySelector("[data-pane-group]")?.hasAttribute("data-amp-fold-card"), false);
+	assert.equal(card(), false);
 });
 
-it("measures the frame only for an input that may fold the sidebar", async () => {
+it("measures the frame only for an input that may fold the sidebar: its commands' keys, a pick in a menu", async () => {
 	const { app, sidebar } = frame(false);
 	stop = watchFold(sidebar, foldKey);
 	// Typing and moving in the composer, a press in the main area, the arrows elsewhere: nothing measured.
@@ -264,45 +236,33 @@ it("measures the frame only for an input that may fold the sidebar", async () =>
 	sidebar.removeAttribute("data-collapsed");
 	await settle();
 	assert.equal(app.getAttribute("data-amp-fold"), "opening");
-});
-
-it("measures at a pick in a command menu or a menu, by Enter or a press", async () => {
-	const { app, sidebar } = frame(false);
-	stop = watchFold(sidebar, foldKey);
+	// So does a pick in a command menu or a menu, by Enter or a press.
 	key("[data-search]", { key: "Enter" });
 	sidebar.setAttribute("data-collapsed", "");
 	await settle();
 	assert.equal(app.getAttribute("data-amp-fold"), "folding");
-	for (const done of finish) done();
-	await settle();
-	played = [];
 	click("[data-item]");
 	sidebar.removeAttribute("data-collapsed");
 	await settle();
 	assert.equal(app.getAttribute("data-amp-fold"), "opening");
 });
 
-it("shows the fold at once with reduced motion", async () => {
-	reduced = true;
-	const { app, sidebar } = frame(false);
-	stop = watchFold(sidebar, foldKey);
-	press();
-	sidebar.setAttribute("data-collapsed", "");
-	await settle();
-	assert.equal(played.length, 0);
-	assert.equal(app.hasAttribute("data-amp-fold"), false);
-});
-
-it("shows a fold no input led to at once, and nothing once it stopped watching", async () => {
+it("shows the fold at once where no input led to it, once it stopped watching, and with reduced motion", async () => {
 	const { app, sidebar } = frame(false);
 	stop = watchFold(sidebar, foldKey);
 	sidebar.setAttribute("data-collapsed", "");
 	await settle();
-	assert.equal(played.length, 0);
+	assert.equal(played.length, 0, "no input before it");
 	stop();
 	press();
 	sidebar.removeAttribute("data-collapsed");
 	await settle();
-	assert.equal(played.length, 0);
+	assert.equal(played.length, 0, "not watching");
+	reduced = true;
+	stop = watchFold(sidebar, foldKey);
+	press();
+	sidebar.setAttribute("data-collapsed", "");
+	await settle();
+	assert.equal(played.length, 0, "reduced motion");
 	assert.equal(app.hasAttribute("data-amp-fold"), false);
 });

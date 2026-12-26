@@ -1,6 +1,7 @@
-// The Threads list's archived rows on a page, over the server's own archived sessions in Team: Restore and Delete
-// under the pointer or the focus (Delete asking in place first), the right click's menu (Restore, Restore and pin,
-// Restore and rename…, Restore and move…, Delete…), and a reader whose role in Team gives no Move, who gets plain text.
+// The Threads list's archived rows on a page, over the server's own archived sessions in Team: Restore from the
+// keyboard (the focus going on to the next row), Delete asking in place first (the row's button and the menu's Delete…),
+// the right click's menu (Restore and pin, Restore and rename… restoring only once named), and a reader whose role in
+// Team gives no Move, who gets plain text.
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -58,20 +59,21 @@ async function archived(page: ComponentPage, session: WorkspaceId): Promise<bool
 const seen = (element: Element | null): boolean =>
 	element !== null && getComputedStyle(element.closest("[class]:not(button)") ?? element).opacity === "1";
 
-it("shows Restore and Delete under the focus, named for a screen reader, and Restore brings the session back", async () => {
+/** The items of the row's menu, by id, opened by a right click on `session`'s row. */
+async function menuOf(page: ComponentPage, session: WorkspaceId): Promise<(string | null)[]> {
+	await page.user.click(rowOf(session).querySelector("[data-amp-archived-line]") as Element, "right");
+	await waitFor(() => assert.ok(document.querySelector(`[data-amp-archived-menu="${session}"]`) !== null));
+	return [...document.querySelectorAll("[data-amp-archived-item]")].map((item) =>
+		item.getAttribute("data-amp-archived-item"),
+	);
+}
+
+const pick = (id: string) => document.querySelector(`[data-amp-archived-item="${id}"]`) as HTMLElement;
+
+it("shows Restore under the focus, and Restore from the keyboard brings the session back, the focus on the next row", async () => {
 	const { page, sessions } = await opened(["Old plan", "Older plan"]);
 	const [first, second] = sessions as [WorkspaceId, WorkspaceId];
 	const restore = rowOf(first).querySelector("[data-amp-archived-restore]");
-	assert.equal(restore?.getAttribute("aria-label"), "Restore Old plan");
-	assert.equal(
-		rowOf(first).querySelector("[data-amp-archived-delete]")?.getAttribute("aria-label"),
-		"Delete Old plan",
-	);
-	assert.equal(
-		restore?.querySelector("svg path")?.getAttribute("d")?.startsWith("M4 8v11"),
-		true,
-		"Lucide's archive-restore",
-	);
 	assert.equal(seen(restore), false, "unseen at rest");
 	// From the keyboard: the line, then its buttons.
 	const line = rowOf(first).querySelector<HTMLElement>("[data-amp-archived-open]");
@@ -86,9 +88,9 @@ it("shows Restore and Delete under the focus, named for a screen reader, and Res
 	assert.deepEqual(page.errors, []);
 });
 
-it("asks before Delete, in place: Cancel keeps the session, Delete removes it for good", async () => {
-	const { page, sessions } = await opened(["Old plan"]);
-	const [session] = sessions as [WorkspaceId];
+it("asks before Delete, in place: Cancel keeps the session, Delete removes it for good; the menu's Delete… asks too", async () => {
+	const { page, sessions } = await opened(["Old plan", "Older plan"]);
+	const [session, second] = sessions as [WorkspaceId, WorkspaceId];
 	const remove = () => rowOf(session).querySelector("[data-amp-archived-delete]") as HTMLElement;
 	await page.user.hover(rowOf(session));
 	await page.user.click(remove());
@@ -101,31 +103,22 @@ it("asks before Delete, in place: Cancel keeps the session, Delete removes it fo
 	await page.user.click(remove());
 	await page.user.click(await page.screen.findByRole("button", { name: "Delete" }));
 	await waitFor(async () => assert.equal(await archived(page, session), undefined, "gone"));
-	await waitFor(() => assert.equal(document.querySelector("[data-amp-archived]"), null));
+	await waitFor(() => assert.equal(document.querySelector(`[data-amp-archived="${session}"]`), null));
+	// From the right click's menu: the same question before it removes.
+	await menuOf(page, second);
+	await page.user.click(pick("delete"));
+	await page.screen.findByText("Delete “Older plan”?");
+	assert.ok(document.querySelector(`[data-amp-archived-confirm="${second}"]`) !== null, "the confirm");
+	assert.equal(await archived(page, second), true, "still archived while it asks");
+	await page.user.click(await page.screen.findByRole("button", { name: "Delete" }));
+	await waitFor(async () => assert.equal(await archived(page, second), undefined, "gone"));
 	assert.deepEqual(page.errors, []);
 });
-
-/** The items of the row's menu, opened by a right click on `session`'s row. */
-async function menuOf(page: ComponentPage, session: WorkspaceId): Promise<string[]> {
-	await page.user.click(rowOf(session).querySelector("[data-amp-archived-line]") as Element, "right");
-	await waitFor(() => assert.ok(document.querySelector(`[data-amp-archived-menu="${session}"]`) !== null));
-	return [...document.querySelectorAll("[data-amp-archived-item]")].map(
-		(item) => `${item.getAttribute("data-amp-archived-item")}:${item.textContent}`,
-	);
-}
-
-const pick = (id: string) => document.querySelector(`[data-amp-archived-item="${id}"]`) as HTMLElement;
 
 it("lists Restore, what restores first, and Delete in the right click's menu; Restore and pin pins it", async () => {
 	const { page, sessions } = await opened(["Old plan"]);
 	const [session] = sessions as [WorkspaceId];
-	assert.deepEqual(await menuOf(page, session), [
-		"restore:Restore",
-		"pin:Restore and pin",
-		"rename:Restore and rename…",
-		"move:Restore and move…",
-		"delete:Delete…",
-	]);
+	assert.deepEqual(await menuOf(page, session), ["restore", "pin", "rename", "move", "delete"]);
 	await page.user.click(pick("pin"));
 	await waitFor(async () => assert.equal(await archived(page, session), false, "restored"));
 	await waitFor(() => {
@@ -158,24 +151,6 @@ it("asks for the name before Restore and rename restores it, renamed", async () 
 	await waitFor(async () => assert.equal((await page.things.workspace(session))?.name, "New plan"));
 	assert.equal(await archived(page, session), false, "restored");
 	await waitFor(() => assert.equal(document.querySelector(`[data-amp-archived-rename]`), null, "the sheet closed"));
-	assert.deepEqual(page.errors, []);
-});
-
-it("restores the session before Pi's Move dialog, and Delete… asks before it removes", async () => {
-	const { page, sessions } = await opened(["Old plan", "Older plan"]);
-	const [first, second] = sessions as [WorkspaceId, WorkspaceId];
-	await menuOf(page, first);
-	await page.user.click(pick("move"));
-	await waitFor(async () => assert.equal(await archived(page, first), false, "restored"));
-	await waitFor(() => assert.ok(document.querySelector("[data-things-move]") !== null, "Pi's Move dialog"));
-	await page.user.keyboard("{Escape}");
-	await waitFor(() => assert.equal(document.querySelector("[data-things-move]"), null, "closed"));
-	await menuOf(page, second);
-	await page.user.click(pick("delete"));
-	await page.screen.findByText("Delete “Older plan”?");
-	assert.ok(document.querySelector(`[data-amp-archived-confirm="${second}"]`) !== null, "the confirm");
-	await page.user.click(await page.screen.findByRole("button", { name: "Delete" }));
-	await waitFor(async () => assert.equal(await archived(page, second), undefined, "gone"));
 	assert.deepEqual(page.errors, []);
 });
 

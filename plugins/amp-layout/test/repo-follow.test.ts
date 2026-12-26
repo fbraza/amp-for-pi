@@ -1,6 +1,6 @@
 // `RepoStatus`' follower (`files/repo-follow.ts`) with reads and a machine's watch of the test's own, on a quick clock:
 // a read is sent only when it says something new or a change was seen on disk; a change below a quiet path reads
-// nothing; without a watch (none made, a failed one, a failed read) the status is polled, a folder in no repository is
+// nothing; a long burst of changes is read before it ends; without a watch (none made, a failed one, a failed read) the status is polled, a folder in no repository is
 // not, a refresh then sent whatever it says; a watch that failed is tried again later and later, from the first once
 // one is made, one that failed while it ran after the longest wait; one too big to watch is never tried again; a watch
 // made reads once more, for what changed before it.
@@ -95,6 +95,21 @@ describe("follow", () => {
 		assert.equal(fake.made, 1, "one watch while the plan is the same");
 	});
 
+	it("reads again during a long burst of changes, never later than the burst's wait allows", async () => {
+		const fake = new FakeWatch();
+		const { source: from } = source(fake, () => REPOSITORY);
+		const sent: RepoRead[] = [];
+		follower = await follow(from, context, (read) => sent.push(read), TIMING);
+		await pause(30);
+		assert.equal(sent.length, 0, "the read for the watch made says nothing new");
+		// A change every 2 ms for 80 ms at least: a trailing wait of 5 ms alone would read only after the last.
+		for (let at = 0; at < 40; at++) {
+			fake.onChange?.({ kind: "paths", paths: ["/r/src/a.ts"] });
+			await pause(2);
+		}
+		assert.ok(sent.length >= 1, "read, and sent, while the burst went on");
+	});
+
 	it("reads again once a watch is made: a change between the read and the watch is seen by neither", async () => {
 		const fake = new FakeWatch();
 		const changed: RepoRead = { ...REPOSITORY, entries: [{ path: "a.ts", change: "modified", staged: false }] };
@@ -112,15 +127,20 @@ describe("follow", () => {
 		assert.equal(fake.made, 1);
 	});
 
-	it("polls while no watch can be made, tries again later and later, and stops polling once one is made", async () => {
+	it("polls while no watch can be made, sending only a refresh asked, tries again later and later, and stops polling once one is made", async () => {
 		const fake = new FakeWatch();
 		fake.answers = ["unknown", "unknown", "made"];
 		const { source: from, counted } = source(fake, () => REPOSITORY);
-		follower = await follow(from, context, () => {}, TIMING);
+		const sent: RepoRead[] = [];
+		follower = await follow(from, context, (read) => sent.push(read), TIMING);
 		assert.equal(fake.made, 0);
 		await pause(30);
 		assert.ok(counted.reads >= 2, "polled");
-		await pause(150);
+		assert.equal(sent.length, 0, "a poll finding nothing new sends nothing");
+		follower.readNow();
+		await pause(10);
+		assert.equal(sent.length, 1, "no change can be seen: the refresh sends, the page lists its folders again");
+		await pause(180);
 		assert.equal(fake.made, 1, "made at the third try");
 		assert.equal(fake.answers.length, 0);
 		const reads = counted.reads;
@@ -128,7 +148,7 @@ describe("follow", () => {
 		assert.equal(counted.reads, reads, "no poll while watched");
 	});
 
-	it("reads on a watch that fails, polls, and never tries one too big to watch again", async () => {
+	it("reads on a watch that fails while it ran and polls: one too big is never tried again, another after the longest wait", async () => {
 		const fake = new FakeWatch();
 		const { source: from, counted } = source(fake, () => REPOSITORY);
 		follower = await follow(from, context, () => {}, TIMING);
@@ -137,31 +157,15 @@ describe("follow", () => {
 		await pause(200);
 		assert.equal(fake.made, 1, "never tried again");
 		assert.ok(counted.reads >= 5, `polled: ${counted.reads} reads`);
-	});
-
-	it("retries a watch that failed while it ran otherwise than too big, after the longest wait", async () => {
-		const fake = new FakeWatch();
-		const { source: from } = source(fake, () => REPOSITORY);
-		follower = await follow(from, context, () => {}, TIMING);
-		fake.onChange?.({ kind: "failed", error: new FileError("invalid", "watch: the connection ended") });
+		follower.stop();
+		// Failed otherwise than too big (a running watcher says `invalid` for most): tried again.
+		const other = new FakeWatch();
+		follower = await follow(source(other, () => REPOSITORY).source, context, () => {}, TIMING);
+		other.onChange?.({ kind: "failed", error: new FileError("invalid", "watch: the connection ended") });
 		await pause(50);
-		assert.equal(fake.made, 1, "not before the longest wait");
+		assert.equal(other.made, 1, "not before the longest wait");
 		await pause(120);
-		assert.equal(fake.made, 2, "tried again, and made");
-	});
-
-	it("sends a refresh asked while no watch follows, never a poll that finds nothing new", async () => {
-		const fake = new FakeWatch();
-		fake.answers = ["unknown", "unknown", "unknown"];
-		const { source: from, counted } = source(fake, () => REPOSITORY);
-		const sent: RepoRead[] = [];
-		follower = await follow(from, context, (read) => sent.push(read), TIMING);
-		await pause(60);
-		assert.ok(counted.reads >= 2, "polled");
-		assert.equal(sent.length, 0, "a poll finding nothing new sends nothing");
-		follower.readNow();
-		await pause(10);
-		assert.equal(sent.length, 1, "no change can be seen: the refresh sends, the page lists its folders again");
+		assert.equal(other.made, 2, "tried again, and made");
 	});
 
 	it("polls a read that failed, never a folder in no repository", async () => {

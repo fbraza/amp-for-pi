@@ -14,7 +14,7 @@ import type { GitChange, GitEntry } from "../contract.ts";
 export type GitMark = "added" | "deleted" | "modified" | "renamed";
 
 /** Amp's kind for `change`; none for `ignored`, which a row draws dimmed instead. */
-export function markOf(change: GitChange): GitMark | undefined {
+function markOf(change: GitChange): GitMark | undefined {
 	switch (change) {
 		case "added":
 		case "copied":

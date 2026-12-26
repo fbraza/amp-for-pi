@@ -8,7 +8,7 @@ import type { ActivityHour, ActivityRead, ModelSpent, UsageRow } from "../contra
 const HOUR = 60 * 60 * 1000;
 
 /** The start of the hour `at` falls in. */
-export const hourOf = (at: number): EpochMs => (Math.floor(at / HOUR) * HOUR) as EpochMs;
+const hourOf = (at: number): EpochMs => (Math.floor(at / HOUR) * HOUR) as EpochMs;
 
 /** What a bucket sums: tokens by kind, dollars, and how many answers. */
 export type Sums = {

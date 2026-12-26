@@ -37,7 +37,7 @@ import type { MachineAt } from "./at.ts";
 import { messages } from "./messages.ts";
 
 /** What a reader reaches: all of the machine (`use`), or only the place's folders (`read`, full paths). */
-export type CallerReach = Exclude<PlaceReach, { readonly kind: "none" }>;
+type CallerReach = Exclude<PlaceReach, { readonly kind: "none" }>;
 
 /**
  * Passes when `caller` may run a command on `at.machine` from `at.workspace` now (the machine rule: a person's Use, an

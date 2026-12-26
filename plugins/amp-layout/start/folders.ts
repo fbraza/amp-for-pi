@@ -159,12 +159,12 @@ function folderRow(folder: string): FolderRow {
 }
 
 /** Whether `name` names one new folder: not empty, not `.` or `..`, no separator or NUL. */
-export function validName(name: string): boolean {
+function validName(name: string): boolean {
 	return name !== "" && name !== "." && name !== ".." && !/[/\\\0]/.test(name) && name.length <= 255;
 }
 
 /** `name` in folder `base`, in the base's own separator. */
-export function joined(base: string, name: string): string {
+function joined(base: string, name: string): string {
 	const separator = base.includes("\\") && !base.includes("/") ? "\\" : "/";
 	return `${trimmed(base)}${trimmed(base).endsWith(separator) ? "" : separator}${name}`;
 }
@@ -180,7 +180,7 @@ export function shortPath(folder: string, home: string | undefined): string {
 }
 
 /** A path without its trailing separators, so `/a/b/` and `/a/b` are one folder. */
-export function trimmed(folder: string): string {
+function trimmed(folder: string): string {
 	return folder.length > 1 ? folder.replace(/[/\\]+$/, "") : folder;
 }
 

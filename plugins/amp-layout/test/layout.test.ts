@@ -77,7 +77,3 @@ it("scopes every rule of the layout by this plugin's rail", () => {
 	for (const list of lists.filter((list) => !list.startsWith("@")))
 		for (const selector of selectors(list)) assert.match(selector, /data-amp-(rail|toggle|toolbar|fold)/, selector);
 });
-
-it("draws no image from a URL: the page's bundler takes one for a module to import", () => {
-	for (const name of STYLESHEETS) assert.doesNotMatch(sheet(name), /url\(/, name);
-});

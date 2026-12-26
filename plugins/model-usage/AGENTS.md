@@ -20,7 +20,7 @@ layout's picker imports `contract.web.ts` and `contract.ts` the same way.
 | `readings.ts` | the readings kept per provider and source: five minutes, a failure one, reads shared; a failure's figures, the last good read's at its time, a quarter of an hour at most |
 | `plugins/usage-anthropic/` | `fbraza.usage-anthropic`: a Claude subscription's limits from Anthropic's OAuth usage endpoint |
 | `plugins/usage-radius/` | `fbraza.usage-radius`: the Radius organization's budgets, else the member's seat, else the balance |
-| each plugin's `test/`, `test-kit/fakes.ts`, `test-kit/fixtures/` | the parsers on fixtures, the line's choice, the readings, the server end to end, the hooks on page stand-ins |
+| each plugin's `test/`, `test-kit/fakes.ts`, `test-kit/fixtures/` | the sources' reads on fixtures, the line's choice, the readings, the server end to end |
 
 `ProviderUsage` is hosted on the server and reads as the server, which no tick binds: its admission (`admitReader`)
 asks a local object, `UsageReader { provider, callerKey }`, which holds the provider's place (`ThingPlace`, as the
@@ -104,7 +104,7 @@ A source is a plugin of its own, so it can be turned off alone. In this reposito
    `read.authorize()`; a credential of the plugin's own comes through a registry it waits on (in `contribute`, as
    `usage-radius/server.ts` does).
 4. Tests in its `test/<name>.test.ts` on fixtures (`test-kit/fixtures/`) with `fakeFetch` (`test-kit/fakes.ts`), and
-   the source in `plugins/model-usage/test/sources.test.ts`'s copy and list.
+   the source in `plugins/model-usage/test/server.test.ts`'s copy and list.
 
 In another repository: depend on this repository through git, pinned to a release tag (`model-usage-v<version>`, the repository's `AGENTS.md`) (a plain npm
 dependency, copied into the importer: never a path into this folder, never a `file:` link, which is "a path out of the

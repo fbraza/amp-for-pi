@@ -14,10 +14,10 @@ import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { UsageRead, UsageReading } from "../model-usage/contract.server.ts";
 import type { UsageWindow } from "../model-usage/contract.ts";
 
-export const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
+const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
 
 /** The beta Anthropic's OAuth endpoints ask for. */
-export const OAUTH_BETA = "oauth-2025-04-20";
+const OAUTH_BETA = "oauth-2025-04-20";
 
 /** How a family's weekly key starts. */
 const WEEKLY = "seven_day_";
@@ -63,7 +63,7 @@ function refusal(status: number): string {
 }
 
 /** The limits Anthropic's usage answer `body` holds, in its keys' order; anything it doesn't know is skipped. */
-export function anthropicWindows(body: unknown): UsageWindow[] {
+function anthropicWindows(body: unknown): UsageWindow[] {
 	if (!isRecord(body)) return [];
 	const windows: UsageWindow[] = [];
 	for (const [key, value] of Object.entries(body)) {

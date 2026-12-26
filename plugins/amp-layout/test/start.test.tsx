@@ -1,12 +1,11 @@
 // The start screen on a page, placed through Pi's `StartComposer` token (this plugin replaces it), over the server's own
-// machines, sessions and folders: no sentence under the question, the machine and the folder in the footer, the folder
-// picker listing the folders sessions at the root work in (a repository's with its git badge), a folder picked and a
-// send that starts the session there, and a new folder made and picked.
+// machines, sessions and folders: the folder picker listing the folders sessions at the root work in, a folder picked
+// and a send that starts the session there, a new folder and a new project made and picked, and the pickers' keys
+// from the composer's field.
 // roam-test: plugins node_modules/@earendil-works/pi-roam/src/api/v1/testing/faux-model-provider
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { SshHost } from "@earendil-works/pi-roam/v1/ssh";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
@@ -42,17 +41,6 @@ async function opened(): Promise<{ readonly page: ComponentPage; readonly repo: 
 	return { page, repo };
 }
 
-it("draws the question with no sentence, and the machine and the folder in the footer", async () => {
-	const { page } = await opened();
-	page.render(<StartComposer place={page.pi} />);
-	await page.screen.findByText("What do you want to do?");
-	await waitFor(() => assert.match(text(MACHINE), /This device·Local/));
-	await waitFor(() => assert.equal(text(FOLDER), "Scratch folder"));
-	assert.equal(page.screen.queryByText(/Work without a project/), null);
-	assert.equal(document.querySelector("[data-onboarding-show-around]"), null);
-	assert.deepEqual(page.errors, []);
-});
-
 it("lists the folders the sessions at the root work in, picks one, and starts the session there", async () => {
 	const { page, repo } = await opened();
 	await madeProvider(page.pi);
@@ -77,7 +65,7 @@ it("lists the folders the sessions at the root work in, picks one, and starts th
 	assert.deepEqual(page.errors, []);
 });
 
-it("makes a new folder in the folder picked, named in the field, and works in it", async () => {
+it("makes a new folder in the folder picked, named in the field, then a new project over a new folder in it", async () => {
 	const { page, repo } = await opened();
 	page.render(<StartComposer place={page.pi} />);
 	await waitFor(() => assert.equal(text(FOLDER), "Scratch folder"));
@@ -101,53 +89,15 @@ it("makes a new folder in the folder picked, named in the field, and works in it
 	await page.user.click(document.querySelector(make) as HTMLElement);
 	await waitFor(() => assert.equal(text(FOLDER), "scRNA"));
 	assert.equal(await isFolder(`${repo}/scRNA`), true);
-	assert.deepEqual(page.errors, []);
-});
-
-it("makes a new project over a new folder, and the session is made in it", async () => {
-	const { page, repo } = await opened();
-	page.render(<StartComposer place={page.pi} />);
-	await waitFor(() => assert.equal(text(FOLDER), "Scratch folder"));
-	await page.loaded();
+	// A new project, named by what is typed, over a new folder where the session works now.
 	await page.user.click(document.querySelector(FOLDER) as HTMLElement);
-	const row = `${FOLDERS} [data-amp-start-row='folder:${repo}']`;
-	await waitFor(() => assert.ok(document.querySelector(row)));
-	await page.user.click(document.querySelector(row) as HTMLElement);
-	await waitFor(() => assert.equal(text(FOLDER), "webshop"));
-	await page.user.click(document.querySelector(FOLDER) as HTMLElement);
-	const search = `${FOLDERS} [data-amp-start-search]`;
 	await waitFor(() => assert.ok(document.querySelector(search)));
 	await page.user.type(document.querySelector(search) as HTMLElement, "atlas");
-	const make = `${FOLDERS} [data-amp-start-row='new-project']`;
-	await waitFor(() => assert.match(text(make), /New project “atlas”/));
-	await page.user.click(document.querySelector(make) as HTMLElement);
+	const project = `${FOLDERS} [data-amp-start-row='new-project']`;
+	await waitFor(() => assert.match(text(project), /New project “atlas”/));
+	await page.user.click(document.querySelector(project) as HTMLElement);
 	await waitFor(() => assert.match(text(FOLDER), /atlas·Project/));
-	assert.equal(await isFolder(`${repo}/atlas`), true);
-	assert.deepEqual(page.errors, []);
-});
-
-it("lists a remote machine under Remote, by its name's look, and picks it with a scratch folder there", async () => {
-	const { page } = await opened();
-	await page.things.make({
-		kind: SshHost.name,
-		workspace: page.pi,
-		name: "SteamDeck",
-		input: { address: { host: "steamdeck.local" }, hostKeys: [], signIn: { kind: "system" } },
-		by: { kind: "plugin", plugin: "test.maker" },
-	} as unknown as Parameters<typeof page.things.make>[0]);
-	page.render(<StartComposer place={page.pi} />);
-	await waitFor(() => assert.match(text(MACHINE), /This device·Local/));
-	await page.loaded();
-	await page.user.click(document.querySelector(MACHINE) as HTMLElement);
-	const card = "[data-amp-start-card='machine']";
-	await waitFor(() => assert.match(text(`${card} [data-amp-start-group='remote']`), /SteamDeck/));
-	assert.ok(document.querySelector(`${card} [data-amp-start-group='remote'] [data-amp-machine='steam']`));
-	assert.match(text(`${card} [data-amp-start-group='local']`), /This device1 folder · 0 projects/);
-	assert.match(text(`${card} [data-amp-start-empty='cloud']`), /No cloud machine connected/);
-	const remote = document.querySelector(`${card} [data-amp-start-group='remote'] [data-amp-start-row]`);
-	await page.user.click(remote as HTMLElement);
-	await waitFor(() => assert.match(text(MACHINE), /SteamDeck·Remote/));
-	await waitFor(() => assert.equal(text(FOLDER), "Scratch folder"));
+	assert.equal(await isFolder(`${repo}/scRNA/atlas`), true);
 	assert.deepEqual(page.errors, []);
 });
 

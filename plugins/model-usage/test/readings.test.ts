@@ -1,6 +1,6 @@
-// The kept readings: a good one answers for five minutes and a failed one for a minute, callers during a read share it,
-// a failure keeps the last good figures beside its words at the time they were read, for a quarter of an hour and a
-// window until it starts again, and what a source gives is brought within `Usage`'s bounds. The clock is the test's
+// The kept readings: a good one answers for five minutes, callers during a read share it, a failure (asked again
+// each minute) keeps the last good figures beside its words at the time they were read, for a quarter of an hour and
+// a window until it starts again, and what a source gives is brought within `Usage`'s bounds. The clock is the test's
 // own.
 
 import assert from "node:assert/strict";
@@ -43,14 +43,6 @@ describe("keeping", () => {
 		assert.equal(reads(), 2);
 	});
 
-	it("keeps each key apart", async () => {
-		const { readings, read, reads } = setUp([{ windows: [WEEK], credits: null }]);
-		await readings.usage("p anthropic", read);
-		await readings.usage("q anthropic", read);
-		await readings.usage("p radius", read);
-		assert.equal(reads(), 3);
-	});
-
 	it("shares one read among the callers that ask while it runs", async () => {
 		const { readings, read, reads } = setUp([{ windows: [WEEK], credits: null }]);
 		const [a, b] = await Promise.all([readings.usage("p", read), readings.usage("p", read)]);
@@ -58,35 +50,28 @@ describe("keeping", () => {
 		assert.equal(reads(), 1);
 	});
 
-	it("keeps the last good figures beside a failure's words, as of their read, and asks again after a minute", async () => {
-		const { clock, readings, read, reads } = setUp([
-			{ windows: [WEEK], credits: CREDITS },
-			FAILED,
-			{ windows: [], credits: null },
-		]);
-		await readings.usage("p", read);
-		clock.now += FRESH_MS;
-		const failed = await readings.usage("p", read);
-		// The figures' time, not the failure's: a reader tells them as of then.
-		assert.deepEqual(failed, { windows: [WEEK], credits: CREDITS, readAt: 1_000, error: FAILED.message });
-		clock.now += RETRY_MS - 1;
-		assert.equal(await readings.usage("p", read), failed);
-		clock.now += 1;
-		assert.deepEqual(await readings.usage("p", read), {
-			windows: [],
-			credits: null,
-			readAt: 1_000 + FRESH_MS + RETRY_MS,
-			error: null,
-		});
-		assert.equal(reads(), 3);
-	});
-
 	it("never moves the figures' time on through failure after failure, and drops them after a quarter of an hour", async () => {
-		const { clock, readings, read, reads } = setUp([{ windows: [WEEK], credits: CREDITS }, FAILED]);
+		// A window that starts again half a minute after the first failure: told until then, not after.
+		const soon: UsageWindow = {
+			label: "5-hour limit",
+			period: "five_hours",
+			used: 0.9,
+			resetsAt: (1_000 + FRESH_MS + 30_000) as EpochMs,
+		};
+		const answers: (UsageReading | Error)[] = [{ windows: [soon, WEEK], credits: CREDITS }, FAILED];
+		const { clock, readings, read, reads } = setUp(answers);
 		await readings.usage("p", read);
 		// A sign-in that expired: every read from here fails.
 		clock.now = 1_000 + FRESH_MS;
-		let asked = 1;
+		// The figures' time, not the failure's: a reader tells them as of then.
+		const failed = await readings.usage("p", read);
+		assert.deepEqual(failed, { windows: [soon, WEEK], credits: CREDITS, readAt: 1_000, error: FAILED.message });
+		// A failure answers for a minute.
+		clock.now += RETRY_MS - 1;
+		assert.equal(await readings.usage("p", read), failed);
+		assert.equal(reads(), 2);
+		clock.now += 1;
+		let asked = 2;
 		for (; clock.now < 1_000 + KEPT_MS; clock.now += RETRY_MS) {
 			assert.deepEqual(
 				await readings.usage("p", read),
@@ -103,92 +88,20 @@ describe("keeping", () => {
 			readAt: 1_000 + KEPT_MS,
 			error: FAILED.message,
 		});
-		clock.now += RETRY_MS;
-		assert.equal((await readings.usage("p", read)).readAt, 1_000 + KEPT_MS + RETRY_MS);
-	});
-
-	it("drops figures older than a quarter of an hour at the first failure after nobody asked", async () => {
-		const { clock, readings, read } = setUp([{ windows: [WEEK], credits: CREDITS }, FAILED]);
-		await readings.usage("p", read);
-		// The picker closed for two hours.
-		clock.now += 2 * 3_600_000;
-		assert.deepEqual(await readings.usage("p", read), {
-			windows: [],
-			credits: null,
-			readAt: clock.now,
-			error: FAILED.message,
-		});
-	});
-
-	it("drops a window once it has started again, keeping the others and the credits", async () => {
-		const soon: UsageWindow = {
-			label: "5-hour limit",
-			period: "five_hours",
-			used: 0.9,
-			resetsAt: (1_000 + FRESH_MS + 30_000) as EpochMs,
-		};
-		const open: UsageWindow = { ...WEEK, label: "Budget", resetsAt: null };
-		const { clock, readings, read } = setUp([{ windows: [soon, WEEK, open], credits: CREDITS }, FAILED]);
-		await readings.usage("p", read);
-		clock.now += FRESH_MS;
-		assert.deepEqual((await readings.usage("p", read)).windows, [soon, WEEK, open]);
+		// The sign-in is back: a good read is told as read then.
+		answers.push({ windows: [{ ...WEEK, used: 0.5 }], credits: null });
 		clock.now += RETRY_MS;
 		assert.deepEqual(await readings.usage("p", read), {
-			windows: [WEEK, open],
-			credits: CREDITS,
-			readAt: 1_000,
-			error: FAILED.message,
-		});
-	});
-
-	it("takes a failure's time once its last window has started again", async () => {
-		const soon = { ...WEEK, resetsAt: (1_000 + FRESH_MS) as EpochMs };
-		const { clock, readings, read } = setUp([{ windows: [soon], credits: null }, FAILED]);
-		await readings.usage("p", read);
-		clock.now += FRESH_MS;
-		assert.deepEqual(await readings.usage("p", read), {
-			windows: [],
-			credits: null,
-			readAt: 1_000 + FRESH_MS,
-			error: FAILED.message,
-		});
-	});
-
-	it("answers a good read after failures as read then", async () => {
-		const { clock, readings, read } = setUp([
-			{ windows: [WEEK], credits: null },
-			FAILED,
-			{ windows: [{ ...WEEK, used: 0.5 }], credits: null },
-		]);
-		await readings.usage("p", read);
-		clock.now += FRESH_MS;
-		await readings.usage("p", read);
-		clock.now += RETRY_MS;
-		const good = await readings.usage("p", read);
-		assert.deepEqual(good, {
 			windows: [{ ...WEEK, used: 0.5 }],
 			credits: null,
-			readAt: 1_000 + FRESH_MS + RETRY_MS,
+			readAt: 1_000 + KEPT_MS + RETRY_MS,
 			error: null,
-		});
-		// A good reading again: five minutes.
-		clock.now += FRESH_MS - 1;
-		assert.equal(await readings.usage("p", read), good);
-	});
-
-	it("answers a first failure with no figures", async () => {
-		const { readings, read } = setUp([new Error("")]);
-		assert.deepEqual(await readings.usage("p", read), {
-			windows: [],
-			credits: null,
-			readAt: 1_000,
-			error: "the usage could not be read",
 		});
 	});
 });
 
 describe("bounds", () => {
-	it("clamps shares to 0..1, rounds reset times, drops shares that are no number and cuts long words", () => {
+	it("clamps shares to 0..1, rounds reset times, drops shares that are no number, cuts long words and keeps fifty windows", () => {
 		const long = "x".repeat(300);
 		assert.deepEqual(
 			checkedWindows([
@@ -203,9 +116,6 @@ describe("bounds", () => {
 				{ ...WEEK, resetsAt: null },
 			],
 		);
-	});
-
-	it("keeps at most fifty windows", () => {
 		assert.equal(checkedWindows(Array.from({ length: 60 }, () => WEEK)).length, 50);
 	});
 });

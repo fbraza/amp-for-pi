@@ -24,7 +24,7 @@ export function withoutRootThings(model: RailModel): RailModel {
  * A level's content alone: ready, with no other things, inherited or disabled ones; while they load or failed, none
  * yet (the coding app would draw the group to say so).
  */
-export function contentOnly(answer: LevelThings): LevelThings {
+function contentOnly(answer: LevelThings): LevelThings {
 	return {
 		kind: "ready",
 		content: answer.kind === "ready" ? answer.content : [],

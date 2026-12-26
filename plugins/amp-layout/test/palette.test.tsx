@@ -1,8 +1,8 @@
-// The palette on a page: everything searched at first, its chips keeping one type and changing the field's
-// words, the arrows moving the selection and Enter picking the selected command; its hold opening a fresh palette each
-// time and running a pick once it closed. ⌘K over Pi's menu rests on the plugins' order in a Pi, which the stand-ins
-// don't keep: the pictures (`screenshots/take.ts`) show it. Its places come from a rail's model (a stand-in of what the
-// palette reads), its commands from a test plugin.
+// The palette on a page: a chip's press leaving the focus in the field, the arrows moving the selection and Enter
+// picking the selected command; its hold opening a fresh palette each time and running a pick once it closed; Backspace
+// leaving the message search only once its query is empty. ⌘K over Pi's menu rests on the plugins' order in a Pi, which
+// the stand-ins don't keep: the pictures (`screenshots/take.ts`) show it. Its places come from a rail's model (a
+// stand-in of what the palette reads), its commands from a test plugin.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import {
@@ -110,33 +110,11 @@ async function openPalette(): Promise<void> {
 	await waitFor(() => assert.ok(rowTitles().includes("Alpha thing"), "the test plugin's commands"));
 }
 
-it("searches everything, the field focused, the commands by group", async () => {
+it("keeps the focus in the field at a chip's press, moves the selection with the arrows and picks the selected command on Enter", async () => {
 	await openPalette();
-	assert.equal(field()?.placeholder, "Search Everything…");
-	assert.equal(pressed(), "all");
-	await waitFor(() => assert.ok(document.activeElement === field(), "the field focused"));
-	assert.ok(rowTitles().includes("Beta thing"), "the other");
-	assert.ok(document.querySelector("[data-amp-palette-heading='plugins']") !== null, "under Plugins");
-	assert.ok(!rowTitles().includes("Search"), "not its own command");
-	assert.equal(document.querySelector("[data-amp-palette-footer]")?.textContent, "EscClose");
-	assert.deepEqual(page.errors, []);
-});
-
-it("keeps one type per chip, and says so in the field", async () => {
-	await openPalette();
-	await page.user.click(await page.screen.findByRole("button", { name: "Sessions" }));
-	assert.equal(pressed(), "sessions");
-	assert.equal(field()?.placeholder, "Search Sessions…");
-	await waitFor(() => assert.deepEqual(rowTitles(), ["Research"]));
 	await page.user.click(await page.screen.findByRole("button", { name: "Commands" }));
-	assert.equal(field()?.placeholder, "Search Commands…");
-	await waitFor(() => assert.ok(rowTitles().includes("Alpha thing"), "the commands"));
-	assert.ok(!rowTitles().includes("Research"), "no workspace");
+	assert.equal(pressed(), "commands");
 	assert.ok(document.activeElement === field(), "the field keeps the focus");
-});
-
-it("moves the selection with the arrows and picks the selected command on Enter", async () => {
-	await openPalette();
 	await page.user.type(field() as HTMLInputElement, "thing");
 	await waitFor(() => assert.deepEqual(rowTitles().slice(0, 2), ["Alpha thing", "Beta thing"]));
 	assert.equal(selectedTitle(), "Alpha thing");

@@ -201,7 +201,7 @@ function Subagents({ session, machines }: { readonly session: WorkspaceId; reado
  * session's area (the coding app's side entry `~side/<part>/<conversation>`), so a press opens it and a modified one
  * opens it elsewhere. Made again only when what it shows changes: its session's reports come at nearly every step.
  */
-export const Subagent = memo(function Subagent({
+const Subagent = memo(function Subagent({
 	session,
 	conversation,
 	name,
@@ -270,7 +270,7 @@ function ProjectLabel({ project, model }: { readonly project: WorkspaceId; reado
  * What the session is at, or how long ago it last was at something. Working, as Amp's row, it draws nothing (the
  * lead's icon pulses): a screen reader alone reads the word.
  */
-export function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
+function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
 	const { t } = useMessages(messages);
 	if (group === "snoozed") {
 		const at = wakeLabel(filingOf(row).until, Date.now(), language());

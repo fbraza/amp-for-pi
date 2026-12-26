@@ -86,14 +86,14 @@ shows the snooze sheet they ask for (`asking.ts`); the rail stays mounted while 
 tab's ⋯ runs the same items. The Archived group's rows are this plugin's own (`archived.tsx`'s head): Pi allows an
 archived session only a restore and a removal, through its place's Move, so what only a live session takes (Pin,
 Rename, Move) restores it first; `test/archived.test.tsx` covers them over the server's own archived sessions.
-`test/session-row.test.tsx`, `test/place-icon.test.tsx` and `test/places.test.ts` cover the rest; to take a change of
-the threads plugin, compare its release with 0.6.0 and carry it over by hand.
+`test/place-icon.test.tsx` and `test/places.test.ts` cover the groups' places and their icons, the `working.ts` pictures
+a working row; to take a change of the threads plugin, compare its release with 0.6.0 and carry it over by hand.
 
 The machine check (`shared/machine-access-server.ts`'s head): Pi keeps its own copies private, so this one serves the
 pull requests' `gh` (`threads/pulls-server.ts`) and the Files view's git (`files/repo-status.ts`).
-`test/machine-access.test.ts` serves a probe over it from a test plugin, `test/pulls-server.test.ts` puts a stand-in
-`gh` on the server's `PATH`, `test/repo-status.test.ts` runs against a real temporary repository, and
-`test/repo-follow.test.ts` drives the follower (sending, polling, watch retries) with a watch of its own.
+It is tested through the two objects it serves: `test/pulls-server.test.ts` puts a stand-in `gh` on the server's
+`PATH`, `test/repo-status.test.ts` runs against a real temporary repository (the roles, an agent refused), and
+`test/repo-follow.test.ts` drives the follower (sending, a burst, polling, watch retries) with a watch of its own.
 
 The start screen (`start/`, each head): `StartComposer` has no built-in to wrap, so `start/start-composer.tsx` is a fork
 of Pi Roam 1.12.0's `plugins/coding/start-composer.tsx`: how a send makes the session (`startState`, `useWhenKnown`,
@@ -106,8 +106,8 @@ rename machines in Pi, which Radius's sync keeps), and `threads/machines.tsx` dr
 come from what Pi serves (Pi's own recent folders are private to its sessions plugin): the rail level's projects with
 their own folders, the Threads list's sessions at the root with their locations (`start/known.tsx`), `Files.search`
 for the rest, Pi's `LocationPage` for paths. `test/start-folders.test.ts` tests the pure parts, `test/start.test.tsx`
-the screen over the server's own sessions, folders, an SSH host and a model (a send, New folder, New project, ⌃M and
-⌃J), the `start.ts` pictures both cards.
+the screen over the server's own sessions, folders and a model (a send, New folder, New project, ⌃M and ⌃J), the
+`start.ts` pictures both cards, the machine picker's over SSH hosts.
 
 Files (`files/`, each head): Pi's own Files pane can't be replaced (a part's first registration wins), so ours is a
 side entry of its own and the "+" menu lists it in Pi's place. Its parts follow Amp's file tree, its colours Amp's
@@ -151,8 +151,8 @@ window and the measure), so Back, a reload and a link keep it: it portals into t
 `layout.css` makes its stacking context so the folded toggle and the sliding list stay over it; elsewhere it shows in
 Pi's sheet. Pi's Inbox lost its tile: Cmd+K's Open Inbox still opens it, and the rail still goes back from it.
 `test/activity-model.test.ts` covers the pure parts and the gathering over stand-ins, `test/activity-index.test.ts` the
-index with a real worker, `test/activity.test.tsx` the page (its read answered by the test; the gathering's line set on
-the server through `test-kit/activity.node.ts`), `test/rail.test.tsx` the tile.
+index with a real worker, `test/activity.test.tsx` the page's reads (answered by the test) and its keyboard focus,
+`test/rail.test.tsx` the tile; the pictures show the rest of the page.
 
 The title bar and the window's top (`rail/title-bar.tsx`, `styles/layout.css`): the hosts' forms (`desktop` in the
 apps, `row` in a browser and the Radius shell) and their controls over the top-start are told by the titlebar area

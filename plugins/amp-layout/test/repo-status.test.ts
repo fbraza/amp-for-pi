@@ -1,7 +1,9 @@
 // `RepoStatus` on a real server against a real temporary git repository: the changed, ignored and nested entries of
-// the repository holding a folder, for a person under Files' access rule (the layout's machine check), followed on disk
-// without a refresh. The owner reads anywhere (Use); a session's Viewer (Read through the session's folder) reads only
-// repositories inside it; a person with no role is refused.
+// the repository holding a folder, for a person under Files' access rule (the layout's machine check,
+// `shared/machine-access-server.ts`, tested here through the object it admits), followed on disk without a refresh (a
+// tracked folder named as an ignored one elsewhere too, and a repository whose ignored folder is too big to watch). The
+// owner reads anywhere (Use); a session's Viewer (Read through the session's folder) reads only repositories inside
+// it; a person with no role and an agent are refused.
 //
 // The layout is loaded from a copy of the repository (`test-kit/repository.ts` says why). One server for the file.
 
@@ -14,6 +16,7 @@ import {
 	BACKGROUND_CONTEXT as context,
 	type PiRoamPrincipal,
 	type Reference,
+	type SessionId,
 	until,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
@@ -23,6 +26,7 @@ import { git } from "../../../test-kit/git.ts";
 import { copiedRepository } from "../../../test-kit/repository.ts";
 import { holding as held, sessionIn as madeIn, thisDevice } from "../../../test-kit/sessions.ts";
 import { type RepoRead, RepoStatus } from "../contract.ts";
+import { admitMachine } from "../shared/machine-access-server.ts";
 
 let repository: Awaited<ReturnType<typeof copiedRepository>>;
 let t: TestServer;
@@ -154,7 +158,7 @@ describe("RepoStatus", () => {
 		});
 	});
 
-	it("follows the repository: a file written, staged, then gone, read again without a refresh", async () => {
+	it("follows the repository without a refresh: a file written, staged, then gone; a tracked folder named as an ignored one", async () => {
 		const owner = await machineOwner(t, context);
 		await holding(owner, pi, repo, async (ref) => {
 			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
@@ -168,13 +172,7 @@ describe("RepoStatus", () => {
 			git(repo, "reset", "-q", "fresh.txt");
 			await rm(join(repo, "fresh.txt"));
 			await statusWhen(ref, (r) => r.kind === "repository" && !has(r), "the file gone");
-		});
-	});
-
-	it("watches a tracked folder named as an ignored one elsewhere: only the ignored folder is quiet", async () => {
-		const owner = await machineOwner(t, context);
-		await holding(owner, pi, repo, async (ref) => {
-			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
+			// `/build/` is ignored at the top alone: the tracked `src/build` stays watched, only the ignored folder is quiet.
 			const out = join(repo, "src", "build", "out.ts");
 			await writeFile(out, "changed\n");
 			await statusWhen(
@@ -223,35 +221,7 @@ describe("RepoStatus", () => {
 		});
 	});
 
-	it("reads again during a long burst of writes, never later than the burst's wait allows", async () => {
-		const owner = await machineOwner(t, context);
-		await holding(owner, pi, repo, async (ref) => {
-			await statusWhen(ref, (r) => r.kind === "repository", "the first read");
-			const seen = (r: RepoRead) => r.kind === "repository" && r.entries.some((e) => e.path === "burst-0.txt");
-			// A file every 150 ms for 6 s: a trailing wait of 300 ms alone would read only after the last.
-			let writing = true;
-			const started = Date.now();
-			const writes = (async () => {
-				for (let at = 0; writing && at < 40; at++) {
-					await writeFile(join(repo, `burst-${at}.txt`), "x\n");
-					await new Promise((resolve) => setTimeout(resolve, 150));
-				}
-			})();
-			await statusWhen(ref, seen, "the burst's first file");
-			const took = Date.now() - started;
-			writing = false;
-			await writes;
-			assert.ok(took < 4_000, `read after ${took} ms of writes`);
-			for (let at = 0; at < 40; at++) await rm(join(repo, `burst-${at}.txt`), { force: true });
-			await statusWhen(
-				ref,
-				(r) => r.kind === "repository" && !r.entries.some((e) => e.path.startsWith("burst-")),
-				"the burst's files gone",
-			);
-		});
-	});
-
-	it("answers none for a folder in no repository, and reads again at refresh", async () => {
+	it("answers none for a folder in no repository, reads again at refresh, and fails a missing folder's read in words", async () => {
 		const owner = await machineOwner(t, context);
 		const plain = join(scratch, "plain");
 		await holding(owner, pi, plain, async (ref) => {
@@ -261,25 +231,22 @@ describe("RepoStatus", () => {
 			const read = await statusWhen(ref, (r) => r.kind === "repository", "a repository after refresh");
 			assert.deepEqual(lines(read), []);
 		});
-	});
-
-	it("fails a missing folder's read in words, as Files does", async () => {
-		const owner = await machineOwner(t, context);
 		await holding(owner, pi, join(scratch, "missing"), async (ref) => {
 			const read = await statusWhen(ref, (r) => r.kind === "failed", "the failure");
 			assert.ok(read.kind === "failed" && read.details.length > 0);
 		});
 	});
 
-	it("refuses a person with no role where the machine is (the machine rule)", async () => {
+	it("refuses a person with no role and an agent, and lets a session's Viewer (Read) read only repositories inside the session's folders", async () => {
 		const ann = await person(t, { name: "Ann" }, context);
 		await holding(ann, pi, repo, async (ref) => {
 			await until(ref.state, (s) => s.kind === "failed", within("the denial", context));
 		});
-	});
-
-	it("lets a session's Viewer (Read) read only repositories inside the session's folders", async () => {
 		const session = await sessionIn(repo);
+		// The session's own agent is no person: never admitted (the admission refuses before it reads its self).
+		const agent = { kind: "worker", session: session as string as SessionId } as const;
+		const self = {} as Parameters<typeof admitMachine>[2];
+		assert.equal(admitMachine({ workspace: session, machine: device }, agent, self).value.kind, "deny");
 		const bea = await person(t, { name: "Bea", in: [session], role: "viewer" }, context);
 		await holding(bea, session, join(repo, "src"), async (ref) => {
 			const read = await statusWhen(ref, (r) => r.kind !== "none", "Bea's read inside");

@@ -1,6 +1,6 @@
-// "Search Messages…"' message search (`palette/message-search.ts`) on a page, Pi's
-// `SessionSearch` answered by the test (an index of messages is a worker's to fill): idle with no words, the hits of a query once its debounce passed, only the last of quick queries
-// asked, a failure as failed.
+// "Search Messages…"' message search (`palette/message-search.ts`) on a page, Pi's `SessionSearch` answered by the test
+// (an index of messages is a worker's to fill): the hits of a query once its debounce passed, only the last of quick
+// queries asked, a failure as failed, idle with no words.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { type SearchHit, SessionSearch } from "@earendil-works/pi-roam/v1/search";
@@ -50,13 +50,7 @@ const state = () => {
 };
 const asked = () => searched.map(({ query }) => query);
 
-it("is idle with no words, asking nothing", async () => {
-	page.render(<Probe query="  " />);
-	await waitFor(() => assert.equal(state(), "idle:"));
-	assert.deepEqual(asked(), []);
-});
-
-it("answers a query's hits once typing paused, asking only the last of quick queries", async () => {
+it("answers a query's hits once typing paused, asking only the last of quick queries; a failure as failed; idle with no words", async () => {
 	// The search held: from here on each query starts its wait as it is drawn.
 	page.render(<Probe query="cart" />);
 	await waitFor(() => assert.equal(state(), "ready:Session on cart"));
@@ -68,11 +62,9 @@ it("answers a query's hits once typing paused, asking only the last of quick que
 	await waitFor(() => assert.equal(state(), "loading:"));
 	await waitFor(() => assert.equal(state(), "ready:Session on checkout"));
 	assert.deepEqual(asked(), ["cart", "checkout"]);
-	page.render(<Probe query="" />);
-	await waitFor(() => assert.equal(state(), "idle:"));
-});
-
-it("says a failed search failed", async () => {
 	page.render(<Probe query="boom" />);
 	await waitFor(() => assert.equal(state(), "failed:"));
+	page.render(<Probe query="  " />);
+	await waitFor(() => assert.equal(state(), "idle:"));
+	assert.deepEqual(asked(), ["cart", "checkout", "boom"], "nothing asked for no words");
 });

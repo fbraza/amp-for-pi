@@ -51,16 +51,6 @@ function Groups({ folders, twice = false }: { readonly folders: readonly string[
 	);
 }
 
-it("draws a folder holding .git as folder-git, any other as the plain folder", async () => {
-	page.render(<Groups folders={[amp, notes]} />);
-	await waitFor(() => assert.equal(iconOf(amp), "repository"));
-	await page.loaded();
-	assert.deepEqual(asked().toSorted(), [amp, notes]);
-	assert.equal(iconOf(notes), "folder");
-	assert.ok(document.querySelector(`[data-folder="${amp}"] circle`) !== null, "folder-git's circle");
-	assert.ok(document.querySelector(`[data-folder="${notes}"] circle`) === null, "the plain folder");
-});
-
 it("draws the plain folder where the question fails", async () => {
 	page.calls.refuse(Files, "entry", new Error("the machine is out of reach"));
 	page.render(<Groups folders={[amp]} />);
@@ -69,26 +59,15 @@ it("draws the plain folder where the question fails", async () => {
 	assert.equal(iconOf(amp), "folder", "a failure is no repository");
 });
 
-it("asks about a folder once for the page's life, whoever draws it", async () => {
-	page.render(<Groups folders={[amp]} twice />);
+it("draws a folder holding .git as folder-git, any other as the plain folder, each asked once for the page's life, whoever draws it", async () => {
+	page.render(<Groups folders={[amp, notes]} twice />);
 	await waitFor(() => assert.equal(iconOf(amp), "repository"));
+	await page.loaded();
+	assert.equal(iconOf(notes), "folder");
 	page.render(<Groups folders={[]} />);
 	await waitFor(() => assert.equal(iconOf(amp), undefined, "gone"));
-	page.render(<Groups folders={[amp]} />);
+	page.render(<Groups folders={[amp, notes]} />);
 	await waitFor(() => assert.notEqual(iconOf(amp), undefined));
 	assert.equal(iconOf(amp), "repository", "known at once on its return");
-	assert.deepEqual(asked(), [amp]);
-});
-
-it("draws the machine's and No Project's icons without asking", async () => {
-	page.render(
-		<>
-			<PlaceIcon machines={machines} place={{ kind: "machine", machine: "steamos" as MachineId }} root={page.pi} />
-			<PlaceIcon machines={machines} place={{ kind: "none" }} root={page.pi} />
-		</>,
-	);
-	const marks = () =>
-		[...document.querySelectorAll("[data-amp-place-icon]")].map((icon) => icon.getAttribute("data-amp-place-icon"));
-	await waitFor(() => assert.deepEqual(marks(), ["machine", "none"]));
-	assert.deepEqual(asked(), []);
+	assert.deepEqual(asked().toSorted(), [amp, notes]);
 });

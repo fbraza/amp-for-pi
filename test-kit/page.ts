@@ -1,5 +1,5 @@
-// What the page tests share in the page (`componentPage`): a preference set as the person's other page would, the
-// command key, and a server object's method answered by the test (`answered`).
+// What the page tests share in the page (`componentPage`): a preference set as the person's other page would, and a
+// server object's method answered by the test (`answered`).
 
 import {
 	BACKGROUND_CONTEXT,
@@ -10,11 +10,6 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import type { ComponentPage } from "@earendil-works/pi-roam/v1/testing/component";
-
-/** The key Pi's commands go with, held (`{Meta>}`) and let go, on the machine the browser runs on. */
-export const MOD = navigator.platform.startsWith("Mac")
-	? { down: "{Meta>}", up: "{/Meta}" }
-	: { down: "{Control>}", up: "{/Control}" };
 
 /** Sets the page's person's `preference` to `value` on the server: the page hears of it as of any change. */
 export async function setPreference<T extends JsonValue>(

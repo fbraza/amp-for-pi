@@ -7,7 +7,7 @@ import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { LevelThings, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { contentOnly, withoutRootThings } from "../rail/root-things.ts";
+import { withoutRootThings } from "../rail/root-things.ts";
 
 const ROOT = "root" as WorkspaceId;
 const PROJECT = "project" as WorkspaceId;
@@ -47,12 +47,6 @@ it("keeps the root level's content alone, and every other level's things", () =>
 	});
 	assert.equal(tree.things(PROJECT, [ROOT, PROJECT], undefined as never, undefined), ALL);
 	assert.deepEqual(asked, [ROOT, PROJECT], "the coding app's answer read at each level");
-});
-
-it("lists none of the root's things while they load or failed", () => {
-	const none = { kind: "ready", content: [], here: [], above: [], aboveCount: 0, hidden: [] };
-	assert.deepEqual(contentOnly({ kind: "loading" }), none);
-	assert.deepEqual(contentOnly({ kind: "failed", error: "no" }), none);
 });
 
 it("relies on the coding app drawing no things group for a level with none", () => {

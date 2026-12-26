@@ -107,7 +107,7 @@ class Refused extends Error {
 }
 
 /** The budgets' limits in `body` (budgets/usage's answer) as windows, an enabled budget's only. */
-export function budgetWindows(body: unknown): UsageWindow[] {
+function budgetWindows(body: unknown): UsageWindow[] {
 	const budgets = field(field(body, "overview"), "budgets");
 	if (!Array.isArray(budgets)) return [];
 	const windows: UsageWindow[] = [];
@@ -151,7 +151,7 @@ function amountOf(amount: unknown): { readonly used: number; readonly resetsAt: 
 }
 
 /** The member `principal`'s seat in `body` (billing/membership's answer) as a monthly window; none without one. */
-export function seatWindows(body: unknown, principal: string): UsageWindow[] {
+function seatWindows(body: unknown, principal: string): UsageWindow[] {
 	const seats = field(body, "seats");
 	if (!Array.isArray(seats)) return [];
 	const seat = seats.find((one) => field(one, "principal_id") === principal);
@@ -177,7 +177,7 @@ export function seatWindows(body: unknown, principal: string): UsageWindow[] {
 }
 
 /** The credits available in `body` (billing/balance's answer); `null` without a balance. */
-export function balanceCredits(body: unknown): Credits | null {
+function balanceCredits(body: unknown): Credits | null {
 	const available = field(field(body, "balance"), "available");
 	if (typeof available !== "number" || !Number.isFinite(available)) return null;
 	const currency = field(body, "currency");
