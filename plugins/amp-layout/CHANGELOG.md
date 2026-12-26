@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.2] - 2026-12-26
+
+- **Your usage when it can't be read:** the model picker shows when its figures were last read and why the newest read
+  failed ("As of 6:10 PM · …"), the bar dimmed, instead of old figures as if current; with none left, "Usage not read: …".
+  A seat or a budget without a weekly limit shows its line too, named by its period (Monthly, Daily, 5-hour limit).
+- **The usage bar's colour:** amber under a quarter left, red under a tenth (it stayed green).
+- **Message search (⇧⌘K):** Backspace deletes your query as usual and goes back to Search Everything only once it is empty.
+- **Change location… on the start screen** keeps the project you picked.
+- A stuck `git` or `gh` command stops after 15 seconds, so Files' colours and pull requests no longer freeze for hours.
+- A sidebar note that fails (a pull request link, a wait over) never fails the agent's command or request.
+
 ## [0.9.1] - 2026-12-26
 
 - **Need You counts a new thread's first answer:** a session you start from the start screen or a group's "+" and leave

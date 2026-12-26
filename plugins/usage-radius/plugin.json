@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "fbraza.usage-radius",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"title": "Radius usage",
 	"icon": "cloud",
 	"description": "Reads the Radius organization's budgets, membership allowance or credits for Model usage, through this Pi's own sign-in to Radius.",

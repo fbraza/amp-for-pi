@@ -3,6 +3,17 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.8.0] - 2026-12-26
+
+- Amp layout 0.9.2: **your usage when it can't be read** shows its last figures' time and the error instead of old
+  figures as current; the usage bar turns amber and red again; Backspace in message search, Change location… on the
+  start screen and stuck `git`/`gh` commands fixed
+- Amp look 0.5.0
+- Model usage 0.1.2: stale figures dropped after 15 minutes; a seat's or a monthly budget's line when there is no weekly
+  one (readers elsewhere: name the line by its `period`)
+- Anthropic usage 0.1.2
+- Radius usage 0.1.2: only a 403 or 404 moves on to the next figure; seats and monthly budgets show a line
+
 ## [0.7.0] - 2026-12-26
 
 - Amp layout 0.9.1: **Need You counts a new thread's first answer**, with its dot and Done on its row, once it finishes

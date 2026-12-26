@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-12-26
+
+- When Anthropic can't be reached, the error says so in plain words.
+
 ## [0.1.1] - 2026-12-25
 
 - Released with the core's 0.1.1.
