@@ -1,7 +1,19 @@
 # Changelog
 
-The npm package `@fbraza/amp-for-pi` carries all six plugins. Each plugin's own changes are in its `CHANGELOG.md`;
+The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
+
+## [0.7.0] - 2026-12-26
+
+- Amp layout 0.9.1: **Need You counts a new thread's first answer**, with its dot and Done on its row, once it finishes
+  while you're elsewhere; the Pi mark opens what your Pi opens on
+- Amp look 0.5.0
+- Model usage 0.1.1
+- Anthropic usage 0.1.1
+- Radius usage 0.1.1
+- **Amp home is removed:** it is no longer in the package (its last release stays at the tag `amp-home-v0.1.1`). If it
+  is still on in your Pi, turn it off; if your Start app was Amp home, choose another in Preferences. The export
+  `@fbraza/amp-for-pi/amp-home/contract` is gone.
 
 ## [0.6.0] - 2026-12-26
 

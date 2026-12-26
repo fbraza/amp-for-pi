@@ -4,7 +4,15 @@
 // for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
 // and a +.
 import { Button, SideNavigation, Text } from "@earendil-works/elanor-react";
-import { bool, type Context, MyMarks, nullable, type SelectionRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	bool,
+	type Context,
+	MyMarks,
+	nullable,
+	type SelectionRow,
+	sessionOf,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { type LocationChoiceInput, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
@@ -35,6 +43,7 @@ import { giveBack } from "./filing.ts";
 import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
 import { useLocation } from "./location.ts";
 import { type Machines, useMachineNames } from "./machines.tsx";
+import { useNothingRead } from "./nothing-read.ts";
 import { PlaceIcon } from "./place-icon.tsx";
 import { usePlaceName } from "./place-name.tsx";
 import { byPlace, type PlaceGroup, placeOf } from "./places.ts";
@@ -319,6 +328,7 @@ function NewThreadThere({
 	const nearest = useNearestDefaults(root);
 	const offered = useSessionModels(root, "new");
 	const action = useAction();
+	const nothingRead = useNothingRead();
 	const defaults = nearest.kind === "ready" ? nearest.defaults : undefined;
 	const chosen = defaults?.model ?? firstOffered(offered.kind === "ready" ? offered.rows : undefined);
 	const start = () => links.open({ kind: "workspace", workspace: root }, { kind: "piece", piece: ["~new", root] });
@@ -344,6 +354,7 @@ function NewThreadThere({
 							},
 							ctx,
 						);
+						await nothingRead(sessionOf(workspace), ctx);
 						links.open({ kind: "workspace", workspace });
 					});
 				}}

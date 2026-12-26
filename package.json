@@ -1,9 +1,9 @@
 {
 	"name": "@fbraza/amp-for-pi",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"type": "module",
 	"license": "MIT",
-	"description": "Amp for Pi Roam: the Amp look, the Amp layout, the Amp home page and the model usage plugins, in one repository.",
+	"description": "Amp for Pi Roam: the Amp look, the Amp layout and the model usage plugins, in one repository.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/fbraza/amp-for-pi.git"
@@ -17,7 +17,6 @@
 		"amp",
 		"theme",
 		"layout",
-		"home",
 		"model-usage"
 	],
 	"files": [
@@ -32,7 +31,6 @@
 		"LICENSE"
 	],
 	"exports": {
-		"./amp-home/contract": "./plugins/amp-home/contract.ts",
 		"./amp-layout/contract": "./plugins/amp-layout/contract.ts",
 		"./amp-layout/contract.web": "./plugins/amp-layout/contract.web.ts",
 		"./model-usage/contract": "./plugins/model-usage/contract.ts",
@@ -55,7 +53,6 @@
 		"test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=300000 \"plugins/*/test/*.test.tsx\"",
 		"screenshots": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 --test-concurrency=1 \"plugins/*/screenshots/take.ts\"",
 		"screenshots:amp-layout": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 plugins/amp-layout/screenshots/take.ts",
-		"screenshots:amp-home": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 plugins/amp-home/screenshots/take.ts",
 		"screenshots:amp-look": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 plugins/amp-look/screenshots/take.ts"
 	},
 	"peerDependencies": {

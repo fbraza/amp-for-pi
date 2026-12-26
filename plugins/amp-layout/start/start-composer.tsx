@@ -9,7 +9,8 @@
 // privacy rule, the hand-over of the message and its files, the first-login ask, the refusal by the reader's role,
 // the screen's close), so diff that file at each update of Pi Roam. What it leaves out: the rail's selection of the
 // place chosen and the opening of its folded levels (the coding rail's own, private; Amp's sidebar draws neither), and
-// Pi's place picker where the reader may start no session here (the refusal and its words stay).
+// Pi's place picker where the reader may start no session here (the refusal and its words stay). What it adds: the
+// session made starts with nothing read (`threads/nothing-read.ts`), until Pi does that itself.
 //
 // Where the session is made and works is Pi's two choices: the place (`where`: the rail's root, or a project picked)
 // and, at the root, the location picked there (`picked`: a folder or a scratch folder on a machine), untouched until
@@ -80,6 +81,7 @@ import {
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSharedRoot } from "../rail/shared-rail.ts";
 import styles from "../styles/start.module.css";
+import { useNothingRead } from "../threads/nothing-read.ts";
 import { ChooseFolder, ChooseMachine } from "./commands.ts";
 import { FolderPicker } from "./folder-picker.tsx";
 import { useKnown } from "./known.tsx";
@@ -153,6 +155,7 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 	const narrow = useNarrowViewport();
 	const start = startState(held, makes, nearest, offered, t("cantStartHere"), { where, model: shownModel, location });
 	const whenKnown = useWhenKnown(start.kind === "waiting" ? undefined : start);
+	const nothingRead = useNothingRead();
 	// A session not made yet has no run to steer or wait for: `how` means nothing here. The composer hands the message
 	// itself over (`handOver`, always given outside a session): `parts` go unread.
 	const send = async (_parts: readonly SendPart[], _how: SendHow, context: Context, handOver?: HandOver) => {
@@ -187,6 +190,8 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 		);
 		// The message goes into it whether the screen still shows or not; the session opens only while it does.
 		const session = sessionOf(workspace);
+		// Not Pi's: its first answer unread until shown (`threads/nothing-read.ts`).
+		await nothingRead(session, context);
 		handOver?.(session);
 		if (closing.aborted) return;
 		if (onStarted === undefined) links.open({ kind: "workspace", workspace: session });

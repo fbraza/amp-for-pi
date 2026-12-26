@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1] - 2026-12-26
+
+- **Need You counts a new thread's first answer:** a session you start from the start screen or a group's "+" and leave
+  for another shows in "N Need You", with its dot and Done on its row, once its first answer is there. Before, a new
+  session's first answer never counted as unread.
+- **The Pi mark opens what your Pi opens on**, always: the Amp home plugin is gone.
+
 ## [0.9.0] - 2026-12-26
 
 - **Amp's start screen:** a new session starts on the Pi mark and "What do you want to do?" over the composer, without
