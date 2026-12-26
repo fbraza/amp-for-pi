@@ -223,8 +223,10 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 				setWhere(root);
 				setPicked({ at: root, location: choice });
 			},
+			/** Change location… in the command menu: another location at the place chosen, as Pi's keeps it. */
+			onPlaceLocation: (choice: LocationChoice) => setPicked({ at: where, location: choice }),
 		}),
-		[root],
+		[where, root],
 	);
 	const known = useKnown(root);
 	const machinePicker = useRef<PickerHandle>(null);
@@ -286,7 +288,12 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 					<ModelCommands models={models} onChange={setModel} value={shownModel ?? null} />
 					<MakeDefaultCommand models={models} value={shownModel} workspace={where} />
 					{shownLocation === undefined ? null : (
-						<LocationCommand kind="start" onChange={picks.onLocation} value={shownLocation} workspace={where} />
+						<LocationCommand
+							kind="start"
+							onChange={picks.onPlaceLocation}
+							value={shownLocation}
+							workspace={where}
+						/>
 					)}
 					{known.collectors}
 					<div className={styles.startHead}>

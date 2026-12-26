@@ -176,3 +176,20 @@ it("runs a pick once the palette closed, and opens a fresh palette each time", a
 	await waitFor(() => assert.ok(field() === null, "closed by the pick"));
 	await waitFor(() => assert.deepEqual(ran, ["beta"]));
 });
+
+it("leaves the message search on Backspace only once its query is empty", async () => {
+	page.render(
+		<Palette close={() => {}} focused={null} gone={() => {}} model={MODEL} open pick={() => {}} start="hits" />,
+	);
+	await waitFor(() => assert.equal(field()?.placeholder, "Search Messages…"));
+	await page.user.type(field() as HTMLInputElement, "ab");
+	await page.user.keyboard("{Backspace}");
+	// A query left: still the message search, its query one shorter.
+	assert.equal(field()?.placeholder, "Search Messages…");
+	assert.equal(field()?.value, "a");
+	await page.user.keyboard("{Backspace}");
+	assert.equal(field()?.placeholder, "Search Messages…");
+	// Empty: Backspace goes back to everything.
+	await page.user.keyboard("{Backspace}");
+	await waitFor(() => assert.equal(field()?.placeholder, "Search Everything…"));
+});

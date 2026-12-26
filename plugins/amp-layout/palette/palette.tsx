@@ -167,7 +167,7 @@ function Body({
 		} else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
 			event.preventDefault();
 			list.current?.querySelector<HTMLElement>(`[data-index="${at}"]`)?.click();
-		} else if (event.key === "Backspace" && text === "" && mode.kind === "hits") {
+		} else if (event.key === "Backspace" && mode.kind === "hits" && mode.query === "") {
 			event.preventDefault();
 			setMode(ROOT);
 		} else if (

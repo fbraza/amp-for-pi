@@ -32,13 +32,14 @@ export default defineFacet((host) => {
 			context: Context,
 		) => {
 			if (urls.length === 0 && !changed) return;
-			const location = await harness.value?.location(conversationKey(conversation), context);
-			if (location === undefined) return;
-			const args = { urls: urls.slice(0, 50), machine: location.machine, changed };
-			// A side note of the agent's work: a refusal (a machine the session no longer works on) never fails its tool.
-			await chord(async (ctx) => (await ctx.get(SessionPulls, { session })).found(args, ctx), context).catch(
-				() => undefined,
-			);
+			// A side note of the agent's work: a refusal (a machine the session no longer works on), a lost link or a
+			// location not known never fails its tool or its request.
+			await aside(async () => {
+				const location = await harness.value?.location(conversationKey(conversation), context);
+				if (location === undefined) return;
+				const args = { urls: urls.slice(0, 50), machine: location.machine, changed };
+				await chord(async (ctx) => (await ctx.get(SessionPulls, { session })).found(args, ctx), context);
+			});
 		};
 		part.contribute(HarnessPlugins, [
 			defineExtension({
@@ -55,7 +56,9 @@ export default defineFacet((host) => {
 					hook(GenerationTask, {
 						beforeRequest: async ({ messages }, api, context) => {
 							if (waitIsOver(messages))
-								await chord(async (ctx) => (await ctx.get(SessionWaits, { session })).over({}, ctx), context);
+								await aside(() =>
+									chord(async (ctx) => (await ctx.get(SessionWaits, { session })).over({}, ctx), context),
+								);
 							const last = messages.at(-1);
 							if (last?.role === "user")
 								await tell(
@@ -71,6 +74,15 @@ export default defineFacet((host) => {
 		]);
 	});
 });
+
+/** Runs `note`, a side note of the agent's work: whatever it throws stays here, never reaching the agent. */
+async function aside(note: () => Promise<unknown>): Promise<void> {
+	try {
+		await note();
+	} catch {
+		// Nothing the agent should see: the sidebar only misses this note.
+	}
+}
 
 type Texts = string | readonly { readonly type: string; readonly text?: string }[];
 
