@@ -535,6 +535,22 @@
 	background: var(--semantic-color-text-positive);
 }
 
+/* Under a quarter left amber, under a tenth red: Elanor's own states, which the green above would otherwise cover. */
+.usage[data-semantic="warning"] .indicator.indicator {
+	background: var(--semantic-color-border-warning);
+}
+
+.usage[data-semantic="negative"] .indicator.indicator {
+	background: var(--semantic-color-border-negative);
+}
+
+@media (forced-colors: active) {
+	.indicator.indicator {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+}
+
 /* Effort's and Other Models' panels. */
 .panel.panel {
 	padding: 0.375rem;
