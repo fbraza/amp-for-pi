@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0] - 2026-12-26
+
+- **Amp's start screen:** a new session starts on the Pi mark and "What do you want to do?" over the composer, without
+  Pi's "Work without a project" line or Show me around. Under the composer, beside the model, two buttons choose where
+  the session works:
+  - **The machine** ("INRAE-macbook · Local", "SteamDeck · Remote"; ⌃M on a Mac): Choose Where to Run… lists your
+    machines under Local, Remote (Radius machines, SSH hosts) and Cloud, each with how many folders and projects you have
+    there; offline machines show and can't be picked. A machine's name is its name in Pi: rename it there.
+  - **The folder** (⌃J on a Mac): Choose a Directory on … lists the projects and folders on that machine alone, the most
+    recent first, with Project and git badges, then Home and Scratch folder; typing filters them and searches the
+    machine. New folder and New project make one where you work and start the session in it; Other folder… opens Pi's
+    folder page.
+- Machine icons tell a Steam Deck and a Raspberry Pi by their names (this plugin's own icons, in Lucide's style); a
+  Radius machine is a server, no longer a cloud.
+
 ## [0.8.3] - 2026-12-26
 
 - The pull request and snooze clock icons are Lucide's, as the rest of the layout's.

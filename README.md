@@ -5,8 +5,8 @@ repository, each turned on or off alone in Settings → Plugins:
 
 - **Amp look** (`plugins/amp-look`): Amp's colors, type and shapes over Pi, with its color themes, and Lucide icons in
   place of Pi's own.
-- **Amp layout** (`plugins/amp-layout`): Amp's rail and threads sidebar, tabs, search palette, Files and model picker,
-  with no title bar.
+- **Amp layout** (`plugins/amp-layout`): Amp's rail and threads sidebar, tabs, search palette, Files, start screen (its
+  machine and folder pickers) and model picker, with no title bar.
 - **Amp home** (`plugins/amp-home`): a home page in Amp's style: what needs you, what works, the latest sessions, your
   Claude plan's limits, and a switch making it what your Pi opens on.
 - **Model usage** (`plugins/model-usage`): how much of your model accounts' limits you have used, read only while a

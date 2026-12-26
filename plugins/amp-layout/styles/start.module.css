@@ -1,0 +1,284 @@
+/*
+ * Amp's start screen (`start/`): the block (Pi's own measures, `plugins/coding/coding.module.css`'s `.startComposer`,
+ * `.startHead`, `.startLogin`), the machine and folder triggers in the composer's footer (the model picker's ghost
+ * look, `model-picker.module.css`'s `.trigger.ghost`), and their cards as Amp's palettes: a rounded card, the search row
+ * with the command's key cap at its end under a hairline, the groups' quiet titles, two-line rows 44px high with 8px
+ * corners. The card's class is repeated to outweigh Elanor's popover rules, which come in any order with ours.
+ */
+
+.startComposer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block: var(--semantic-dimension-space-padding-medium);
+}
+
+/* The mark and the question, centred over the composer, set apart from it as Pi's sentence set them. */
+.startHead {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+	text-align: center;
+}
+
+.startWhy {
+	max-inline-size: 32rem;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+}
+
+.startLogin {
+	margin-inline: calc(-1 * var(--transcript-composer-hang-inset, 0px));
+	padding: var(--semantic-dimension-space-padding-large);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+.startLogin:empty {
+	display: none;
+}
+
+/* A trigger: as wide as its words, which give way before the quiet word does; no fill at rest. */
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	box-sizing: border-box;
+	min-inline-size: 0;
+	max-inline-size: 16rem;
+	padding: 0.125rem calc(var(--semantic-dimension-space-control-padding-inline-small) - 1px);
+	border: var(--semantic-dimension-border-width-default) solid transparent;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color var(--semantic-transition-feedback);
+}
+
+.pill:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+@media (hover: hover) {
+	.pill:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.pill:active,
+.pill[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.pillIcon {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.pillIcon > svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.pillName {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.dot {
+	flex: none;
+	margin-inline: -0.125rem;
+}
+
+.pillQuiet {
+	flex: 0 1000 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	text-overflow: ellipsis;
+}
+
+/* The card: as wide as Amp's palette, room permitting. */
+.card.card {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(36rem, var(--available-width));
+	max-inline-size: var(--available-width);
+	max-block-size: min(30rem, var(--available-height));
+	padding: 0;
+	overflow: hidden;
+	border-radius: calc(var(--semantic-dimension-radius-large) + 0.25rem);
+}
+
+/* The search row: the field, the key cap at its end, a hairline under both. */
+.searchRow {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.5rem;
+	padding-inline-end: 0.75rem;
+	border-block-end: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+/*
+ * Elanor's field without its own border and magnifier, as Amp's palette: the row's hairline is its line, the caret its
+ * focus; its placeholder (Elanor's own words over the field, after the magnifier) at the field's start, gone once a
+ * word is in.
+ */
+.searchGroup.searchGroup,
+.searchGroup.searchGroup:focus-within {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: 0.75rem 1rem;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.searchGroup.searchGroup.searchGroup.searchGroup > span > span:first-child {
+	display: none;
+}
+
+.searchGroup.searchGroup.searchGroup.searchGroup > span > span:last-child {
+	padding-inline-start: 0;
+}
+
+.searchInput.searchInput {
+	padding-inline-start: 0;
+	font: var(--semantic-typography-ui-primary);
+}
+
+.searchKeys {
+	display: inline-flex;
+	flex: none;
+}
+
+.notice {
+	flex: none;
+	padding: 0.5rem 1rem 0;
+}
+
+.list {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	padding: 0.375rem;
+	overflow-y: auto;
+}
+
+.groupLabel {
+	padding: 0.5rem 0.625rem 0.25rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+/* A row: its icon, its name over its line, a hint at the end, the check. */
+.item {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	box-sizing: border-box;
+	min-block-size: 2.75rem;
+	padding: 0.375rem 0.625rem;
+	border-radius: var(--semantic-dimension-radius-large);
+}
+
+.item[data-disabled] {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.rowIcon {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.rowIcon > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.rowText {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.rowName,
+.rowPath {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rowName {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+.rowLine {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-inline-size: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+.rowPath {
+	min-inline-size: 0;
+}
+
+/* A badge: Amp's quiet chip before the path (Project, git). */
+.badge {
+	flex: none;
+	padding: 0 0.375rem;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	line-height: 1.4;
+}
+
+.rowHint {
+	flex: 0 1 auto;
+	max-inline-size: 50%;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.check {
+	display: inline-flex;
+	flex: none;
+	justify-content: center;
+	inline-size: 1rem;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.check > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* A group with no rows: what it says, quiet, as a row would stand. */
+.emptyRow {
+	padding: 0.5rem 0.625rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}

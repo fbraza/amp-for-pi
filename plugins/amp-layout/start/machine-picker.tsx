@@ -1,0 +1,150 @@
+// The start screen's machine picker, Amp's "Choose Where to Run…" (⌃M): its trigger in the composer's footer says the
+// machine the session will work on, its icon, its name and its section ("INRAE-macbook · Local", "SteamDeck · Remote");
+// its card lists the machines the person may see at the rail's root under Local, Remote and Cloud
+// (`shared/machine-kind.ts`), Cloud saying so while it has none. A machine's line says how many folders and projects
+// the screen knows on it (`folders.ts`' `countsOf`); one that is offline, not the person's to use, or where agents may
+// not work shows why and can't be picked. A machine's name is its name in Pi: renaming it there (its Settings) renames
+// it here, and changes its icon where the name says what it is.
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import { useMachines } from "@earendil-works/pi-roam/v1/web/environments";
+import { type Ref, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { CheckLineIcon } from "../shared/icons.tsx";
+import { type MachineLook, type MachineSection, SECTIONS } from "../shared/machine-kind.ts";
+import { messages } from "../shared/messages.ts";
+import styles from "../styles/start.module.css";
+import { kindOf, LOOK_ICONS, useMachineNames } from "../threads/machines.tsx";
+import { ChooseMachine } from "./commands.ts";
+import { countsOf, type Known } from "./folders.ts";
+import {
+	type PaletteGroup,
+	type PaletteItem,
+	type PickerHandle,
+	PickerTrigger,
+	StartPalette,
+} from "./start-palette.tsx";
+
+/** A machine's row. */
+type MachineItem = PaletteItem & {
+	readonly machine: MachineId;
+	readonly section: MachineSection;
+	readonly look: MachineLook;
+	/** Its line: its folders and projects, or why it can't be picked. */
+	readonly line: string;
+	readonly current: boolean;
+};
+
+/** The picker (see the file's head): `value` the machine shown (none while it loads), `onPick` a pick. */
+export function MachinePicker({
+	workspace,
+	value,
+	known,
+	onPick,
+	handle,
+}: {
+	readonly workspace: WorkspaceId;
+	readonly value: MachineId | undefined;
+	readonly known: Known;
+	readonly onPick: (machine: MachineId) => void;
+	readonly handle: Ref<PickerHandle>;
+}) {
+	const { t } = useMessages(messages);
+	const popup = usePopup();
+	const [query, setQuery] = useState("");
+	useImperativeHandle(handle, () => ({ open: () => popup.onOpenChange(true) }), [popup]);
+	// Closed however: it opens again with nothing typed.
+	useEffect(() => {
+		if (!popup.open) setQuery("");
+	}, [popup.open]);
+	const held = useMachines(workspace);
+	const machines = useMachineNames(workspace);
+	const rows = held.kind === "ready" ? held.rows : undefined;
+	const items = useMemo(
+		() =>
+			(rows ?? []).map((row): MachineItem => {
+				const { section, look } = kindOf(row.machine, machines, row.name);
+				const counts = countsOf(known, row.machine);
+				const why =
+					row.status !== "ready"
+						? t("machineOffline")
+						: row.access !== "use"
+							? t("machineNotYours")
+							: !row.agentsWork
+								? t("machineNoAgents")
+								: undefined;
+				return {
+					key: row.machine,
+					label: row.name,
+					machine: row.machine,
+					section,
+					look,
+					line: why ?? t("machineCounts", counts.folders, counts.projects),
+					disabled: why !== undefined,
+					current: row.machine === value,
+				};
+			}),
+		[rows, machines, known, value, t],
+	);
+	const words = query.trim().toLowerCase();
+	const groups = SECTIONS.map(
+		(section): PaletteGroup<MachineItem> => ({
+			key: section,
+			title: t(SECTION_WORDS[section]),
+			items: items.filter(
+				(item) => item.section === section && (words === "" || item.label.toLowerCase().includes(words)),
+			),
+			// Cloud stands with its words while it has no machine, as a place for cloud machines to come.
+			empty: section === "cloud" && words === "" ? t("noCloud") : undefined,
+		}),
+	);
+	const current = items.find((item) => item.current);
+	const Icon = current === undefined ? undefined : LOOK_ICONS[current.look];
+	const name = current?.label ?? t("machine");
+	const section = current === undefined ? undefined : t(SECTION_WORDS[current.section]);
+	return (
+		<StartPalette
+			command={ChooseMachine.id}
+			groups={groups}
+			onPick={(item) => {
+				popup.onOpenChange(false);
+				onPick(item.machine);
+			}}
+			onQuery={setQuery}
+			picker="machine"
+			placeholder={t("whereToRun")}
+			popup={popup}
+			query={query}
+			Row={MachineRow}
+			trigger={
+				<PickerTrigger
+					icon={Icon === undefined ? null : <Icon />}
+					label={section === undefined ? t("machine") : t("machineTrigger", name, section)}
+					name={name}
+					picker="machine"
+					quiet={section}
+				/>
+			}
+		/>
+	);
+}
+
+/** Each section's title. */
+const SECTION_WORDS = { local: "sectionLocal", remote: "sectionRemote", cloud: "sectionCloud" } as const;
+
+/** A machine's row: its icon, its name over its line, a check on the one shown. */
+function MachineRow({ item }: { readonly item: MachineItem }) {
+	const Icon = LOOK_ICONS[item.look];
+	return (
+		<>
+			<span className={styles.rowIcon} data-amp-machine={item.look}>
+				<Icon />
+			</span>
+			<span className={styles.rowText}>
+				<span className={styles.rowName}>{item.label}</span>
+				<span className={styles.rowLine}>{item.line}</span>
+			</span>
+			<span className={styles.check}>{item.current ? <CheckLineIcon /> : null}</span>
+		</>
+	);
+}

@@ -1,7 +1,8 @@
 // This device as the page tests use it, in the test process (`componentPage`'s `.node.ts`): folders and git
-// repositories made under one temporary folder, a session working in one of them, and the folder's removal.
+// repositories made under one temporary folder, a session working in one of them, whether a folder is there, and the
+// folder's removal.
 
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -47,4 +48,9 @@ export async function deviceOf(): Promise<string> {
 /** A session named `name` in `workspace`, working in `folder` of this device. */
 export async function madeSession(workspace: WorkspaceId, name: string, folder: string): Promise<WorkspaceId> {
 	return sessionIn(caseServer(), { workspace, name, folder }, context);
+}
+
+/** Whether `path` names a folder on this device. */
+export async function isFolder(path: string): Promise<boolean> {
+	return (await stat(path).catch(() => undefined))?.isDirectory() === true;
 }

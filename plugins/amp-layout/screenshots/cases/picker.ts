@@ -142,14 +142,20 @@ it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) =>
 	await pause(400);
 	await closeUpOf(browser, "picker-card-credits-dark", [card, trigger]);
 
-	// Settings' rows (a new project's sheet): Model opening the same card, Thinking its short list.
+	// Settings' rows (a new project's sheet, from the sidebar's More to make): Model opening the same card, Thinking its
+	// short list.
 	await previewOn(browser, "window");
 	await pi.page.open("/?app=pi.coding.app");
 	await shown(browser, trigger);
-	await browser.evaluate(
-		`[...document.querySelectorAll("button")].find((button) => /without a project/.test(button.textContent ?? "")).click()`,
+	await browser.click("[data-amp-more]");
+	await pick(browser, "^New thing");
+	// The add sheet's kinds are buttons, a kind's name before its plugin's.
+	await browser.wait(
+		`[...document.querySelectorAll("[role='dialog'] button")].some((button) => /^Project/.test(button.textContent ?? ""))`,
 	);
-	await pick(browser, "^New project");
+	await browser.evaluate(
+		`[...document.querySelectorAll("[role='dialog'] button")].find((button) => /^Project/.test(button.textContent ?? "")).click()`,
+	);
 	const row = "[role='dialog'] [data-providers-model-trigger]";
 	await shown(browser, row);
 	await still(browser, "picker-rows-dark", ["[role='dialog']"]);

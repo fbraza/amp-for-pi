@@ -329,3 +329,47 @@ export const ArchiveRestoreIcon = lucide(
 		<path d="M4 8v11a2 2 0 0 0 2 2h2M20 8v11a2 2 0 0 1-2 2h-2m-7-6 3-3 3 3m-3-3v9" />
 	</>,
 );
+
+// The start screen's machine and folder pickers' icons (`start/`). The Steam Deck and the Raspberry Pi have no Lucide
+// icon (Lucide draws no brands): both are this plugin's own, drawn on Lucide's grid in its stroke (a handheld with its
+// screen and its two sticks; a raspberry, the fruit, under its leaves), never a maker's logo.
+
+/** A Steam Deck (a machine named with "steam"): a handheld console, this plugin's own on Lucide's grid. */
+export const SteamDeckIcon = lucide(
+	<>
+		<rect height="12" rx="4" width="22" x="1" y="6" />
+		<rect height="6" rx="1" width="10" x="7" y="9" />
+		<path d="M4 10.5h.01M20 10.5h.01M4 13.5h.01M20 13.5h.01" />
+	</>,
+);
+
+/** A Raspberry Pi (a machine named with "raspberry"): a raspberry, this plugin's own on Lucide's grid. */
+export const RaspberryIcon = lucide(
+	<>
+		<path d="M12 7c-1-2.3-3.3-3.4-6-3 .7 2.3 3 3.4 6 3zM12 7c1-2.3 3.3-3.4 6-3-.7 2.3-3 3.4-6 3z" />
+		<circle cx="9.5" cy="10.5" r="2.5" />
+		<circle cx="14.5" cy="10.5" r="2.5" />
+		<circle cx="7.5" cy="15" r="2.5" />
+		<circle cx="12" cy="15" r="2.5" />
+		<circle cx="16.5" cy="15" r="2.5" />
+		<circle cx="12" cy="19.5" r="2.5" />
+	</>,
+);
+
+/** A machine's home folder: Lucide's `house`. */
+export const HouseIcon = lucide(
+	<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+);
+
+/** Another folder, found on the machine: Lucide's `folder-search`. */
+export const FolderSearchIcon = lucide(
+	<>
+		<path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1M21 21l-1.9-1.9" />
+		<circle cx="17" cy="17" r="3" />
+	</>,
+);
+
+/** A new project: Lucide's `folder-kanban`. */
+export const NewProjectIcon = lucide(
+	<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2M8 10v4M12 10v2M16 10v6" />,
+);

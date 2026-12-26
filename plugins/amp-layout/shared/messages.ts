@@ -1,5 +1,5 @@
 // The texts people read: the rail's and the toolbar's, the groups', the rows' and the snooze's, the Files view's, the
-// Activity page's.
+// Activity page's, the start screen's.
 import { threadsPlugin } from "../plugin.ts";
 
 export const messages = threadsPlugin.messages({
@@ -237,5 +237,38 @@ export const messages = threadsPlugin.messages({
 		activityGathering: (done: number, total: number) => `Gathering history… ${done} of ${total} sessions`,
 		activityGatheringTip: "Sessions not opened lately are read one at a time; their usage shows as each is read.",
 		activityFailed: "Activity couldn't be read.",
+		chooseMachine: "Choose where to run",
+		chooseFolder: "Choose a folder",
+		machine: "Machine",
+		folder: "Folder",
+		whereToRun: "Choose Where to Run…",
+		machineTrigger: (name: string, section: string) => `Machine: ${name}, ${section}`,
+		sectionLocal: "Local",
+		sectionRemote: "Remote",
+		sectionCloud: "Cloud",
+		noCloud: "No cloud machine connected",
+		machineCounts: (folders: number, projects: number) =>
+			`${folders} ${folders === 1 ? "folder" : "folders"} · ${projects} ${projects === 1 ? "project" : "projects"}`,
+		machineOffline: "Offline",
+		machineNotYours: "Not yours to use here",
+		machineNoAgents: "Agents may not work here",
+		directoryOn: (machine: string) => `Choose a Directory on ${machine}…`,
+		folderTrigger: (name: string) => `Folder: ${name}`,
+		foldersGroup: "Folders and projects",
+		foundGroup: (machine: string) => `More on ${machine}`,
+		actionsGroup: "Actions",
+		projectBadge: "Project",
+		gitBadge: "git",
+		homeFolder: "Home",
+		scratchFolder: "Scratch folder",
+		scratchLine: "A new empty folder for this session",
+		startNewFolder: "New folder…",
+		newFolderNamed: (name: string) => `New folder “${name}”`,
+		startNewProject: "New project…",
+		newProjectNamed: (name: string) => `New project “${name}”`,
+		nameNewFolder: (base: string) => `Name the new folder in ${base}`,
+		nameNewProject: (base: string) => `Name the new project in ${base}`,
+		otherFolder: "Other folder…",
+		otherFolderHint: "A path, Browse…, your recent folders",
 	},
 });

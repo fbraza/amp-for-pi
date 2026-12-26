@@ -1,8 +1,8 @@
 # Amp layout
 
 Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
-the main area as a panel with no title bar above them, Amp's tabs in a session, and Amp's model picker. Turn the plugin
-off to get Pi's own sidebar, bar, picker and side-by-side panes back.
+the main area as a panel with no title bar above them, Amp's tabs in a session, Amp's start screen and model picker.
+Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-by-side panes back.
 
 ## The rail
 
@@ -111,8 +111,9 @@ button, how many sessions it holds and a chevron. A project's button starts the 
 that folder, a machine's on that machine, and No Project's without a project. Press the header to fold the group: its
 rows slide up under it and the chevron turns. A folded group always shows its count.
 
-A row starts with the icon of the machine the session works on: a laptop for this device, a server for an SSH host,
-a cloud for any other kind (a VM, a cloud machine). Then its name and its status in color (Done, Needs you, Failed), or
+A row starts with the icon of the machine the session works on, as the start screen draws it: a laptop for this
+device, a server for a Radius machine or an SSH host (a Steam Deck or a raspberry when its name says it), a cloud for a
+cloud machine. Then its name and its status in color (Done, Needs you, Failed), or
 how long ago it was active. While a session works its icon pulses instead, as in Amp, and its status stays empty (a
 screen reader still says it is running). A second line shows only what the group doesn't: a session's own folder outside
 a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.
@@ -154,6 +155,42 @@ picking it shows its tab. Once a terminal is open its row reads **New Terminal**
 anywhere in the session; change them in Pi's keys settings. Pi's own tab keys keep working: close the tab, the
 previous or next tab, and **Go to tab…** (**⌘;** then the tab's number on a Mac, **Ctrl+;** then the number
 elsewhere, or a list in ⌘K).
+
+## The start screen
+
+A new session starts on Amp's screen: the Pi mark and "What do you want to do?" over the composer, nothing else (no "Work
+without a project" line, no **Show me around**: the tour stays on Pi's Home). Under the composer three buttons say how
+the session starts: the model, the machine and the folder.
+
+**The machine** shows its icon, its name and where it is: "INRAE-macbook · Local", "SteamDeck · Remote". Press it (or
+**⌃M** on a Mac) for **Choose Where to Run…**:
+
+- **Local:** this computer (Pi's This device), the default.
+- **Remote:** your Radius machines (with **Show my Radius machines in Pi** on, at Global → Radius) and your SSH hosts.
+- **Cloud:** cloud machines, which later plugins will add. Until then it says "No cloud machine connected".
+
+Each machine says how many folders and projects you have on it. One that is offline, not yours to use, or where agents
+may not work says so and can't be picked. Type to filter. The name is the machine's name in Pi: rename it in Pi (Global's
+Settings, Things, under Machines) and the button follows ("This device" → "INRAE-macbook"). The icon follows the
+name too: a Steam Deck for a name with "steam", a raspberry for a name with "raspberry" or "rpi", a server for any
+other remote machine, a laptop for this computer, a cloud for a cloud machine. Picking a machine starts the session in a
+new empty folder there, until you pick a folder.
+
+**The folder** shows the project or folder the session will work in, or **Scratch folder** (a new empty folder for the
+session). Press it (or **⌃J** on a Mac) for **Choose a Directory on …** ("on SteamDeck…"), which lists only what is on the
+machine shown:
+
+- **Folders and projects:** your projects there and the folders your sessions worked in there, the most recent first,
+  each with its path. **Project** marks a project, **git** a folder holding a `.git`. Then your **Home** folder and
+  **Scratch folder**.
+- Typing filters them, and searches the machine's folders under your home (**More on …**, the machine's name after it).
+- **Actions:** **New folder** and **New project**, named by what you typed (picked with nothing typed, the field asks
+  for the name), made inside the folder you work in there, else your home. New project makes a Pi project over the new
+  folder and starts the session in it. **Other folder…** opens Pi's own folder page: type a path, browse, or pick one
+  of your recent folders.
+
+Picking a project starts the session in that project; picking a folder starts it in that folder without making it a
+project. On a phone, Pi's own location button stands for both.
 
 ## The model picker
 

@@ -3,6 +3,17 @@
 The npm package `@fbraza/amp-for-pi` carries all six plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.6.0] - 2026-12-26
+
+- Amp layout 0.9.0: **Amp's start screen**: no "Work without a project" line nor Show me around; under the composer,
+  beside the model, the **machine** (⌃M: Local, Remote, Cloud, with Steam Deck and Raspberry Pi icons) and the
+  **folder** (⌃J: the projects and folders on that machine, New folder, New project, Other folder…)
+- Amp look 0.5.0
+- Amp home 0.1.1
+- Model usage 0.1.1
+- Anthropic usage 0.1.1
+- Radius usage 0.1.1
+
 ## [0.5.0] - 2026-12-26
 
 - Amp look 0.5.0: **Amp icons**, Lucide's in place of Pi's own, on until you turn them off; three Catppuccin color

@@ -48,6 +48,10 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `files/roots.ts`, `files/listings.ts`, `files/nodes.ts`, `files/row-status.ts`, `files/git-status.ts` | its roots, listings, rows and git states (the last three pure) |
 | `files/repo-status.ts`, `files/repo-follow.ts`, `files/git-command.ts` | `RepoStatus` on the server: a folder's repository, followed as the disk changes; hardened git |
 | `files/uploads.ts`, `files/mention.ts` | uploads and new entries through `Files`; Pi's file mention, a copy by name |
+| `start/start-composer.tsx`, `styles/start.module.css` | Amp's start screen in place of `StartComposer`: a fork of Pi's (below), the pickers in the footer |
+| `start/machine-picker.tsx`, `start/folder-picker.tsx`, `start/start-palette.tsx` | the machine picker (⌃M), the folder picker (⌃J), their shared trigger and card |
+| `start/folders.ts`, `start/known.tsx`, `start/commands.ts` | the folders and projects on a machine and the picker's rows (pure); what the screen knows of them; the two commands |
+| `shared/machine-kind.ts` | a machine's section (Local, Remote, Cloud) and look (laptop, server, Steam Deck, raspberry, cloud), pure |
 | `activity/route.ts`, `activity/activity-page.tsx`, `styles/activity.module.css` | the Activity page: a modal route drawn in the coding app's main area, its chart, tip and totals |
 | `activity/use-activity.ts`, `activity/chart.ts`, `activity/format.ts` | its data per window; the chart's days, slots, lanes, sizes and totals, its numbers and times (both pure) |
 | `activity/usage-rows.ts`, `activity/indexer.ts`, `worker.ts` | the worker's feed: each conversation's entries after its bookmark, as usage rows (the first pure) |
@@ -91,6 +95,20 @@ pull requests' `gh` (`threads/pulls-server.ts`) and the Files view's git (`files
 `test/machine-access.test.ts` serves a probe over it from a test plugin, `test/pulls-server.test.ts` puts a stand-in
 `gh` on the server's `PATH`, `test/repo-status.test.ts` runs against a real temporary repository, and
 `test/repo-follow.test.ts` drives the follower (sending, polling, watch retries) with a watch of its own.
+
+The start screen (`start/`, each head): `StartComposer` has no built-in to wrap, so `start/start-composer.tsx` is a fork
+of Pi Roam 1.12.0's `plugins/coding/start-composer.tsx`: how a send makes the session (`startState`, `useWhenKnown`,
+`send`) is Pi's line for line, so diff that file at each update of Pi Roam and carry its changes over. It leaves out the
+coding rail's selection and folds (private, and Amp's sidebar draws neither) and Pi's place picker in `NoStart`; Pi's
+sentence is gone, and the composer takes no `below` slot (Show me around). Where the session works stays Pi's two
+choices (`where`, `picked`), the machine derived from the location, so an untouched screen sends no location. Neither
+Pi nor Radius says what a machine is: `shared/machine-kind.ts` reads the thing's kind and the machine's name (people
+rename machines in Pi, which Radius's sync keeps), and `threads/machines.tsx` draws every machine icon by it. The folders
+come from what Pi serves (Pi's own recent folders are private to its sessions plugin): the rail level's projects with
+their own folders, the Threads list's sessions at the root with their locations (`start/known.tsx`), `Files.search`
+for the rest, Pi's `LocationPage` for paths. `test/start-folders.test.ts` tests the pure parts, `test/start.test.tsx`
+the screen over the server's own sessions, folders, an SSH host and a model (a send, New folder, New project, ⌃M and
+⌃J), the `start.ts` pictures both cards.
 
 Files (`files/`, each head): Pi's own Files pane can't be replaced (a part's first registration wins), so ours is a
 side entry of its own and the "+" menu lists it in Pi's place. Its parts follow Amp's file tree, its colours Amp's
