@@ -3,6 +3,15 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.8.1] - 2026-12-27
+
+- Amp layout 0.9.3: **an offline machine comes back in Choose Where to Run…**, tried again as the picker opens and when
+  you pick it, instead of staying offline until Pi restarts
+- Amp look 0.5.0
+- Model usage 0.1.2
+- Anthropic usage 0.1.2
+- Radius usage 0.1.2
+
 ## [0.8.0] - 2026-12-26
 
 - Amp layout 0.9.2: **your usage when it can't be read** shows its last figures' time and the error instead of old

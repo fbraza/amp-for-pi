@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.3] - 2026-12-27
+
+- **An offline machine comes back in Choose Where to Run… (⌃M):** Pi keeps a machine offline after it failed to reach
+  it once, and never tries again by itself, so a Steam Deck that woke up stayed "Offline" and couldn't be picked. The
+  picker now tries every offline machine again as it opens, and again when you pick one: the row says "Connecting…",
+  the machine is picked once it answers, else the row says "Offline · Pick to try again".
+
 ## [0.9.2] - 2026-12-26
 
 - **Your usage when it can't be read:** the model picker shows when its figures were last read and why the newest read
