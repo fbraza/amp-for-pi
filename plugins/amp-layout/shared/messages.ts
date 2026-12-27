@@ -254,7 +254,8 @@ export const messages = threadsPlugin.messages({
 		noCloud: "No cloud machine connected",
 		machineCounts: (folders: number, projects: number) =>
 			`${folders} ${folders === 1 ? "folder" : "folders"} · ${projects} ${projects === 1 ? "project" : "projects"}`,
-		machineOffline: "Offline",
+		machineOffline: "Offline · Pick to try again",
+		machineConnecting: "Connecting…",
 		machineNotYours: "Not yours to use here",
 		machineNoAgents: "Agents may not work here",
 		directoryOn: (machine: string) => `Choose a Directory on ${machine}…`,

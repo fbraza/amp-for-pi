@@ -24,6 +24,7 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | `test-kit/sessions.ts`, `test-kit/git.ts` | the server tests' sessions (this device, a session in a folder, a hold), `git` |
 | `test-kit/page.ts`, `test-kit/session-row.ts` | the page tests' helpers in the page: a preference set, a call the test answers; a listed session's row |
 | `test-kit/device.node.ts`, `test-kit/usage.node.ts` | the page tests' helpers in the test process: folders, repositories and sessions of this device; a model provider |
+| `test-kit/remote.node.ts` | the page tests' remote machine no connect reaches: an SSH host whose port closes every connection, counted |
 | `test-kit/panes.ts` | amp-layout's tab tests' panes: the coding app's pane ids, a pane, the tree it places them in |
 
 A plugin may import another's file by relative path (`plugins/amp-layout/picker/usage.ts` imports

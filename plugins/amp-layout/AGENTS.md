@@ -49,6 +49,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `files/uploads.ts`, `files/mention.ts` | uploads and new entries through `Files`; Pi's file mention, a copy by name |
 | `start/start-composer.tsx`, `styles/start.module.css` | Amp's start screen in place of `StartComposer`: a fork of Pi's (below), the pickers in the footer |
 | `start/machine-picker.tsx`, `start/folder-picker.tsx`, `start/start-palette.tsx` | the machine picker (⌃M), the folder picker (⌃J), their shared trigger and card |
+| `start/reaching.ts` | the machine picker's tries at the machines Pi says are offline (Pi never tries again by itself) |
 | `start/folders.ts`, `start/known.tsx`, `start/commands.ts` | the folders and projects on a machine and the picker's rows (pure); what the screen knows of them; the two commands |
 | `shared/machine-kind.ts` | a machine's section (Local, Remote, Cloud) and look (laptop, server, Steam Deck, raspberry, cloud), pure |
 | `activity/route.ts`, `activity/activity-page.tsx`, `styles/activity.module.css` | the Activity page: a modal route drawn in the coding app's main area, its chart, tip and totals |
@@ -107,7 +108,9 @@ come from what Pi serves (Pi's own recent folders are private to its sessions pl
 their own folders, the Threads list's sessions at the root with their locations (`start/known.tsx`), `Files.search`
 for the rest, Pi's `LocationPage` for paths. `test/start-folders.test.ts` tests the pure parts, `test/start.test.tsx`
 the screen over the server's own sessions, folders and a model (a send, New folder, New project, ⌃M and ⌃J), the
-`start.ts` pictures both cards, the machine picker's over SSH hosts.
+`start.ts` pictures both cards, the machine picker's over SSH hosts. `test/machine-picker.test.tsx` tries an offline
+machine again (an SSH host whose port closes every connection, `test-kit/remote.node.ts`); the success path needs a
+machine that comes back, which no test has.
 
 Files (`files/`, each head): Pi's own Files pane can't be replaced (a part's first registration wins), so ours is a
 side entry of its own and the "+" menu lists it in Pi's place. Its parts follow Amp's file tree, its colours Amp's

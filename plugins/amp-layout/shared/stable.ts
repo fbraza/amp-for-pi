@@ -4,8 +4,8 @@
 import { useMemo } from "react";
 
 /** `strings`, the same array as long as they are the same strings in the same order. */
-export function useStableStrings(strings: readonly string[]): readonly string[] {
+export function useStableStrings<S extends string>(strings: readonly S[]): readonly S[] {
 	// One string for the content, whatever the strings hold (a path may hold any character but NUL).
 	const key = JSON.stringify(strings);
-	return useMemo(() => JSON.parse(key) as readonly string[], [key]);
+	return useMemo(() => JSON.parse(key) as readonly S[], [key]);
 }

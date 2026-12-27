@@ -169,8 +169,11 @@ the session starts: the model, the machine and the folder.
 - **Remote:** your Radius machines (with **Show my Radius machines in Pi** on, at Global → Radius) and your SSH hosts.
 - **Cloud:** cloud machines, which later plugins will add. Until then it says "No cloud machine connected".
 
-Each machine says how many folders and projects you have on it. One that is offline, not yours to use, or where agents
-may not work says so and can't be picked. Type to filter. The name is the machine's name in Pi: rename it in Pi (Global's
+Each machine says how many folders and projects you have on it. One that is not yours to use, or where agents may not
+work, says so and can't be picked. Pi marks a machine offline when it last failed to reach it, and doesn't try again by
+itself when the machine comes back (a Steam Deck waking up). So the picker tries every offline machine again as it
+opens, and again when you pick one: the row says "Connecting…", the machine is picked once it answers, and if it
+doesn't, the row goes back to "Offline · Pick to try again". Type to filter. The name is the machine's name in Pi: rename it in Pi (Global's
 Settings, Things, under Machines) and the button follows ("This device" → "INRAE-macbook"). The icon follows the
 name too: a Steam Deck for a name with "steam", a raspberry for a name with "raspberry" or "rpi", a server for any
 other remote machine, a laptop for this computer, a cloud for a cloud machine. Picking a machine starts the session in a

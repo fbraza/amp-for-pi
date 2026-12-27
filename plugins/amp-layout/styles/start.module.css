@@ -197,6 +197,11 @@
 	cursor: default;
 }
 
+/* An offline machine's row: dimmed as a disabled row, yet picked (a pick tries it again). */
+.offline {
+	opacity: 0.55;
+}
+
 .rowIcon {
 	display: inline-flex;
 	flex: none;

@@ -2,9 +2,11 @@
 // machine the session will work on, its icon, its name and its section ("INRAE-macbook · Local", "SteamDeck · Remote");
 // its card lists the machines the person may see at the rail's root under Local, Remote and Cloud
 // (`shared/machine-kind.ts`), Cloud saying so while it has none. A machine's line says how many folders and projects
-// the screen knows on it (`folders.ts`' `countsOf`); one that is offline, not the person's to use, or where agents may
-// not work shows why and can't be picked. A machine's name is its name in Pi: renaming it there (its Settings) renames
-// it here, and changes its icon where the name says what it is.
+// the screen knows on it (`folders.ts`' `countsOf`); one not the person's to use, or where agents may not work, shows
+// why and can't be picked. One offline is tried again as the card opens and at a pick (`reaching.ts`): it says
+// "Connecting…" meanwhile, and a pick of it waits for the try, picked once it reached the machine, left as it was
+// otherwise. A machine's name is its name in Pi: renaming it there (its Settings) renames it here, and changes its
+// icon where the name says what it is.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
@@ -17,6 +19,7 @@ import styles from "../styles/start.module.css";
 import { kindOf, LOOK_ICONS, useMachineNames } from "../threads/machines.tsx";
 import { ChooseMachine } from "./commands.ts";
 import { countsOf, type Known } from "./folders.ts";
+import { useReaching } from "./reaching.ts";
 import {
 	type PaletteGroup,
 	type PaletteItem,
@@ -30,8 +33,10 @@ type MachineItem = PaletteItem & {
 	readonly machine: MachineId;
 	readonly section: MachineSection;
 	readonly look: MachineLook;
-	/** Its line: its folders and projects, or why it can't be picked. */
+	/** Its line: its folders and projects, why it can't be picked, or that it is offline or being tried. */
 	readonly line: string;
+	/** Offline: Pi's last connect to it failed (a pick tries it again). */
+	readonly offline: boolean;
 	readonly current: boolean;
 };
 
@@ -60,31 +65,50 @@ export function MachinePicker({
 	const held = useMachines(workspace);
 	const machines = useMachineNames(workspace);
 	const rows = held.kind === "ready" ? held.rows : undefined;
+	// The offline machines the person could pick once reached, tried again while the card is open.
+	const offline = useMemo(
+		() => (rows ?? []).filter((row) => row.status !== "ready" && pickable(row)).map((row) => row.machine),
+		[rows],
+	);
+	// An offline machine picked, waiting for its try: picked once reached, forgotten when the try fails or the card closes.
+	const [waiting, setWaiting] = useState<MachineId>();
+	useEffect(() => {
+		if (!popup.open) setWaiting(undefined);
+	}, [popup.open]);
+	const { trying, ask } = useReaching(workspace, offline, popup.open, (machine, reached) => {
+		if (machine !== waiting) return;
+		setWaiting(undefined);
+		if (!reached) return;
+		popup.onOpenChange(false);
+		onPick(machine);
+	});
 	const items = useMemo(
 		() =>
 			(rows ?? []).map((row): MachineItem => {
 				const { section, look } = kindOf(row.machine, machines, row.name);
 				const counts = countsOf(known, row.machine);
 				const why =
-					row.status !== "ready"
-						? t("machineOffline")
-						: row.access !== "use"
-							? t("machineNotYours")
-							: !row.agentsWork
-								? t("machineNoAgents")
-								: undefined;
+					row.access !== "use" ? t("machineNotYours") : !row.agentsWork ? t("machineNoAgents") : undefined;
+				const down = why === undefined && row.status !== "ready";
 				return {
 					key: row.machine,
 					label: row.name,
 					machine: row.machine,
 					section,
 					look,
-					line: why ?? t("machineCounts", counts.folders, counts.projects),
+					line:
+						why ??
+						(!down
+							? t("machineCounts", counts.folders, counts.projects)
+							: trying.has(row.machine)
+								? t("machineConnecting")
+								: t("machineOffline")),
+					offline: down,
 					disabled: why !== undefined,
 					current: row.machine === value,
 				};
 			}),
-		[rows, machines, known, value, t],
+		[rows, machines, known, value, trying, t],
 	);
 	const words = query.trim().toLowerCase();
 	const groups = SECTIONS.map(
@@ -107,6 +131,12 @@ export function MachinePicker({
 			command={ChooseMachine.id}
 			groups={groups}
 			onPick={(item) => {
+				// Offline: tried again, the card open saying so until the try ends (`useReaching`'s `onSettled`).
+				if (item.offline) {
+					setWaiting(item.machine);
+					if (!trying.has(item.machine)) ask(item.machine);
+					return;
+				}
 				popup.onOpenChange(false);
 				onPick(item.machine);
 			}}
@@ -129,6 +159,11 @@ export function MachinePicker({
 	);
 }
 
+/** Whether the person could pick machine `row` once it is reached: theirs to use, agents working there. */
+function pickable(row: { readonly access: string; readonly agentsWork: boolean }): boolean {
+	return row.access === "use" && row.agentsWork;
+}
+
 /** Each section's title. */
 const SECTION_WORDS = { local: "sectionLocal", remote: "sectionRemote", cloud: "sectionCloud" } as const;
 
@@ -137,10 +172,16 @@ function MachineRow({ item }: { readonly item: MachineItem }) {
 	const Icon = LOOK_ICONS[item.look];
 	return (
 		<>
-			<span className={styles.rowIcon} data-amp-machine={item.look}>
+			<span
+				className={item.offline ? `${styles.rowIcon} ${styles.offline}` : styles.rowIcon}
+				data-amp-machine={item.look}
+			>
 				<Icon />
 			</span>
-			<span className={styles.rowText}>
+			<span
+				className={item.offline ? `${styles.rowText} ${styles.offline}` : styles.rowText}
+				data-amp-machine-offline={item.offline ? "" : undefined}
+			>
 				<span className={styles.rowName}>{item.label}</span>
 				<span className={styles.rowLine}>{item.line}</span>
 			</span>
