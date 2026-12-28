@@ -1,12 +1,33 @@
 // Amp's tabs over a session in the Files pictures' folder: the thread's tab (its machine's icon, its name), the "+"'s
 // tip and menu (its keys in caps, Open on an open entry, New Terminal), Files, a terminal and a file in one strip, the
-// thread's ⋯, folded, dark.
+// thread's ⋯, its Copy ID and the session row's right-click menu's (the session's id on the clipboard), folded, dark.
 
+import assert from "node:assert/strict";
 import { it } from "node:test";
-import { BROWSER_SKIP, targetPath } from "@earendil-works/pi-roam/v1/testing";
-import { hover, pause, pick, shown, unhover } from "../../../../test-kit/actions.ts";
+import { BROWSER_SKIP, type Browser, targetPath } from "@earendil-works/pi-roam/v1/testing";
+import { hover, pause, pick, rightClick, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
 import { closeUp, closeUpOf, filesFolder, LOADED, noPageErrors, sessionAt, still, withLook } from "../kit.ts";
+
+/**
+ * Runs `press`, the clipboard emptied first, and waits for `text` on it (`wait` takes no promise: read here). A full
+ * page's context may write the clipboard but not read it: granted here, as a page test's is.
+ */
+async function copiedBy(browser: Browser, text: string, press: () => Promise<void>): Promise<void> {
+	await browser.callBrowser("Browser.grantPermissions", {
+		origin: await browser.evaluate<string>("location.origin"),
+		permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
+		browserContextId: browser.context,
+	});
+	await browser.evaluate(`navigator.clipboard.writeText("")`);
+	await press();
+	let copied = "";
+	for (let tries = 0; tries < 50 && copied !== text; tries += 1) {
+		if (tries > 0) await pause(100);
+		copied = await browser.evaluate<string>("navigator.clipboard.readText()");
+	}
+	assert.equal(copied, text, "the session's id on the clipboard");
+}
 
 it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
@@ -59,15 +80,24 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
 	await still(browser, "tabs-file-light");
 	await closeUp(browser, "tabs-strip-light", 0, 0, 1000, 120);
-	// The thread's ⋯: the session's actions, the sidebar row menu's Snooze… and Pin among them.
+	// The thread's ⋯: the session's actions, the sidebar row menu's Copy ID, Snooze… and Pin among them.
 	await browser.click(`${thread} [data-amp-thread-menu]`);
 	await shown(browser, '[data-amp-thread-item="pi.sessions.rename"]');
-	for (const filing of ["snooze", "pin"]) await shown(browser, `[data-amp-thread-item="fbraza.amplayout.${filing}"]`);
+	for (const filing of ["copy-id", "snooze", "pin"])
+		await shown(browser, `[data-amp-thread-item="fbraza.amplayout.${filing}"]`);
 	await pause(300);
 	await closeUpOf(browser, "tabs-thread-menu-light", ["[data-pane-tabs]", "[data-amp-thread-menu-popup]"]);
-	await browser.evaluate(
-		`document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`,
-	);
+	// Copy ID: the session's id on the clipboard, the menu closed.
+	await copiedBy(browser, session, () => browser.click('[data-amp-thread-item="fbraza.amplayout.copy-id"]'));
+	await browser.wait(`document.querySelector("[data-amp-thread-menu-popup]") === null`);
+	// The session's row's right-click menu: Copy ID after Share…, its icon at its neighbours' size.
+	const row = `[data-amp-row="${session}"]`;
+	await rightClick(browser, row);
+	await shown(browser, '[data-coding-context-menu] [data-coding-action="fbraza.amplayout.copy-id"]');
+	await pause(300);
+	await closeUpOf(browser, "tabs-row-menu-light", [row, "[data-coding-context-menu]"]);
+	await copiedBy(browser, session, () => pick(browser, "^Copy ID$"));
+	await browser.wait(`document.querySelector("[data-coding-context-menu]") === null`);
 	await unhover(browser);
 	// Folded, then dark.
 	await browser.click("[data-amp-toggle]");

@@ -1,16 +1,18 @@
 // What the plugin adds to a session's row menu, in the groups and in the project tree; the thread tab's ⋯ lists the
-// same (`actionsFor`).
+// same (`actionsFor`). Copy ID writes the session's id (its workspace's) to the clipboard: the menu closes once it is
+// written, a refused write shows in the menu as any failed item does. Pin and Unpin are ours on every row: Amp's
+// sidebar never draws the coding app's Pinned, so its row menus offer no Pin of their own (`rail/project-tree.tsx`).
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { InboxIcon, KeepIcon, KeepOffIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { threadsPlugin } from "../plugin.ts";
-import { ClockIcon } from "../shared/icons.tsx";
+import { ClockIcon, CopyIdIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { askAfterMenu } from "./asking.ts";
 import { giveBack, pin } from "./filing.ts";
 import { type Group, groupOf, type SessionFacts } from "./grouping.ts";
 import { heldMarks } from "./marks-held.ts";
-import { drawnInThreads, sessionFacts } from "./rail-rows.ts";
+import { sessionFacts } from "./rail-rows.ts";
 
 type SessionRow = RailRow & { readonly kind: "workspace" };
 
@@ -42,9 +44,9 @@ const pinItem = (pinned: boolean) =>
 	sessionAction(
 		pinned ? "pin" : "unpin",
 		{ title: messages.message(pinned ? "pin" : "unpin"), order: 2, icon: pinned ? KeepIcon : KeepOffIcon },
-		(facts, row) => {
+		(facts) => {
 			const group = standing(facts);
-			return drawnInThreads(row) && group !== "snoozed" && (group === "pinned") !== pinned;
+			return group !== "snoozed" && (group === "pinned") !== pinned;
 		},
 		(row, _facts, ctx) => pin(heldMarks(), row.workspace, pinned, ctx),
 	);
@@ -57,10 +59,19 @@ const wakeItem = sessionAction(
 	(row, _facts, ctx) => giveBack(heldMarks(), row.workspace, Date.now(), ctx),
 );
 
+/** Copy ID, right after Pi's Share… (60): on every session's row. */
+const copyIdItem = sessionAction(
+	"copy-id",
+	{ title: messages.message("copyId"), order: 61, icon: CopyIdIcon },
+	() => true,
+	(row) => navigator.clipboard.writeText(row.workspace),
+);
+
 /** Snooze lives in the row's menu alone (and the thread tab's ⋯); Archive is the one way to put a session away. */
 export const ACTIONS: readonly RailAction[] = [
 	pinItem(true),
 	pinItem(false),
+	copyIdItem,
 	wakeItem,
 	sessionAction(
 		"snooze",

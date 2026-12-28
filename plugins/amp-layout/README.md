@@ -9,7 +9,9 @@ Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-
 - **Threads:** the sidebar lists your sessions by what they need from you.
 - **Activity:** your usage over time, Amp's Usage page (below). Pi's Inbox has no tile here: **Open Inbox** in the
   search (⌘K) still opens it.
-- **Projects:** the sidebar lists the project tree, and what other plugins add to it.
+- **Projects:** the sidebar lists the project tree, and what other plugins add to it, drawn as Threads draws its
+  list: Pinned and Archived as there, each project a group's header (its folder, a hairline), its sessions under it
+  with their machine and status. Open a project's fold to see what it holds, its name to open it.
 - **More:** which things the sidebar lists with the sessions. **Sessions and all things** lists each project's and
   each session's other things too, but never Pi's own at the top (the agent tools, mcp.json, the machines… that Pi's
   sidebar shows under **Global**): those are in Settings. The choice is kept by each browser and by the app for macOS
@@ -120,9 +122,9 @@ a project, its project in Pinned, and its pull requests. A name too long for its
 Under the pointer a row offers Archive, a small icon with its tip; Archive is the one way to put a session away.
 Snooze is in the row's right-click menu: a snoozed session stays in its group, its wake time beside a clock in place of
 its status, and doesn't count in Need You until its time is up, or until it fails or asks you something (Wake, in the
-same menu, ends the snooze early). Keep the pointer on a row for
-half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
-the machine it runs on and its folder.
+same menu, ends the snooze early). Copy ID, in that menu too, puts the session's id on the clipboard. Keep
+the pointer on a row for half a second and a card opens beside the sidebar: the session's name, how long ago it was
+active, and its project, the machine it runs on and its folder.
 Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
 
 An archived row offers Restore and Delete under the pointer or the keyboard's focus. Delete asks first: a deleted
@@ -140,8 +142,8 @@ icon pulses too. The small button at the row's end folds them.
 
 In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the thread's tab first (the
 icon of the machine the session works on, pulsing while the session works, its name, and a **⋯** with Rename, Move,
-Change location (while the thread's tab is shown), Snooze or Wake, Pin, Archive and Delete, as the sidebar's rows offer
-them), then Files, Changes, Terminal, a file… in the order you opened them, kept on this device when you come back to
+Change location (while the thread's tab is shown), Copy ID, Snooze or Wake, Pin, Archive and Delete, as the sidebar's
+rows offer them), then Files, Changes, Terminal, a file… in the order you opened them, kept on this device when you come back to
 the session. The pulse, Snooze and Pin need the session in the sidebar's list: a session opened from a link
 before the list shows it gets them once it does. The view you pick takes the whole panel: views never stand side by
 side while this plugin is on (turn it off and Pi's panes come back as you left them). Files, Changes, the terminal and

@@ -54,6 +54,16 @@ export async function hover(browser: Browser, selector: string): Promise<void> {
 	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x, y: box.y });
 }
 
+/** A right click on `selector`'s first match, a third of its width in, as a person's. */
+export async function rightClick(browser: Browser, selector: string): Promise<void> {
+	const box = (await browser.evaluate(
+		`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + r.width / 3, y: r.top + r.height / 2 }; })()`,
+	)) as { readonly x: number; readonly y: number };
+	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...box });
+	for (const type of ["mousePressed", "mouseReleased"])
+		await browser.call("Input.dispatchMouseEvent", { type, ...box, button: "right", buttons: 2, clickCount: 1 });
+}
+
 /** Waits `ms` milliseconds: a hover's delay, a motion's middle. */
 export async function pause(ms: number): Promise<void> {
 	await sleep(ms);

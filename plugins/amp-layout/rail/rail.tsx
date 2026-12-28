@@ -1,9 +1,3 @@
-// The coding app's rail replaced by Amp's sidebar: its toolbar (back, forward, more to make, search, new thread) over
-// the sessions by what they need from you, or the project tree and what other plugins add to the rail, as the rail's
-// Threads and Projects choose (`view.ts`), the tree without the root's own things (`root-things.ts`). The toolbar
-// leaves room at its start for the sidebar's toggle, which the rail draws (`rail-foot.tsx`) and the layout lays over
-// that room (`layout.css`).
-import { Heading } from "@earendil-works/elanor-react";
 import type { KindName, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
@@ -12,11 +6,10 @@ import {
 	Menu,
 	useLinks,
 	useMessages,
-	useMessageText,
 	useNarrowViewport,
 	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
-import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePaletteOpener } from "../palette/opener.ts";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
@@ -29,7 +22,7 @@ import { useMarksForMenus } from "../threads/marks-held.ts";
 import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
 import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
-import { withoutRootThings } from "./root-things.ts";
+import { ProjectTree } from "./project-tree.tsx";
 import { useShareRail } from "./shared-rail.ts";
 import { Shown } from "./view.ts";
 
@@ -47,7 +40,6 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 		.filter(({ slot, part }) => slot === "header" && (narrow || part !== SEARCH))
 		.map(({ part, component: Section }) => <Section key={part} model={model} root={root} />);
 	const start = useStart(model);
-	const tree = useMemo(() => withoutRootThings(model), [model]);
 	useMarksForMenus();
 	return (
 		<nav aria-label={t("rail")} className={styles.rail} data-amp-sidebar="" data-coding-rail={root}>
@@ -65,13 +57,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 				</div>
 			)}
 			<div className={styles.browse} data-coding-browse="">
-				{view === "threads" ? (
-					<Threads model={model} />
-				) : (
-					sections.map((section) =>
-						section.slot === "body" ? <Body key={section.part} model={tree} section={section} /> : null,
-					)
-				)}
+				{view === "threads" ? <Threads model={model} /> : <ProjectTree model={model} />}
 			</div>
 			<SnoozeSheet />
 		</nav>
@@ -90,22 +76,6 @@ function Search() {
 			label={t("paletteLabel")}
 			onClick={() => open?.(null)}
 		/>
-	);
-}
-
-/** A body section as the coding app's rail draws it. */
-function Body({ section, model }: { readonly section: CodingRailSection; readonly model: RailModel }) {
-	const text = useMessageText();
-	const { part, title, component: Section } = section;
-	return (
-		<section className={styles.section} data-coding-section={part}>
-			{title === undefined ? null : (
-				<Heading className={styles.sectionTitle} level={3} size={6}>
-					{text(title)}
-				</Heading>
-			)}
-			<Section model={model} root={model.root} />
-		</section>
 	);
 }
 

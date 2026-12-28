@@ -1,18 +1,20 @@
 // Amp's one strip over a pane tree (`tabs/strip.ts`): the order (the thread's tab first, then the order the views
 // opened in), the one shown, the views kept mounted, the pending one; the "+" menu's rows (Amp's entries first, Pi's
-// Files left out for Amp's, open ones marked, Amp's names), and the thread tab's ⋯'s filing actions (the sidebar row
-// menu's, those that apply, in the ⋯'s order).
+// Files left out for Amp's, open ones marked, Amp's names), and the thread tab's ⋯'s row actions (the sidebar row
+// menu's, those that apply, in the ⋯'s order), Copy ID's write to the clipboard.
 // Plain functions, in a page all the same (the import of `/v1/testing/component`): the strip's module imports the icons
 // (`.tsx`), which only the page tests' bundle loads.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import "@earendil-works/pi-roam/v1/testing/component";
+import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { paneTree } from "@earendil-works/pi-roam/v1/web/layout";
 import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CHAT, FILES, pane, panesOf, README, TERMINAL, TREE } from "../../../test-kit/panes.ts";
 import { sessionRow } from "../../../test-kit/session-row.ts";
 import { Filed, Pinned, SnoozedUntil } from "../contract.ts";
 import { AmpFilesPane } from "../contract.web.ts";
+import { threadsPlugin } from "../plugin.ts";
 import { FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
 import { HIDDEN_PARTS, TERMINALS_PART, THREAD_FILING } from "../tabs/entries.ts";
 import { menuRowsOf, stripOf } from "../tabs/strip.ts";
@@ -96,13 +98,28 @@ it("lists Amp's entries first in its order, the others after, Pi's Files and ent
 	assert.equal(rows[0]?.icon, FilesTabIcon);
 });
 
-it("offers in the thread's ⋯ the row menu's filing actions that apply, the way back first, Pin last", () => {
+it("offers in the thread's ⋯ the row menu's actions that apply, Copy ID first, the way back next, Pin last", () => {
 	const words = (fields: Parameters<typeof sessionRow>[0]) =>
 		actionsFor(railRowOf(sessionRow(fields)), THREAD_FILING).map((action) => action.id.split(".").at(-1));
-	assert.deepEqual(words({}), ["snooze", "pin"]);
-	assert.deepEqual(words({ marks: { [Pinned.name]: true } }), ["snooze", "unpin"]);
+	assert.deepEqual(words({}), ["copy-id", "snooze", "pin"]);
+	assert.deepEqual(words({ marks: { [Pinned.name]: true } }), ["copy-id", "snooze", "unpin"]);
 	const later = Date.now() + 3_600_000;
-	assert.deepEqual(words({ marks: { [Filed.name]: "snoozed", [SnoozedUntil.name]: later } }), ["wake", "snooze"]);
+	assert.deepEqual(words({ marks: { [Filed.name]: "snoozed", [SnoozedUntil.name]: later } }), [
+		"copy-id",
+		"wake",
+		"snooze",
+	]);
 	// Settled before Settle went: a session like any other.
-	assert.deepEqual(words({ marks: { [Filed.name]: "settled" } }), ["snooze", "pin"]);
+	assert.deepEqual(words({ marks: { [Filed.name]: "settled" } }), ["copy-id", "snooze", "pin"]);
+});
+
+it("puts the session's id on the clipboard with Copy ID, right after Pi's Share…", async () => {
+	// An id of this case's own: the clipboard is the whole test process's.
+	const session = `01copy-${Date.now()}` as WorkspaceId;
+	const row = railRowOf(sessionRow({ row: session }));
+	const [copy] = actionsFor(row, [threadsPlugin.id("copy-id")]);
+	assert.ok(copy !== undefined, "offered on a session's row");
+	assert.ok(copy.order > 60 && copy.order < 70, "between Share… and Wake now");
+	await copy.run(row, BACKGROUND_CONTEXT, undefined as never);
+	assert.equal(await navigator.clipboard.readText(), session);
 });

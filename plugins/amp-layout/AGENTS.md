@@ -15,6 +15,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `rail/rail-foot.tsx`, `styles/rail-foot.module.css` | Amp's rail in place of `RailFootView`: its tiles (Activity opens its page), the Pi's status, Settings, the sidebar's toggle |
 | `rail/rail.tsx`, `styles/threads.module.css` | Amp's sidebar in place of `RailView`: the toolbar over the Threads list or the project tree |
 | `rail/view.ts`, `rail/history.ts` | which list the sidebar shows; Back and Forward through the tab's pages |
+| `rail/project-tree.tsx`, `styles/project-tree.module.css` | Projects: the coding app's tree drawn as the Threads list (its model's row looks, Pinned and Archived the list's) |
 | `rail/root-things.ts` | the project tree's model without the root's own things (Pi's "Global" under all things) |
 | `rail/shared-rail.ts` | the rail's presence and model (its root), for the parts outside it: the title bar, the palette, the thread tab |
 | `rail/title-bar.tsx` | the window's title bar beside the layout (`TitleBarView`): none, or the shared row without its end pieces |
@@ -130,6 +131,14 @@ The model picker (`picker/`, each head): `ProviderRows` carries no kind, so a ma
 kind for `ProviderMark` (`makers.ts`). The pictures' short list needs accounts the test Pi doesn't have: the copy of
 the plugin the pictures load takes `screenshots/preview.pictures.ts` in place of `picker/preview.ts`, and carries
 `plugins/model-usage` alongside, unloaded, for the usage contract.
+
+Projects (`rail/project-tree.tsx`'s head): the tree stays the coding app's, its rows `RailRowView`, drawn over a model
+of ours whose `look` gives a session the Threads row's lead and status and a project its group's icon, and whose
+`level` leaves out what our Pinned lists; Pinned and Archived are the Threads list's groups in the place of the coding
+app's sections. The coding app's own Pinned is never drawn in Amp's sidebar, so its row menus offer no Pin of their
+own: ours (`threads/actions.ts`) is on every row. `styles/project-tree.module.css` finds the coding app's rows by their data
+attributes. `test/project-tree.test.tsx` tests the model, `test/root-things.test.ts` that the coding app still draws
+through it, the `projects.ts` pictures the tree beside the Threads list.
 
 The project tree (`rail/root-things.ts`'s head): Pi's things switch (More's "Sessions and all things") is a stored page
 slot of the coding app's, kept per browser storage (origin), so the macOS app's page keeps its own: with all things the

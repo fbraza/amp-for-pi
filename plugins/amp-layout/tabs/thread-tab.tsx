@@ -10,8 +10,8 @@
 //
 // The ⋯ (`CommandsMenu`, reading at the card: the view shown's scope and the session view's above it, so the
 // transcript's own commands are found while it shows) lists the session's commands: Rename, Move, Change location (the
-// composer's, so only while the thread's tab shows); then the sidebar row menu's filing actions that apply
-// (`threads/actions.ts`, its words: Wake or Unsettle, Snooze…, Settle, Pin or Unpin); apart, Archive and Delete…
+// composer's, so only while the thread's tab shows); then the sidebar row menu's actions that apply
+// (`threads/actions.ts`, its words: Copy ID, Wake, Snooze…, Pin or Unpin); apart, Archive and Delete…
 // (`entries.ts`), each with Amp's Lucide icon. Each runs as Cmd+K runs a pick (`runCommand`: a page answered opens in
 // Cmd+K, a failure shows there), so the session's actions stay Pi's own.
 import { BACKGROUND_CONTEXT, type WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -143,7 +143,7 @@ function ThreadItems({
 	);
 }
 
-/** The sidebar row menu's filing actions that apply to `session`'s row, in the ⋯'s order (`THREAD_FILING`). */
+/** The sidebar row menu's actions that apply to `session`'s row, in the ⋯'s order (`THREAD_FILING`). */
 function FilingItems({ session }: { readonly session: WorkspaceId }) {
 	const listed = useThreadRow(session);
 	const menu = useRegistry(CommandMenu);

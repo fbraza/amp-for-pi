@@ -261,11 +261,22 @@ function ProjectLabel({ project, model }: { readonly project: WorkspaceId; reado
 	);
 }
 
+/** What a session's status is read from: a Selection's row, or a present rail row's facts (the project tree's). */
+export type StatusFacts = Pick<Row, "touchedAt" | "attention" | "marks" | "summary">;
+
 /**
  * What the session is at, or how long ago it last was at something. Working, as Amp's row, it draws nothing (the
  * lead's icon pulses): a screen reader alone reads the word.
  */
-function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
+export function Status({
+	row,
+	group,
+	asks,
+}: {
+	readonly row: StatusFacts;
+	readonly group: Group;
+	readonly asks: boolean;
+}) {
 	const { t } = useMessages(messages);
 	if (group === "snoozed") {
 		const at = wakeLabel(filingOf(row).until, Date.now(), language());

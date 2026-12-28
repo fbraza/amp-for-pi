@@ -1,0 +1,107 @@
+/* Projects (`rail/project-tree.tsx`): the coding app's tree drawn as the Threads list. Its rows are the coding app's
+ * `RailRowView`, whose class names are private: found by their data attributes and order (an item
+ * `[data-coding-item-of]`, its line the item's `div`, the line's lead, link `[data-coding-row]` and end). A session's
+ * line is Amp's thread row (`session-row.module.css`): 36 px tall, its machine's icon in a 1 rem column, the accent
+ * fill in view and under the pointer, its name fading at its end. A project's line is Amp's group header
+ * (`threads.module.css`'s `.fold`): its icon, its name in muted text, a hairline to the line's end, space above it. A
+ * session lines up with its project's header, as a thread under its group; a project inside another starts one step
+ * in, so the tree still shows what is in what. */
+
+.tree {
+	--semantic-color-background-fill-ghost-neutral-hover: var(--amp-accent);
+	--semantic-color-background-fill-ghost-neutral-active: var(--amp-accent);
+}
+
+.tree [data-coding-item-of] > div:has(> [data-coding-row]) {
+	min-block-size: 2.25rem;
+	border-radius: calc(var(--amp-radius) - 2px);
+}
+
+/* A session's line: the machine's icon, the name, the status; a session's own lead (a things fold) keeps Pi's width. */
+.tree [data-coding-item-of="session"] > div:has(> [data-coding-row]) {
+	column-gap: 0.375rem;
+	padding-inline-start: calc(var(--rail-row-start) + max(var(--rail-depth, 0) - 1, 0) * var(--rail-step));
+}
+
+.tree [data-coding-item-of="session"] > div:has(> span:first-child [data-amp-lead]) {
+	grid-template-columns: 1rem minmax(0, 1fr) fit-content(40%);
+}
+
+.tree [data-coding-item-of="session"] > div > span:first-child [data-amp-lead] {
+	inline-size: 1rem;
+}
+
+.tree [data-coding-item-of="session"] > div > [data-coding-row] {
+	justify-self: stretch;
+}
+
+.tree [data-coding-item-of="session"] > div > [data-coding-row] > :has(> [data-coding-row-name]) {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.tree [data-coding-item-of="session"] [data-coding-row-name] {
+	text-overflow: clip;
+	mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+}
+
+:dir(rtl) .tree [data-coding-item-of="session"] [data-coding-row-name] {
+	mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent);
+}
+
+/* A project's line: Amp's group header. Space above each but the tree's first row. */
+.tree [data-coding-item-of="place"]:not(:first-child) {
+	margin-block-start: 0.625rem;
+}
+
+.tree [data-coding-item-of="place"] > div:has(> [data-coding-row]) {
+	column-gap: 0.5rem;
+}
+
+.tree [data-coding-item-of="place"] > div:has(> [data-coding-row]:not([data-active])) {
+	background: transparent;
+}
+
+.tree [data-coding-item-of="place"] > div:has(> :first-child [data-amp-place-icon]) {
+	grid-template-columns: 1rem minmax(0, 1fr) fit-content(40%);
+}
+
+.tree [data-coding-item-of="place"] > div > [data-coding-row] {
+	justify-self: stretch;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 400;
+}
+
+/* The link's own pseudo-elements are Elanor's: the hairline follows the name inside its label. */
+.tree [data-coding-item-of="place"] > div > [data-coding-row] > :has(> [data-coding-row-name]) {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+
+.tree [data-coding-item-of="place"] > div > [data-coding-row] [data-coding-row-name] {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
+.tree [data-coding-item-of="place"] > div > [data-coding-row] > :has(> [data-coding-row-name])::after {
+	flex: 1;
+	min-inline-size: 1rem;
+	block-size: 1px;
+	background: var(--amp-line);
+	content: "";
+}
+
+.tree [data-amp-place-icon] > svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+@media (hover: hover) {
+	.tree [data-coding-item-of="place"] > div:hover > [data-coding-row] {
+		color: var(--semantic-color-text-primary);
+	}
+}

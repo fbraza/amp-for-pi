@@ -1,6 +1,7 @@
 // The project tree's model without the root's own things ("Global" under Pi's "Sessions and all things"): the root
 // level keeps its content alone, every other level all its things; and the coding app still draws the group from that
-// answer alone, so an empty one draws none.
+// answer alone, so an empty one draws none; and its rows and levels through the model it is given, which Projects' looks
+// rely on (`rail/project-tree.tsx`'s `treeModel`, tested in `project-tree.test.tsx`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -62,4 +63,18 @@ it("relies on the coding app drawing no things group for a level with none", () 
 		sections,
 		/if \(things\.kind === "ready" && things\.here\.length \+ things\.aboveCount \+ things\.hidden\.length === 0\) return none;/,
 	);
+});
+
+it("relies on the coding app drawing the tree's rows and levels through the model it is given", () => {
+	const source = (file: string) =>
+		readFileSync(
+			fileURLToPath(
+				new URL(`../../../node_modules/@earendil-works/pi-roam/plugins/coding/${file}`, import.meta.url),
+			),
+			"utf8",
+		);
+	// Each row's look (its lead, icon, mark and line), and each level's sessions and places.
+	assert.match(source("rail-row-view.tsx"), /const look = model\.look\(row\);/);
+	assert.match(source("rail-sections.tsx"), /const level = model\.level\(held\);/);
+	assert.match(source("rail-sections.tsx"), /\{level\.sessions\.map\(item\)\}/);
 });

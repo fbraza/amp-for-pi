@@ -233,13 +233,19 @@ export const EllipsisVerticalIcon = lucide(
 /** The Files tab: Lucide's `list-tree`, as Amp's tab shows a tree. */
 export const FilesTabIcon = lucide(<path d="M8 5h13M13 12h8M13 19h8M3 10a2 2 0 0 0 2 2h3M3 5v12a2 2 0 0 0 2 2h3" />);
 
-/** Copy Path: Lucide's `copy`. */
-export const CopyIcon = lucide(
+/** Lucide's `copy`. */
+const COPY = (
 	<>
 		<rect height="14" rx="2" ry="2" width="14" x="8" y="8" />
 		<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-	</>,
+	</>
 );
+
+/** Copy Path, and Copy ID in the thread tab's ⋯: `copy`. */
+export const CopyIcon = lucide(COPY);
+
+/** Copy ID in a row's menu: `copy`, the size of its text. */
+export const CopyIdIcon = lucide(COPY, "1em");
 
 /** Download: Lucide's `download`. */
 export const DownloadIcon = lucide(<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5" />);

@@ -6,23 +6,13 @@
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT as context, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { BROWSER_SKIP, type Browser, thingsStore } from "@earendil-works/pi-roam/v1/testing";
-import { hover, pause, pick, settle, shown, unhover } from "../../../../test-kit/actions.ts";
+import { hover, pause, pick, rightClick, settle, shown, unhover } from "../../../../test-kit/actions.ts";
 import { sessionIn } from "../../../../test-kit/sessions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
 import { closeUpOf, LOADED, noPageErrors, seed, withLook } from "../kit.ts";
 
 const ROW = "[data-amp-archived]";
 const nth = (n: number) => `${ROW}:nth-child(${n})`;
-
-/** A right click on the middle of `selector`'s first match, as a person's. */
-async function rightClick(browser: Browser, selector: string): Promise<void> {
-	const box = (await browser.evaluate(
-		`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + r.width / 3, y: r.top + r.height / 2 }; })()`,
-	)) as { readonly x: number; readonly y: number };
-	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...box });
-	for (const type of ["mousePressed", "mouseReleased"])
-		await browser.call("Input.dispatchMouseEvent", { type, ...box, button: "right", buttons: 2, clickCount: 1 });
-}
 
 /** Escape, as the keyboard sends it. */
 async function pressEscape(browser: Browser): Promise<void> {

@@ -65,10 +65,10 @@ const Folds = threadsWeb.pageSlot<boolean | null>("fold", {
 	stored: { version: 1, schema: nullable(bool()) },
 });
 
-const rowsOf = <Of,>(list: List<Of>): readonly Of[] => (list.kind === "ready" ? list.rows : []);
+export const rowsOf = <Of,>(list: List<Of>): readonly Of[] => (list.kind === "ready" ? list.rows : []);
 
 /** Loads the next page of each of `lists` that has one; `undefined`: none has. */
-function moreOf(...lists: readonly List<unknown>[]): More | undefined {
+export function moreOf(...lists: readonly List<unknown>[]): More | undefined {
 	const left = lists.flatMap((list) => (list.kind === "ready" && list.moreAfter ? [list.more] : []));
 	return left.length === 0 ? undefined : (ctx) => Promise.all(left.map((more) => more(ctx)));
 }
@@ -78,7 +78,6 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	const { root } = model;
 	const machines = useMachineNames(root);
 	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
-	const archived = useArchived(root, SCREEN);
 	const waiting = useWaiting();
 	const [needsOnly, setNeedsOnly] = usePageSlot(NeedsOnly);
 	const [located, locate] = useLocated();
@@ -91,7 +90,6 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
-	const archivedRows = rowsOf(archived).filter((row) => row.kind === SessionWorkspace.name);
 	// What needs the person: a session asking something, failed, or with an answer not read yet (pinned ones too); a
 	// snoozed one is put off until it wakes.
 	const needs = (row: Row) => waiting.has(row.row) || markOf(row) === "failed" || markOf(row) === "unread";
@@ -139,13 +137,7 @@ export function Threads({ model }: { readonly model: RailModel }) {
 				{needing.length === 0 ? null : <span aria-hidden="true" className={styles.needsDot} />}
 				{t("needYou", needing.length, moreActive !== undefined)}
 			</button>
-			<div className={styles.groups} data-coding-pinned={root}>
-				{pinnedRows.length === 0 ? null : (
-					<Fold count={pinnedRows.length} group="pinned" more={moreOf(pinned)} root={root}>
-						<Rows {...shared} nested rows={pinnedRows} />
-					</Fold>
-				)}
-			</div>
+			<PinnedGroup {...shared} more={moreOf(pinned)} rows={pinnedRows} />
 			<div className={`${styles.groups} ${styles.places}`} data-coding-places={root}>
 				{places.map((group) => (
 					<PlaceFold
@@ -160,15 +152,46 @@ export function Threads({ model }: { readonly model: RailModel }) {
 				))}
 				{active.length === 0 && unfiled.kind === "ready" ? <Note text={t("activeEmpty")} /> : null}
 				{moreActive === undefined ? null : <MoreButton more={moreActive} />}
-				<div className={`${styles.groups} ${styles.bottom}`}>
-					<Fold count={archivedRows.length} group="archived" more={moreOf(archived)} root={root}>
-						<Listed empty={t("archivedEmpty")} list={archived} none={archivedRows.length === 0}>
-							<ArchivedRows rows={archivedRows} />
-						</Listed>
-					</Fold>
-				</div>
+				<ArchivedGroup root={root} />
 			</div>
 		</>
+	);
+}
+
+/** Pinned, its sessions `rows` (none: nothing drawn), as the Threads list and the project tree draw it. */
+export function PinnedGroup({
+	rows,
+	more,
+	...shared
+}: RowsProps & { readonly rows: readonly Row[]; readonly more: More | undefined }) {
+	const { root } = shared.model;
+	return (
+		<div className={styles.groups} data-coding-pinned={root}>
+			{rows.length === 0 ? null : (
+				<Fold count={rows.length} group="pinned" more={more} root={root}>
+					<Rows {...shared} nested rows={rows} />
+				</Fold>
+			)}
+		</div>
+	);
+}
+
+/**
+ * Archived at the bottom, the archived sessions at `root`, as the Threads list and the project tree draw it (each
+ * draws `ArchivedAsks` too, the questions that outlive a row).
+ */
+export function ArchivedGroup({ root }: { readonly root: WorkspaceId }) {
+	const { t } = useWords();
+	const archived = useArchived(root, SCREEN);
+	const rows = rowsOf(archived).filter((row) => row.kind === SessionWorkspace.name);
+	return (
+		<div className={`${styles.groups} ${styles.bottom}`}>
+			<Fold count={rows.length} group="archived" more={moreOf(archived)} root={root}>
+				<Listed empty={t("archivedEmpty")} list={archived} none={rows.length === 0}>
+					<ArchivedRows rows={rows} />
+				</Listed>
+			</Fold>
+		</div>
 	);
 }
 
@@ -489,7 +512,7 @@ function Note({ text }: { readonly text: string }) {
 	return <Text className={styles.note}>{text}</Text>;
 }
 
-type RowsProps = {
+export type RowsProps = {
 	readonly model: RailModel;
 	readonly now: number;
 	readonly waiting: Waiting;

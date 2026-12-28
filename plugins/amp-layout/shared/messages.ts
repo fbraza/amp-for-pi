@@ -51,6 +51,7 @@ export const messages = threadsPlugin.messages({
 		pin: "Pin",
 		unpin: "Unpin",
 		snooze: "Snooze…",
+		copyId: "Copy ID",
 		snoozeUntil: "Snooze until",
 		wake: "Wake now",
 		halfHour: "In 30 minutes",

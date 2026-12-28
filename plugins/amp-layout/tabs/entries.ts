@@ -5,7 +5,8 @@
 // its tab. Every other entry follows in plugin order. One small module, so the order and the replacements are adjusted
 // here alone. And the thread tab's ⋯: the session's commands it lists, by id, as the session view handles them (Pi's
 // sessions and coding plugins'; one not handled there, as one the reader may not do, is left out), the everyday ones
-// first, then the sidebar row menu's filing actions (`threads/actions.ts`) and, apart, those that take the thread away.
+// first, then the sidebar row menu's own actions (`threads/actions.ts`: Copy ID, filing) and, apart, those that take
+// the thread away.
 
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
@@ -18,6 +19,7 @@ import {
 	ArchiveIcon,
 	ChangesIcon,
 	ClockLineIcon,
+	CopyIcon,
 	FilesTabIcon,
 	FolderInputIcon,
 	InboxLineIcon,
@@ -76,10 +78,10 @@ export const THREAD_COMMANDS: readonly string[] = [
 ];
 
 /**
- * The thread tab's ⋯ items after the session's commands: the sidebar row menu's filing actions (`threads/actions.ts`)
- * by id, those that apply to the session, the way back first (Wake, Unsettle), then Snooze…, Settle, Pin or Unpin.
+ * The thread tab's ⋯ items after the session's commands: the sidebar row menu's actions (`threads/actions.ts`) by id,
+ * those that apply to the session: Copy ID, then the filing, the way back first (Wake), then Snooze…, Pin or Unpin.
  */
-export const THREAD_FILING: readonly string[] = ["wake", "snooze", "pin", "unpin"].map((short) =>
+export const THREAD_FILING: readonly string[] = ["copy-id", "wake", "snooze", "pin", "unpin"].map((short) =>
 	threadsPlugin.id(short),
 );
 
@@ -93,6 +95,7 @@ export const THREAD_ICONS: ReadonlyMap<string, ComponentType> = new Map<string, 
 	["pi.sessions.change-location", MapPinIcon],
 	["pi.sessions.archive", ArchiveIcon],
 	["pi.sessions.delete", TrashIcon],
+	[threadsPlugin.id("copy-id"), CopyIcon],
 	[threadsPlugin.id("wake"), InboxLineIcon],
 	[threadsPlugin.id("snooze"), ClockLineIcon],
 	[threadsPlugin.id("pin"), PinIcon],
