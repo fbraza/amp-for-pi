@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.4] - 2026-12-28
+
+- **Only Archived stays at the bottom of the Threads list:** the Inactive group and Settle are gone. A session you
+  settled before is back in the list; Archive is the one way to put a session away, and the only icon under the pointer.
+- **Snooze** is in a row's right-click menu (and the thread tab's ⋯): a snoozed session stays in its group, its wake
+  time by a clock in place of its status, and doesn't count in Need You until it wakes; Wake ends it early.
+- **A folder on another machine names it:** "agents · SteamDeck". Two folders of one name on one machine say the folder
+  each is in: "work/notes", "home/notes".
+- **Archived rows:** the name slides left as Restore and Delete come in under the pointer.
+
 ## [0.9.3] - 2026-12-27
 
 - **An offline machine comes back in Choose Where to Run… (⌃M):** Pi keeps a machine offline after it failed to reach

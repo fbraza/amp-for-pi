@@ -3,6 +3,16 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.8.2] - 2026-12-28
+
+- Amp layout 0.9.4: **only Archived stays** at the bottom of the Threads list (no Inactive, no Settle; Snooze in the
+  right-click menu, a snoozed session kept in its group with its wake time); a remote folder's group names its machine
+  ("agents · SteamDeck"); archived rows slide their name aside for Restore and Delete
+- Amp look 0.5.0
+- Model usage 0.1.2
+- Anthropic usage 0.1.2
+- Radius usage 0.1.2
+
 ## [0.8.1] - 2026-12-27
 
 - Amp layout 0.9.3: **an offline machine comes back in Choose Where to Run…**, tried again as the picker opens and when
