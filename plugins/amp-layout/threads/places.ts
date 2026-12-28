@@ -6,7 +6,7 @@
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import type { FolderAt, Location } from "../shared/at.ts";
-import { folderName } from "../shared/folder-name.ts";
+import { folderLabel, folderName } from "../shared/folder-name.ts";
 
 /** Where a session works, as the list groups it. */
 export type Place =
@@ -86,6 +86,28 @@ export function byPlace<R>(rows: readonly R[], placeOfRow: (row: R) => Place): r
 	}
 	const all = [...groups.values()];
 	return [...all.filter(({ key }) => key !== "none"), ...all.filter(({ key }) => key === "none")];
+}
+
+/**
+ * The keys of the folder groups another folder group on the same machine names alike (`folderName`): each says the
+ * folder it is in too (`folderTitle`), "work/notes" and "home/notes". Folders of one name on two machines differ by
+ * the machine's name already.
+ */
+export function namesakes(places: readonly Place[]): ReadonlySet<string> {
+	const byName = new Map<string, string[]>();
+	for (const place of places) {
+		if (place.kind !== "folder") continue;
+		const name = `${place.machine}\0${folderLabel(place.folder)}`;
+		byName.set(name, [...(byName.get(name) ?? []), placeKey(place)]);
+	}
+	return new Set([...byName.values()].filter((keys) => keys.length > 1).flat());
+}
+
+/** A folder group's name: the folder's last part, after the folder it is in for a namesake (`namesakes`). */
+export function folderTitle(folder: string, namesake: boolean): string {
+	const name = folderLabel(folder);
+	const parent = namesake ? folderName(folder.replace(/[/\\]+[^/\\]*$/, "")) : undefined;
+	return parent === undefined ? name : `${parent}/${name}`;
 }
 
 /** A path without its trailing separators, so `/a/b/` and `/a/b` are one folder. */

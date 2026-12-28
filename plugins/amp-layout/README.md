@@ -97,7 +97,8 @@ The Threads list groups your sessions as Amp groups threads:
 - **Pinned:** sessions you pinned, while there are any.
 - **A group per project**, named by its folder (`AGENTS_STUFF`).
 - **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as Amp groups
-  threads by their working folder.
+  threads by their working folder. A folder on another machine says which (`agents · SteamDeck`), and two folders of
+  one name on one machine say the folder each is in (`work/notes`, `home/notes`).
 - **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
   SteamOS desktop), named by the machine.
 - **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.

@@ -46,7 +46,7 @@ import { type Machines, useMachineNames } from "./machines.tsx";
 import { useNothingRead } from "./nothing-read.ts";
 import { PlaceIcon } from "./place-icon.tsx";
 import { usePlaceName } from "./place-name.tsx";
-import { byPlace, type PlaceGroup, placeOf } from "./places.ts";
+import { byPlace, namesakes, type PlaceGroup, placeOf } from "./places.ts";
 import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { SessionRow } from "./session-row.tsx";
 import { useNow } from "./use-now.ts";
@@ -113,6 +113,7 @@ export function Threads({ model }: { readonly model: RailModel }) {
 			machines.here,
 		),
 	);
+	const alike = namesakes(places.map(({ place }) => place));
 	const inactive = groups.snoozed.length + settledRows.length;
 	const pinnedRows = filtering ? groups.pinned.filter(needs) : groups.pinned;
 	return (
@@ -145,7 +146,13 @@ export function Threads({ model }: { readonly model: RailModel }) {
 			</div>
 			<div className={`${styles.groups} ${styles.places}`} data-coding-places={root}>
 				{places.map((group) => (
-					<PlaceFold group={group} key={group.key} machines={machines} model={model}>
+					<PlaceFold
+						group={group}
+						key={group.key}
+						machines={machines}
+						model={model}
+						namesake={alike.has(group.key)}
+					>
 						<Rows {...shared} nested placed rows={group.rows} />
 					</PlaceFold>
 				))}
@@ -223,18 +230,21 @@ function PlaceFold({
 	group,
 	model,
 	machines,
+	namesake,
 	children,
 }: {
 	readonly group: PlaceGroup<Row>;
 	readonly model: RailModel;
 	readonly machines: Machines;
+	/** Another folder group on its machine is named alike: it says the folder it is in too. */
+	readonly namesake: boolean;
 	readonly children: ReactNode;
 }) {
 	const label = useId();
 	const [chosen, setChosen] = usePageSlot(Folds, `${model.root} ${group.key}`);
 	const open = chosen ?? true;
 	const { place } = group;
-	const name = usePlaceName(place, model, machines);
+	const name = usePlaceName(place, model, machines, namesake);
 	return (
 		<section aria-labelledby={label} data-amp-group={group.key} data-amp-place={place.kind}>
 			<div className={styles.placeHead}>

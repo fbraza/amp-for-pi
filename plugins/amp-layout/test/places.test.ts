@@ -1,10 +1,10 @@
-// The Threads list's groups by where a session works.
+// The Threads list's groups by where a session works, and their names where two folders read alike.
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { byPlace, type Place, placeOf } from "../threads/places.ts";
+import { byPlace, folderTitle, namesakes, type Place, placeOf } from "../threads/places.ts";
 
 const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;
@@ -55,5 +55,20 @@ it("orders the groups by their newest session, No Project last, one group for on
 			["folder:mac:/Users/me/dev/amp", ["e", "f"]],
 			["none", ["a"]],
 		],
+	);
+});
+
+it("tells two folders of one name on one machine apart by the folder each is in, never on two machines", () => {
+	const folders: Place[] = [
+		{ kind: "folder", machine: mac, folder: "/work/notes" },
+		{ kind: "folder", machine: mac, folder: "/home/me/notes" },
+		{ kind: "folder", machine: steamos, folder: "/home/deck/agents" },
+		{ kind: "folder", machine: mac, folder: "/work/agents" },
+	];
+	const groups = byPlace(folders, (place) => place);
+	const alike = namesakes(groups.map(({ place }) => place));
+	assert.deepEqual(
+		groups.map(({ place, key }) => (place.kind === "folder" ? folderTitle(place.folder, alike.has(key)) : "")),
+		["work/notes", "me/notes", "agents", "agents"],
 	);
 });
