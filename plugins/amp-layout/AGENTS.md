@@ -28,7 +28,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `threads/session-lists.ts` | the Threads list's selections at the rail's root, shared by the sidebar, the palette and the thread tab |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold of a group's rows |
 | `threads/archived.tsx`, `styles/archived.module.css` | the Archived group's rows: Restore and Delete, the right click's menu, the questions that outlive a row |
-| `threads/actions.ts`, `threads/filing.ts`, `threads/grouping.ts`, `threads/snooze-*`, `threads/asking.ts`, `threads/marks-held.ts` | filing a session (Pin, Snooze, Settle, back), its group, the snooze menu and sheet, the row menu's items |
+| `threads/actions.ts`, `threads/filing.ts`, `threads/grouping.ts`, `threads/snooze-*`, `threads/asking.ts`, `threads/marks-held.ts` | filing a session (Pin, Snooze, Wake), its group, the snooze sheet, the row menu's items |
 | `threads/pull*`, `threads/wait*`, `worker.ts`, `server.ts`, `contract.ts`, the rest of `threads/` | pull requests (`gh`), the Automation plugin's waits, the selections and marks |
 | `threads/working-subagents.ts` | which subagents of a session are at work, for their rows' pulse |
 | `picker/model-picker.tsx`, `picker/model-card.tsx`, `styles/model-picker.module.css` | Amp's model picker in place of `ModelPicker`, and its card |

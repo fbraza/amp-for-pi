@@ -1,6 +1,6 @@
 // The Threads list, as Amp's sidebar: "N Need You" (a filter), Pinned, then a group per place where sessions work (a
-// project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`), then Inactive (snoozed
-// and settled) and Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
+// project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`; a snoozed session in its
+// place's group, marked with its wake time), then Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
 // for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
 // and a +.
 import { Button, SideNavigation, Text } from "@earendil-works/elanor-react";
@@ -82,7 +82,8 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	const waiting = useWaiting();
 	const [needsOnly, setNeedsOnly] = usePageSlot(NeedsOnly);
 	const [located, locate] = useLocated();
-	const lists = [unfiled, returned, revived, pinned, working, snoozed];
+	// Settled sessions (filed so before Settle went) stand in the list again.
+	const lists = [unfiled, returned, revived, pinned, working, snoozed, settled];
 	const rows = lists.flatMap(rowsOf);
 	const now = useNow(nextWake(rowsOf(snoozed), Date.now()));
 	useReturns(rowsOf(snoozed), waiting, now);
@@ -90,18 +91,20 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
-	const settledRows = grouped(rowsOf(settled), waiting, now).settled;
 	const archivedRows = rowsOf(archived).filter((row) => row.kind === SessionWorkspace.name);
-	// What needs the person: a session asking something, failed, or with an answer not read yet (pinned ones too).
+	// What needs the person: a session asking something, failed, or with an answer not read yet (pinned ones too); a
+	// snoozed one is put off until it wakes.
 	const needs = (row: Row) => waiting.has(row.row) || markOf(row) === "failed" || markOf(row) === "unread";
 	const needing = [...groups.pinned, ...groups.inbox].filter(needs);
 	const filtering = needsOnly === true;
-	// The sessions at work or waiting for the person, newest first (one come back where it came back); only those that
-	// need the person while the filter is on. Pinned ones stay in Pinned.
-	const active = (filtering ? groups.inbox.filter(needs) : [...groups.inbox, ...groups.working]).toSorted(
-		(a, b) => inboxTime(b) - inboxTime(a),
-	);
-	const moreActive = filtering ? moreOf(unfiled, returned, revived) : moreOf(unfiled, returned, revived, working);
+	// The sessions at work, waiting for the person or snoozed, newest first (one come back where it came back); only
+	// those that need the person while the filter is on. Pinned ones stay in Pinned.
+	const active = (
+		filtering ? groups.inbox.filter(needs) : [...groups.inbox, ...groups.working, ...groups.snoozed]
+	).toSorted((a, b) => inboxTime(b) - inboxTime(a));
+	const moreActive = filtering
+		? moreOf(unfiled, returned, revived, settled)
+		: moreOf(unfiled, returned, revived, working, snoozed, settled);
 	// A session at the root goes to its folder's or machine's group once both its location and this device's machines
 	// are known.
 	const places = byPlace(active, (row) =>
@@ -114,7 +117,6 @@ export function Threads({ model }: { readonly model: RailModel }) {
 		),
 	);
 	const alike = namesakes(places.map(({ place }) => place));
-	const inactive = groups.snoozed.length + settledRows.length;
 	const pinnedRows = filtering ? groups.pinned.filter(needs) : groups.pinned;
 	return (
 		<>
@@ -159,12 +161,6 @@ export function Threads({ model }: { readonly model: RailModel }) {
 				{active.length === 0 && unfiled.kind === "ready" ? <Note text={t("activeEmpty")} /> : null}
 				{moreActive === undefined ? null : <MoreButton more={moreActive} />}
 				<div className={`${styles.groups} ${styles.bottom}`}>
-					<Fold count={inactive} group="inactive" more={moreOf(snoozed, settled)} root={root}>
-						<Rows {...shared} rows={groups.snoozed} />
-						<Listed empty={t("inactiveEmpty")} list={settled} none={inactive === 0}>
-							<Rows {...shared} rows={settledRows} />
-						</Listed>
-					</Fold>
 					<Fold count={archivedRows.length} group="archived" more={moreOf(archived)} root={root}>
 						<Listed empty={t("archivedEmpty")} list={archived} none={archivedRows.length === 0}>
 							<ArchivedRows rows={archivedRows} />
@@ -430,10 +426,10 @@ function useReturns(rows: readonly Row[], waiting: Waiting, now: number): void {
 	}, [marks, overlap, rows, waiting, now]);
 }
 
-/** The groups under a fold of `Fold`'s: Pinned, Inactive (snoozed and settled) and Archived. */
-type Folded = "pinned" | "inactive" | "archived";
+/** The groups under a fold of `Fold`'s: Pinned and Archived. */
+type Folded = "pinned" | "archived";
 
-/** Pinned starts open, Inactive and Archived folded. */
+/** Pinned starts open, Archived folded. */
 const STARTS_OPEN: ReadonlySet<Folded> = new Set(["pinned"]);
 
 /** A group under its fold: its name, how many it shows, and More below its rows. */

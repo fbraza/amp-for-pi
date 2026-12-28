@@ -1,6 +1,6 @@
 /* The Archived group's rows (`threads/archived.tsx`): a line (its name, how long ago it was archived) whose press
  * restores and opens it, the accent fill under the pointer and while its menu is open; under the pointer or the focus,
- * in the time's place, Amp's toolbar buttons (`tool.module.css`), Restore and Delete. Without a pointer (a phone, a
+ * in the time's place, Amp's toolbar buttons (`tool.module.css`), Restore and Delete, the name sliding left for them. Without a pointer (a phone, a
  * narrow window) the buttons always stand there. A row whose place gives no Move is plain text (`.plain`). */
 .list {
 	margin: 0;
@@ -28,6 +28,17 @@
 	border-radius: inherit;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-primary);
+}
+
+/* The name slides left as the buttons come in, and back as they go. */
+@media (prefers-reduced-motion: no-preference) {
+	.open.open {
+		transition: padding-inline-end 160ms ease-out;
+	}
+
+	.actions {
+		transition: opacity 160ms ease-out;
+	}
 }
 
 /* The fill is the line's, under its buttons too. */

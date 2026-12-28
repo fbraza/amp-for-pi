@@ -17,7 +17,6 @@ import { threadsPlugin } from "../plugin.ts";
 import {
 	ArchiveIcon,
 	ChangesIcon,
-	CheckLineIcon,
 	ClockLineIcon,
 	FilesTabIcon,
 	FolderInputIcon,
@@ -80,7 +79,7 @@ export const THREAD_COMMANDS: readonly string[] = [
  * The thread tab's ⋯ items after the session's commands: the sidebar row menu's filing actions (`threads/actions.ts`)
  * by id, those that apply to the session, the way back first (Wake, Unsettle), then Snooze…, Settle, Pin or Unpin.
  */
-export const THREAD_FILING: readonly string[] = ["wake", "unsettle", "snooze", "settle", "pin", "unpin"].map((short) =>
+export const THREAD_FILING: readonly string[] = ["wake", "snooze", "pin", "unpin"].map((short) =>
 	threadsPlugin.id(short),
 );
 
@@ -95,9 +94,7 @@ export const THREAD_ICONS: ReadonlyMap<string, ComponentType> = new Map<string, 
 	["pi.sessions.archive", ArchiveIcon],
 	["pi.sessions.delete", TrashIcon],
 	[threadsPlugin.id("wake"), InboxLineIcon],
-	[threadsPlugin.id("unsettle"), InboxLineIcon],
 	[threadsPlugin.id("snooze"), ClockLineIcon],
-	[threadsPlugin.id("settle"), CheckLineIcon],
 	[threadsPlugin.id("pin"), PinIcon],
 	[threadsPlugin.id("unpin"), PinOffIcon],
 ]);

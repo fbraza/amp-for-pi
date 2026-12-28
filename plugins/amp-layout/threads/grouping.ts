@@ -1,8 +1,9 @@
-// Which group a session is in, as T3 Code sorts its threads: snoozed, settled, pinned, working, else the Inbox.
+// Which group a session is in: snoozed (drawn in its place's group, marked with its wake time), pinned, working, else
+// the Inbox. Settled is gone: a session settled before stands in the Inbox again, and Archive puts one away.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "../contract.ts";
 
-export type Group = "pinned" | "inbox" | "working" | "snoozed" | "settled";
+export type Group = "pinned" | "inbox" | "working" | "snoozed";
 
 /** What a row's group is read from; a `SelectionRow` and a present rail row both are one. */
 export type SessionFacts = Pick<SelectionRow, "touchedAt" | "attention" | "marks">;
@@ -36,10 +37,8 @@ function raisedHand(facts: SessionFacts, requestAt: number | undefined): boolean
 }
 
 export function groupOf(facts: SessionFacts, requestAt: number | undefined, now: number): Group {
-	const { filed, at, until, pinned } = filingOf(facts);
+	const { filed, until, pinned } = filingOf(facts);
 	if (filed === "snoozed" && until > now && !raisedHand(facts, requestAt)) return "snoozed";
-	const settled = filed === "settled" && (at === 0 || facts.touchedAt <= at);
-	if (settled && requestAt === undefined) return "settled";
 	if (pinned) return "pinned";
 	return facts.attention === "working" && requestAt === undefined ? "working" : "inbox";
 }
@@ -75,7 +74,7 @@ export function grouped<R extends SessionFacts & { readonly row: WorkspaceId }>(
 	waiting: Waiting,
 	now: number,
 ): Readonly<Record<Group, readonly R[]>> {
-	const groups: Record<Group, R[]> = { pinned: [], inbox: [], working: [], snoozed: [], settled: [] };
+	const groups: Record<Group, R[]> = { pinned: [], inbox: [], working: [], snoozed: [] };
 	const seen = new Set<WorkspaceId>();
 	for (const row of rows) {
 		if (seen.has(row.row)) continue;
@@ -86,14 +85,15 @@ export function grouped<R extends SessionFacts & { readonly row: WorkspaceId }>(
 	groups.pinned.sort(newest((row) => row.touchedAt));
 	groups.working.sort(newest((row) => row.touchedAt));
 	groups.inbox.sort(newest(inboxTime));
-	groups.snoozed.sort((a, b) => filingOf(a).until - filingOf(b).until);
-	groups.settled.sort(newest((row) => filingOf(row).at));
+	groups.snoozed.sort(newest(inboxTime));
 	return groups;
 }
 
-/** A returned or just woken session stands where it came back, any other at its newest message. */
+/**
+ * A returned or just woken session stands where it came back, any other (one still snoozed too) at its newest message.
+ */
 export function inboxTime(facts: SessionFacts): number {
 	const { filed, at, until } = filingOf(facts);
 	if (filed === "returned") return Math.max(at, facts.touchedAt);
-	return filed === "snoozed" ? Math.max(Math.min(until, Date.now()), facts.touchedAt) : facts.touchedAt;
+	return filed === "snoozed" && until <= Date.now() ? Math.max(until, facts.touchedAt) : facts.touchedAt;
 }

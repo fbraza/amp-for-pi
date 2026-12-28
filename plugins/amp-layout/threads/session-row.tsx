@@ -1,13 +1,13 @@
 // A session's row as Amp draws a thread: the icon of the machine it works on (pulsing while the thread works, Amp's
 // running icon), its name and status (colored as the threads plugin has it; none drawn while it works), and a second
-// line only for what the group doesn't say already: outside a project its own folder, and its pull requests. Under a
-// pointer Snooze and Settle take the status's place. Its subagents' conversations stand nested under it, as Amp nests a
+// line only for what the group doesn't say already: outside a project its own folder, and its pull requests. A snoozed
+// one says when it wakes, by a clock, in its status's place. Under a pointer Archive takes the status's place. Its subagents' conversations stand nested under it, as Amp nests a
 // thread's children, behind a fold of their own.
 //
 // The first line is Pi Roam's own `RailRowView`, so opening, renaming, dragging, the right-click menu and the focus
 // after a move stay the coding app's; `session-row.module.css` stretches its link over the whole row and hides the
 // end it draws (its time and, with a pointer, its ⋯).
-import { Button, IconButton, SideNavigation, Tooltip } from "@earendil-works/elanor-react";
+import { IconButton, SideNavigation, Tooltip } from "@earendil-works/elanor-react";
 import {
 	bool,
 	type Context,
@@ -19,7 +19,6 @@ import {
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import {
 	ErrorLine,
-	InboxIcon,
 	TaskAltIcon,
 	useAction,
 	useLinks,
@@ -34,28 +33,24 @@ import { SubagentPane } from "@earendil-works/pi-roam/v1/web/subagents";
 import { type CSSProperties, memo, type ReactElement, type ReactNode, type RefObject, useMemo, useRef } from "react";
 import type { Location } from "../shared/at.ts";
 import { folderLabel, folderName } from "../shared/folder-name.ts";
-import { ArchiveIcon, CheckLineIcon, ChevronUpIcon, ClockIcon, FolderIcon } from "../shared/icons.tsx";
+import { ArchiveIcon, ChevronUpIcon, ClockIcon, FolderIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/session-row.module.css";
 import shared from "../styles/shared.module.css";
-import { askAfterMenu } from "./asking.ts";
 import { Collapse } from "./collapse.tsx";
-import { giveBack, settle, snooze } from "./filing.ts";
 import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { useLocation } from "./location.ts";
 import { MachineIcon, type Machines, RowLead, useMachineName } from "./machines.tsx";
-import { heldMarks } from "./marks-held.ts";
 import { PlaceName } from "./place-name.tsx";
 import { isHome, isScratch } from "./places.ts";
-import { endOf, wakeLabel } from "./presets.ts";
+import { wakeLabel } from "./presets.ts";
 import { hue, initials } from "./project-badge.ts";
 import { PullLinks } from "./pull-links.tsx";
 import { railRowOf } from "./rail-rows.ts";
 import { language } from "./snooze-choices.ts";
-import { SnoozeMenu } from "./snooze-menu.tsx";
 import { useWorkingSubagents } from "./working-subagents.ts";
 
 type Row = SelectionRow<WorkspaceId>;
@@ -104,7 +99,7 @@ export const SessionRow = memo(function SessionRow({
 					<Status asks={asks} group={group} row={row} />
 				</span>
 				<span className={styles.quick}>
-					<Quick busy={action.pending} group={group} line={line} row={row} run={run} />
+					<Quick busy={action.pending} line={line} row={row} run={run} />
 				</span>
 				{nested ? <SubagentFold onToggle={() => setOpen(!unfolded)} open={unfolded} session={row.row} /> : null}
 				<div className={styles.about}>
@@ -244,7 +239,7 @@ const Subagent = memo(function Subagent({
 const SIDE = "~side";
 
 /**
- * A session's project, outside its place's group (Pinned, Inactive): its badge and name, as the threads plugin had it.
+ * A session's project, outside its place's group (Pinned): its badge and name, as the threads plugin had it.
  */
 function ProjectLabel({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
 	const name = model.source.useName(project);
@@ -310,7 +305,6 @@ function Status({ row, group, asks }: { readonly row: Row; readonly group: Group
 
 type QuickProps = {
 	readonly row: Row;
-	readonly group: Group;
 	readonly busy: boolean;
 	/** The row's box, which holds its link: marked while its session is the one open. */
 	readonly line: RefObject<HTMLDivElement | null>;
@@ -318,62 +312,13 @@ type QuickProps = {
 };
 
 /**
- * The buttons under a pointer, Amp's small ghost icons with their tips: Snooze and Settle (Settle waits for a run to
- * end), or the way back from either; then Amp's Archive.
+ * The button under a pointer, Amp's small ghost icon with its tip: Archive, the one way to put a session away (Snooze
+ * and Wake are in the row's menu).
  */
-function Quick({ row, group, busy, line, run: runHere }: QuickProps) {
-	const { t } = useMessages(messages);
-	// Each takes the row out of its group: the focus on one of its buttons goes on to the next row.
+function Quick({ row, busy, line, run: runHere }: QuickProps) {
+	// It takes the row out of its group: the focus on its button goes on to the next row.
 	const run = (work: (ctx: Context) => Promise<void>) => runHere(handingFocusOn(line, work));
-	const session = row.row;
-	const failed = row.attention === "failed";
-	const archive = <Archive busy={busy} line={line} row={row} run={run} />;
-	if (group === "snoozed" || group === "settled")
-		return (
-			<>
-				<Button
-					className={styles.button}
-					density="compact"
-					disabled={busy}
-					hierarchy="tertiary"
-					iconStart={<InboxIcon />}
-					onClick={() => run((ctx) => giveBack(heldMarks(), session, Date.now(), ctx))}
-				>
-					{t(group === "snoozed" ? "wake" : "unsettle")}
-				</Button>
-				{archive}
-			</>
-		);
-	return (
-		<>
-			<SnoozeMenu
-				busy={busy}
-				choose={(time) => run((ctx) => snooze(heldMarks(), session, failed, endOf(time, Date.now()), ctx))}
-				className={styles.icon}
-				custom={() => askAfterMenu({ session, name: row.name, failed, custom: true })}
-				name={row.name}
-			/>
-			{row.attention === "working" ? null : (
-				<Tip
-					label={t("settle")}
-					side="top"
-					trigger={
-						<IconButton
-							aria-label={t("settleNow", row.name)}
-							className={styles.icon}
-							density="compact"
-							disabled={busy}
-							hierarchy="tertiary"
-							onClick={() => run((ctx) => settle(heldMarks(), session, row, ctx))}
-						/>
-					}
-				>
-					<CheckLineIcon />
-				</Tip>
-			)}
-			{archive}
-		</>
-	);
+	return <Archive busy={busy} line={line} row={row} run={run} />;
 }
 
 const NO_READ = [] as const;
@@ -575,7 +520,7 @@ function agoOf(
 }
 
 /**
- * A session's own folder, outside a project and outside its folder's group (Pinned, Inactive): its badge (two letters,
+ * A session's own folder, outside a project and outside its folder's group (Pinned): its badge (two letters,
  * or its leading emoji) and its name; nothing for a home or scratch folder or while its location isn't known.
  */
 function OwnFolder({ row, location }: { readonly row: Row; readonly location: { readonly folder: string } | null }) {

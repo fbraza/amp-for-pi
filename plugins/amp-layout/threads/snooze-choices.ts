@@ -1,5 +1,4 @@
-// The snooze choices as a tree, drawn as a menu with submenus (`snooze-menu.tsx`) and as a sheet's steps
-// (`snooze-sheet.tsx`).
+// The snooze choices as a tree, drawn as a sheet's steps (`snooze-sheet.tsx`), which the row's menu opens.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useMemo, useState } from "react";
 import { messages } from "../shared/messages.ts";

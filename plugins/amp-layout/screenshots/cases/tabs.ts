@@ -59,11 +59,10 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
 	await still(browser, "tabs-file-light");
 	await closeUp(browser, "tabs-strip-light", 0, 0, 1000, 120);
-	// The thread's ⋯: the session's actions, the sidebar row menu's Snooze…, Settle and Pin among them.
+	// The thread's ⋯: the session's actions, the sidebar row menu's Snooze… and Pin among them.
 	await browser.click(`${thread} [data-amp-thread-menu]`);
 	await shown(browser, '[data-amp-thread-item="pi.sessions.rename"]');
-	for (const filing of ["snooze", "settle", "pin"])
-		await shown(browser, `[data-amp-thread-item="fbraza.amplayout.${filing}"]`);
+	for (const filing of ["snooze", "pin"]) await shown(browser, `[data-amp-thread-item="fbraza.amplayout.${filing}"]`);
 	await pause(300);
 	await closeUpOf(browser, "tabs-thread-menu-light", ["[data-pane-tabs]", "[data-amp-thread-menu-popup]"]);
 	await browser.evaluate(

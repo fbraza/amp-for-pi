@@ -6,7 +6,7 @@
 // A row: a press on its line restores the session and opens it; under the pointer or the focus, in its time's place,
 // Amp's toolbar buttons with their tips, Restore (`archive-restore`) and Delete (`trash-2`), which asks first, in place
 // (`ConfirmPopover`): a removal can't be undone. A right click opens its menu: Restore, then what only a live session
-// can be given, each restoring it first: Restore and pin (back from Snoozed or Settled, then pinned: `filing.ts`'s
+// can be given, each restoring it first: Restore and pin (out of a snooze, then pinned: `filing.ts`'s
 // marks, the person's own), Restore and rename… (the name asked first, `RowSheet`; restored only once one is typed),
 // Restore and move… (Pi's own `MoveDialog` once restored: a move of an archived workspace is refused), and apart
 // Delete… (Pi's `ConfirmSheet`: the menu has closed, there is no button to ask beside). Whatever takes the row away
@@ -112,7 +112,7 @@ function ArchivedSession({ row, marks }: { readonly row: ArchivedRow; readonly m
 				run(async (ctx) => {
 					if (marks === undefined) return;
 					await restore(ctx);
-					// Out of Snoozed or Settled first: a pinned session there would still stand in Inactive.
+					// Out of a snooze first: a snoozed session stands in its place's group, not in Pinned.
 					await giveBack(marks, workspace, Date.now(), ctx);
 					await pin(marks, workspace, true, ctx);
 				}),

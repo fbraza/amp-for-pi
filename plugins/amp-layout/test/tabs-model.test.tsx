@@ -99,14 +99,10 @@ it("lists Amp's entries first in its order, the others after, Pi's Files and ent
 it("offers in the thread's ⋯ the row menu's filing actions that apply, the way back first, Pin last", () => {
 	const words = (fields: Parameters<typeof sessionRow>[0]) =>
 		actionsFor(railRowOf(sessionRow(fields)), THREAD_FILING).map((action) => action.id.split(".").at(-1));
-	assert.deepEqual(words({}), ["snooze", "settle", "pin"]);
-	assert.deepEqual(words({ attention: "working" }), ["snooze", "pin"], "no Settle while it works");
-	assert.deepEqual(words({ marks: { [Pinned.name]: true } }), ["snooze", "settle", "unpin"]);
+	assert.deepEqual(words({}), ["snooze", "pin"]);
+	assert.deepEqual(words({ marks: { [Pinned.name]: true } }), ["snooze", "unpin"]);
 	const later = Date.now() + 3_600_000;
-	assert.deepEqual(words({ marks: { [Filed.name]: "snoozed", [SnoozedUntil.name]: later } }), [
-		"wake",
-		"snooze",
-		"settle",
-	]);
-	assert.deepEqual(words({ marks: { [Filed.name]: "settled" } }), ["unsettle", "snooze"]);
+	assert.deepEqual(words({ marks: { [Filed.name]: "snoozed", [SnoozedUntil.name]: later } }), ["wake", "snooze"]);
+	// Settled before Settle went: a session like any other.
+	assert.deepEqual(words({ marks: { [Filed.name]: "settled" } }), ["snooze", "pin"]);
 });

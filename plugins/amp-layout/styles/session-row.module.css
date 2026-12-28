@@ -115,15 +115,6 @@
 	z-index: 1;
 }
 
-.quick .button {
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-tertiary);
-}
-
-.quick .button:hover {
-	color: var(--semantic-color-text-primary);
-}
-
 /* Amp's row buttons: 20 px ghost icons, 14 px glyphs, muted until under the pointer. */
 .quick {
 	gap: 0.125rem;

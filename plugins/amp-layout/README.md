@@ -102,8 +102,6 @@ The Threads list groups your sessions as Amp groups threads:
 - **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
   SteamOS desktop), named by the machine.
 - **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
-- **Inactive:** sessions you snoozed or settled, folded. A snoozed session comes back when its time is up, or early if
-  it fails or asks you something. A settled one comes back with a new message.
 - **Archived:** archived sessions. Press one to restore it and open it.
 
 A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
@@ -117,9 +115,12 @@ device, a server for a Radius machine or an SSH host (a Steam Deck or a raspberr
 cloud machine. Then its name and its status in color (Done, Needs you, Failed), or
 how long ago it was active. While a session works its icon pulses instead, as in Amp, and its status stays empty (a
 screen reader still says it is running). A second line shows only what the group doesn't: a session's own folder outside
-a project, its project in Pinned and Inactive, and its pull requests. A name too long for its row fades out at its end.
+a project, its project in Pinned, and its pull requests. A name too long for its row fades out at its end.
 
-Under the pointer a row offers Snooze, Settle and Archive, small icons with their tips. Keep the pointer on a row for
+Under the pointer a row offers Archive, a small icon with its tip; Archive is the one way to put a session away.
+Snooze is in the row's right-click menu: a snoozed session stays in its group, its wake time beside a clock in place of
+its status, and doesn't count in Need You until its time is up, or until it fails or asks you something (Wake, in the
+same menu, ends the snooze early). Keep the pointer on a row for
 half a second and a card opens beside the sidebar: the session's name, how long ago it was active, and its project,
 the machine it runs on and its folder.
 Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
@@ -139,9 +140,9 @@ icon pulses too. The small button at the row's end folds them.
 
 In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the thread's tab first (the
 icon of the machine the session works on, pulsing while the session works, its name, and a **⋯** with Rename, Move,
-Change location (while the thread's tab is shown), Snooze, Settle, Pin, Archive and Delete, as the sidebar's rows offer
+Change location (while the thread's tab is shown), Snooze or Wake, Pin, Archive and Delete, as the sidebar's rows offer
 them), then Files, Changes, Terminal, a file… in the order you opened them, kept on this device when you come back to
-the session. The pulse and Snooze, Settle and Pin need the session in the sidebar's list: a session opened from a link
+the session. The pulse, Snooze and Pin need the session in the sidebar's list: a session opened from a link
 before the list shows it gets them once it does. The view you pick takes the whole panel: views never stand side by
 side while this plugin is on (turn it off and Pi's panes come back as you left them). Files, Changes, the terminal and
 any view that stays open in the background keep their state, scroll and all, while another tab shows.
@@ -255,7 +256,7 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
 (ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
-on: both replace the sidebar. Sessions you snoozed or settled with Threads start in the Inbox here: each plugin keeps
+on: both replace the sidebar. Sessions you snoozed with Threads start unsnoozed here: each plugin keeps
 its own.
 
 ## Installation
