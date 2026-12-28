@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.5] - 2026-12-28
+
+- **Copy ID:** right-click a session (or open the thread tab's ⋯) and pick Copy ID to put the session's id on the
+  clipboard.
+- **Projects looks like Threads:** Pinned and Archived are the same groups, each project is a group's header (its
+  folder, git's mark for a repository, a hairline), and its sessions sit under it with their machine's icon and their
+  status in words (Done, Needs you, Failed, a wake time), as in Threads. Pinned sessions show only in Pinned.
+- **Pin and Unpin** in the right-click menu are the same on every row, in Threads and in Projects.
+
 ## [0.9.4] - 2026-12-28
 
 - **Only Archived stays at the bottom of the Threads list:** the Inactive group and Settle are gone. A session you
