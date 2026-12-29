@@ -1,5 +1,5 @@
 // The session whose snooze time is being asked. A row's menu item runs outside React and can't open a sheet itself, so
-// it says so here and the rail, always mounted, shows the sheet.
+// it says so here and the sidebar (`rail/rail.tsx`), always mounted, shows the sheet.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useSyncExternalStore } from "react";
 

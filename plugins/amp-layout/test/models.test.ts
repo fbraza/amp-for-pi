@@ -1,10 +1,11 @@
-// The picker's lists: the short list found among the accounts' models (each from the account it is billed by, the
-// model in use with it), Other models' groups and search, and a model's maker and an account's mark from their words.
+// The picker's lists: the short list found among the model providers' models (each from the model provider it is billed
+// by, the model in use with it), Other models' groups and search, and a model's maker and a model provider's mark from
+// their words.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { builtInKindOf, type ModelInfo, type ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import { accountKind, makerOf } from "../picker/makers.ts";
+import { makerOf, providerKind } from "../picker/makers.ts";
 import { groupsOf, searched } from "../picker/other-models.ts";
 import { familyOf, labelOf, shortListOf } from "../picker/short-list.ts";
 
@@ -28,16 +29,17 @@ const radius = rows("p-radius", "Radius", "Radius", [
 	model("deepseek/deepseek-v4.1-flash-1214", "DeepSeek V4.1 Flash 1214"),
 	model("mistral/mistral-5-flash", "Mistral 5 Flash", false),
 	model("openai/gpt-6.3", "GPT-6.3"),
-	// Claude through Radius is not the short list's: its Claude is the Anthropic account's.
+	// Claude through Radius is not the short list's: its Claude is the Anthropic model provider's.
 	model("anthropic/claude-sonnet-5-5", "Claude Sonnet 5.5"),
 ]);
 
 const choice = (provider: string, id: string): ModelChoice =>
 	({ provider, model: id, thinking: "high" }) as unknown as ModelChoice;
 
-const labels = (list: ReturnType<typeof shortListOf>) => list.models.map((each) => `${labelOf(each)} @${each.account}`);
+const labels = (list: ReturnType<typeof shortListOf>) =>
+	list.models.map((each) => `${labelOf(each)} @${each.providerTitle}`);
 
-it("lists the owner's five in order, each from its own account, with the model in use last", () => {
+it("lists the owner's five in order, each from its own model provider, with the model in use last", () => {
 	const list = shortListOf([radius, anthropic], null);
 	assert.equal(list.all, false);
 	assert.deepEqual(labels(list), [
@@ -64,30 +66,30 @@ it("lists the owner's five in order, each from its own account, with the model i
 	assert.equal(shortListOf([radius, anthropic], choice("p-anthropic", "claude-opus-5-5")).models.length, 5);
 });
 
-it("matches by the account's provider, not its name, and by the model's id when its name differs", () => {
+it("matches by the model provider's provider, not its name, and by the model's id when its name differs", () => {
 	const renamed = rows("p-work", "Work", "anthropic", [model("claude-opus-5.5", "Opus (latest)")]);
 	assert.deepEqual(labels(shortListOf([renamed], null)), ["Opus 5.5 @Work"]);
-	// Claude through another account is not the short list's.
+	// Claude through another model provider is not the short list's.
 	assert.equal(shortListOf([rows("p-or", "OpenRouter", "OpenRouter", anthropic.models)], null).all, true);
 	// Whole words: Opus 5.50 is not Opus 5.5.
 	assert.equal(shortListOf([rows("p-a", "A", "Anthropic", [model("claude-opus-5-50", "Opus 5.50")])], null).all, true);
 });
 
-it("groups Other models by account, the account in use first, and searches every field", () => {
+it("groups Other models by model provider, the model provider in use first, and searches every field", () => {
 	const groups = groupsOf([anthropic, radius], "p-anthropic" as ProviderRows["provider"]);
 	assert.deepEqual(
-		groups.map((group) => group.account),
+		groups.map((group) => group.providerTitle),
 		["Claude Max", "Radius"],
 	);
 	const all = groups.flatMap((group) => group.models);
-	// The account's name and a word of the models' names.
+	// The model provider's name and a word of the models' names.
 	assert.deepEqual(
 		searched(all, "radius flash")?.map((each) => each.info.name),
 		["DeepSeek V4.1 Flash 1214", "Mistral 5 Flash"],
 	);
 });
 
-it("infers a model's maker from its words, and draws an account by its built-in kind or its first letter", () => {
+it("infers a model's maker from its words, and draws a model provider by its built-in kind or its first letter", () => {
 	const maker = (id: string, name = id) => makerOf(id, name)?.name;
 	assert.equal(maker("x", "Sonnet 5.5"), "Anthropic");
 	assert.equal(maker("deepseek-r1-distill-qwen-32b"), "DeepSeek", "a distilled model is its own maker's");
@@ -99,6 +101,6 @@ it("infers a model's maker from its words, and draws an account by its built-in 
 		const found = makerOf(id, id);
 		assert.ok(found !== undefined && builtInKindOf(found.providerType) !== undefined, id);
 	}
-	assert.equal(accountKind("Radius"), builtInKindOf("radius")?.name);
-	assert.equal(accountKind("Faux"), "fbraza.amplayout.letter");
+	assert.equal(providerKind("Radius"), builtInKindOf("radius")?.name);
+	assert.equal(providerKind("Faux"), "fbraza.amplayout.letter");
 });

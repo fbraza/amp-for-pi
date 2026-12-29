@@ -1,5 +1,5 @@
-// A working thread's row: its icon pulsing (held at both ends of Amp's pulse, then with reduced motion, the fade
-// alone), the thread's tab pulsing with it, no word in its status, and the pulse gone the moment the work ends. The
+// A working session's row: its icon pulsing (held at both ends of Amp's pulse, then with reduced motion, the fade
+// alone), the session's tab pulsing with it, no word in its status, and the pulse gone the moment the work ends. The
 // script's second turn keeps the agent at work.
 
 import { it } from "node:test";
@@ -8,7 +8,7 @@ import { send, settle, shown, unhover } from "../../../../test-kit/actions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
 import { closeUpOf, LOADED, noPageErrors, seed, withLook } from "../kit.ts";
 
-it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) => {
+it("takes pictures of a working session", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
 	test.after(() => pi.close());
 	const { browser } = pi.page;
@@ -29,8 +29,8 @@ it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) =>
 	await browser.wait(
 		`getComputedStyle(document.querySelector(${JSON.stringify(lead)})).animationName.endsWith("running-icon-pulse")`,
 	);
-	// The thread's tab pulses with its row.
-	await shown(browser, '[data-amp-tab="thread"] [data-working]');
+	// The session's tab pulses with its row.
+	await shown(browser, '[data-amp-tab="session"] [data-working]');
 	await unhover(browser);
 	// Amp's pulse held at its two ends: the icon whole, then faded and shrunk.
 	const at = (ms: number) =>
@@ -41,7 +41,7 @@ it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) =>
 	await closeUpOf(browser, "working-row-dark", ["[data-amp-row]:has([data-working])"]);
 	await at(1000);
 	await closeUpOf(browser, "working-row-mid-dark", ["[data-amp-row]:has([data-working])"]);
-	await closeUpOf(browser, "working-tab-mid-dark", ['[data-amp-tab="thread"]']);
+	await closeUpOf(browser, "working-tab-mid-dark", ['[data-amp-tab="session"]']);
 	// Reduced motion: the fade alone.
 	await browser.call("Emulation.setEmulatedMedia", {
 		features: [
@@ -55,7 +55,7 @@ it("takes pictures of a working thread", { skip: BROWSER_SKIP }, async (test) =>
 	await browser.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
 	// The pulse stops the moment the work ends.
 	await browser.wait(`document.querySelector(${JSON.stringify(lead)}) === null`);
-	await browser.wait(`document.querySelector('[data-amp-tab="thread"] [data-working]') === null`);
+	await browser.wait(`document.querySelector('[data-amp-tab="session"] [data-working]') === null`);
 	await settle();
 	await closeUpOf(browser, "worked-row-dark", ["[data-amp-row]:has([data-active])"]);
 

@@ -1,4 +1,4 @@
-// The Threads list's groups by where a session works, and their names where two folders read alike.
+// The session list's groups by where a session works, and their names where two folders read alike.
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
@@ -11,7 +11,7 @@ import {
 	namesakes,
 	projectFolderAside,
 	type SessionGroupKey,
-} from "../threads/group-keys.ts";
+} from "../sessions/group-keys.ts";
 
 const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;
@@ -44,7 +44,7 @@ it("puts a session in its project, else in its working folder's group, a home or
 		assert.deepEqual(groupKeyOf(session, parent, root, location, here), expected, what);
 });
 
-// The keys' texts below are the person's stored folds' keys (`Folds`, `threads.tsx`): a rename keeps them.
+// The keys' texts below are the person's stored folds' keys (`Folds`, `session-list.tsx`): a rename keeps them.
 it("orders the groups by their newest session, No project last, one group for one folder", () => {
 	const amp = (folder: string) => groupKeyOf(session, root, root, at("mac", folder), here);
 	const rows = [

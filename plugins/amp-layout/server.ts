@@ -8,8 +8,8 @@ import { serveGathering } from "./activity/gathering-server.ts";
 import { ActivityIndex, serveActivity } from "./activity/index-server.ts";
 import { MARKS, SELECTIONS } from "./contract.ts";
 import { serveRepoStatus } from "./files/repo-status.ts";
-import { PullStore, servePulls } from "./threads/pulls-server.ts";
-import { serveWaits, WaitStore } from "./threads/waits-server.ts";
+import { PullStore, servePulls } from "./sessions/pulls-server.ts";
+import { serveWaits, WaitStore } from "./sessions/waits-server.ts";
 
 export default defineFacet((host, self) => {
 	serveMarks(host, MARKS);

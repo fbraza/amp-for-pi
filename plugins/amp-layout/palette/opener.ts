@@ -8,16 +8,16 @@
 // index's order: the person's, the Pi's file's, the device policy's, then the plugins' defaults, those in plugin order
 // (by plugin name: `fbraza.amplayout` before `pi.commands`). Both handlers stand in the page-level scope, so this
 // command wins there with no key change asked of the person; the hold mounts its handler only while the palette can
-// open (a desktop with this plugin's rail on the page), so elsewhere ⌘K is Pi's menu's again. A key the person gives
-// Pi's menu (Keyboard shortcuts) comes first in the index and takes ⌘K back.
+// open (a desktop with this plugin's icon strip on the page), so elsewhere ⌘K is Pi's menu's again. A key the person
+// gives Pi's menu (Keyboard shortcuts) comes first in the index and takes ⌘K back.
 import { type Command, useRegistry } from "@earendil-works/pi-roam/v1/web";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { MessagesIcon, SearchIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 
 /** Opens the palette, and closes it pressed again while it is open. */
 export const OpenPalette: Command = {
-	id: threadsPlugin.id("palette"),
+	id: ampLayoutPlugin.id("palette"),
 	title: messages.message("paletteLabel"),
 	icon: SearchIcon,
 	keys: ["mod+k"],
@@ -30,7 +30,7 @@ export const OpenPalette: Command = {
  */
 export const SearchMessages: Command = {
 	// Its first name: people's own keys and switches are kept by it.
-	id: threadsPlugin.id("search-threads"),
+	id: ampLayoutPlugin.id("search-threads"),
 	title: messages.message("searchMessages"),
 	icon: MessagesIcon,
 	keys: [{ key: "mod+shift+k", platform: "mac" }],
@@ -43,7 +43,7 @@ export type PaletteStart = "root" | "hits";
 export type OpenPaletteAt = (focused: Element | null) => void;
 
 /** The palette's opener: the facet's own contribution, the first. */
-export const PaletteOpener = threadsPlugin.registry<OpenPaletteAt, OpenPaletteAt | undefined>("palette-opener", {
+export const PaletteOpener = ampLayoutPlugin.registry<OpenPaletteAt, OpenPaletteAt | undefined>("palette-opener", {
 	version: 1,
 });
 

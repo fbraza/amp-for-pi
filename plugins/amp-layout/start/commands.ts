@@ -4,13 +4,13 @@
 // are the browsers' own (minimise, downloads).
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { type Command, command } from "@earendil-works/pi-roam/v1/web";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { DeviceIcon, FolderIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 
 /** Choose a machine: the start screen's machine picker. */
 export const ChooseMachine: Command = {
-	id: threadsPlugin.id("choose-machine"),
+	id: ampLayoutPlugin.id("choose-machine"),
 	title: messages.message("chooseMachine"),
 	icon: DeviceIcon,
 	keys: [{ key: "ctrl+m", platform: "mac" }],
@@ -18,7 +18,7 @@ export const ChooseMachine: Command = {
 
 /** Choose a folder: the start screen's folder picker. */
 export const ChooseFolder: Command = {
-	id: threadsPlugin.id("choose-folder"),
+	id: ampLayoutPlugin.id("choose-folder"),
 	title: messages.message("chooseFolder"),
 	icon: FolderIcon,
 	keys: [{ key: "ctrl+j", platform: "mac" }],

@@ -4,15 +4,15 @@
 // chosen in the composer's footer, beside the model, as Amp chooses it: the machine (`machine-picker.tsx`, ⌃M) and, on
 // it, the project or the folder (`folder-picker.tsx`, ⌃J). On a phone, Pi's own location pill stands for both.
 //
-// A fork of Pi Roam 1.12.0's `plugins/coding/start-composer.tsx`, which no plugin can wrap (the token has no built-in to
-// fall back on): how a send makes the session is Pi's, line for line (`startState`, `useWhenKnown`, `send`: the
-// privacy rule, the hand-over of the message and its files, the first-login ask, the refusal by the reader's role,
-// the screen's close), so diff that file at each update of Pi Roam. What it leaves out: the rail's selection of the
-// place chosen and the opening of its folded levels (the coding rail's own, private; Amp's sidebar draws neither), and
-// Pi's place picker where the reader may start no session here (the refusal and its words stay). What it adds: the
-// session made starts with nothing read (`threads/nothing-read.ts`), until Pi does that itself.
+// A fork of Pi Roam 1.12.0's `plugins/coding/start-composer.tsx`, which no plugin can wrap (the token has no built-in
+// to fall back on): how a send makes the session is Pi's, line for line (`startState`, `useWhenKnown`, `send`: the
+// privacy rule, the hand-over of the message and its files, the first-login ask, the refusal by the reader's role, the
+// screen's close), so diff that file at each update of Pi Roam. What it leaves out: the rail's selection of the place
+// chosen and the opening of its folded levels (the coding rail's own, private; Amp's sidebar draws neither), and Pi's
+// place picker where the reader may start no session here (the refusal and its words stay). What it adds: the session
+// made starts with nothing read (`sessions/nothing-read.ts`), until Pi does that itself.
 //
-// Where the session is made and works is Pi's two choices: the place (`where`: the rail's root, or a project picked)
+// Where the session is made and works is Pi's two choices: the place (`where`: the sidebar's root, or a project picked)
 // and, at the root, the location picked there (`picked`: a folder or a scratch folder on a machine), untouched until
 // the person picks one, so the make sends none and the server takes the Defaults' in effect. The machine shown is the
 // location's: a pick of a machine is a scratch folder there; a pick of a project the project's own folder (its
@@ -80,8 +80,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSharedRoot } from "../rail/shared-rail.ts";
+import { useNothingRead } from "../sessions/nothing-read.ts";
 import styles from "../styles/start.module.css";
-import { useNothingRead } from "../threads/nothing-read.ts";
 import { ChooseFolder, ChooseMachine } from "./commands.ts";
 import { FolderPicker } from "./folder-picker.tsx";
 import { useKnown } from "./known.tsx";
@@ -127,7 +127,7 @@ export function AmpStartComposer(props: StartComposerProps) {
 /** The start screen at `place` (see `AmpStartComposer`). */
 function StartAt({ place, onStarted }: StartComposerProps) {
 	const { t } = useMessages(codingMessages);
-	// Where a folder is picked and projects are listed: the rail's root; outside the app, the screen's place.
+	// Where a folder is picked and projects are listed: the sidebar's root; outside the app, the screen's place.
 	const root = useSharedRoot() ?? place;
 	// Where the session is made: the screen's place until the person picks another.
 	const [where, setWhere] = useState(place);
@@ -190,7 +190,7 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 		);
 		// The message goes into it whether the screen still shows or not; the session opens only while it does.
 		const session = sessionOf(workspace);
-		// Not Pi's: its first answer unread until shown (`threads/nothing-read.ts`).
+		// Not Pi's: its first answer unread until shown (`sessions/nothing-read.ts`).
 		await nothingRead(session, context);
 		handOver?.(session);
 		if (closing.aborted) return;
@@ -218,7 +218,7 @@ function StartAt({ place, onStarted }: StartComposerProps) {
 				setWhere(project);
 				setPicked(undefined);
 			},
-			/** A folder or a scratch folder on a machine, at the rail's root. */
+			/** A folder or a scratch folder on a machine, at the sidebar's root. */
 			onLocation: (choice: LocationChoice) => {
 				setWhere(root);
 				setPicked({ at: root, location: choice });
@@ -330,7 +330,7 @@ const ANY_PLACE = {} as const;
 
 /**
  * The start screen where the reader's role makes no session at `where`: the mark and why. Where they may start one
- * nowhere, the screen at the rail's root has nothing for them: it opens the first of their places below it instead
+ * nowhere, the screen at the sidebar's root has nothing for them: it opens the first of their places below it instead
  * (`firstPlace`), in place of this screen in the history, so Back doesn't come back to it.
  */
 function NoStart({ root, where }: { readonly root: WorkspaceId; readonly where: WorkspaceId }) {

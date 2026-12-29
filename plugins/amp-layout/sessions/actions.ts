@@ -1,11 +1,11 @@
-// What the plugin adds to a session's row menu, in the groups and in the project tree; the thread tab's ⋯ lists the
+// What the plugin adds to a session's row menu, in the groups and in the project tree; the session tab's ⋯ lists the
 // same (`actionsFor`). Copy ID writes the session's id (its workspace's) to the clipboard: the menu closes once it is
 // written, a refused write shows in the menu as any failed item does. Pin and Unpin are ours on every row: Amp's
 // sidebar never draws the coding app's Pinned, so its row menus offer no Pin of their own (`rail/project-tree.tsx`).
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { InboxIcon, KeepIcon, KeepOffIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { ClockIcon, CopyIdIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { askAfterMenu } from "./asking.ts";
@@ -28,7 +28,7 @@ function sessionAction(
 ): RailAction {
 	return {
 		...item,
-		id: threadsPlugin.id(short),
+		id: ampLayoutPlugin.id(short),
 		appliesTo: (row) => {
 			const facts = sessionFacts(row);
 			return row.kind === "workspace" && facts !== undefined && offered(facts, row);
@@ -67,7 +67,7 @@ const copyIdItem = sessionAction(
 	(row) => navigator.clipboard.writeText(row.workspace),
 );
 
-/** Snooze lives in the row's menu alone (and the thread tab's ⋯); Archive is the one way to put a session away. */
+/** Snooze lives in the row's menu alone (and the session tab's ⋯); Archive is the one way to put a session away. */
 export const ACTIONS: readonly RailAction[] = [
 	pinItem(true),
 	pinItem(false),
@@ -81,7 +81,7 @@ export const ACTIONS: readonly RailAction[] = [
 	),
 ];
 
-/** The actions of `ids`, in that order, that apply to `row` (the thread tab's ⋯ lists them so). */
+/** The actions of `ids`, in that order, that apply to `row` (the session tab's ⋯ lists them so). */
 export function actionsFor(row: RailRow, ids: readonly string[]): readonly RailAction[] {
 	return ids.flatMap((id) => {
 		const action = ACTIONS.find((each) => each.id === id);

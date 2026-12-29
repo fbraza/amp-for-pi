@@ -1,4 +1,4 @@
-/* A session's row, Amp's thread row (6 px corners, 6 px above and below, the accent fill in view and under the
+/* A session's row, Amp's row (6 px corners, 6 px above and below, the accent fill in view and under the
  * pointer): its machine's icon, its name and status, a second line only for what its group doesn't say (a folder
  * outside a project, its project outside its project's group, pull requests), its subagents nested under it. Over the
  * coding app's one-line `RailRowView` (`.main`). That view's class names are private, so its parts are found by its
@@ -18,7 +18,7 @@
 	border-radius: calc(var(--amp-radius) - 2px);
 }
 
-/* Amp's thread in view: the accent fill, as under the pointer. */
+/* Amp's session in view: the accent fill, as under the pointer. */
 .row:has([data-active]) {
 	background: var(--amp-accent);
 }
@@ -161,7 +161,7 @@
 	mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent);
 }
 
-/* Amp's thread card, beside the sidebar at the row's top: the name and how long ago, a hairline, then where the thread
+/* Amp's card, beside the sidebar at the row's top: the name and how long ago, a hairline, then where the session
  * works as label and value lines. Elanor's tip (which the Amp look draws as a small label) made a card: the classes
  * are repeated to outweigh both. */
 .card.card.card.card {
@@ -430,7 +430,7 @@
 	}
 }
 
-/* Amp's fold of a thread's children: a small outlined button at the row's end, its chevron down while folded. Above
+/* Amp's fold of a session's subagents: a small outlined button at the row's end, its chevron down while folded. Above
  * the row's link. */
 .fold {
 	position: relative;

@@ -8,8 +8,8 @@ import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
 import { madeFolder, madeSession, removed } from "../../../test-kit/device.node.ts";
 import { Filed, FiledAt } from "../contract.ts";
-import { groupOf } from "../threads/grouping.ts";
-import { useListedSessions } from "../threads/session-lists.ts";
+import { groupOf } from "../sessions/grouping.ts";
+import { useListedSessions } from "../sessions/session-lists.ts";
 
 let made: string | undefined;
 afterEach(async () => {

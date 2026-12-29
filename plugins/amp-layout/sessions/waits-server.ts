@@ -13,11 +13,11 @@ import {
 	SessionId,
 } from "@earendil-works/pi-roam/v1";
 import { SessionWaits, WaitEnded } from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { admitPresent } from "./pulls-server.ts";
 
 /** Every session's last finished wait. It checks no caller: `SessionWaits` does. */
-export const WaitStore = threadsPlugin.local("wait-store", {
+export const WaitStore = ampLayoutPlugin.local("wait-store", {
 	version: 1,
 	params: {},
 	members: {
@@ -27,7 +27,7 @@ export const WaitStore = threadsPlugin.local("wait-store", {
 	},
 });
 
-const Waits = threadsPlugin.table("waits", {
+const Waits = ampLayoutPlugin.table("waits", {
 	version: 1,
 	columns: { session: SessionId, at: EpochMs },
 	key: ["session"],

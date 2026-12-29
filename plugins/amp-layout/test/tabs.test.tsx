@@ -1,7 +1,7 @@
 // Amp's tabs on a page (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): a tab's press, its ×, a middle click and a
 // pending tab's double-click handed to the host; Pi's Go to tab… on the strip; the order kept per session; each view's
 // command scope; a kept view's element never moved; the "+" drawn, a pick from its menu and New terminal once a
-// terminal is open; the thread's ⋯ over the commands where the card is. Strings and attributes only.
+// terminal is open; the session tab's ⋯ over the commands where the card is. Strings and attributes only.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
@@ -127,7 +127,7 @@ it("hands the host a tab's press, its ×, a middle click and a pending tab's dou
 	assert.equal(calls.close.join(","), README);
 	fireEvent(button(TERMINAL) as Element, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
 	assert.equal(calls.close.join("|"), `${README}|${TERMINAL}`);
-	assert.equal(tab(CHAT)?.querySelector("[data-pane-close]") === null, true, "the thread's tab never closes");
+	assert.equal(tab(CHAT)?.querySelector("[data-pane-close]") === null, true, "the session's tab never closes");
 	fireEvent.doubleClick(button(README) as Element);
 	fireEvent.doubleClick(button(FILES) as Element);
 	assert.equal(calls.edits.join(","), `keep:${README}`, "only the pending tab is kept");
@@ -162,7 +162,7 @@ it("keeps the order the views opened in, also once the strip is drawn again", as
 	await waitFor(() => assert.equal(stored(), true, "kept in storage"));
 	page.render(strip(CHAT, calls, undefined, paneTree([CHAT])));
 	await waitFor(() => assert.equal(tabTitles().join("|"), "Chat"));
-	await waitFor(() => assert.equal(stored(), false, "the thread alone: the record removed"));
+	await waitFor(() => assert.equal(stored(), false, "the session tab alone: the record removed"));
 	assert.deepEqual(page.errors, []);
 });
 
@@ -245,7 +245,7 @@ it("draws the +, opens a pick of its menu, and reads New terminal once a termina
 	assert.deepEqual(page.errors, []);
 });
 
-it("offers in the thread's ⋯ the session's commands where the card is, the transcript's own among them", async () => {
+it("offers in the session tab's ⋯ the session's commands where the card is, the transcript's own among them", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	const made: string[] = [];
 	// As Pi has them: Rename handled by the session view, Change location by the composer in the transcript.
@@ -269,18 +269,18 @@ it("offers in the thread's ⋯ the session's commands where the card is, the tra
 		</Handles>,
 	);
 	const more = await waitFor(() => {
-		const found = document.querySelector("[data-amp-thread-menu]");
+		const found = document.querySelector("[data-amp-session-menu]");
 		assert.ok(found !== null);
 		return found;
 	});
 	assert.equal(calls.focus.length, 0);
 	fireEvent.click(more);
-	await waitFor(() => assert.equal(document.querySelector("[data-amp-thread-item]") !== null, true));
-	const items = [...document.querySelectorAll("[data-amp-thread-item]")].map((each) =>
-		each.getAttribute("data-amp-thread-item"),
+	await waitFor(() => assert.equal(document.querySelector("[data-amp-session-item]") !== null, true));
+	const items = [...document.querySelectorAll("[data-amp-session-item]")].map((each) =>
+		each.getAttribute("data-amp-session-item"),
 	);
 	assert.equal(items.join(","), "pi.sessions.rename,pi.sessions.change-location,pi.sessions.archive");
-	fireEvent.click(document.querySelector('[data-amp-thread-item="pi.sessions.change-location"]') as Element);
+	fireEvent.click(document.querySelector('[data-amp-session-item="pi.sessions.change-location"]') as Element);
 	await waitFor(() => assert.equal(made.join(","), "pi.sessions.change-location"));
 	assert.deepEqual(page.errors, []);
 });

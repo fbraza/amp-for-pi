@@ -52,9 +52,9 @@ const FROM_STATE: ReadonlyMap<string, { readonly types: string; readonly state: 
 ]);
 
 /** The plugin's folders of code, beside its root's entry files. */
-const FOLDERS = ["rail", "threads", "picker", "shared", "tabs", "activity"];
+const FOLDERS = ["rail", "sessions", "picker", "shared", "tabs", "activity"];
 
-const STYLESHEETS = ["layout.css", "threads.module.css", "session-row.module.css", "rail-foot.module.css"];
+const STYLESHEETS = ["layout.css", "session-list.module.css", "session-row.module.css", "rail-foot.module.css"];
 
 it("anchors only on attributes Pi Roam's pages still write", () => {
 	const written = sources(installed("pi-roam/plugins"), /\.tsx?$/) + sources(installed("elanor-react/dist"), /\.js$/);
@@ -71,9 +71,10 @@ it("anchors only on attributes Pi Roam's pages still write", () => {
 		assert.match(readFileSync(installed(types), "utf8"), state, `${anchor}: ${types}`);
 });
 
-// The fold's marks (`data-amp-fold`, `data-amp-fold-card`) are the rail's own, set while it moves the frame.
-it("scopes every rule of the layout by this plugin's rail", () => {
+// The fold's marks (`data-amp-fold`, `data-amp-fold-card`) are the icon strip's own, set while it moves the frame.
+it("scopes every rule of the layout by this plugin's icon strip", () => {
 	const lists = [...sheet("layout.css").matchAll(/([^{};]+)\{/g)].map(([, list = ""]) => list.trim());
 	for (const list of lists.filter((list) => !list.startsWith("@")))
-		for (const selector of selectors(list)) assert.match(selector, /data-amp-(rail|toggle|toolbar|fold)/, selector);
+		for (const selector of selectors(list))
+			assert.match(selector, /data-amp-(icon-strip|toggle|toolbar|fold)/, selector);
 });

@@ -1,9 +1,9 @@
 // The picker's card, as Amp's: on the left the short list (`short-list.ts`), each row the model's maker, its name over
-// a muted tagline, the billing account's mark and a check on the model in use; under a hairline Effort (the thinking
-// level, Pi's levels in Pi's words) and Other models (every model, searched), each opening a panel beside it; on the
-// right what the highlighted row is (the one under the pointer, else the one with the focus): its full name, what it is
-// for, its account, context, thinking and price, and what the account has left this week (`usage.ts`; a read of it
-// that failed says so). On a phone one column: no panel beside the list, the usage line under it.
+// a muted tagline, the billing model provider's mark and a check on the model in use; under a hairline Thinking (the
+// thinking level, Pi's levels in Pi's words) and Other models (every model, searched), each opening a panel beside it;
+// on the right what the highlighted row is (the one under the pointer, else the one with the focus): its full name,
+// what it is for, its model provider, context, thinking and price, and what its account has left this week (`usage.ts`;
+// a read of it that failed says so). On a phone one column: no panel beside the list, the usage line under it.
 //
 // The list is a menu: one row takes the Tab stop, the arrows move it (Home, End, → opens a panel, ← closes one), Enter
 // picks. The panels are popovers of their own nested in the card's (Base UI's popovers know their nesting: a press in
@@ -17,11 +17,11 @@ import { type ModelInfo, type ProviderRows, messages as providerMessages } from 
 import { Popover, type Popup, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { ProviderMark } from "@earendil-works/pi-roam/v1/web/providers";
 import { type KeyboardEvent, memo, type ReactNode, useMemo, useState } from "react";
+import { useNow } from "../sessions/use-now.ts";
 import { CheckLineIcon, ChevronRightIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/model-picker.module.css";
-import { useNow } from "../threads/use-now.ts";
-import { accountKind, makerKind, makerOf } from "./makers.ts";
+import { makerKind, makerOf, providerKind } from "./makers.ts";
 import { groupsOf, searched } from "./other-models.ts";
 import { contextWords, familyOf, type ListedModel, labelOf, listedOf, shortListOf } from "./short-list.ts";
 import { moneyWords, timeWords, untilWords, useWeeklyUsage, type WeeklyUsage } from "./usage.ts";
@@ -62,9 +62,9 @@ function NoModels({ add }: { readonly add: (() => void) | undefined }) {
 	);
 }
 
-/** The id of the card's "No model" row, Effort and Other models in the menu; a model's row is its key. */
+/** The id of the card's "No model" row, Thinking and Other models in the menu; a model's row is its key. */
 const NONE_ITEM = "none";
-const EFFORT_ITEM = "effort";
+const THINKING_ITEM = "thinking";
 const OTHER_ITEM = "other";
 
 function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readonly narrow: boolean }) {
@@ -79,8 +79,8 @@ function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readon
 	const shown = list.models.find((model) => model.key === highlight) ?? current ?? list.models[0];
 	// The model doesn't reason: no level to choose. One not offered (nothing says it doesn't) or none chosen keeps it.
 	const reasons = value !== null && (current === undefined || current.info.reasoning);
-	// Effort's and Other models' panels, open over the side panel's column: the side panel hides while one is.
-	const effort = usePopup();
+	// Thinking's and Other models' panels, open over the side panel's column: the side panel hides while one is.
+	const thinking = usePopup();
 	const others = usePopup();
 	const item = (id: string) => ({
 		"data-amp-item": id,
@@ -125,11 +125,11 @@ function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readon
 						))}
 					</div>
 					<hr className={styles.separator} />
-					<Effort
-						item={item(EFFORT_ITEM)}
+					<ThinkingRow
+						item={item(THINKING_ITEM)}
 						level={level}
 						narrow={narrow}
-						popup={effort}
+						popup={thinking}
 						reasons={reasons}
 						value={value}
 					/>
@@ -146,7 +146,7 @@ function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readon
 				</div>
 				{narrow && shown !== undefined ? <UsageLine model={shown} /> : null}
 			</div>
-			{narrow || shown === undefined ? null : <Detail hidden={effort.open || others.open} model={shown} />}
+			{narrow || shown === undefined ? null : <Detail hidden={thinking.open || others.open} model={shown} />}
 		</div>
 	);
 }
@@ -232,7 +232,7 @@ function ModelItem({
 			<span className={styles.itemText}>
 				<span className={styles.itemName}>{labelOf(model)}</span>
 				<span className={styles.tagline}>
-					{model.short?.tagline ?? t("autoTagline", model.account, contextWords(model.info.contextWindow))}
+					{model.short?.tagline ?? t("autoTagline", model.providerTitle, contextWords(model.info.contextWindow))}
 				</span>
 			</span>
 			<AccountMark labelled model={model} />
@@ -242,49 +242,57 @@ function ModelItem({
 }
 
 /**
- * A model's maker's mark (`makers.ts`), or its account's when its maker isn't known; read out as "Made by …" only where
+ * A model's maker's mark (`makers.ts`), or its model provider's when its maker isn't known; read out as "Made by …" only where
  * no name stands beside it (`labelled`).
  */
 export function MakerMark({ model, labelled = false }: { readonly model: ListedModel; readonly labelled?: boolean }) {
-	return <Mark info={model.info} labelled={labelled} providerName={model.providerName} account={model.account} />;
+	return (
+		<Mark
+			info={model.info}
+			labelled={labelled}
+			providerName={model.providerName}
+			providerTitle={model.providerTitle}
+		/>
+	);
 }
 
-/** The mark of the maker of `info`, else of its account (`providerName`, named `account`). */
+/** The mark of the maker of `info`, else of its model provider (`providerName`, named `providerTitle`). */
 export function Mark({
 	info,
 	providerName,
-	account,
+	providerTitle,
 	labelled = false,
 }: {
 	readonly info: Pick<ModelInfo, "model" | "name">;
 	readonly providerName: string;
-	readonly account: string;
+	readonly providerTitle: string;
 	readonly labelled?: boolean;
 }) {
 	const maker = makerOf(info.model, info.name);
-	if (maker === undefined) return <ProviderMark kind={accountKind(providerName)} labelled={labelled} name={account} />;
+	if (maker === undefined)
+		return <ProviderMark kind={providerKind(providerName)} labelled={labelled} name={providerTitle} />;
 	return <ProviderMark kind={makerKind(maker)} labelled={labelled} name={maker.name} />;
 }
 
 /**
- * An account's mark, as Amp's: one colour, the text's, faded (`.accountMark`), whatever the mark's own colours
- * (Radius's symbol, OpenRouter's glyph); read out under the account's name where none stands beside it (`labelled`).
+ * A model provider's mark, as Amp's: one colour, the text's, faded (`.providerMark`), whatever the mark's own colours
+ * (Radius's symbol, OpenRouter's glyph); read out under the model provider's name where none stands beside it (`labelled`).
  */
 function AccountMark({
 	model,
 	labelled = false,
 }: {
-	readonly model: { readonly providerName: string; readonly account: string };
+	readonly model: { readonly providerName: string; readonly providerTitle: string };
 	readonly labelled?: boolean;
 }) {
 	return (
-		<span className={styles.accountMark}>
-			<ProviderMark kind={accountKind(model.providerName)} labelled={labelled} name={model.account} />
+		<span className={styles.providerMark}>
+			<ProviderMark kind={providerKind(model.providerName)} labelled={labelled} name={model.providerTitle} />
 		</span>
 	);
 }
 
-/** The row's look for Effort and Other models: its words, its value muted at the end, the chevron. */
+/** The row's look for Thinking and Other models: its words, its value muted at the end, the chevron. */
 function OpensRow({ label, value }: { readonly label: string; readonly value?: ReactNode }) {
 	return (
 		<>
@@ -303,10 +311,10 @@ function panelSide(narrow: boolean) {
 }
 
 /**
- * Effort: the thinking level, a panel of Pi's levels; disabled while the model doesn't reason (or none is chosen),
+ * Thinking: the thinking level, a panel of Pi's levels; disabled while the model doesn't reason (or none is chosen),
  * saying so to a screen reader. A level picked again changes nothing.
  */
-function Effort({
+function ThinkingRow({
 	value,
 	reasons,
 	level,
@@ -330,7 +338,7 @@ function Effort({
 				aria-description={t("notThinking")}
 				aria-disabled="true"
 				className={styles.plainItem}
-				data-amp-effort=""
+				data-amp-thinking=""
 				data-amp-opens=""
 				role="menuitem"
 				type="button"
@@ -345,7 +353,7 @@ function Effort({
 					<button
 						{...item}
 						className={styles.plainItem}
-						data-amp-effort=""
+						data-amp-thinking=""
 						data-amp-opens=""
 						role="menuitem"
 						type="button"
@@ -461,7 +469,7 @@ function OtherModels({
 }
 
 /**
- * Every model, searched: Elanor's searchable list drawn inline, grouped by account before anything is typed, ranked
+ * Every model, searched: Elanor's searchable list drawn inline, grouped by model provider before anything is typed, ranked
  * while searching (`other-models.ts`); `before`, rows above the list (a Settings sheet's "No model"). Enter takes the
  * first result while typing, until another is highlighted.
  */
@@ -516,15 +524,15 @@ export function ModelSearch({
 			<SearchableDropdown.Empty>{p("noneFound")}</SearchableDropdown.Empty>
 			<SearchableDropdown.List aria-label={p("modelsTitle")} className={styles.searchList}>
 				{found !== undefined
-					? found.map((model) => <SearchItem key={model.key} model={model} withAccount />)
+					? found.map((model) => <SearchItem key={model.key} model={model} withProvider />)
 					: groups.map((group) => (
-							<SearchableDropdown.Group data-amp-account-group={group.provider} key={group.provider}>
+							<SearchableDropdown.Group data-amp-provider-group={group.provider} key={group.provider}>
 								<SearchableDropdown.GroupLabel className={styles.groupLabel}>
 									<AccountMark model={group} />
-									{group.account}
+									{group.providerTitle}
 								</SearchableDropdown.GroupLabel>
 								{group.models.map((model) => (
-									<SearchItem key={model.key} model={model} withAccount={false} />
+									<SearchItem key={model.key} model={model} withProvider={false} />
 								))}
 							</SearchableDropdown.Group>
 						))}
@@ -533,21 +541,21 @@ export function ModelSearch({
 	);
 }
 
-/** Two listed models are one choice: one account's one model. A function of its own, as Base UI wants a stable one. */
+/** Two listed models are one choice: one model provider's one model. A function of its own, as Base UI wants a stable one. */
 function sameModel(a: ListedModel, b: ListedModel): boolean {
 	return a.key === b.key;
 }
 
 /**
- * A searched model's row: its maker, its name, its account while searching (no group names it then), the check.
+ * A searched model's row: its maker, its name, its model provider while searching (no group names it then), the check.
  * Memoized: a model keeps its object while the rows stay, so a keystroke renders only the rows that came or went.
  */
 const SearchItem = memo(function SearchItem({
 	model,
-	withAccount,
+	withProvider,
 }: {
 	readonly model: ListedModel;
-	readonly withAccount: boolean;
+	readonly withProvider: boolean;
 }) {
 	return (
 		<SearchableDropdown.Item className={styles.searchItem} data-providers-model={model.info.model} value={model}>
@@ -555,14 +563,14 @@ const SearchItem = memo(function SearchItem({
 				<MakerMark model={model} />
 			</span>
 			<span className={styles.searchName}>{model.info.name}</span>
-			{withAccount ? <span className={styles.searchAccount}>{model.account}</span> : null}
+			{withProvider ? <span className={styles.searchProvider}>{model.providerTitle}</span> : null}
 			<SearchableDropdown.ItemIndicator data-providers-check="" />
 		</SearchableDropdown.Item>
 	);
 });
 
 /**
- * What the panel says of a model (see the file's head). `hidden` while Effort's or Other models' panel stands over its
+ * What the panel says of a model (see the file's head). `hidden` while Thinking's or Other models' panel stands over its
  * column: it keeps its place, so the card keeps its size, and shows nothing behind the panel.
  */
 function Detail({ model, hidden }: { readonly model: ListedModel; readonly hidden: boolean }) {
@@ -585,9 +593,9 @@ function Detail({ model, hidden }: { readonly model: ListedModel; readonly hidde
 			{model.short === undefined ? null : <p className={styles.description}>{model.short.description}</p>}
 			<dl className={styles.facts}>
 				<dt>{t("providerFact")}</dt>
-				<dd className={styles.accountFact}>
+				<dd className={styles.providerFactValue}>
 					<AccountMark model={model} />
-					{model.account}
+					{model.providerTitle}
 				</dd>
 				<dt>{t("contextFact")}</dt>
 				<dd>{contextWords(info.contextWindow)}</dd>

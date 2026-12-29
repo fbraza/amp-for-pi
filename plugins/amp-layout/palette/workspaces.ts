@@ -1,13 +1,13 @@
-// The workspaces the palette offers, read where the sidebar reads them, so nothing is fetched twice: the sessions (Amp's
-// threads) from the Threads list's own selections at the rail's root (`threads/session-lists.ts`), every filing but the
-// archived, each once; the workspaces right below the root from the rail's own level (`RailModel.source.useLevel`, the
-// project tree's): every one neither a session nor a project (the coding app's `Project` kind) is one of Amp's spaces.
+// The workspaces the palette offers, read where the sidebar reads them, so nothing is fetched twice: the sessions from
+// the session list's own selections at the sidebar's root (`sessions/session-lists.ts`), every filing but the archived,
+// each once; the workspaces right below the root from the sidebar's own level (`RailModel.source.useLevel`, the project
+// tree's): every one neither a session nor a project (the coding app's `Project` kind) is one of Amp's spaces.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useMemo } from "react";
-import { useListedSessions } from "../threads/session-lists.ts";
+import { useListedSessions } from "../sessions/session-lists.ts";
 import type { WorkspaceItem } from "./results.ts";
 
 /** A session the palette offers: its item, and its row (its parent, its attention). */

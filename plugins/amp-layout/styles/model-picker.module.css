@@ -1,8 +1,8 @@
 /*
  * Amp's model picker (`model-picker.tsx`, `model-card.tsx`): the trigger, the card with its short list and the panel
- * beside it, Effort's and Other models' panels, and Settings' rows. Amp's measures (its app's model popover): a rounded
+ * beside it, Thinking's and Other models' panels, and Settings' rows. Amp's measures (its app's model popover): a rounded
  * card with a soft shadow, two-line rows 44px high with 8px corners, the highlighted row and the side panel in the
- * accent fill, no line but the one over Effort. The card's and the panels' classes are repeated to outweigh Elanor's
+ * accent fill, no line but the one over Thinking. The card's and the panels' classes are repeated to outweigh Elanor's
  * popover rules, which come in any order with ours.
  */
 
@@ -133,7 +133,7 @@
 
 /* A mark's box, in the text's colour. */
 .maker,
-.accountMark {
+.providerMark {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
@@ -240,13 +240,13 @@
 	min-block-size: 0;
 }
 
-/* Every model, when none of the short list is offered: the list scrolls, Effort stays in sight. */
+/* Every model, when none of the short list is offered: the list scrolls, Thinking stays in sight. */
 .menu[data-amp-all] > .list {
 	max-block-size: 22rem;
 	overflow-y: auto;
 }
 
-/* A model's row: its maker, its name over its tagline, its account's mark, the check. */
+/* A model's row: its maker, its name over its tagline, its model provider's mark, the check. */
 .item,
 .plainItem {
 	box-sizing: border-box;
@@ -316,23 +316,23 @@
 }
 
 /*
- * An account's mark, one treatment wherever it stands (a row, the panel's Account, Other models' groups), quiet as
+ * A model provider's mark, one treatment wherever it stands (a row, the panel's Model provider, Other models' groups), quiet as
  * Amp's: one colour, the text's (black in light, white in dark, whatever the mark's own colours: Radius's symbol is
  * three), faded. A filter, as a mark's colours are its own: the page's scheme is its theme's (`data-color-scheme`),
  * else the device's.
  */
-.accountMark {
+.providerMark {
 	filter: brightness(0);
 	opacity: 0.55;
 	--provider-mark-size: 1rem;
 }
 
-:root[data-color-scheme="dark"] .accountMark {
+:root[data-color-scheme="dark"] .providerMark {
 	filter: brightness(0) invert(1);
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme="light"]) .accountMark {
+	:root:not([data-color-scheme="light"]) .providerMark {
 		filter: brightness(0) invert(1);
 	}
 }
@@ -368,7 +368,7 @@
 	block-size: 1rem;
 }
 
-/* Effort's and Other models' rows: the words, the value muted, the chevron. */
+/* Thinking's and Other models' rows: the words, the value muted, the chevron. */
 .plainLabel {
 	flex: 1 1 auto;
 	min-inline-size: 0;
@@ -393,7 +393,7 @@
 	block-size: 1rem;
 }
 
-/* The one line: over Effort, from the card's edge to the list's. */
+/* The one line: over Thinking, from the card's edge to the list's. */
 .separator {
 	flex: none;
 	align-self: stretch;
@@ -460,18 +460,18 @@
 	overflow-wrap: anywhere;
 }
 
-.accountFact {
+.providerFactValue {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375rem;
 }
 
-.accountFact .accountMark,
-.groupLabel .accountMark {
+.providerFactValue .providerMark,
+.groupLabel .providerMark {
 	--provider-mark-size: 0.875rem;
 }
 
-/* Under Effort's or Other models' panel: its place kept, nothing of it behind the panel. */
+/* Under Thinking's or Other models' panel: its place kept, nothing of it behind the panel. */
 .detail[data-hidden] {
 	visibility: hidden;
 }
@@ -551,7 +551,7 @@
 	}
 }
 
-/* Effort's and Other models' panels. */
+/* Thinking's and Other models' panels. */
 .panel.panel {
 	padding: 0.375rem;
 	border-radius: calc(var(--semantic-dimension-radius-large) + 0.25rem);
@@ -589,7 +589,7 @@
 	min-inline-size: 0;
 }
 
-.searchAccount {
+.searchProvider {
 	flex: 0 1 auto;
 	max-inline-size: 45%;
 	overflow: hidden;

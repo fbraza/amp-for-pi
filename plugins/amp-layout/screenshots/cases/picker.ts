@@ -1,5 +1,5 @@
 // The model picker: the test Pi's faux models, then the owner's accounts as the pictures' preview gives them (the short
-// list, its panel and the week's usage, the keyboard, Effort and Other models, light, credits), Settings' rows in a new
+// list, its panel and the week's usage, the keyboard, Thinking and Other models, light, credits), Settings' rows in a new
 // project's sheet, the phone's sheet.
 
 import { it } from "node:test";
@@ -107,11 +107,11 @@ it("takes pictures of the model picker", { skip: BROWSER_SKIP }, async (test) =>
 	await browser.evaluate(`document.querySelector('${card} [data-amp-model="claude-sonnet-5-5"]').focus()`);
 	await pause(200);
 	await closeUpOf(browser, "picker-card-keys-dark", [card, trigger]);
-	// Effort's panel, then Other models', beside the card.
-	await browser.click(`${card} [data-amp-effort]`);
+	// Thinking's panel, then Other models', beside the card.
+	await browser.click(`${card} [data-amp-thinking]`);
 	await shown(browser, "[data-amp-levels]");
 	await pause(400);
-	await closeUpOf(browser, "picker-effort-dark", [card, "[data-amp-levels]", trigger]);
+	await closeUpOf(browser, "picker-thinking-dark", [card, "[data-amp-levels]", trigger]);
 	await browser.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
 	await browser.wait(`document.querySelector("[data-amp-levels]") === null`);
 	await browser.click(`${card} [data-amp-other-models]`);

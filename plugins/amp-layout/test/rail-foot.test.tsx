@@ -1,6 +1,6 @@
-// The rail on a page, over a model of the coding app's foot: a list's tile going back from what the main area shows
-// (the Activity page, a modal route over the page; the Inbox; Settings), closing that alone; and Pi's sidebar commands,
-// which the fold's motion follows by their ids.
+// The icon strip on a page, over a model of the coding app's rail foot: a list's tile going back from what the main
+// area shows (the Activity page, a modal route over the page; the Inbox; Settings), closing that alone; and Pi's
+// sidebar commands, which the fold's motion follows by their ids.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { Sidebar } from "@earendil-works/elanor-react";
@@ -11,7 +11,7 @@ import { Commands } from "@earendil-works/pi-roam/v1/web/kit";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { HIDE_SIDEBAR, SHOW_SIDEBAR } from "../rail/fold-motion.ts";
-import { AmpRail } from "../rail/rail-foot.tsx";
+import { AmpRailFoot } from "../rail/rail-foot.tsx";
 
 let page: ComponentPage;
 
@@ -19,10 +19,10 @@ beforeEach(async () => {
 	page = await componentPage();
 });
 
-/** What the rail did: the inbox's and Settings' toggles. */
+/** What the icon strip did: the inbox's and Settings' toggles. */
 type Calls = { inbox: number; settings: number };
 
-/** The rail in a sidebar of its own, with the Inbox or Settings `pressed`. */
+/** The icon strip in a sidebar of its own, with the Inbox or Settings `pressed`. */
 function Harness({ calls, pressed }: { readonly calls: Calls; readonly pressed?: "inbox" | "settings" }) {
 	const [collapsed, setCollapsed] = useState(false);
 	const model: RailFootModel = {
@@ -39,13 +39,13 @@ function Harness({ calls, pressed }: { readonly calls: Calls; readonly pressed?:
 	};
 	return (
 		<Sidebar.Root collapsed={collapsed} onCollapsedChange={setCollapsed}>
-			<AmpRail model={model} />
+			<AmpRailFoot model={model} />
 		</Sidebar.Root>
 	);
 }
 
 const current = (): string[] =>
-	[...document.querySelectorAll("[data-amp-rail] [aria-current='page']")].map((tile) => tile.ariaLabel ?? "");
+	[...document.querySelectorAll("[data-amp-icon-strip] [aria-current='page']")].map((tile) => tile.ariaLabel ?? "");
 
 it("opens the Activity page over the page, and goes back from it, the Inbox or Settings to a list, closing that alone", async () => {
 	const calls: Calls = { inbox: 0, settings: 0 };

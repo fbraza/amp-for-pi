@@ -1,7 +1,7 @@
 // The start screen's machine picker, "Choose a machine…" (⌃M, Amp's "Choose Where to Run…"): its trigger in the
 // composer's footer says the machine the session will work on, its icon, its name and its section ("INRAE-macbook ·
 // This device", "SteamDeck · Other machines"; no section where it is the name, "This device"); its card lists the
-// machines the person may see at the rail's root under This device and Other machines (`shared/machine-kind.ts`). A
+// machines the person may see at the sidebar's root under This device and Other machines (`shared/machine-kind.ts`). A
 // machine's line says how many folders and projects the screen knows on it (`folders.ts`' `countsOf`); one not the
 // person's to use, or where agents may not work, shows why and can't be picked. One offline is tried again as the card
 // opens and at a pick (`reaching.ts`): it says "Connecting…" meanwhile, and a pick of it waits for the try, picked once
@@ -12,11 +12,11 @@ import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useMachines } from "@earendil-works/pi-roam/v1/web/environments";
 import { type Ref, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { kindOf, LOOK_ICONS, useMachineNames } from "../sessions/machines.tsx";
 import { CheckLineIcon } from "../shared/icons.tsx";
 import { type MachineLook, type MachineSection, SECTIONS } from "../shared/machine-kind.ts";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/start.module.css";
-import { kindOf, LOOK_ICONS, useMachineNames } from "../threads/machines.tsx";
 import { ChooseMachine } from "./commands.ts";
 import { countsOf, type Known } from "./folders.ts";
 import { useReaching } from "./reaching.ts";
@@ -70,7 +70,8 @@ export function MachinePicker({
 		() => (rows ?? []).filter((row) => row.status !== "ready" && pickable(row)).map((row) => row.machine),
 		[rows],
 	);
-	// An offline machine picked, waiting for its try: picked once reached, forgotten when the try fails or the card closes.
+	// An offline machine picked, waiting for its try: picked once reached, forgotten when the try fails or the card
+	// closes.
 	const [waiting, setWaiting] = useState<MachineId>();
 	useEffect(() => {
 		if (!popup.open) setWaiting(undefined);

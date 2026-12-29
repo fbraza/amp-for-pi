@@ -15,15 +15,15 @@ import {
 import { HarnessPlugins, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { feedActivity } from "./activity/indexer.ts";
 import { SessionPulls, SessionWaits } from "./contract.ts";
-import { threadsPlugin } from "./plugin.ts";
-import { pullsNamed, pullsRun } from "./threads/pulls.ts";
-import { waitIsOver } from "./threads/waits.ts";
+import { ampLayoutPlugin } from "./plugin.ts";
+import { pullsNamed, pullsRun } from "./sessions/pulls.ts";
+import { waitIsOver } from "./sessions/waits.ts";
 
 const SHELLS: ReadonlySet<string> = new Set(["bash", "powershell"]);
 
 export default defineFacet((host) => {
 	feedActivity(host);
-	contribute(host, threadsPlugin.id("agent"), (part) => {
+	contribute(host, ampLayoutPlugin.id("agent"), (part) => {
 		const { session } = part.registry(WorkerRuntime).value;
 		const harness = part.registry(SessionHarness);
 		const tell = async (
@@ -43,7 +43,7 @@ export default defineFacet((host) => {
 		};
 		part.contribute(HarnessPlugins, [
 			defineExtension({
-				name: threadsPlugin.id("session"),
+				name: ampLayoutPlugin.id("session"),
 				hooks: [
 					hook(ToolTask, {
 						afterTool: async (call, result, api, context) => {

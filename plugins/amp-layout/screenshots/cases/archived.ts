@@ -1,4 +1,4 @@
-// The Threads list's Archived group beside the Amp look: a row under the pointer (Restore and Delete in its time's
+// The session list's Archived group beside the Amp look: a row under the pointer (Restore and Delete in its time's
 // place), the same from the keyboard, Delete's question in place, the right click's menu (dark and light), and Restore
 // and rename…'s sheet. Over the seeded projects and sessions (`kit.ts`'s `seed`) and three sessions archived, one in a
 // project.

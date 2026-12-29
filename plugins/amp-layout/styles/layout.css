@@ -1,18 +1,18 @@
 /* The coding app's frame laid out as Amp's: the rail (`rail-foot.tsx`) and the sidebar (`rail.tsx`) side by side on the
- * canvas with no line between them, the sidebar's toggle at the top beside the rail, in the same place whether the
+ * canvas with no line between them, the sidebar's toggle at the top beside the icon strip, in the same place whether the
  * sidebar is open or not, and the main area as Amp's panel: each pane group's content in a card with a hairline round
  * it, the tab in use joined to it, the other tabs bare. These are the only lines.
  *
  * The coding app's own stylesheets are private, so its parts are found by their data attributes, and every rule needs
- * this plugin's rail on the page (`:has([data-amp-rail])`): turned off, nothing here matches. */
+ * this plugin's icon strip on the page (`:has([data-amp-icon-strip])`): turned off, nothing here matches. */
 
 /* The measures and fills every part of the layout draws with, its modules and popups included: Amp's 0.5rem radius
  * (`--radius`, the others `calc()`s of it), its hairline (`--border`), its accent fill (`--accent`, the Amp look's
- * ghost neutral fill: the thread in view, the rail's tiles, the Files view's rows) and the lighter fill under the
+ * ghost neutral fill: the session in view, the icon strip's tiles, the Files view's rows) and the lighter fill under the
  * pointer of its small ghost buttons (`hover:bg-foreground/5`: the toolbars', the tabs'), and its cards' shadow
- * (`shadow-lg`: the thread card, the Pi's status card). On the root, so portalled popups read them too; a phone keeps
- * its drawer's rail mounted while shut. The model picker, which any app may draw, keeps Pi's own tokens. */
-:root:has([data-amp-rail]) {
+ * (`shadow-lg`: the session card, the Pi's status card). On the root, so portalled popups read them too; a phone keeps
+ * its drawer's icon strip mounted while shut. The model picker, which any app may draw, keeps Pi's own tokens. */
+:root:has([data-amp-icon-strip]) {
 	--amp-radius: 0.5rem;
 	--amp-line: var(--semantic-color-border-secondary);
 	--amp-accent: var(--semantic-color-background-fill-ghost-neutral-hover);
@@ -28,15 +28,15 @@
 
 /* More contrast asked: the lines strengthen, as the Amp look's do, and faint text is the secondary text. */
 @media (prefers-contrast: more) {
-	:root:has([data-amp-rail]) {
+	:root:has([data-amp-icon-strip]) {
 		--amp-line: var(--semantic-color-border-primary);
 		--amp-faint: var(--semantic-color-text-secondary);
 	}
 }
 
-[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
-	/* Amp's rail, its top bar's height, its toggle and the room the toggle takes at the bar's start. */
-	--amp-rail: 3.5rem;
+[data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) {
+	/* Amp's icon strip, its top bar's height, its toggle and the room the toggle takes at the bar's start. */
+	--amp-icon-strip: 3.5rem;
 	--amp-bar: 2.25rem;
 	--amp-toggle: 1.625rem;
 	--amp-toggle-room: calc(0.5rem + var(--amp-toggle) + 0.5rem);
@@ -47,7 +47,7 @@
 	 * are invalid, and each reader's fallback holds. */
 	--amp-hosted-title: calc(var(--title-row-block-size, 0px) + 0 * var(--titlebar-area-height));
 	--amp-hosted-clear: calc(var(--amp-toggle-room) - 0.25rem + 0 * var(--titlebar-area-height));
-	--amp-hosted-row: calc(100vw - var(--amp-rail) - 0.5rem + 0 * var(--titlebar-area-height));
+	--amp-hosted-row: calc(100vw - var(--amp-icon-strip) - 0.5rem + 0 * var(--titlebar-area-height));
 	/* The sidebar toolbar's row, where the toggle stands open and folded: the bar at the window's top row's foot in a
 	 * browser; below the row where a host draws its controls over it, so that folded the tabs come down to it there. */
 	--amp-toolbar-row: max(var(--amp-bar-top), var(--amp-hosted-title, 0px));
@@ -56,42 +56,42 @@
 	--amp-hosted-panel-top: calc(var(--amp-toolbar-row) + 0 * var(--titlebar-area-height));
 }
 
-/* The sidebar: the rail's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list.
+/* The sidebar: the icon strip's column, then the list's. Its width is the person's (the splitter's) or Amp's 16rem list.
  * The toolbar's top: the bar at the row's foot where the row over the list is free (a browser), right under the row
- * where the sidebar keeps it as a strip of its own (the coding app's title row spacer: in the Radius shell, whose
+ * where the sidebar keeps it as a band of its own (the coding app's title row spacer: in the Radius shell, whose
  * controls lie over the row's start, and in the macOS and Windows apps, below). */
-[data-coding-sidebar]:has([data-amp-rail]) {
+[data-coding-sidebar]:has([data-amp-icon-strip]) {
 	--amp-toolbar-top: max(0px, var(--amp-toolbar-row) - var(--title-row-block-size, 0px));
 	display: grid;
-	grid-template-columns: var(--amp-rail) minmax(0, 1fr);
+	grid-template-columns: var(--amp-icon-strip) minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr);
 	position: relative;
 	gap: 0;
-	inline-size: var(--rail-width, calc(var(--amp-rail) + 16rem));
+	inline-size: var(--rail-width, calc(var(--amp-icon-strip) + 16rem));
 	padding: 0;
 	border-inline-end: 0;
 	background: var(--semantic-color-background-canvas);
 	overflow: visible;
 }
 
-[data-coding-sidebar]:has([data-amp-rail]) > [data-coding-title-row] {
+[data-coding-sidebar]:has([data-amp-icon-strip]) > [data-coding-title-row] {
 	grid-column: 2;
 	grid-row: 1;
 }
 
-/* The list: under the row's room, beside the rail. */
-[data-coding-app] > [data-coding-sidebar]:has([data-amp-rail]) > :has([data-coding-rail-scroll]) {
+/* The list: under the row's room, beside the icon strip. */
+[data-coding-app] > [data-coding-sidebar]:has([data-amp-icon-strip]) > :has([data-coding-rail-scroll]) {
 	grid-column: 2;
 	grid-row: 2;
 	/* The coding app's gap above the list where the browser's row is free: the toolbar takes the row's foot instead. */
 	padding-block-start: 0;
 }
 
-/* The rail: the whole height of the first column, its tiles below the host's titlebar area where a host draws its own
+/* The icon strip: the whole height of the first column, its tiles below the host's titlebar area where a host draws its own
  * controls over the page's top-start (the macOS and Windows apps' traffic lights and Pi switcher, the Radius shell's
- * Radius home, Pi switcher and home: `--titlebar-area-*`, the host bridge's). A browser has none: the rail's top is the
- * window's. */
-[data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
+ * Radius home, Pi switcher and home: `--titlebar-area-*`, the host bridge's). A browser has none: the icon strip's top
+ * is the window's. */
+[data-coding-sidebar]:has([data-amp-icon-strip]) > :has(> [data-amp-icon-strip]) {
 	display: flex;
 	grid-column: 1;
 	grid-row: 1 / -1;
@@ -101,36 +101,36 @@
 	border: 0;
 }
 
-/* Folded: the rail alone. Amp's rail keeps no New or Search of its own; the coding app's compact top goes. */
-[data-coding-app]:has([data-amp-rail]) > [data-coding-sidebar][data-collapsed]:has([data-amp-rail]) {
-	grid-template-columns: var(--amp-rail) 0;
-	inline-size: var(--amp-rail);
+/* Folded: the icon strip alone. Amp's icon strip keeps no New or Search of its own; the coding app's compact top goes. */
+[data-coding-app]:has([data-amp-icon-strip]) > [data-coding-sidebar][data-collapsed]:has([data-amp-icon-strip]) {
+	grid-template-columns: var(--amp-icon-strip) 0;
+	inline-size: var(--amp-icon-strip);
 	padding: 0;
-	/* The coding app draws the folded rail's top as the tabs' band, with a foot line and a border: Amp's has none. */
+	/* The coding app draws the folded icon strip's top as the tabs' band, with a foot line and a border: Amp's has none. */
 	background: var(--semantic-color-background-canvas);
 	border: 0;
 	border-image: none;
 	overflow: visible;
 }
 
-[data-coding-sidebar]:has([data-amp-rail]) > [data-coding-compact-top] {
+[data-coding-sidebar]:has([data-amp-icon-strip]) > [data-coding-compact-top] {
 	display: none;
 }
 
 /* Folded, the list is hidden (the coding app's `content-visibility`) and see-through, as Amp's (`opacity: .001`): the
  * fold's motion (`fold-motion.ts`) fades it to this and back. */
-[data-coding-sidebar][data-collapsed]:has([data-amp-rail]) > :has([data-coding-rail-scroll]) {
+[data-coding-sidebar][data-collapsed]:has([data-amp-icon-strip]) > :has([data-coding-rail-scroll]) {
 	opacity: 0;
 }
 
-/* The toggle never moves, as Amp's: past the rail, in the sidebar toolbar's row, in the room the toolbar leaves at its
+/* The toggle never moves, as Amp's: past the icon strip, in the sidebar toolbar's row, in the room the toolbar leaves at its
  * start; folded, over the room the first tabs leave (below). In a browser that row is the window's top row's foot;
  * where a host draws its controls over the window's top-start (the apps, the Radius shell) it is the row below them. */
-[data-coding-sidebar]:has([data-amp-rail]) [data-amp-toggle] {
+[data-coding-sidebar]:has([data-amp-icon-strip]) [data-amp-toggle] {
 	position: absolute;
 	z-index: 3;
 	inset-block-start: calc(var(--amp-toolbar-row) + (var(--amp-bar) - var(--amp-toggle)) / 2);
-	inset-inline-start: calc(var(--amp-rail) + 0.5rem);
+	inset-inline-start: calc(var(--amp-icon-strip) + 0.5rem);
 }
 
 /* Folded, the toggle's room in the window's top row (where one is shared: a browser, the Radius shell): a region of the
@@ -138,17 +138,17 @@
  * width, where the toggle is: the tabs going up into the row keep out of it, the row keeping its own gap round it.
  * Where a host draws its controls over the row's start (the shell) the whole row from there on: no top band goes up
  * (the pane grid's `data-title-row="down"`), so the tabs run on the toggle's row below the host's controls. */
-[data-coding-sidebar][data-collapsed]:has([data-amp-rail]) [data-amp-toggle-room] {
+[data-coding-sidebar][data-collapsed]:has([data-amp-icon-strip]) [data-amp-toggle-room] {
 	position: absolute;
 	inset-block-start: var(--amp-bar-top);
-	inset-inline-start: calc(var(--amp-rail) + 0.5rem);
+	inset-inline-start: calc(var(--amp-icon-strip) + 0.5rem);
 	inline-size: var(--amp-hosted-row, var(--amp-toggle));
 	block-size: var(--amp-bar);
 	pointer-events: none;
 }
 
 /* The sidebar's toolbar: the bar's height, the toggle's room at its start. No line under it. */
-[data-coding-sidebar]:has([data-amp-rail]) [data-amp-toolbar] {
+[data-coding-sidebar]:has([data-amp-icon-strip]) [data-amp-toolbar] {
 	box-sizing: content-box;
 	block-size: var(--amp-bar);
 	padding-block-start: var(--amp-toolbar-top);
@@ -158,29 +158,29 @@
 /* The splitter: no line, ever. Its grip reaches over the canvas's gap to the chat card's edge and a little into it, so
  * the card's edge is what a person drags; it starts below the tabs' band, so the first tab keeps its edge. While it has
  * the keyboard's focus the card's edge takes the focus ring's colour (below). */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter],
-[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:hover {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter],
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter]:hover {
 	background: transparent;
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]::before {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter]::before {
 	inset-block-start: max(var(--amp-bar), var(--app-title-row, 0px));
 	inset-inline: -0.25rem calc(-0.25rem - 0.375rem);
 }
 
 /* The keyboard's focus alone shows it: the focus ring's colour on its pixel. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:focus-visible {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter]:focus-visible {
 	background: var(--semantic-color-focus-ring);
 }
 
 @media (forced-colors: active) {
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]:focus-visible {
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter]:focus-visible {
 		background: Highlight;
 	}
 }
 
 /* The main area: on the canvas, a small margin round its cards, but at the top, where the tabs are. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main {
 	padding-block-end: 0.25rem;
 	padding-inline: 0.25rem;
 	background: var(--semantic-color-background-canvas);
@@ -188,46 +188,46 @@
 
 /* The strip of tabs (`tabs/tab-strip.tsx`, in place of Pi's grid's bands): on the canvas, no foot line (the card's edge
  * is it), no lines between the tabs; the others bare, as Amp's. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs] {
 	z-index: 1;
 	background: transparent;
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs]::after {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs]::after {
 	border: 0;
 }
 
 @media (forced-colors: none) {
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab]::before {
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tab]::before {
 		border: 1px solid transparent;
 		border-block-end: 0;
 		border-radius: inherit;
 	}
 }
 
-/* The tab in use: the card's fill and its hairline, open to it, as Amp's card tab. The card rises 1px under the strip
+/* The tab in use: the card's fill and its hairline, open to it, as Amp's card tab. The card rises 1px under the tab strip
  * (below), so the tab's fill covers the card's top line where it stands; its feet turn out into that line, Amp's
  * `radius-md` fillets (its `[data-card-tab]::before` and `::after`): the card's fill under a quarter circle of its
  * line. One weight of line everywhere. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tab][data-active] {
 	--amp-foot: calc(var(--amp-radius) - 2px);
 
 	background: var(--semantic-color-background-canvas);
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
 	border-color: var(--amp-line);
 }
 
 @media (forced-colors: none) {
 	/* Its sides stop where its feet turn out: below, the feet's quarter circles carry the line on (a side running down
 	 * to the card's edge would stand beside the curve, breaking the round). */
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
 		clip-path: inset(0 0 var(--amp-foot) 0);
 	}
 
 	/* The feet stand 1px in, so each quarter circle's line starts on the side's own line, not beside it. */
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tab][data-active] > [data-amp-tab-feet] {
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tab][data-active] > [data-amp-tab-feet] {
 		display: block;
 		position: absolute;
 		inset-block-end: 0;
@@ -253,7 +253,7 @@
 
 	/* The first tab, in use, where the card's corner under it is square (the sidebar open): no foot on that side, its side
 	 * running down to the card's edge. */
-	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
+	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-icon-strip])
 		> main
 		[data-pane-tab][data-first][data-active]
 		> [data-amp-tab-feet] {
@@ -263,7 +263,7 @@
 			var(--amp-foot) var(--amp-foot);
 	}
 
-	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
+	[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-icon-strip])
 		> main
 		[data-pane-tabs]
 		[data-pane-tab][data-first][data-active]::before {
@@ -285,7 +285,7 @@
  * is the zoomed one, or the one in no split's later cell (a split's first cell is its first child; the dividers stand
  * between the cells). The tab band (`[data-pane-tabs]`, the pane grid's) is what moves: a tab strip in its place keeps
  * this geometry by keeping the attribute. */
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip])
 	> main
 	[data-pane-layout]
 	> :not([data-title-row])
@@ -294,7 +294,7 @@
 	padding-inline-start: calc(var(--amp-toggle-room) - 0.25rem);
 }
 
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip])
 	> main
 	[data-pane-layout]
 	> [data-title-row="down"]
@@ -310,22 +310,22 @@
  * the panel starts at the toggle's row (`--amp-panel-top`), the controls standing on the frame as on a session's empty
  * row; open, and in a browser, it reaches the window's top. The Activity page is cut there the same way. The fold motion
  * moves the surface's edges, and the Activity page's cut, from where they were (`fold-motion.ts`). */
-[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main {
+[data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) > main {
 	--amp-panel-top: 0px;
 }
 
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main {
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip]) > main {
 	--amp-panel-top: var(--amp-hosted-panel-top, 0px);
 }
 
 /* A look painting the main area with no tabs in the panel's colour (amp-look's `frame.css`) leaves it to the surface. */
-[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main:not(:has([data-pane-tabs])) {
+[data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) > main:not(:has([data-pane-tabs])) {
 	position: relative;
 	isolation: isolate;
 	background-color: transparent;
 }
 
-[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main:not(:has([data-pane-tabs]))::before {
+[data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) > main:not(:has([data-pane-tabs]))::before {
 	position: absolute;
 	z-index: -1;
 	inset: var(--amp-panel-top) 0 0;
@@ -334,18 +334,19 @@
 	content: "";
 }
 
-[data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) > main > [data-amp-activity] {
+[data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) > main > [data-amp-activity] {
 	clip-path: inset(var(--amp-panel-top) 0 0);
 }
 
 /* Folded, a screen with no tabs (the Inbox, Settings, the start screen) starts below the toggle's row, past its own
  * title row's room (in a browser that row is the room, where it is tall enough). */
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main:not(:has([data-pane-tabs])) {
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip])
+	> main:not(:has([data-pane-tabs])) {
 	padding-block-start: max(0px, var(--amp-toolbar-row) + var(--amp-bar) - var(--app-title-row, 0px));
 }
 
 /* A pane group's content: the card. Its top-start corner is square where the first tab, in use, joins it. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-body] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-body] {
 	box-sizing: border-box;
 	margin-block-start: -1px;
 	border: 1px solid var(--amp-line);
@@ -353,7 +354,7 @@
 	background: var(--semantic-color-background-canvas);
 }
 
-[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-rail])
+[data-coding-app]:has(> [data-coding-sidebar]:not([data-collapsed]) [data-amp-icon-strip])
 	> main
 	[data-pane-group]:has(> [data-pane-tabs] [data-pane-tab]:first-child[data-active])
 	> [data-pane-body] {
@@ -362,30 +363,30 @@
 
 /* Between groups: a gap of canvas, not a line, also under the pointer; the grip stays as wide, and shows the focus
  * ring's colour only for the keyboard's focus. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-divider],
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-divider]:hover {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-divider],
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-divider]:hover {
 	background: transparent;
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-divider]:focus-visible {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-divider]:focus-visible {
 	background: var(--semantic-color-focus-ring);
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-divider][data-direction="row"] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-divider][data-direction="row"] {
 	inline-size: 0.25rem;
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-divider][data-direction="column"] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-divider][data-direction="column"] {
 	block-size: 0.25rem;
 }
 
 @media (forced-colors: active) {
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-body],
-	[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-body],
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs] [data-pane-tab][data-active]::before {
 		border-color: CanvasText;
 	}
 
-	[data-coding-app]:has([data-amp-rail="sidebar"])
+	[data-coding-app]:has([data-amp-icon-strip="sidebar"])
 		> main
 		[data-pane-tabs][data-focused]
 		[data-pane-tab][data-active]::before {
@@ -397,16 +398,16 @@
  * `desktop` form, `[data-frame]` without `data-bar`): the app reaches the window's top, and the app's own controls (the
  * traffic lights, its Back and Forward, its Pi switcher) lie over the page's top-start, the host's titlebar area
  * (`--titlebar-area-*`, the host bridge's; absent in a browser, where every value falls back to none) beside them.
- * Over the rail and the sidebar the area's height is a strip of its own, empty, the window dragging from it (the coding
- * app's title row spacer, `--title-row-block-size`, and the rail's top padding, above, as in the Radius shell): the
- * rail's tiles, the sidebar's toolbar and its toggle start below it. The tabs rise to the window's top beside the
- * controls, centred on the strip, the window dragging from their band's empty parts. Opened, the sidebar is never
- * narrower than the controls, so no tab goes under them. Folded, the toggle stays where it is, below the strip, and
+ * Over the icon strip and the sidebar the area's height is a band of its own, empty, the window dragging from it (the coding
+ * app's title row spacer, `--title-row-block-size`, and the icon strip's top padding, above, as in the Radius shell): the
+ * icon strip's tiles, the sidebar's toolbar and its toggle start below it. The tabs rise to the window's top beside the
+ * controls, centred on that band, the window dragging from their band's empty parts. Opened, the sidebar is never
+ * narrower than the controls, so no tab goes under them. Folded, the toggle stays where it is, below the band, and
  * the cards' top edge drops so that their tabs run on the toggle's row, the top-start band starting after it (above):
- * the strip stays empty over the whole window, the window dragging from it. Where the host reports no area (full
+ * the band stays empty over the whole window, the window dragging from it. Where the host reports no area (full
  * screen with its bar away) all of this is none: the toggle and the tabs share the window's top. No room is kept at
  * the right for the Windows app's caption buttons. */
-[data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-rail="sidebar"]) {
+[data-frame]:not([data-bar]) [data-coding-app="desktop"]:has([data-amp-icon-strip="sidebar"]) {
 	--amp-host-row: var(--titlebar-area-height, 0px);
 	--amp-host-start: var(--titlebar-area-x, 0px);
 	--title-row-block-size: var(--amp-host-row);
@@ -414,11 +415,11 @@
 	margin-block-start: var(--titlebar-area-y, 0px);
 }
 
-[data-frame]:not([data-bar]) [data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
+[data-frame]:not([data-bar]) [data-coding-sidebar]:has([data-amp-icon-strip]) > :has(> [data-amp-icon-strip]) {
 	--app-region: drag;
 }
 
-[data-frame]:not([data-bar]) [data-coding-sidebar]:not([data-collapsed]):has([data-amp-rail]) {
+[data-frame]:not([data-bar]) [data-coding-sidebar]:not([data-collapsed]):has([data-amp-icon-strip]) {
 	min-inline-size: max(
 		calc(14rem + var(--semantic-dimension-space-padding-x-large)),
 		calc(var(--amp-host-start) + 1rem)
@@ -426,53 +427,53 @@
 }
 
 /* The splitter starts at the window's top (no row above it of the chrome's), its grip at the card's top. */
-[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter] {
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter] {
 	margin-block-start: 0;
 }
 
-[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > [data-coding-splitter]::before {
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-icon-strip="sidebar"]) > [data-coding-splitter]::before {
 	inset-block-start: calc((max(var(--amp-host-row), var(--amp-bar)) + var(--amp-bar)) / 2);
 }
 
-[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main {
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main {
 	--app-region: drag;
 	padding-block-start: max(0px, (var(--amp-host-row) - var(--amp-bar)) / 2);
 }
 
 [data-frame]:not([data-bar])
-	[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail])
+	[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip])
 	> main:has([data-pane-tabs]) {
 	padding-block-start: var(--amp-toolbar-row);
 }
 
-[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main > * {
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main > * {
 	--app-region: initial;
 }
 
-[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-tabs] {
+[data-frame]:not([data-bar]) [data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-tabs] {
 	--app-region: drag;
 }
 
 /* No line under the title row's room above Settings and the Inbox: Amp draws none. */
-[data-coding-app]:has([data-amp-rail="sidebar"]) [data-coding-title-row][data-coding-title-row] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) [data-coding-title-row][data-coding-title-row] {
 	border-block-end: 0;
 }
 
 /* While the sidebar folds or opens (`fold-motion.ts` marks the app `data-amp-fold`, `folding` or `opening`, for Amp's
- * 300 ms): the rail stands over the list on the canvas, the list over the main area, so the list slides under the rail
+ * 300 ms): the icon strip stands over the list on the canvas, the list over the main area, so the list slides under the icon strip
  * and the cards' left edges follow it. Folding, the list stays drawn at its width (`--amp-fold-list`, measured as the
  * fold began) beyond its emptied column while it slides and fades. Grid items: `z-index` alone stacks them. */
-[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-rail]) > :has(> [data-amp-rail]) {
+[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-icon-strip]) > :has(> [data-amp-icon-strip]) {
 	z-index: 2;
 	background: var(--semantic-color-background-canvas);
 }
 
-[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-rail]) > :has([data-coding-rail-scroll]) {
+[data-coding-app][data-amp-fold] > [data-coding-sidebar]:has([data-amp-icon-strip]) > :has([data-coding-rail-scroll]) {
 	z-index: 1;
 }
 
 [data-coding-app][data-amp-fold="folding"]
-	> [data-coding-sidebar][data-collapsed]:has([data-amp-rail])
+	> [data-coding-sidebar][data-collapsed]:has([data-amp-icon-strip])
 	> :has([data-coding-rail-scroll]) {
 	inline-size: var(--amp-fold-list);
 	content-visibility: visible;
@@ -504,7 +505,7 @@
 	content: "";
 }
 
-[data-coding-app]:has([data-amp-rail="sidebar"]) > main [data-pane-group][data-amp-fold-card] > [data-pane-body] {
+[data-coding-app]:has([data-amp-icon-strip="sidebar"]) > main [data-pane-group][data-amp-fold-card] > [data-pane-body] {
 	border-color: transparent;
 }
 
@@ -518,11 +519,11 @@
  * filling it, stacked within the main area alone, so the folded toggle and the sliding list stay over it as over the
  * tabs. Folded, its heading starts below the toggle's row, as a screen with no tabs does (it has no title row of its
  * own to take the window's top row). */
-[data-coding-app]:has([data-amp-rail]) > main:has(> [data-amp-activity]) {
+[data-coding-app]:has([data-amp-icon-strip]) > main:has(> [data-amp-activity]) {
 	position: relative;
 	isolation: isolate;
 }
 
-[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-rail]) > main > [data-amp-activity] {
+[data-coding-app]:has(> [data-coding-sidebar][data-collapsed] [data-amp-icon-strip]) > main > [data-amp-activity] {
 	padding-block-start: calc(var(--amp-toolbar-row) + var(--amp-bar));
 }

@@ -36,7 +36,7 @@ const OFFERED: Offered = {
 	],
 	sessions: [
 		workspace("session", "s1", "Removed Steam games", 10),
-		workspace("session", "s2", "CLI nested threads", 30),
+		workspace("session", "s2", "CLI nested commands", 30),
 		workspace("session", "s3", "Lettre du Père Noël", 20),
 	],
 	spaces: [workspace("space", "w1", "Research")],

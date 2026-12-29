@@ -1,5 +1,5 @@
 // What the palette lists for a filter and a query, in Amp's order (its command palette's root layer), over what the
-// page offers: the commands handled where the focus was, the sessions (Amp's threads) and the workspaces (its
+// page offers: the commands handled where the focus was, the sessions and the workspaces (its
 // spaces). Matching is Pi's own scale (`rankLabel`, the command menu's and the mentions'): exact 100, a prefix 80,
 // the query's words starting the label's 60, a substring 50, the characters in order 1 to 20. A command matches by
 // its title or a search term, ties going to the title, then to the higher priority, then by title, as Pi's menu

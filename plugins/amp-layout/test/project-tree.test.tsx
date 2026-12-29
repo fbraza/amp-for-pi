@@ -1,4 +1,4 @@
-// Projects' model (`rail/project-tree.tsx`'s `treeModel`): a session's row takes the Threads row's lead and status in
+// Projects' model (`rail/project-tree.tsx`'s `treeModel`): a session's row takes the session row's lead and status in
 // place of its time, a project's row its group's icon, every other row its look as the coding app gives it; a level
 // leaves out the sessions Pinned lists (that the coding app draws its tree through the model: `root-things.test.ts`).
 // Plain functions, in a page all the same (the import of `/v1/testing/component`): the model's module imports the

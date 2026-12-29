@@ -8,14 +8,14 @@
 // mounted): Close pane, Previous tab, Next tab and Go to tab…, by Pi's ids, declared by Pi's layout plugin.
 import { type FacetSelf, int, opt, type Schema } from "@earendil-works/pi-roam/v1";
 import { type Command, command } from "@earendil-works/pi-roam/v1/web";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { ChangesIcon, FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import type { AmpTab } from "./entries.ts";
 
 /** Open Files: Amp's Files view in the session shown. */
 export const OpenFiles: Command = {
-	id: threadsPlugin.id("open-files"),
+	id: ampLayoutPlugin.id("open-files"),
 	title: messages.message("openFiles"),
 	icon: FilesTabIcon,
 	keys: ["ctrl+shift+f"],
@@ -23,7 +23,7 @@ export const OpenFiles: Command = {
 
 /** Open Changes: the session's changes. */
 export const OpenChanges: Command = {
-	id: threadsPlugin.id("open-changes"),
+	id: ampLayoutPlugin.id("open-changes"),
 	title: messages.message("openChanges"),
 	icon: ChangesIcon,
 	keys: ["ctrl+shift+g"],
@@ -31,7 +31,7 @@ export const OpenChanges: Command = {
 
 /** Open Terminal: the Terminal tab, or a new terminal once one is open. */
 export const OpenTerminal: Command = {
-	id: threadsPlugin.id("open-terminal"),
+	id: ampLayoutPlugin.id("open-terminal"),
 	title: messages.message("openTerminal"),
 	icon: SquareTerminalIcon,
 	keys: [{ key: "ctrl+shift+t", platform: "mac" }],

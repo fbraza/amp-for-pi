@@ -1,18 +1,19 @@
-// The picker's short list, as Amp's card opens on a few models chosen for their use rather than every model an account
-// offers: the owner's five, in this order, each from the account it is billed by (Claude's three from an Anthropic
-// account, the two quick ones from Radius), with a tagline and a description written for it here. A model is matched
-// by its account's pi-ai provider name (`ProviderRows.providerName`, the same whatever the account is called) and by
-// the words of its name or id ("Claude Opus 5.5", "claude-opus-5-5"), the shortest name winning ("Opus 5.5" over
-// "Opus 5.5 (1M)"). One missing from the accounts is left out; the model in use is always there (added last when it is
-// none of them); with none of the five offered, the list is every model, so the card is never empty.
+// The picker's short list, as Amp's card opens on a few models chosen for their use rather than every model a model
+// provider offers: the owner's five, in this order, each from the model provider it is billed by (Claude's three from
+// an Anthropic model provider, the two quick ones from Radius), with a tagline and a description written for it here. A
+// model is matched by its model provider's pi-ai provider name (`ProviderRows.providerName`, the same whatever the
+// model provider is called) and by the words of its name or id ("Claude Opus 5.5", "claude-opus-5-5"), the shortest
+// name winning ("Opus 5.5" over "Opus 5.5 (1M)"). One missing from the model providers is left out; the model in use is
+// always there (added last when it is none of them); with none of the five offered, the list is every model, so the
+// card is never empty.
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { ModelInfo, ProviderId, ProviderRows } from "@earendil-works/pi-roam/v1/providers";
 import { folded } from "./makers.ts";
 
 /** One of the short list's models, as written here. */
 export type ShortModel = {
-	/** The pi-ai provider name of the account it comes from. */
-	readonly account: string;
+	/** The pi-ai provider name of the model provider it comes from. */
+	readonly providerName: string;
 	/** The words its name or id holds, in order, as `folded` writes them. */
 	readonly words: string;
 	/** Its name in the list and on the trigger. */
@@ -28,7 +29,7 @@ export type ShortModel = {
 /** The owner's five, in the list's order. */
 export const SHORT_MODELS: readonly ShortModel[] = [
 	{
-		account: "Anthropic",
+		providerName: "Anthropic",
 		words: "opus 5 5",
 		label: "Opus 5.5",
 		full: "Claude Opus 5.5",
@@ -37,7 +38,7 @@ export const SHORT_MODELS: readonly ShortModel[] = [
 		description: "Runs long tasks without babysitting and writes the simplest code that works.",
 	},
 	{
-		account: "Anthropic",
+		providerName: "Anthropic",
 		words: "sonnet 5 5",
 		label: "Sonnet 5.5",
 		full: "Claude Sonnet 5.5",
@@ -46,7 +47,7 @@ export const SHORT_MODELS: readonly ShortModel[] = [
 		description: "Balanced speed and quality for most coding work.",
 	},
 	{
-		account: "Anthropic",
+		providerName: "Anthropic",
 		words: "haiku 5 5",
 		label: "Haiku 5.5",
 		full: "Claude Haiku 5.5",
@@ -55,7 +56,7 @@ export const SHORT_MODELS: readonly ShortModel[] = [
 		description: "The fastest and cheapest Claude, for small, well-defined changes.",
 	},
 	{
-		account: "Radius",
+		providerName: "Radius",
 		words: "mistral 5 flash",
 		label: "Mistral 5 Flash",
 		full: "Mistral 5 Flash",
@@ -63,7 +64,7 @@ export const SHORT_MODELS: readonly ShortModel[] = [
 		description: "Quick turns for lookups, scripts and small refactors.",
 	},
 	{
-		account: "Radius",
+		providerName: "Radius",
 		words: "deepseek v4 1 flash 1214",
 		label: "DeepSeek V4.1 Flash 1214",
 		full: "DeepSeek V4.1 Flash 1214",
@@ -73,14 +74,14 @@ export const SHORT_MODELS: readonly ShortModel[] = [
 ];
 
 /**
- * A model the card lists: its account (the model provider thing, its name as people know it, its pi-ai provider's
- * name), the model, and what the short list writes of it (none for any other model). `key`: the account and the
- * model's id, one model of one account.
+ * A model the card lists: its model provider (the thing, its name as people know it, `providerTitle`, its pi-ai
+ * provider's name), the model, and what the short list writes of it (none for any other model). `key`: the model
+ * provider and the model's id, one model of one model provider.
  */
 export type ListedModel = {
 	readonly key: string;
 	readonly provider: ProviderId;
-	readonly account: string;
+	readonly providerTitle: string;
 	readonly providerName: string;
 	readonly info: ModelInfo;
 	readonly short: ShortModel | undefined;
@@ -104,11 +105,11 @@ export function shortListOf(rows: readonly ProviderRows[], value: ModelChoice | 
 	return { models: found, all: false };
 }
 
-/** `short` among `rows`: the first account of its provider offering a model of its words, the shortest name of them. */
+/** `short` among `rows`: the first model provider of its kind offering a model of its words, the shortest name of them. */
 export function findShort(rows: readonly ProviderRows[], short: ShortModel): ListedModel | undefined {
-	const account = folded(short.account);
+	const kind = folded(short.providerName);
 	for (const row of rows) {
-		if (folded(row.providerName) !== account) continue;
+		if (folded(row.providerName) !== kind) continue;
 		const matches = row.models.filter(
 			(info) => holds(folded(info.name), short.words) || holds(folded(info.model), short.words),
 		);
@@ -127,7 +128,7 @@ function holds(text: string, words: string): boolean {
 	return ` ${text} `.includes(` ${words} `);
 }
 
-/** Every model of `rows`, nearest account first, each account's by name. */
+/** Every model of `rows`, nearest model provider first, each one's by name. */
 export function everyModel(rows: readonly ProviderRows[]): readonly ListedModel[] {
 	return rows
 		.slice()
@@ -147,11 +148,11 @@ export function listedOf(rows: readonly ProviderRows[], choice: ModelChoice): Li
 	return row === undefined || info === undefined ? undefined : listed(row, info, shortOf(row, info));
 }
 
-/** What the short list writes of `info` of `row`'s account, if it is one of the five there. */
+/** What the short list writes of `info` of `row`'s model provider, if it is one of the five there. */
 function shortOf(row: ProviderRows, info: ModelInfo): ShortModel | undefined {
 	const short = SHORT_MODELS.find(
 		(each) =>
-			folded(each.account) === folded(row.providerName) &&
+			folded(each.providerName) === folded(row.providerName) &&
 			(holds(folded(info.name), each.words) || holds(folded(info.model), each.words)),
 	);
 	// Only the model the short list would pick: "Opus 5.5 (1M)" beside "Opus 5.5" is any other model.
@@ -163,7 +164,7 @@ function listed(row: ProviderRows, info: ModelInfo, short: ShortModel | undefine
 		// A provider id holds no line break.
 		key: `${row.provider}\n${info.model}`,
 		provider: row.provider,
-		account: row.name,
+		providerTitle: row.name,
 		providerName: row.providerName,
 		info,
 		short,

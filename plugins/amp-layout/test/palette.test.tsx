@@ -1,7 +1,7 @@
 // The palette on a page: a chip's press leaving the focus in the field, the arrows moving the selection and Enter
 // picking the selected command; its hold opening a fresh palette each time and running a pick once it closed; Backspace
 // leaving the message search only once its query is empty. ⌘K over Pi's menu rests on the plugins' order in a Pi, which
-// the stand-ins don't keep: the pictures (`screenshots/take.ts`) show it. Its workspaces come from a rail's model (a
+// the stand-ins don't keep: the pictures (`screenshots/take.ts`) show it. Its workspaces come from a sidebar's model (a
 // stand-in of what the palette reads), its commands from a test plugin.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
@@ -47,7 +47,7 @@ const commands = defineFacet((_host, self) => {
 	});
 });
 
-/** A project right below the root, as the rail's level answers it: the palette lists none. */
+/** A project right below the root, as the sidebar's level answers it: the palette lists none. */
 const CITE: ChildRow = {
 	workspace: "01cite" as WorkspaceId,
 	kind: Project.name,
@@ -68,7 +68,7 @@ const RESEARCH: ChildRow = {
 const LEVEL = { kind: "ready", value: { path: [PI_WORKSPACE], present: true, children: [CITE, RESEARCH] } } as const;
 const NAME = { kind: "ready", value: "Cite" } as const;
 
-/** The rail's model as far as the palette reads it: its root, its level, a workspace's name. */
+/** The sidebar's model as far as the palette reads it: its root, its level, a workspace's name. */
 const MODEL = {
 	root: PI_WORKSPACE,
 	rootPath: [PI_WORKSPACE],
@@ -127,7 +127,7 @@ it("keeps the focus in the field at a chip's press, moves the selection with the
 	assert.deepEqual(ran, ["beta"]);
 });
 
-/** A rail on the page (its model shared, as the sidebar shares it) and the palette's hold, opened by `channel`. */
+/** A sidebar on the page (its model shared, as the sidebar shares it) and the palette's hold, opened by `channel`. */
 function WithHold({ channel }: { readonly channel: PaletteChannel }) {
 	useShareRail(MODEL);
 	return <PaletteHold channel={channel} />;

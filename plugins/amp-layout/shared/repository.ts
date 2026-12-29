@@ -1,23 +1,23 @@
 // Whether a folder is a git repository, as Amp marks one with Lucide's `folder-git`: it holds a `.git` entry (a folder,
-// or the file of a worktree or a submodule), as the files plugin's `Files.entry` answers for the person from a workspace
-// (`Files { workspace, machine }`: their Use or Read on the machine there, Read reaching only the workspace's folders).
-// Asked once per workspace, machine and folder, the answer kept for the page's life in a page slot every reader shares
-// (the Threads list's groups, the Files view's roots); a refusal or a failure is no repository. Never asked again: a
-// folder made a repository meanwhile shows at the next page. The `Files` hold is Pi's, one per workspace and machine
-// whatever the folder, and let go once the answer is known.
+// or the file of a worktree or a submodule), as the files plugin's `Files.entry` answers for the person from a
+// workspace (`Files { workspace, machine }`: their Use or Read on the machine there, Read reaching only the workspace's
+// folders). Asked once per workspace, machine and folder, the answer kept for the page's life in a page slot every
+// reader shares (the session list's groups, the Files view's roots); a refusal or a failure is no repository. Never
+// asked again: a folder made a repository meanwhile shows at the next page. The `Files` hold is Pi's, one per workspace
+// and machine whatever the folder, and let go once the answer is known.
 import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { slotOf, useHeld, useHost } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FolderAt, MachineAt } from "./at.ts";
 import { useStableStrings } from "./stable.ts";
-import { threadsWeb } from "./web-plugin.ts";
+import { ampLayoutWeb } from "./web-plugin.ts";
 
 /** What the page knows of a folder: nothing yet (`null`), asked, or the answer. */
 type Known = null | "asking" | "repository" | "plain";
 
 /** The answers by folder (`partOf`), for the page's life. */
-const Repositories = threadsWeb.pageSlot<Known>("repository", { initial: null });
+const Repositories = ampLayoutWeb.pageSlot<Known>("repository", { initial: null });
 
 /** What a repository holds. */
 const GIT = ".git";

@@ -13,15 +13,15 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GridsProvider } from "../grids/grids.tsx";
 import { usePaletteOpener } from "../palette/opener.ts";
+import { useLastProject } from "../sessions/last-project.ts";
+import { useMarksForMenus } from "../sessions/marks-held.ts";
+import { SessionList } from "../sessions/session-list.tsx";
+import { SnoozeSheet } from "../sessions/snooze-sheet.tsx";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tool } from "../shared/tool.tsx";
-import styles from "../styles/threads.module.css";
+import styles from "../styles/session-list.module.css";
 import toolStyles from "../styles/tool.module.css";
-import { useLastProject } from "../threads/last-project.ts";
-import { useMarksForMenus } from "../threads/marks-held.ts";
-import { SnoozeSheet } from "../threads/snooze-sheet.tsx";
-import { Threads } from "../threads/threads.tsx";
 import { type Entry, forwardOpen, isSheetState } from "./history.ts";
 import { ProjectTree } from "./project-tree.tsx";
 import { useShareRail } from "./shared-rail.ts";
@@ -43,13 +43,13 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 	const start = useStart(model);
 	useMarksForMenus();
 	return (
-		<nav aria-label={t("rail")} className={styles.rail} data-amp-sidebar="" data-coding-rail={root}>
+		<nav aria-label={t("sidebar")} className={styles.sidebar} data-amp-sidebar="" data-coding-rail={root}>
 			<div className={styles.toolbar} data-amp-toolbar="">
 				<div className={styles.tools}>
 					{narrow ? null : <HistoryWays />}
 					<MoreToMake model={model} start={start} />
 					{narrow ? null : <Search />}
-					<NewThread model={model} start={start} />
+					<NewSession model={model} start={start} />
 				</div>
 			</div>
 			{header.length === 0 ? null : (
@@ -59,7 +59,7 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 			)}
 			<div className={styles.browse} data-coding-browse="">
 				<GridsProvider root={root}>
-					{view === "threads" ? <Threads model={model} /> : <ProjectTree model={model} />}
+					{view === "sessions" ? <SessionList model={model} /> : <ProjectTree model={model} />}
 				</GridsProvider>
 			</div>
 			<SnoozeSheet />
@@ -138,7 +138,7 @@ function HistoryWays() {
 }
 
 /**
- * Where a new thread starts: the start screen at the project of the person's last session, else at the root; where
+ * Where a new session starts: the start screen at the project of the person's last session, else at the root; where
  * neither makes sessions, nowhere (the add sheet instead). `start` opens the start screen in a workspace.
  */
 function useStart(model: RailModel) {
@@ -184,7 +184,7 @@ function Adding({
 }
 
 /** New session: Amp's round button; where no session can start, the add sheet. */
-function NewThread({
+function NewSession({
 	model,
 	start: { offered, startsAt, start },
 }: {

@@ -3,10 +3,10 @@
 // registration of a part wins), the entries it lists first and in Amp's order (Files, Changes, Terminal), the command
 // whose keys each row shows and which opens it (`tabs/commands.ts`), and the icon Amp draws for it, on its row and on
 // its tab. Every other entry follows in plugin order. One small module, so the order and the replacements are adjusted
-// here alone. And the thread tab's ⋯: the session's commands it lists, by id, as the session view handles them (Pi's
+// here alone. And the session tab's ⋯: the session's commands it lists, by id, as the session view handles them (Pi's
 // sessions and coding plugins'; one not handled there, as one the reader may not do, is left out), the everyday ones
-// first, then the sidebar row menu's own actions (`threads/actions.ts`: Copy ID, filing) and, apart, those that take
-// the thread away.
+// first, then the sidebar row menu's own actions (`sessions/actions.ts`: Copy ID, filing) and, apart, those that take
+// the session away.
 
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
@@ -14,7 +14,7 @@ import type { SessionPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import {
 	ArchiveIcon,
 	ChangesIcon,
@@ -68,39 +68,39 @@ export function entryOf(tab: AmpTab): FirstEntry | undefined {
 }
 
 /**
- * The thread tab's ⋯ items: the session's commands, everyday ones (Rename, Move, Change location). Pi's own Pin is left
- * out: Amp's Pinned group is this plugin's (`threads/filing.ts`), whose Pin follows (`THREAD_FILING`).
+ * The session tab's ⋯ items: the session's commands, everyday ones (Rename, Move, Change location). Pi's own Pin is left
+ * out: Amp's Pinned group is this plugin's (`sessions/filing.ts`), whose Pin follows (`SESSION_TAB_FILING`).
  */
-export const THREAD_COMMANDS: readonly string[] = [
+export const SESSION_TAB_COMMANDS: readonly string[] = [
 	"pi.sessions.rename",
 	"pi.sessions.move",
 	"pi.sessions.change-location",
 ];
 
 /**
- * The thread tab's ⋯ items after the session's commands: the sidebar row menu's actions (`threads/actions.ts`) by id,
+ * The session tab's ⋯ items after the session's commands: the sidebar row menu's actions (`sessions/actions.ts`) by id,
  * those that apply to the session: Copy ID, then the filing, the way back first (Wake), then Snooze…, Pin or Unpin.
  */
-export const THREAD_FILING: readonly string[] = ["copy-id", "wake", "snooze", "pin", "unpin"].map((short) =>
-	threadsPlugin.id(short),
+export const SESSION_TAB_FILING: readonly string[] = ["copy-id", "wake", "snooze", "pin", "unpin"].map((short) =>
+	ampLayoutPlugin.id(short),
 );
 
 /**
  * The ⋯ items' icons, Lucide's as Amp draws its menus' (Pi's commands carry Material icons): by item id; an item
  * missing here keeps its own.
  */
-export const THREAD_ICONS: ReadonlyMap<string, ComponentType> = new Map<string, ComponentType>([
+export const SESSION_TAB_ICONS: ReadonlyMap<string, ComponentType> = new Map<string, ComponentType>([
 	["pi.sessions.rename", PencilIcon],
 	["pi.sessions.move", FolderInputIcon],
 	["pi.sessions.change-location", MapPinIcon],
 	["pi.sessions.archive", ArchiveIcon],
 	["pi.sessions.delete", TrashIcon],
-	[threadsPlugin.id("copy-id"), CopyIcon],
-	[threadsPlugin.id("wake"), InboxLineIcon],
-	[threadsPlugin.id("snooze"), ClockLineIcon],
-	[threadsPlugin.id("pin"), PinIcon],
-	[threadsPlugin.id("unpin"), PinOffIcon],
+	[ampLayoutPlugin.id("copy-id"), CopyIcon],
+	[ampLayoutPlugin.id("wake"), InboxLineIcon],
+	[ampLayoutPlugin.id("snooze"), ClockLineIcon],
+	[ampLayoutPlugin.id("pin"), PinIcon],
+	[ampLayoutPlugin.id("unpin"), PinOffIcon],
 ]);
 
-/** The thread tab's ⋯ items that take the thread away, apart and last (Archive, Delete…), as Pi's row menu has them. */
-export const THREAD_END_COMMANDS: readonly string[] = ["pi.sessions.archive", "pi.sessions.delete"];
+/** The session tab's ⋯ items that take the session away, apart and last (Archive, Delete…), as Pi's row menu has them. */
+export const SESSION_TAB_END_COMMANDS: readonly string[] = ["pi.sessions.archive", "pi.sessions.delete"];

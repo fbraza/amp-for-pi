@@ -11,10 +11,10 @@ import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/te
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { deviceOf, madeFolder, removed } from "../../../test-kit/device.node.ts";
-import styles from "../styles/threads.module.css";
-import { GroupIcon } from "../threads/group-icon.tsx";
-import { GroupName, GroupTitle } from "../threads/group-name.tsx";
-import type { Machines } from "../threads/machines.tsx";
+import { GroupIcon } from "../sessions/group-icon.tsx";
+import { GroupName, GroupTitle } from "../sessions/group-name.tsx";
+import type { Machines } from "../sessions/machines.tsx";
+import styles from "../styles/session-list.module.css";
 
 let page: ComponentPage;
 let device: MachineId;
@@ -79,7 +79,7 @@ it("draws a folder holding .git as folder-git, any other as the plain folder, ea
 
 it("draws a project's group with the project's box and its own name, asking nothing of its folder", async () => {
 	const project = "cite" as WorkspaceId;
-	// The rail's model as far as a project's name goes: Pi's name of the workspace.
+	// The sidebar's model as far as a project's name goes: Pi's name of the workspace.
 	const model = {
 		root: page.pi,
 		source: { useName: (workspace: WorkspaceId) => ({ kind: "ready", value: workspace === project ? "Cite" : "" }) },
@@ -100,7 +100,7 @@ it("draws a project's group with the project's box and its own name, asking noth
 
 it("draws a project's start folder a step fainter and smaller than its name, in a header's muted words", async () => {
 	page.render(
-		<div data-amp-rail="sidebar">
+		<div data-amp-icon-strip="sidebar">
 			<span className={styles.fold} data-head="">
 				<GroupTitle aside="pi-cite" name="Cite" />
 			</span>
@@ -121,7 +121,7 @@ it("draws a project's start folder a step fainter and smaller than its name, in 
 		`the folder smaller: ${asideStyle.fontSize} against ${nameStyle.fontSize}`,
 	);
 	page.render(
-		<div data-amp-rail="sidebar">
+		<div data-amp-icon-strip="sidebar">
 			<GroupTitle aside={undefined} name="pi-cite" />
 		</div>,
 	);

@@ -1,4 +1,4 @@
-// A group's name, one spelling wherever the layout names where sessions work (a group's header and its new thread, the
+// A group's name, one spelling wherever the layout names where sessions work (a group's header and its new session, the
 // palette's session rows, the hover card's project): a project by its own name (`useProjectName`), never its folder's;
 // a folder by its last part (the path for a root; after the folder it is in where another group on its machine is
 // named alike: `namesakes`), then " · " and its machine's name where that isn't this device ("agents · SteamDeck"); a
@@ -7,7 +7,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { messages } from "../shared/messages.ts";
-import styles from "../styles/threads.module.css";
+import styles from "../styles/session-list.module.css";
 import { folderTitle, type SessionGroupKey } from "./group-keys.ts";
 import { type Machines, useMachineName } from "./machines.tsx";
 import { useProjectName } from "./project-name.ts";

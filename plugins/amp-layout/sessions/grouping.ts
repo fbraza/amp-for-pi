@@ -6,7 +6,7 @@ import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "../contract.
 
 export type Group = "pinned" | "rest" | "working" | "snoozed";
 
-/** What a row's group is read from; a `SelectionRow` and a present rail row both are one. */
+/** What a row's group is read from; a `SelectionRow` and a present `RailRow` both are one. */
 export type SessionFacts = Pick<SelectionRow, "touchedAt" | "attention" | "marks">;
 
 /** The sessions waiting on the person, each with its newest open request's time. */

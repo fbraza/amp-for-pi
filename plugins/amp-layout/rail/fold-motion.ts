@@ -1,13 +1,14 @@
 // The sidebar folds and opens in Amp's motion (its app's sidebar FLIP: 300 ms on its easing, the sidebar's content
-// fading in 150 ms): the list slides under the rail and fades, each card's left edge follows it (its top edge too where
-// the tabs change rows: the apps, the Radius shell) and the tabs go along, all from where they were drawn to where the
-// layout now draws them (`fold-geometry.ts`). The geometry is the stylesheet's (`layout.css`): this moves between its
-// two states, never lays anything out. A card's content keeps its width, so no text wraps anew while it moves.
+// fading in 150 ms): the list slides under the icon strip and fades, each card's left edge follows it (its top edge too
+// where the tabs change rows: the apps, the Radius shell) and the tabs go along, all from where they were drawn to
+// where the layout now draws them (`fold-geometry.ts`). The geometry is the stylesheet's (`layout.css`): this moves
+// between its two states, never lays anything out. A card's content keeps its width, so no text wraps anew while it
+// moves.
 //
 // Pi draws the sidebar (Elanor's `Sidebar`, `data-collapsed` on `[data-coding-sidebar]`) and folds it from our toggle,
 // its commands and their keys alike, so the motion follows the attribute, not a press. What a fold changes is laid out
 // before the attribute is seen (a `MutationObserver`), so the frame as it was is measured as an input that may fold it
-// arrives, before anything handles it: a press of the toggle (the rail's tiles press it too), a key bound to Pi's
+// arrives, before anything handles it: a press of the toggle (the icon strip's tiles press it too), a key bound to Pi's
 // sidebar commands, a pick in a command menu or a menu (a click, Enter). Nothing else measures the frame, so typing,
 // clicking and the arrow keys cost nothing; a fold no such input led to (another tab's, the page's first) just shows.
 // Reduced motion shows it at once; dragging the sidebar's edge folds nothing, so it never moves this way.
@@ -64,7 +65,7 @@ export const HIDE_SIDEBAR: Command = { id: "pi.coding.hide-sidebar", title: mess
 /** The inputs a fold may follow: a press, a key. */
 const INPUTS = ["click", "keydown"] as const;
 
-/** Where a press folds: the toggle (a rail tile presses it too). Where a press or Enter picks a command: a menu. */
+/** Where a press folds: the toggle (an icon strip tile presses it too). Where a press or Enter picks a command: a menu. */
 const TOGGLE = "[data-amp-toggle]";
 const PICKS = '[role="dialog"], [role="menu"]';
 
@@ -381,13 +382,13 @@ export function watchFold(sidebar: HTMLElement, foldKey: FoldKey): () => void {
 	};
 }
 
-/** While mounted with `rail` set, the sidebar the rail stands in folds and opens in Amp's motion. */
-export function useFoldMotion(rail: RefObject<HTMLElement | null>, on: boolean): void {
+/** While mounted with `strip` set, the sidebar the icon strip stands in folds and opens in Amp's motion. */
+export function useFoldMotion(strip: RefObject<HTMLElement | null>, on: boolean): void {
 	const show = useKeyMatch(SHOW_SIDEBAR);
 	const hide = useKeyMatch(HIDE_SIDEBAR);
 	const foldKey = useCallback((event: KeyboardEvent) => show(event) || hide(event), [show, hide]);
 	useEffect(() => {
-		const sidebar = on ? rail.current?.closest<HTMLElement>(SIDEBAR) : null;
+		const sidebar = on ? strip.current?.closest<HTMLElement>(SIDEBAR) : null;
 		return sidebar == null ? undefined : watchFold(sidebar, foldKey);
-	}, [rail, on, foldKey]);
+	}, [strip, on, foldKey]);
 }

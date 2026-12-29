@@ -1,4 +1,4 @@
-/* The rail as Amp's sidebar: a filled New button, group headers that end in a rule, compact rows.
+/* Pi's sidebar (its rail) as Amp's: a filled New button, group headers that end in a rule, compact rows.
  * `data-threads-*` are the dbachelder.threads plugin's; without it those rules match nothing. */
 
 html[data-amp-look~="shapes"] [data-coding-rail-actions] [data-coding-new] {

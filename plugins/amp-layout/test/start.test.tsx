@@ -1,7 +1,7 @@
-// The start screen on a page, placed through Pi's `StartComposer` token (this plugin replaces it), over the server's own
-// machines, sessions and folders: the folder picker listing the folders sessions at the root work in, a folder picked
-// and a send that starts the session there, a new folder and a new project made and picked, and the pickers' keys
-// from the composer's field.
+// The start screen on a page, placed through Pi's `StartComposer` token (this plugin replaces it), over the server's
+// own machines, sessions and folders: the folder picker listing the folders sessions at the root work in, a folder
+// picked and a send that starts the session there, a new folder and a new project made and picked, and the pickers'
+// keys from the composer's field.
 // roam-test: plugins node_modules/@earendil-works/pi-roam/src/api/v1/testing/faux-model-provider
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
@@ -11,7 +11,7 @@ import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { isFolder, madeFolder, madeSession, removed } from "../../../test-kit/device.node.ts";
 import { madeProvider } from "../../../test-kit/usage.node.ts";
-import { useLocation } from "../threads/location.ts";
+import { useLocation } from "../sessions/location.ts";
 
 let folder: string | undefined;
 

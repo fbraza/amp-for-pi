@@ -1,6 +1,6 @@
 // The Files view's roots and their repositories. As Amp's Files lists a workspace's trees, each a root of its own: the
 // session's folder and each folder in it that is a git repository (`useRepositories`, one `.git` answer per folder for
-// the page's life, shared with the Threads list). Amp makes them the folders of a root no one sees (its
+// the page's life, shared with the session list). Amp makes them the folders of a root no one sees (its
 // `rootIsVirtual`), listed in its tree's order, names in the locale's order (`ei`'s `localeCompare`): so the session's
 // folder stands among the repositories by its name (`amp-for-pi`, `Main Repo`, `pi-cite`, as in Amp). Each root's
 // repository is the layout's `RepoStatus` of its folder, followed while the view shows (its entries arranged once per

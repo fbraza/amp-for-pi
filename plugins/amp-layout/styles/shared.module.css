@@ -1,5 +1,5 @@
 /* Classes every part of the layout shares. `.srOnly`: words for a screen reader alone (a group's count inside its
- * fold, a working row's "Running", the rail's statuses said as they change, a tab not seen yet), and the device's file
+ * fold, a working row's "Running", the icon strip's statuses said as they change, a tab not seen yet), and the device's file
  * picker the Files view's Upload file presses: drawn nowhere, still in the page. */
 .srOnly {
 	position: absolute;

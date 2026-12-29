@@ -1,10 +1,10 @@
-// The start screen's folders, as its folder picker lists them (pure): the projects and the folders known on one
-// machine (`knownOn`: a project's own folder; a folder sessions at the rail's root worked in, as the Threads list groups
+// The start screen's folders, as its folder picker lists them (pure): the projects and the folders known on one machine
+// (`knownOn`: a project's own folder; a folder sessions at the sidebar's root worked in, as the session list groups
 // them), newest first, a folder that is a project's listed once, as the project; how many of each a machine has
-// (`countsOf`, the machine picker's line); and the picker's rows for what is typed (`folderRows`), in two sections
-// that never mix: Projects (the known projects matching every word, newest first) and Folders (the known folders
-// matching, newest first, then the machine's home and a new scratch folder), the folders the machine's search found,
-// then the actions (a new folder, a new project, both named by what is typed and made in the base folder, and Other folder…,
+// (`countsOf`, the machine picker's line); and the picker's rows for what is typed (`folderRows`), in two sections that
+// never mix: Projects (the known projects matching every word, newest first) and Folders (the known folders matching,
+// newest first, then the machine's home and a new scratch folder), the folders the machine's search found, then the
+// actions (a new folder, a new project, both named by what is typed and made in the base folder, and Other folder…,
 // Pi's own location page). A new folder's or project's name is one folder's: no separator.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { folderName } from "../shared/folder-name.ts";
@@ -18,7 +18,7 @@ export type KnownProject = {
 	readonly recent: number;
 };
 
-/** A folder sessions at the rail's root worked in: its machine and folder, how recent (lower: newer). */
+/** A folder sessions at the sidebar's root worked in: its machine and folder, how recent (lower: newer). */
 export type KnownFolder = { readonly machine: string; readonly folder: string; readonly recent: number };
 
 /** What the picker knows of every machine's folders. */
@@ -88,7 +88,7 @@ export type FolderRowsInput = {
 	/** What the machine's search found for the query: full paths. */
 	readonly found: readonly string[];
 	readonly query: string;
-	/** Whether the person may make folders there (Use on the machine) and projects at the rail's root. */
+	/** Whether the person may make folders there (Use on the machine) and projects at the sidebar's root. */
 	readonly makeFolder: boolean;
 	readonly makeProject: boolean;
 	/** A new folder or project being named (its action picked with nothing typed): its action alone. */

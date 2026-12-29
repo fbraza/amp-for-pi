@@ -35,7 +35,7 @@ import { callerOfPrincipal, type ExecutionEnv, givesTo, Things } from "@earendil
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { foldersNow, PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
 import { Pull, PullState, SessionPulls } from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { checkCommand, reachedMachine } from "../shared/machine-access-server.ts";
 import { messages } from "../shared/messages.ts";
 import { dueAt, pullsNamed } from "./pulls.ts";
@@ -44,7 +44,7 @@ const Due = obj({ url: str(), machine: MachineId });
 const Read = obj({ title: str(), state: PullState });
 
 /** Every session's pull requests. It checks no caller: `SessionPulls` does. */
-export const PullStore = threadsPlugin.local("pull-store", {
+export const PullStore = ampLayoutPlugin.local("pull-store", {
 	version: 1,
 	params: {},
 	members: {
@@ -61,7 +61,7 @@ export const PullStore = threadsPlugin.local("pull-store", {
 	},
 });
 
-const Pulls = threadsPlugin.table("pulls", {
+const Pulls = ampLayoutPlugin.table("pulls", {
 	version: 1,
 	columns: {
 		session: SessionId,

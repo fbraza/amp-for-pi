@@ -1,6 +1,6 @@
 // What the plugin stores and lists. A person files a session with four private marks; each Selection is one slice of
-// the sessions below the rail's root. The page pools the slices and decides each row's group (`grouping.ts`): a server
-// condition can't read the clock, nor the person's open requests. The Files view's git status (`RepoStatus`) is
+// the sessions below the sidebar's root. The page pools the slices and decides each row's group (`grouping.ts`): a
+// server condition can't read the clock, nor the person's open requests. The Files view's git status (`RepoStatus`) is
 // served here too, and the person's activity: what the sessions' workers feed the server (`ActivityFeed`) and what a
 // page reads of it (`UsageActivity`, `activity/`).
 import {
@@ -35,7 +35,7 @@ import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { FilesAdmitted, ReadFailure } from "@earendil-works/pi-roam/v1/files";
 import { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { threadsPlugin } from "./plugin.ts";
+import { ampLayoutPlugin } from "./plugin.ts";
 
 /**
  * How the person filed a session: not at all, snoozed, or returned (woken, or restored out of a snooze, so it stands
@@ -44,16 +44,16 @@ import { threadsPlugin } from "./plugin.ts";
  * declared so a condition can name it (`SettledSessions`) and the mark's values say what is stored; a stored value is
  * read as it is, its schema checking writes alone (Pi Roam's `world-view`'s `#marksOn`, `my-marks`' `set`).
  */
-export const Filed = threadsPlugin.mark("filed", oneOf("", "snoozed", "settled", "returned"), "");
+export const Filed = ampLayoutPlugin.mark("filed", oneOf("", "snoozed", "settled", "returned"), "");
 
 /** When it was filed so: when a snooze began, or when a session came back. */
-export const FiledAt = threadsPlugin.mark("filed-at", int<EpochMs>({ min: 0 }), 0 as EpochMs);
+export const FiledAt = ampLayoutPlugin.mark("filed-at", int<EpochMs>({ min: 0 }), 0 as EpochMs);
 
 /** When a snoozed session wakes; 0: not snoozed. */
-export const SnoozedUntil = threadsPlugin.mark("snoozed-until", int<EpochMs>({ min: 0 }), 0 as EpochMs);
+export const SnoozedUntil = ampLayoutPlugin.mark("snoozed-until", int<EpochMs>({ min: 0 }), 0 as EpochMs);
 
 /** Whether the session had already failed when it was snoozed: that failure doesn't wake it. */
-export const FailedBefore = threadsPlugin.mark("failed-before", bool(), false);
+export const FailedBefore = ampLayoutPlugin.mark("failed-before", bool(), false);
 
 /**
  * The coding app's own pin, so a session pinned here is pinned in the project tree too. Named, not imported: Pi Roam
@@ -65,33 +65,33 @@ const SESSIONS = { kinds: [SessionWorkspace], depth: "below" } as const satisfie
 const NEWEST = [{ by: "touchedAt", dir: "desc" }] as const;
 
 /** Never filed, not pinned, not at work: most of the list's rest (`grouping.ts`). */
-export const UnfiledSessions = threadsPlugin.selection("unfiled", {
+export const UnfiledSessions = ampLayoutPlugin.selection("unfiled", {
 	...SESSIONS,
 	where: allOf(marked(Filed, ""), marked(Pinned, false), attention("none", "failed", "needs-you")),
 	sort: [...NEWEST],
 });
 
 /** Woken or restored out of a snooze, the latest return first. */
-export const ReturnedSessions = threadsPlugin.selection("returned", {
+export const ReturnedSessions = ampLayoutPlugin.selection("returned", {
 	...SESSIONS,
 	where: marked(Filed, "returned"),
 	sort: [{ by: "mark", mark: FiledAt.name, dir: "desc" }],
 });
 
-export const PinnedSessions = threadsPlugin.selection("pinned", {
+export const PinnedSessions = ampLayoutPlugin.selection("pinned", {
 	...SESSIONS,
 	where: marked(Pinned, true),
 	sort: [...NEWEST],
 });
 
-export const WorkingSessions = threadsPlugin.selection("working", {
+export const WorkingSessions = ampLayoutPlugin.selection("working", {
 	...SESSIONS,
 	where: attention("working"),
 	sort: [...NEWEST],
 });
 
 /** Snoozed, the next to wake first. */
-export const SnoozedSessions = threadsPlugin.selection("snoozed", {
+export const SnoozedSessions = ampLayoutPlugin.selection("snoozed", {
 	...SESSIONS,
 	where: marked(Filed, "snoozed"),
 	sort: [{ by: "mark", mark: SnoozedUntil.name, dir: "asc" }],
@@ -102,14 +102,14 @@ export const SnoozedSessions = threadsPlugin.selection("snoozed", {
  * newest first, as `UnfiledSessions`, which `marked(Filed, "")` keeps them out of (a Selection's conditions are one level
  * deep, so no `Filed` of either value fits beside its others). Nothing else reads the value.
  */
-export const SettledSessions = threadsPlugin.selection("settled", {
+export const SettledSessions = ampLayoutPlugin.selection("settled", {
 	...SESSIONS,
 	where: marked(Filed, "settled"),
 	sort: [...NEWEST],
 });
 
 /** Every session, the last made first: whose project "+ New" starts in (`last-project.ts`). */
-export const MadeSessions = threadsPlugin.selection("made", {
+export const MadeSessions = ampLayoutPlugin.selection("made", {
 	...SESSIONS,
 	sort: [{ by: "madeAt", dir: "desc" }],
 });
@@ -120,8 +120,8 @@ export const MadeSessions = threadsPlugin.selection("made", {
  */
 export const GRID_KIND = "pasevin.kurowire.grid" as KindName;
 
-/** Every grid below the rail's root, by name. */
-export const Grids = threadsPlugin.selection("grids", {
+/** Every grid below the sidebar's root, by name. */
+export const Grids = ampLayoutPlugin.selection("grids", {
 	kinds: [{ name: GRID_KIND }],
 	depth: "below",
 	sort: [{ by: "name", dir: "asc" }],
@@ -157,7 +157,7 @@ export type Pull = Static<typeof Pull>;
  * A session's pull requests, for whoever is present in it: its worker adds them (on one of the session's machines), a
  * page showing them keeps them fresh where the machine rule lets its person run `gh`.
  */
-export const SessionPulls = threadsPlugin.remote("pulls", {
+export const SessionPulls = ampLayoutPlugin.remote("pulls", {
 	version: 2,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
@@ -181,7 +181,7 @@ export const SessionPulls = threadsPlugin.remote("pulls", {
 export const WaitEnded = obj({ at: EpochMs });
 
 /** A session's last finished wait (none: no row), for whoever is present in it: its worker tells, the page reads. */
-export const SessionWaits = threadsPlugin.remote("waits", {
+export const SessionWaits = ampLayoutPlugin.remote("waits", {
 	version: 1,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
@@ -243,7 +243,7 @@ export type RepoRead = Static<typeof RepoRead>;
  * a repository root inside the workspace's folders. Its status is read while followed, again at `refresh` and when the
  * repository changes on disk.
  */
-export const RepoStatus = threadsPlugin.remote("repo-status", {
+export const RepoStatus = ampLayoutPlugin.remote("repo-status", {
 	version: 1,
 	params: { workspace: WorkspaceId, machine: MachineId, folder: TypedPath },
 	hostAddress: () => Server(),
@@ -295,7 +295,7 @@ export type FeedBatch = Static<typeof FeedBatch>;
  * feed is, a batch read since (acknowledged with the new bookmark; another one, the batch was refused: the worker asks
  * again), and that every conversation is read through (`caughtUp`), which the history's gathering waits for.
  */
-export const ActivityFeed = threadsPlugin.remote("activity-feed", {
+export const ActivityFeed = ampLayoutPlugin.remote("activity-feed", {
 	version: 1,
 	params: {},
 	hostAddress: () => Server(),
@@ -337,10 +337,10 @@ export const Gathering = obj({ done: int({ min: 0 }), total: int({ min: 0 }) });
 export type Gathering = Static<typeof Gathering>;
 
 /**
- * The person's activity (the rail's Activity page): `read` answers the usage of the sessions they may read now, from
+ * The person's activity (the icon strip's Activity page): `read` answers the usage of the sessions they may read now, from
  * `since` on; `gathering`, while the server still reads older sessions' history (`null`: done).
  */
-export const UsageActivity = threadsPlugin.remote("activity", {
+export const UsageActivity = ampLayoutPlugin.remote("activity", {
 	version: 1,
 	params: {},
 	hostAddress: () => Server(),

@@ -1,6 +1,6 @@
-// Amp's one strip over a pane tree (`tabs/strip.ts`): the order (the thread's tab first, then the order the views
+// Amp's one strip over a pane tree (`tabs/strip.ts`): the order (the session's tab first, then the order the views
 // opened in), the one shown, the views kept mounted, the pending one; the "+" menu's rows (Amp's entries first, Pi's
-// Files left out for Amp's, open ones marked, Amp's names), and the thread tab's ⋯'s row actions (the sidebar row
+// Files left out for Amp's, open ones marked, Amp's names), and the session tab's ⋯'s row actions (the sidebar row
 // menu's, those that apply, in the ⋯'s order), Copy ID's write to the clipboard.
 // Plain functions, in a page all the same (the import of `/v1/testing/component`): the strip's module imports the icons
 // (`.tsx`), which only the page tests' bundle loads.
@@ -14,13 +14,13 @@ import { CHAT, FILES, pane, panesOf, README, TERMINAL, TREE } from "../../../tes
 import { sessionRow } from "../../../test-kit/session-row.ts";
 import { Filed, Pinned, SnoozedUntil } from "../contract.ts";
 import { AmpFilesPane } from "../contract.web.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
+import { actionsFor } from "../sessions/actions.ts";
+import { railRowOf } from "../sessions/rail-rows.ts";
 import { FilesTabIcon, SquareTerminalIcon } from "../shared/icons.tsx";
-import { HIDDEN_PARTS, TERMINALS_PART, THREAD_FILING } from "../tabs/entries.ts";
+import { HIDDEN_PARTS, SESSION_TAB_FILING, TERMINALS_PART } from "../tabs/entries.ts";
 import { menuRowsOf, stripOf } from "../tabs/strip.ts";
 import type { TabNames } from "../tabs/tab-names.ts";
-import { actionsFor } from "../threads/actions.ts";
-import { railRowOf } from "../threads/rail-rows.ts";
 
 const tree = TREE;
 const panes = panesOf();
@@ -98,9 +98,9 @@ it("lists Amp's entries first in its order, the others after, Pi's Files and ent
 	assert.equal(rows[0]?.icon, FilesTabIcon);
 });
 
-it("offers in the thread's ⋯ the row menu's actions that apply, Copy ID first, the way back next, Pin last", () => {
+it("offers in the session tab's ⋯ the row menu's actions that apply, Copy ID first, the way back next, Pin last", () => {
 	const words = (fields: Parameters<typeof sessionRow>[0]) =>
-		actionsFor(railRowOf(sessionRow(fields)), THREAD_FILING).map((action) => action.id.split(".").at(-1));
+		actionsFor(railRowOf(sessionRow(fields)), SESSION_TAB_FILING).map((action) => action.id.split(".").at(-1));
 	assert.deepEqual(words({}), ["copy-id", "snooze", "pin"]);
 	assert.deepEqual(words({ marks: { [Pinned.name]: true } }), ["copy-id", "snooze", "unpin"]);
 	const later = Date.now() + 3_600_000;
@@ -117,7 +117,7 @@ it("puts the session's id on the clipboard with Copy ID, right after Pi's Share�
 	// An id of this case's own: the clipboard is the whole test process's.
 	const session = `01copy-${Date.now()}` as WorkspaceId;
 	const row = railRowOf(sessionRow({ row: session }));
-	const [copy] = actionsFor(row, [threadsPlugin.id("copy-id")]);
+	const [copy] = actionsFor(row, [ampLayoutPlugin.id("copy-id")]);
 	assert.ok(copy !== undefined, "offered on a session's row");
 	assert.ok(copy.order > 60 && copy.order < 70, "between Share… and Wake now");
 	await copy.run(row, BACKGROUND_CONTEXT, undefined as never);

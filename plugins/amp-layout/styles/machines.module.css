@@ -1,4 +1,4 @@
-/* A machine's icon (`threads/machines.tsx`), as Amp leads a thread with its executor's, and a row's lead, which pulses
+/* A machine's icon (`sessions/machines.tsx`), as Amp leads a row with its executor's, and a row's lead, which pulses
  * while the row works: Amp's running icon (`animate-running-icon-pulse will-change-[opacity]`, its app stylesheet's
  * `--animate-running-icon-pulse`: 2 s ease-in-out, opacity to .25 and scale to .85). Each place sizes its own box;
  * the lead's icon is 14 px unless its place says otherwise. */
@@ -40,7 +40,7 @@
 	}
 }
 
-/* A working agent in a Kurowire grid's folder pulses as a working thread does: its own icon, in its own color, in
+/* A working agent in a Kurowire grid's folder pulses as a working session does: its own icon, in its own color, in
  * place of Pi's working dots, which stay for a screen reader. */
 [data-kurowire-folder-item] div:has(> [data-coding-row]):has([data-session-mark="working"]) > :first-child svg {
 	animation: running-icon-pulse 2s ease-in-out infinite;

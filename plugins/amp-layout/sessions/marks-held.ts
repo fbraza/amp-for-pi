@@ -1,5 +1,5 @@
-// The person's marks, held by the rail for its menu items too: an item runs outside React with no way to hold an
-// object, and the rail is mounted whenever one of its rows' menus is open.
+// The person's marks, held by the sidebar for its menu items too: an item runs outside React with no way to hold an
+// object, and the sidebar is mounted whenever one of its rows' menus is open.
 import { MyMarks } from "@earendil-works/pi-roam/v1";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect } from "react";

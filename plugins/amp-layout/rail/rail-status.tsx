@@ -1,7 +1,7 @@
-// What the window's title bar said, in the rail's foot (the bar is none beside Amp's layout: `title-bar.tsx`): the
-// owner's Plugins status, an icon grey at rest, orange while plugins changed, have updates or need a restart, red while
-// one failed; and the Pi's status, a circle green while the page is connected, which opens a card naming this Pi and
-// the person signed in, a link to their settings, as the macOS app's switcher pill and the bar's account did.
+// What the window's title bar said, in the icon strip's foot (the bar is none beside Amp's layout: `title-bar.tsx`):
+// the owner's Plugins status, an icon grey at rest, orange while plugins changed, have updates or need a restart, red
+// while one failed; and the Pi's status, a circle green while the page is connected, which opens a card naming this Pi
+// and the person signed in, a link to their settings, as the macOS app's switcher pill and the bar's account did.
 import type { ConnectionState, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { ControlPlugins, type PluginsStatus } from "@earendil-works/pi-roam/v1/control";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";

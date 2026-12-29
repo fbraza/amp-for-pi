@@ -1,13 +1,12 @@
-// The coding app's rail foot replaced by Amp's rail: Threads, Activity (the person's usage, `activity/`) and Projects
-// at the top, More (which things the sidebar lists) under them; at the bottom the Pi's status and the owner's Plugins
-// status (in a sidebar, where the window has no bar: `rail-status.tsx`), Settings and the Pi mark (Home: what the Pi
-// opens on). Threads and
-// Projects choose what the sidebar lists (`view.ts`); one of them is current while the main area shows a session,
-// Activity while its page shows (a modal route over the page, `activity/route.ts`), Settings while it shows Pi's
-// Settings. Pi's Inbox has no tile: Cmd+K's Open Inbox still opens it, and Threads or Projects go back from it as from
-// Settings. The rail also draws the sidebar's toggle, Elanor's
-// trigger, which the layout sets at the top beside the rail (`layout.css`) in both states, as Amp's stays put, and has
-// the sidebar fold and open in Amp's motion (`fold-motion.ts`).
+// The coding app's rail foot replaced by Amp's icon strip (`AmpRailFoot`), at the sidebar's start: Sessions, Activity
+// (the person's usage, `activity/`) and Projects at the top, More (which things the sidebar lists) under them; at the
+// bottom the Pi's status and the owner's Plugins status (in a sidebar, where the window has no bar: `rail-status.tsx`),
+// Settings and the Pi mark (Home: what the Pi opens on). Sessions and Projects choose what the sidebar lists
+// (`view.ts`); one of them is current while the main area shows a session, Activity while its page shows (a modal route
+// over the page, `activity/route.ts`), Settings while it shows Pi's Settings. Pi's Inbox has no tile: Cmd+K's Open
+// Inbox still opens it, and Sessions or Projects go back from it as from Settings. The icon strip also draws the
+// sidebar's toggle, Elanor's trigger, which the layout sets at the top beside the strip (`layout.css`) in both states,
+// as Amp's stays put, and has the sidebar fold and open in Amp's motion (`fold-motion.ts`).
 import { Sidebar } from "@earendil-works/elanor-react";
 import {
 	CheckIcon,
@@ -28,15 +27,15 @@ import {
 	EllipsisIcon,
 	PanelLeftIcon,
 	ProjectsIcon,
+	SessionsIcon,
 	SettingsIcon,
-	ThreadsIcon,
 } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import styles from "../styles/rail-foot.module.css";
 import { useFoldMotion } from "./fold-motion.ts";
 import { PluginsTile, StatusTile } from "./rail-status.tsx";
-import { useRailMark } from "./shared-rail.ts";
+import { useStripMark } from "./shared-rail.ts";
 import { Shown, type View } from "./view.ts";
 
 type Things = RailFootModel["things"]["shown"];
@@ -48,12 +47,12 @@ const THINGS: readonly { readonly shown: Things; readonly label: "thingsNone" | 
 	{ shown: "all", label: "thingsAll" },
 ];
 
-export function AmpRail({ model }: { readonly model: RailFootModel }) {
+export function AmpRailFoot({ model }: { readonly model: RailFootModel }) {
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
 	const [view, setView] = usePageSlot(Shown);
 	const toggle = useRef<HTMLButtonElement>(null);
-	const rail = useRef<HTMLElement>(null);
+	const strip = useRef<HTMLElement>(null);
 	// Folded, the toggle stands over the main area, in the window's top row in a browser: its room there is a region of
 	// the row, so the tabs that go up into the row keep out of it (the pane grid clears its top bands of the row's
 	// regions); under a host's controls it takes the whole row, so the tabs stay on the toggle's row (`layout.css`).
@@ -63,18 +62,19 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	const collapsed = frame.kind === "sidebar" && frame.collapsed;
 	// The Activity page over the main area: it is the current tile, whatever shows under it.
 	const activity = useActivityShown();
-	// The main area shows Activity, the Inbox or Settings. In a phone's drawer the list shows above the rail whatever the
-	// main area shows, and Activity's, the Inbox's and Settings' toggles close the drawer first: there a pick only
-	// changes the list.
+	// The main area shows Activity, the Inbox or Settings. In a phone's drawer the list shows above the icon strip
+	// whatever the main area shows, and Activity's, the Inbox's and Settings' toggles close the drawer first: there a
+	// pick only changes the list.
 	const away = !drawer && (activity || inbox?.pressed === true || settings?.pressed === true);
 	const side = drawer ? "top" : "inline-end";
 	useTitleRowRegion(collapsed ? room : null);
-	// In a sidebar the window's bar is none (`title-bar.tsx`): the rail shows its Plugins status, the Pi's and the
+	// In a sidebar the window's bar is none (`title-bar.tsx`): the icon strip shows its Plugins status, the Pi's and the
 	// account.
 	const sidebar = frame.kind === "sidebar";
-	useRailMark(sidebar);
-	useFoldMotion(rail, sidebar);
-	// Threads or Projects: what the sidebar lists, back from Activity, the Inbox or Settings, the sidebar open to show it.
+	useStripMark(sidebar);
+	useFoldMotion(strip, sidebar);
+	// Sessions or Projects: what the sidebar lists, back from Activity, the Inbox or Settings, the sidebar open to show
+	// it.
 	const show = (next: View) => {
 		setView(next);
 		if (drawer) return;
@@ -95,13 +95,13 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 		else toggleSettings();
 	};
 	return (
-		<nav aria-label={t("navigation")} className={styles.rail} data-amp-rail={frame.kind} ref={rail}>
+		<nav aria-label={t("navigation")} className={styles.strip} data-amp-icon-strip={frame.kind} ref={strip}>
 			<ul className={styles.tiles}>
 				<Tile
-					current={!away && view === "threads"}
-					icon={ThreadsIcon}
+					current={!away && view === "sessions"}
+					icon={SessionsIcon}
 					label={t("sessions")}
-					onClick={() => show("threads")}
+					onClick={() => show("sessions")}
 					side={side}
 				/>
 				<Tile
@@ -124,7 +124,12 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 				<Menu.Root>
 					<Menu.Trigger
 						render={
-							<button aria-label={t("moreNav")} className={styles.tile} data-amp-rail-more="" type="button" />
+							<button
+								aria-label={t("moreNav")}
+								className={styles.tile}
+								data-amp-icon-strip-more=""
+								type="button"
+							/>
 						}
 					>
 						<EllipsisIcon />
@@ -152,7 +157,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 				</Menu.Root>
 			</div>
 			<div className={styles.space} />
-			<ul className={styles.tiles} data-amp-rail-foot="">
+			<ul className={styles.tiles} data-amp-icon-strip-foot="">
 				{sidebar ? <StatusTile side={side} /> : null}
 				{sidebar ? <PluginsTile side={side} /> : null}
 				{settings === undefined ? null : (
@@ -202,7 +207,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 	);
 }
 
-/** One of the rail's tiles: a 44 px square, its icon 20 px, filled while current or under the pointer. */
+/** One of the icon strip's tiles: a 44 px square, its icon 20 px, filled while current or under the pointer. */
 function Tile({
 	label,
 	tip = label,

@@ -39,11 +39,11 @@ const CLOCK = (
 	</>
 );
 
-/** A snoozed thread, and Snooze: `clock`, the size of its text. */
+/** A snoozed session, and Snooze: `clock`, the size of its text. */
 export const ClockIcon = lucide(CLOCK, "1em");
 
-/** Threads: `message-square-text`. */
-export const ThreadsIcon = lucide(
+/** Sessions: `message-square-text`. */
+export const SessionsIcon = lucide(
 	<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8" />,
 );
 
@@ -114,7 +114,7 @@ export const SearchIcon = lucide(
 const FOLDER =
 	"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z";
 
-/** A folder: Lucide's `folder`, as Amp heads a directory's threads. */
+/** A folder: Lucide's `folder`, as Amp heads a directory's list. */
 export const FolderIcon = lucide(<path d={FOLDER} />);
 
 /** Lucide's `box` outline and its lid, which the project icons draw. */
@@ -127,7 +127,7 @@ export const ProjectIcon = lucide(
 	/>,
 );
 
-/** A git repository's folder: Lucide's `folder-git`, as Amp heads the threads of a directory that is one. */
+/** A git repository's folder: Lucide's `folder-git`, as Amp heads the list of a directory that is one. */
 export const GitFolderIcon = lucide(
 	<>
 		<circle cx="12" cy="13" r="2" />
@@ -164,10 +164,10 @@ export const ChevronUpIcon = lucide(<path d="m18 15-6-6-6 6" />);
 /** `chevron-down`: a group's fold, turned right while folded. */
 export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />);
 
-/** `chevron-right`: the picker's Effort and Other models, each opening a panel beside it. */
+/** `chevron-right`: the picker's Thinking and Other models, each opening a panel beside it. */
 export const ChevronRightIcon = lucide(<path d="m9 18 6-6-6-6" />);
 
-/** `archive`: a thread's Archive under the pointer. */
+/** `archive`: a session's Archive under the pointer. */
 export const ArchiveIcon = lucide(
 	<>
 		<rect height="5" rx="1" width="20" x="2" y="3" />
@@ -175,10 +175,10 @@ export const ArchiveIcon = lucide(
 	</>,
 );
 
-/** `check`: a thread's Settle under the pointer. */
+/** `check`: the one picked in a picker's list. */
 export const CheckLineIcon = lucide(<path d="M20 6 9 17l-5-5" />);
 
-/** `clock`: a thread's Snooze under the pointer. */
+/** `clock`: a session's Snooze under the pointer. */
 export const ClockLineIcon = lucide(CLOCK);
 
 // The Files view's icons: Lucide's, the nearest to Amp's own (whose artwork stays Amp's), drawn as the ones above. Its
@@ -251,7 +251,7 @@ const COPY = (
 	</>
 );
 
-/** Copy path, and Copy ID in the thread tab's ⋯: `copy`. */
+/** Copy path, and Copy ID in the session tab's ⋯: `copy`. */
 export const CopyIcon = lucide(COPY);
 
 /** Copy ID in a row's menu: `copy`, the size of its text. */
@@ -300,17 +300,17 @@ export const MessagesIcon = lucide(
 	</>,
 );
 
-/** The thread tab's Rename: Lucide's `pencil`. */
+/** The session tab's Rename: Lucide's `pencil`. */
 export const PencilIcon = lucide(
 	<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4" />,
 );
 
-/** The thread tab's Move to project: Lucide's `folder-input`. */
+/** The session tab's Move to project: Lucide's `folder-input`. */
 export const FolderInputIcon = lucide(
 	<path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1M2 13h10m-3 3 3-3-3-3" />,
 );
 
-/** The thread tab's Change location: Lucide's `map-pin`. */
+/** The session tab's Change location: Lucide's `map-pin`. */
 export const MapPinIcon = lucide(
 	<>
 		<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
@@ -318,7 +318,7 @@ export const MapPinIcon = lucide(
 	</>,
 );
 
-/** The thread tab's Delete: Lucide's `trash-2`. */
+/** The session tab's Delete: Lucide's `trash-2`. */
 export const TrashIcon = lucide(
 	<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6" />,
 );
@@ -328,17 +328,17 @@ export const InboxLineIcon = lucide(
 	<path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />,
 );
 
-/** The thread tab's Pin: Lucide's `pin`. */
+/** The session tab's Pin: Lucide's `pin`. */
 export const PinIcon = lucide(
 	<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />,
 );
 
-/** The thread tab's Unpin: Lucide's `pin-off`. */
+/** The session tab's Unpin: Lucide's `pin-off`. */
 export const PinOffIcon = lucide(
 	<path d="M12 17v5M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89M2 2l20 20M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" />,
 );
 
-/** An archived thread's Restore: Lucide's `archive-restore`. */
+/** An archived session's Restore: Lucide's `archive-restore`. */
 export const ArchiveRestoreIcon = lucide(
 	<>
 		<rect height="5" rx="1" width="20" x="2" y="3" />

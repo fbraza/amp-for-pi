@@ -1,5 +1,5 @@
 /*
- * Amp's tabs in a session (`tabs/`): one strip over one card, the view shown full width. Measures from Amp's thread
+ * Amp's tabs in a session (`tabs/`): one strip over one card, the view shown full width. Measures from Amp's
  * pane (`svelte-z9jyc8`): its card tabs `h-7.5` (30 px: the tab in use `pt-0.5` and square at its foot, the others
  * `border-y-2` transparent, so their hover fill is a 26 px pill `rounded-md`), `max-w-52`, `text-sm font-medium`, the
  * icon `size-3.5` and `gap-1.5`, `pl-2` (`px-2` without a ×), the × `ml-0.5 mr-1 h-5 w-4 rounded-sm opacity-70` with a
@@ -149,8 +149,8 @@
 	font-weight: 500;
 }
 
-/* The thread's tab keeps its name in sight first: a view's tab gives way before it. */
-.tab[data-amp-tab="thread"] {
+/* The session's tab keeps its name in sight first: a view's tab gives way before it. */
+.tab[data-amp-tab="session"] {
 	flex-shrink: 0.25;
 }
 
@@ -298,7 +298,7 @@
 	}
 }
 
-/* The thread tab's ⋯ (Amp's trailing slot): a 20 px ghost button (`.tool`). */
+/* The session tab's ⋯ (Amp's trailing slot): a 20 px ghost button (`.tool`). */
 .more {
 	--tool-inline-size: 1.25rem;
 

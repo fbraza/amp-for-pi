@@ -1,5 +1,5 @@
-// The Threads list's groups by where a session works, as Amp's sidebar groups threads by their working folder: a
-// session in a project is in its project's group; one at the rail's root is in its working folder's group (named by the
+// The session list's groups by where a session works, as Amp's sidebar groups its list by working folder: a session in
+// a project is in its project's group; one at the sidebar's root is in its working folder's group (named by the
 // folder's last part), unless that folder is a home folder or a scratch folder (or it works nowhere yet): then it is in
 // its machine's group when that machine isn't this device, else in No project. Groups stand in the order of their
 // newest session (the rows come newest first), No project last.
@@ -50,7 +50,7 @@ export function groupKeyOf(
 	return here.has(machine) ? { kind: "none" } : { kind: "machine", machine };
 }
 
-/** The folder a folder's group stands for, as the person reaches it from the rail's `root`, where its sessions are. */
+/** The folder a folder's group stands for, as the person reaches it from the sidebar's `root`, where its sessions are. */
 export function folderOfGroup(groupKey: SessionGroupKey, root: WorkspaceId): FolderAt | undefined {
 	return groupKey.kind === "folder"
 		? { workspace: root, machine: groupKey.machine, folder: groupKey.folder }

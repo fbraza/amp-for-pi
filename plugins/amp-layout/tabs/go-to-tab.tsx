@@ -1,5 +1,5 @@
 // Pi's Go to tab… on the strip, as Pi's grid handles it in a group of two tabs or more (its `TabsPage`, private): a
-// key's number shows that tab of the strip (`mod+;` then 1 to 9), the thread's first; from the menu, a page of the
+// key's number shows that tab of the strip (`mod+;` then 1 to 9), the session's first; from the menu, a page of the
 // strip's tabs matching the query (Pi's `rankLabel`), the one shown checked, a pick showing one.
 import { rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import { CheckIcon, type CommandResult, useCommand } from "@earendil-works/pi-roam/v1/web";

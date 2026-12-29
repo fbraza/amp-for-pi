@@ -25,7 +25,7 @@ import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AmpFilesPane } from "../contract.web.ts";
 import { messages } from "../shared/messages.ts";
-import { threadsWeb } from "../shared/web-plugin.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/files.module.css";
 import shared from "../styles/shared.module.css";
 import { readAgain, useFolderViews, useViewScreen } from "./listings.ts";
@@ -36,7 +36,7 @@ import { FilesTree, type TreeActions } from "./tree.tsx";
 import { makeEntry, useFailureWords, useUploads } from "./uploads.ts";
 
 /** Whether ignored entries show, per person and device (Amp's "Show ignored files", off at first). */
-export const ShowIgnored = threadsWeb.pageSlot("files-show-ignored", {
+export const ShowIgnored = ampLayoutWeb.pageSlot("files-show-ignored", {
 	initial: false,
 	stored: { version: 1, schema: bool() },
 });

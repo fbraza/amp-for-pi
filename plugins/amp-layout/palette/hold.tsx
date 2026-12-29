@@ -2,7 +2,7 @@
 // opens it, and closes it pressed again while open, `opener.ts` says why it wins over Pi's menu's; Search messages…:
 // opens it on the message search, ⇧⌘K on a Mac), answers the
 // sidebar's search button (the facet's channel), keeps where the focus was as it opened and draws it, one sheet
-// (`useSheet`: Back closes it). It can open on a desktop with this plugin's rail on the page (its model shared,
+// (`useSheet`: Back closes it). It can open on a desktop with this plugin's icon strip on the page (its model shared,
 // `useSharedRail`): elsewhere its command has no handler and ⌘K is Pi's menu's, and the button's ask opens Pi's menu.
 // A pick closes the sheet and, once that close landed, gives the focus back to where it was and runs the pick
 // (`runCommand`, Pi's one invocation boundary), as Pi's menu does, so what it opens stays the page's; a handler's

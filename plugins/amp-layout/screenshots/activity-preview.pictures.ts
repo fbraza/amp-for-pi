@@ -22,7 +22,7 @@ const HOUR = 60 * 60 * 1000;
 const NAMES = [
 	"Subclusters: top gene csv",
 	"Checkout first paint",
-	"Rail tooltips",
+	"Strip tooltips",
 	"Amp look: light theme",
 	"Files view git colours",
 	"Search palette spacing",
@@ -31,7 +31,7 @@ const NAMES = [
 	"Snooze sheet copy",
 	"Fold motion FLIP",
 	"Model picker card",
-	"Thread tab menu",
+	"Session tab menu",
 	"Changelog for 0.7",
 	"Pull request links",
 	"Machine access check",
@@ -57,7 +57,7 @@ const NAMES = [
 	"Zotero sync",
 	"Bioskills manager",
 	"Citation styles",
-	"CLI nested threads",
+	"CLI nested commands",
 	"Laptop shutdown",
 	"Look tweaks",
 ] as const;

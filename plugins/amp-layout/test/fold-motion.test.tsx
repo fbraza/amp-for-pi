@@ -122,7 +122,7 @@ function frame(collapsed: boolean): { readonly app: HTMLElement; readonly sideba
 		<div data-coding-app="desktop">
 			<aside data-coding-sidebar=""${collapsed ? ' data-collapsed=""' : ""}>
 				<div data-list=""><div data-coding-rail-scroll=""></div></div>
-				<nav data-amp-rail="sidebar"><button data-amp-toggle=""><svg></svg></button></nav>
+				<nav data-amp-icon-strip="sidebar"><button data-amp-toggle=""><svg></svg></button></nav>
 			</aside>
 			<main>
 				<section data-pane-group="g">

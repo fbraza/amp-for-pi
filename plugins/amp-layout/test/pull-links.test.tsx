@@ -10,7 +10,7 @@ import { waitFor } from "@testing-library/dom";
 import { deviceOf, madeFolder, madeSession, removed } from "../../../test-kit/device.node.ts";
 import { answered } from "../../../test-kit/page.ts";
 import { SessionPulls } from "../contract.ts";
-import { PullLinks } from "../threads/pull-links.tsx";
+import { PullLinks } from "../sessions/pull-links.tsx";
 
 const URL_ = "https://github.com/fbraza/amp-for-pi/pull/7";
 

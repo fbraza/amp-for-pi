@@ -1,16 +1,17 @@
 // Kurowire's grids, for the parts of the sidebar that treat them apart: the Projects view lists the projects that have
-// one, the Threads list leaves their agents out (`filters.ts`). The grids are a Selection by their kind's name
-// (`contract.ts`), so nothing of Kurowire is needed to list them, and without Kurowire there are none; each one's agents
-// are read through Kurowire's own contract (a copy of it, built into this plugin), the workspaces above each through
-// `Locate`. The agents are kept on the device meanwhile, so the Threads list doesn't show them while grids load.
+// one, the session list leaves their agents out (`filters.ts`). The grids are a Selection by their kind's name
+// (`contract.ts`), so nothing of Kurowire is needed to list them, and without Kurowire there are none; each one's
+// agents are read through Kurowire's own contract (a copy of it, built into this plugin), the workspaces above each
+// through `Locate`. The agents are kept on the device meanwhile, so the session list doesn't show them while grids
+// load.
 import { arr, str, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useLocate, usePageSlot, useRegistry, useSelection, useThing } from "@earendil-works/pi-roam/v1/web";
 import { ThingPages } from "@earendil-works/pi-roam/v1/web/kit";
 import { GridKind } from "kurowire/contract";
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useState } from "react";
 import { GRID_KIND, Grids } from "../contract.ts";
-import { threadsWeb } from "../shared/web-plugin.ts";
-import { SCREEN } from "../threads/session-lists.ts";
+import { SCREEN } from "../sessions/session-lists.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import { type GridAt, type GridWorkspaces, gridWorkspaces } from "./filters.ts";
 
 export type KnownGrids = {
@@ -39,8 +40,8 @@ export const useGrids = () => use(Context);
 /** What one grid's watch tells. */
 type Read = GridAt & { readonly agents: readonly string[]; readonly path: readonly WorkspaceId[] };
 
-/** The agents last read at each rail's root. */
-const Kept = threadsWeb.pageSlot<readonly string[]>("grid-agents", {
+/** The agents last read at each sidebar's root. */
+const Kept = ampLayoutWeb.pageSlot<readonly string[]>("grid-agents", {
 	initial: [],
 	stored: { version: 1, schema: arr(str()) },
 });

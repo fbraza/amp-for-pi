@@ -1,4 +1,4 @@
-// Projects beside Threads, over the same sessions: the project tree drawn as the Threads list draws its groups and
+// Projects beside Sessions, over the same sessions: the project tree drawn as the session list draws its groups and
 // rows (`rail/project-tree.tsx`): Pinned with its count, each project a group's header (its folder's icon, a
 // hairline), each session its machine's icon, its name and its status, Archived at the bottom; a session's right-click
 // menu there, with one Pin. Over the seeded projects and sessions (`kit.ts`'s `seed`), one pinned, one archived; dark,
@@ -15,7 +15,7 @@ import { closeUpOf, LOADED, noPageErrors, seed, still, withLook } from "../kit.t
 /** The sidebar, from under the toolbar to below its last group. */
 const SIDEBAR = ["[data-amp-sidebar]"] as const;
 
-it("takes pictures of Projects beside Threads", { skip: BROWSER_SKIP }, async (test) => {
+it("takes pictures of Projects beside Sessions", { skip: BROWSER_SKIP }, async (test) => {
 	const pi = await startTestPi(LOADED);
 	test.after(() => pi.close());
 	const { browser, server } = pi.page;
@@ -43,16 +43,16 @@ it("takes pictures of Projects beside Threads", { skip: BROWSER_SKIP }, async (t
 	await pick(browser, "^Pin$");
 	await shown(browser, "[data-coding-pinned] [data-amp-row]");
 	await settle();
-	await still(browser, "projects-threads-dark", SIDEBAR);
+	await still(browser, "projects-sessions-dark", SIDEBAR);
 
-	await browser.click('[data-amp-rail] [aria-label="Projects"]');
+	await browser.click('[data-amp-icon-strip] [aria-label="Projects"]');
 	await shown(browser, '[data-amp-sidebar] [data-coding-places] [data-coding-item-of="place"]');
 	await browser.evaluate(
 		`for (const fold of document.querySelectorAll('[data-coding-places] [data-coding-fold][aria-expanded="false"]')) fold.click()`,
 	);
 	await settle();
 	await still(browser, "projects-tree-dark", SIDEBAR);
-	// A session's right-click menu in the tree: one Pin, this plugin's, as on the Threads list's rows.
+	// A session's right-click menu in the tree: one Pin, this plugin's, as on the session list's rows.
 	const session = '[data-amp-tree] [data-coding-item-of="session"] [data-coding-row]';
 	await rightClick(browser, session);
 	await shown(browser, "[data-coding-context-menu]");
@@ -67,8 +67,8 @@ it("takes pictures of Projects beside Threads", { skip: BROWSER_SKIP }, async (t
 	await browser.wait(`document.querySelector("[data-coding-context-menu]") === null`);
 	await browser.colorScheme("light");
 	await still(browser, "projects-tree-light", SIDEBAR);
-	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
-	await still(browser, "projects-threads-light", SIDEBAR);
+	await browser.click('[data-amp-icon-strip] [aria-label="Sessions"]');
+	await still(browser, "projects-sessions-light", SIDEBAR);
 
 	noPageErrors(browser);
 });

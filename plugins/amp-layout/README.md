@@ -1,10 +1,10 @@
 # Amp layout
 
-Lays out Pi Roam's coding app as Amp's app: a rail at the window's edge, a sidebar that folds under a toggle at the top,
+Lays out Pi Roam's coding app as Amp's app: a strip of icons at the window's edge, a sidebar that folds under a toggle at the top,
 the main area as a panel with no title bar above them, Amp's tabs in a session, Amp's start screen and model picker.
 Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-by-side panes back.
 
-## The rail
+## The strip
 
 - **Sessions:** the sidebar lists your sessions by what they need from you.
 - **Activity:** your usage over time, Amp's Usage page (below). Pi's Inbox has no tile here: **Open Inbox** in the
@@ -22,9 +22,9 @@ Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-
   while one failed; press it for the Plugins page. Then **Settings** and the **Pi mark** (Home: what your Pi opens
   on).
 
-The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
+The toggle at the top folds the sidebar to the strip alone, and opens it again; it stays in the same place both ways.
 Picking Sessions or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list
-slides under the rail and fades while the session's panel grows to the left (or shrinks back), its text never rewrapping on
+slides under the strip and fades while the session's panel grows to the left (or shrinks back), its text never rewrapping on
 the way, and the tabs move along. With reduced motion asked (your system's setting) it folds at once; dragging the
 sidebar's edge never animates.
 
@@ -71,14 +71,14 @@ Activity opens over whatever the panel shows; Sessions, Projects, Back or Activi
 
 ## No title bar
 
-Beside the layout Pi draws no title bar: the rail, the sidebar and the tabs reach the window's top, as in Amp. In the Pi
+Beside the layout Pi draws no title bar: the strip, the sidebar and the tabs reach the window's top, as in Amp. In the Pi
 Roam app for macOS the window's own controls (the traffic lights, its back and forward buttons and its Pi switcher) are
-the app's, which a plugin can't hide: in a window the rail and the sidebar start below them, and the tabs stand beside
-them; drag the window by that strip or the tabs' row. With the sidebar folded the toggle stays where it is, below the
+the app's, which a plugin can't hide: in a window the strip and the sidebar start below them, and the tabs stand beside
+them; drag the window by the band they stand in or the tabs' row. With the sidebar folded the toggle stays where it is, below the
 window's controls, and the panel's top comes down to its row: the tabs run beside the toggle, under the controls, and
-the strip above stays empty (drag the window by it). When the app shows no bar (full screen with its bar away)
+the band above stays empty (drag the window by it). When the app shows no bar (full screen with its bar away)
 everything reaches the top. Radius, when it shows your Pi, draws its own controls at the top left (its home, the Pi
-switcher, the home button): the rail and the sidebar start below them there too, and folded, the tabs come down beside
+switcher, the home button): the strip and the sidebar start below them there too, and folded, the tabs come down beside
 the toggle as in the macOS app. In a browser the tab's top keeps the tabs' row, without your name, the Plugins status
 or, with the sidebar folded, the name of what is shown. On a phone, and in Pi's other apps, Pi's own bar stays.
 
@@ -158,7 +158,7 @@ icon pulses too. The small button at the row's end folds them.
 
 ## Tabs
 
-In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the session's tab first (the
+In a session every view opens as a tab in one tab strip at the top of the panel, as in Amp: the session's tab first (the
 icon of the machine the session works on, pulsing while the session works, its name, and a **⋯** with Rename, Move,
 Change location (while the session's tab is shown), Copy ID, Snooze or Wake, Pin, Archive and Delete, as the sidebar's
 rows offer them), then Files, Changes, Terminal, a file… in the order you opened them, kept on this device when you come back to
@@ -171,7 +171,7 @@ The tab in use joins the panel; the others show their icon and name. Press **×*
 pointer, or middle-click a tab, to close it. A file you tap opens as a tab in italics, replaced by the next one; double-
 click it to keep it. A tab marked with a dot opened without you (an agent showed it).
 
-**+** at the strip's end (**Open tab**) lists what you can open: **Files** (⌃⇧F), **Changes** (⌃⇧G), **Terminal**
+**+** at the tab strip's end (**Open tab**) lists what you can open: **Files** (⌃⇧F), **Changes** (⌃⇧G), **Terminal**
 (⌃⇧T on a Mac), then what other plugins add, the session's things and **New…**. A view already open says **Open**:
 picking it shows its tab. Once a terminal is open its row reads **New terminal** and makes another. The keys work
 anywhere in the session; change them in Pi's keys settings. Pi's own tab keys keep working: close the tab, the

@@ -1,8 +1,8 @@
 // The machines sessions work on, as the layout draws them: their names, which one is this device, which are SSH hosts
-// and every one's kind (`useMachineNames`, read once at the rail's root), a machine's icon by its look
-// (`shared/machine-kind.ts`: a laptop, a server, a Steam Deck, a Raspberry Pi, a cloud), as Amp marks a thread's
+// and every one's kind (`useMachineNames`, read once at the sidebar's root), a machine's icon by its look
+// (`shared/machine-kind.ts`: a laptop, a server, a Steam Deck, a Raspberry Pi, a cloud), as Amp marks a row's
 // executor (`MachineIcon`), and a row's lead, that icon pulsing while the row works (`RowLead`, Amp's running icon).
-// The sidebar's rows and groups, the thread card, the palette, the thread tab and the start screen draw them.
+// The sidebar's rows and groups, the session card, the palette, the session tab and the start screen draw them.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Machine, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { SshHost } from "@earendil-works/pi-roam/v1/ssh";

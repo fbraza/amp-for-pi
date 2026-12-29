@@ -3,10 +3,10 @@
 // and any step elsewhere (a session, Settings, home) closes it. Its piece is the window and the measure (`/90d/cost`);
 // none is the last week in tokens. The page itself draws in the coding app's main area (`activity-page.tsx`).
 import { useModalRouteView } from "@earendil-works/pi-roam/v1/web/kit";
-import { threadsWeb } from "../shared/web-plugin.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import { type Measure, RANGES, type Range } from "./chart.ts";
 
-export const ActivityRoute = threadsWeb.modalRoute("activity");
+export const ActivityRoute = ampLayoutWeb.modalRoute("activity");
 
 /** What the page shows: its window, in days, and its measure. */
 export type ActivityView = { readonly range: Range; readonly measure: Measure };

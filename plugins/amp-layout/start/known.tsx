@@ -1,20 +1,20 @@
 // What the start screen knows of the folders on every machine (`useKnown`, `start/folders.ts`'s `Known`): the projects
-// right below the rail's root (the rail's own level, the project tree's: `RailModel.source.useLevel`) with their own
-// folder (`useProjectFolder`, the Threads list's), and the folders the sessions at the root work in (the Threads list's
-// own selections and each session's location: Pi shares those holds by their params, so the sidebar and this read them
-// once), leaving out home and scratch folders as the list's groups do. How recent each is: its newest session's last
-// touch. Each project and session tells its part through a component that draws nothing (`collectors`), as the Threads
-// list's `Locate` does; outside a page with the layout's rail, no projects.
+// right below the sidebar's root (the sidebar's own level, the project tree's: `RailModel.source.useLevel`) with their
+// own folder (`useProjectFolder`, the session list's), and the folders the sessions at the root work in (the session
+// list's own selections and each session's location: Pi shares those holds by their params, so the sidebar and this
+// read them once), leaving out home and scratch folders as the list's groups do. How recent each is: its newest
+// session's last touch. Each project and session tells its part through a component that draws nothing (`collectors`),
+// as the session list's list's `Locate` does; outside a page with the layout's icon strip, no projects.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useSharedRail } from "../rail/shared-rail.ts";
+import { isHome, isScratch } from "../sessions/group-keys.ts";
+import { useLocation } from "../sessions/location.ts";
+import { useProjectFolder } from "../sessions/project-name.ts";
+import { useListedSessions } from "../sessions/session-lists.ts";
 import type { Location } from "../shared/at.ts";
-import { isHome, isScratch } from "../threads/group-keys.ts";
-import { useLocation } from "../threads/location.ts";
-import { useProjectFolder } from "../threads/project-name.ts";
-import { useListedSessions } from "../threads/session-lists.ts";
 import type { Known, KnownFolder, KnownProject } from "./folders.ts";
 
 /** A project's place in the list without any session listed: after every one with a session. */
@@ -25,7 +25,7 @@ type ProjectFact = { readonly name: string; readonly folder: Location | undefine
 
 /** What the screen knows (see the file's head), and the components that tell it, to draw anywhere in the screen. */
 export function useKnown(root: WorkspaceId): { readonly known: Known; readonly collectors: ReactNode } {
-	const rail = useSharedRail();
+	const sidebar = useSharedRail();
 	const listed = useListedSessions(root);
 	const [projects, setProjects] = useState<ReadonlyMap<WorkspaceId, ProjectFact>>(() => new Map());
 	const [located, setLocated] = useState<ReadonlyMap<WorkspaceId, Location | null>>(() => new Map());
@@ -86,7 +86,7 @@ export function useKnown(root: WorkspaceId): { readonly known: Known; readonly c
 	}, [listed, atRoot, projects, located]);
 	const collectors = (
 		<>
-			{rail === undefined ? null : <ProjectsAt model={rail} tell={tellProject} />}
+			{sidebar === undefined ? null : <ProjectsAt model={sidebar} tell={tellProject} />}
 			{atRoot.map((row) => (
 				<Locate key={row.row} locate={locate} row={row} />
 			))}
@@ -95,7 +95,7 @@ export function useKnown(root: WorkspaceId): { readonly known: Known; readonly c
 	return { known, collectors };
 }
 
-/** Tells the projects right below the rail's root, each through its own collector. Draws nothing. */
+/** Tells the projects right below the sidebar's root, each through its own collector. Draws nothing. */
 function ProjectsAt({
 	model,
 	tell,

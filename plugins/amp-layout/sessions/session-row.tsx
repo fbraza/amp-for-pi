@@ -1,8 +1,8 @@
-// A session's row as Amp draws a thread: the icon of the machine it works on (pulsing while the thread works, Amp's
-// running icon), its name and status (colored as the threads plugin has it; none drawn while it works), and a second
-// line only for what the group doesn't say already: outside a project its own folder, and its pull requests. A snoozed
-// one says when it wakes, by a clock, in its status's place. Under a pointer Archive takes the status's place. Its subagents' conversations stand nested under it, as Amp nests a
-// thread's children, behind a fold of their own.
+// A session's row as Amp draws one: the icon of the machine it works on (pulsing while the session works, Amp's running
+// icon), its name and status (colored as the Threads plugin has it; none drawn while it works), and a second line only
+// for what the group doesn't say already: outside a project its own folder, and its pull requests. A snoozed one says
+// when it wakes, by a clock, in its status's place. Under a pointer Archive takes the status's place. Its subagents'
+// conversations stand nested under it, as Amp nests a session's subagents, behind a fold of their own.
 //
 // The first line is Pi Roam's own `RailRowView`, so opening, renaming, dragging, the right-click menu and the focus
 // after a move stay the coding app's; `session-row.module.css` stretches its link over the whole row and hides the
@@ -36,7 +36,7 @@ import { folderLabel, folderName } from "../shared/folder-name.ts";
 import { ArchiveIcon, ChevronUpIcon, ClockIcon, FolderIcon, ProjectIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
-import { threadsWeb } from "../shared/web-plugin.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/session-row.module.css";
 import shared from "../styles/shared.module.css";
 import { Collapse } from "./collapse.tsx";
@@ -84,7 +84,7 @@ export const SessionRow = memo(function SessionRow({
 	const line = useRef<HTMLDivElement>(null);
 	return (
 		<SideNavigation.Item>
-			<ThreadCard
+			<SessionCard
 				location={location}
 				machines={machines}
 				model={model}
@@ -110,7 +110,7 @@ export const SessionRow = memo(function SessionRow({
 					)}
 					<PullLinks session={sessionOf(row.row)} />
 				</div>
-			</ThreadCard>
+			</SessionCard>
 			{nested ? (
 				<Collapse className={styles.childrenFold} open={unfolded}>
 					<Subagents machines={machines} session={row.row} />
@@ -122,7 +122,7 @@ export const SessionRow = memo(function SessionRow({
 });
 
 /** Whether a session's subagents show under its row, by session; `null`: as it starts, open. */
-const SubagentFolds = threadsWeb.pageSlot<boolean | null>("subagents", {
+const SubagentFolds = ampLayoutWeb.pageSlot<boolean | null>("subagents", {
 	initial: null,
 	stored: { version: 1, schema: nullable(bool()) },
 });
@@ -143,7 +143,7 @@ function useSubagents(
 
 const NO_SUBAGENTS: readonly never[] = [];
 
-/** Amp's fold of a thread's children: a small outlined button at the row's end, while the session has subagents. */
+/** Amp's fold of a session's subagents: a small outlined button at the row's end, while the session has subagents. */
 function SubagentFold({
 	session,
 	open,
@@ -217,7 +217,7 @@ const Subagent = memo(function Subagent({
 	return (
 		<li className={styles.child}>
 			<a
-				// Amp names a working thread "<name>, running": its pulse says it to the eye alone.
+				// Amp names a working session "<name>, running": its pulse says it to the eye alone.
 				aria-label={working ? t("runningNamed", name) : undefined}
 				className={styles.childLine}
 				data-amp-subagent={conversation}
@@ -239,7 +239,7 @@ const Subagent = memo(function Subagent({
 const SIDE = "~side";
 
 /**
- * A session's project, outside its project's group (Pinned): its badge and name, as the threads plugin had it.
+ * A session's project, outside its project's group (Pinned): its badge and name, as the Threads plugin had it.
  */
 function ProjectLabel({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
 	const name = model.source.useName(project);
@@ -261,7 +261,7 @@ function ProjectLabel({ project, model }: { readonly project: WorkspaceId; reado
 	);
 }
 
-/** What a session's status is read from: a Selection's row, or a present rail row's facts (the project tree's). */
+/** What a session's status is read from: a Selection's row, or a present tree row's facts (the project tree's `RailRow`). */
 export type StatusFacts = Pick<Row, "touchedAt" | "attention" | "marks" | "summary">;
 
 /**
@@ -410,11 +410,11 @@ function Archive({
 }
 
 /**
- * Amp's thread card: after half a second under the pointer, beside the sidebar at the row's top, the thread's name, how
+ * Amp's card: after half a second under the pointer, beside the sidebar at the row's top, the session's name, how
  * long ago it was last at something, and where it works (its project, its machine, its folder). It goes a moment after
  * the pointer leaves, unless the pointer moves onto it.
  */
-function ThreadCard({
+function SessionCard({
 	row,
 	model,
 	machines,

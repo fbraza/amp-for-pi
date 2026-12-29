@@ -111,7 +111,7 @@ export async function hostedFold(browser: Browser, prefix: string): Promise<void
 	await midFold(browser, `${prefix}-folding-dark`);
 	await still(browser, `${prefix}-folded-dark`);
 	await closeUp(browser, `${prefix}-folded-top-dark`, 0, 0, 640, 160);
-	// The top row names no screen: the rail stays in view (`title-bar.tsx`).
+	// The top row names no screen: the icon strip stays in view (`title-bar.tsx`).
 	await browser.wait(`document.querySelector("[data-title-bar-title]") === null`);
 	await browser.wait(`${TOGGLE_BOX} === ${JSON.stringify(open)}`);
 	await browser.wait(TABS_ON_TOGGLE_ROW);
@@ -192,7 +192,7 @@ export async function seed(server: TestServer): Promise<void> {
 	const agents = await make(Project.name, store.pi, "Agents", { folder: await folder("AGENTS_STUFF") });
 	await make(SessionWorkspace.name, agents, "Laptop shutdown");
 	const cite = await make(Project.name, store.pi, "Cite", { folder: await folder("pi-cite", true) });
-	await make(SessionWorkspace.name, cite, "CLI nested threads");
+	await make(SessionWorkspace.name, cite, "CLI nested commands");
 	await make(SessionWorkspace.name, cite, "Citation styles");
 	// A session at the root working in a folder of this device: a folder's group.
 	await sessionIn(server, { folder: await folder("amp-look", true), name: "Look tweaks" }, context);

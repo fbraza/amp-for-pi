@@ -1,7 +1,8 @@
-// The Threads list's Archived group: its rows and what the person may do with them. An archived session can't be opened
-// or read (Pi refuses every reader until it is restored), so all it allows is its parent workspace's: Restore (`archiveWorkspace`
-// with `archived: false`) and Delete (`removeWorkspace`), both through the Move of the live workspace right above it, as
-// Pi's own Archive does. Where that workspace gives no Move the row is plain text, with no buttons and no menu.
+// The session list's Archived group: its rows and what the person may do with them. An archived session can't be opened
+// or read (Pi refuses every reader until it is restored), so all it allows is its parent workspace's: Restore
+// (`archiveWorkspace` with `archived: false`) and Delete (`removeWorkspace`), both through the Move of the live
+// workspace right above it, as Pi's own Archive does. Where that workspace gives no Move the row is plain text, with no
+// buttons and no menu.
 //
 // A row: a press on its line restores the session and opens it; under the pointer or the focus, in its time's place,
 // Amp's toolbar buttons with their tips, Restore (`archive-restore`) and Delete (`trash-2`), which asks first, in place
@@ -37,7 +38,7 @@ import { type ComponentType, type RefObject, useRef } from "react";
 import { ArchiveIcon, ArchiveRestoreIcon, FolderInputIcon, PencilIcon, PinIcon, TrashIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
-import { threadsWeb } from "../shared/web-plugin.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/archived.module.css";
 import tool from "../styles/tool.module.css";
 import { giveBack, pin, type SetMark } from "./filing.ts";
@@ -47,7 +48,7 @@ const NO_READ = [] as const;
 /** A question about an archived session that outlives its row: drawn by `ArchivedAsks`. */
 type Asked = { readonly kind: "rename" | "move" | "delete"; readonly row: ArchivedRow };
 
-const Asking = threadsWeb.pageSlot<Asked | null>("archived-asked", { initial: null });
+const Asking = ampLayoutWeb.pageSlot<Asked | null>("archived-asked", { initial: null });
 
 const useWords = () => useMessages(messages);
 

@@ -28,20 +28,20 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { ServerRuntime, serveSelections } from "@earendil-works/pi-roam/v1/server";
 import { SessionStart, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { WINDOW_MS } from "./chart.ts";
 import { ActivityIndex } from "./index-server.ts";
 import { duePlan } from "./pacing.ts";
 
 /** Every live session, in id order: what the gathering walks, held as the server at Pi. */
-const LiveSessions = threadsPlugin.selection("activity-sessions", {
+const LiveSessions = ampLayoutPlugin.selection("activity-sessions", {
 	kinds: [SessionWorkspace],
 	depth: "everything",
 	sort: [],
 });
 
 /** The gathering's own window of its list. */
-const SCREEN = threadsPlugin.id("activity-gathering");
+const SCREEN = ampLayoutPlugin.id("activity-gathering");
 
 /** How long the gathering waits after the server started: its start is busy enough. */
 const START_MS = 30_000;
@@ -58,7 +58,7 @@ const PER_IDLE = 3;
 /** Serves the gathering's list and runs it on `host`. */
 export function serveGathering(host: FacetHost<PiRoamPrincipal>): void {
 	serveSelections(host, [LiveSessions]);
-	contribute(host, threadsPlugin.id("activity-gathering"), (self) => {
+	contribute(host, ampLayoutPlugin.id("activity-gathering"), (self) => {
 		const index = self.get(ActivityIndex, {});
 		const runtime = self.registry(ServerRuntime);
 		self.onLive(async (ctx) => {

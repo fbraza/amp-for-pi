@@ -1,7 +1,7 @@
-// The Threads list's archived rows on a page, over the server's own archived sessions in Team: Restore from the
-// keyboard (the focus going on to the next row), Delete asking in place first (the row's button and the menu's Delete…),
-// the right click's menu (Restore and pin, Restore and rename… restoring only once named), and a reader whose role in
-// Team gives no Move, who gets plain text.
+// The session list's archived rows on a page, over the server's own archived sessions in Team: Restore from the
+// keyboard (the focus going on to the next row), Delete asking in place first (the row's button and the menu's
+// Delete…), the right click's menu (Restore and pin, Restore and rename… restoring only once named), and a reader whose
+// role in Team gives no Move, who gets plain text.
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -9,7 +9,7 @@ import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/te
 import { useArchived } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { madeFolder, madeSession, removed } from "../../../test-kit/device.node.ts";
-import { ArchivedAsks, ArchivedRows } from "../threads/archived.tsx";
+import { ArchivedAsks, ArchivedRows } from "../sessions/archived.tsx";
 
 let made: string | undefined;
 afterEach(async () => {
@@ -17,7 +17,7 @@ afterEach(async () => {
 	made = undefined;
 });
 
-/** Team's archived rows and the questions they ask, as the Threads list draws them. */
+/** Team's archived rows and the questions they ask, as the session list draws them. */
 function Archived({ root }: { readonly root: WorkspaceId }) {
 	const list = useArchived(root);
 	return (

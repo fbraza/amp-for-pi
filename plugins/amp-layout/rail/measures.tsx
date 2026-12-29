@@ -5,11 +5,11 @@
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { type Command, command, InfoIcon, useAction, useCommand } from "@earendil-works/pi-roam/v1/web";
 import { CommandGroup, CommandItem } from "@earendil-works/pi-roam/v1/web/commands";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { messages } from "../shared/messages.ts";
 
 const MEASURES_COMMAND: Command = {
-	id: threadsPlugin.id("window-measures"),
+	id: ampLayoutPlugin.id("window-measures"),
 	title: messages.message("measures"),
 	icon: InfoIcon,
 	searchTerms: [messages.message("measuresTerms")],

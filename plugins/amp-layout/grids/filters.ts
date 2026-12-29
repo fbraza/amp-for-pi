@@ -1,5 +1,5 @@
 // What Kurowire's grids change in the sidebar, as data (pure): the Projects view's two trees over the coding app's
-// model, which sessions the Threads list leaves out, and their rows' menu there.
+// model, which sessions the session list leaves out, and their rows' menu there.
 import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { LevelThings, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 
@@ -36,7 +36,7 @@ const contentOnly = (content: Extract<LevelThings, { readonly kind: "ready" }>["
 
 /**
  * The grid projects' tree: the workspaces with grids (and all a workspace holding one holds), each with its content
- * (grids, documents, boards), no sessions (a grid's agents are in its folder, the others in Threads); at the root, Kurowire's
+ * (grids, documents, boards), no sessions (a grid's agents are in its folder, the others in Sessions); at the root, Kurowire's
  * own things alone. Content shows whatever the person's things switch says: without it there would be no grid.
  */
 export function gridModel(model: RailModel, workspaces: GridWorkspaces): RailModel {
@@ -82,10 +82,10 @@ export function otherModel(model: RailModel, workspaces: GridWorkspaces): RailMo
 	};
 }
 
-/** What keeps a grid's agent in the Threads list: it waits for the person, it failed, or they pinned it. */
+/** What keeps a grid's agent in the session list: it waits for the person, it failed, or they pinned it. */
 export type Standing = { readonly asks: boolean; readonly failed: boolean; readonly pinned: boolean };
 
-/** Whether the Threads list leaves a session out: a grid's agent with nothing that keeps it there. */
+/** Whether the session list leaves a session out: a grid's agent with nothing that keeps it there. */
 export const leftOut = (agent: boolean, { asks, failed, pinned }: Standing) => agent && !asks && !failed && !pinned;
 
 /** A grid, and the workspace it is in. */
@@ -99,7 +99,7 @@ export type MenuItem = Extract<ReturnType<RailModel["menus"]["menu"]>, { readonl
 
 /**
  * `model` with `openGrid`'s item in place of "Put on grid" on a grid's agent: Kurowire learns who is on a grid from its
- * folders, which the Threads list doesn't draw, so there it offers to put on a grid who is on one.
+ * folders, which the session list doesn't draw, so there it offers to put on a grid who is on one.
  */
 export function menusWithGrids(
 	model: RailModel,

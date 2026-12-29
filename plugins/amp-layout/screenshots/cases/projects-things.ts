@@ -22,11 +22,11 @@ it(
 
 		await pi.page.open("/?app=pi.coding.app");
 		await withLook(pi, true);
-		await shown(browser, "[data-amp-rail-more]");
+		await shown(browser, "[data-amp-icon-strip-more]");
 		await browser.evaluate(NATIVE_CONTROLS);
-		await browser.click("[data-amp-rail-more]");
+		await browser.click("[data-amp-icon-strip-more]");
 		await pick(browser, "^Sessions and all things$");
-		await browser.click('[data-amp-rail] [aria-label="Projects"]');
+		await browser.click('[data-amp-icon-strip] [aria-label="Projects"]');
 		await shown(browser, '[data-amp-sidebar] [data-coding-places] [data-coding-item-of="place"]');
 		// The root's things load with the tree: given their time, none are listed, nor their label.
 		await settle();

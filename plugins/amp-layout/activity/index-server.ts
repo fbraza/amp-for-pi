@@ -42,11 +42,11 @@ import {
 import { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { SessionAccess } from "@earendil-works/pi-roam/v1/server";
 import { ActivityFeed, ActivityHour, Bookmark, FeedBatch, Gathering, ModelSpent, UsageActivity } from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { activityOf, type Bucket, bucketed, NO_SUMS, plus, windowsOf } from "./buckets.ts";
 
 /** The index. It checks no caller: `ActivityFeed` and `UsageActivity` do. */
-export const ActivityIndex = threadsPlugin.local("activity-index", {
+export const ActivityIndex = ampLayoutPlugin.local("activity-index", {
 	version: 1,
 	params: {},
 	members: {
@@ -74,7 +74,7 @@ export const ActivityIndex = threadsPlugin.local("activity-index", {
 	},
 });
 
-const Buckets = threadsPlugin.table("activity-buckets", {
+const Buckets = ampLayoutPlugin.table("activity-buckets", {
 	version: 1,
 	columns: {
 		session: SessionId,
@@ -93,21 +93,21 @@ const Buckets = threadsPlugin.table("activity-buckets", {
 	indexes: { by_hour: ["hour"] },
 });
 
-const Bookmarks = threadsPlugin.table("activity-bookmarks", {
+const Bookmarks = ampLayoutPlugin.table("activity-bookmarks", {
 	version: 1,
 	columns: { session: SessionId, conversation: str<ConversationKey>(), through: int() },
 	key: ["session", "conversation"],
 });
 
 /** The sessions read through once, and when. */
-const Gathered = threadsPlugin.table("activity-gathered", {
+const Gathered = ampLayoutPlugin.table("activity-gathered", {
 	version: 1,
 	columns: { session: SessionId, at: EpochMs },
 	key: ["session"],
 });
 
 /** The sessions removed for good: their late batches are refused. */
-const Removed = threadsPlugin.table("activity-removed", {
+const Removed = ampLayoutPlugin.table("activity-removed", {
 	version: 1,
 	columns: { session: SessionId },
 	key: ["session"],

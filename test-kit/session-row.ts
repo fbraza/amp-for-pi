@@ -1,10 +1,10 @@
-// A session's row for the layout's page tests, as the Threads list's selections give it.
+// A session's row for the layout's page tests, as the session list's selections give it.
 
 import type { EpochMs, SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 
 /**
- * A session's row as the Threads list's selections give it: at rest, unfiled, five minutes old, unless `fields` say.
+ * A session's row as the session list's selections give it: at rest, unfiled, five minutes old, unless `fields` say.
  */
 export function sessionRow(fields: Partial<SelectionRow<WorkspaceId>> = {}): SelectionRow<WorkspaceId> {
 	return {

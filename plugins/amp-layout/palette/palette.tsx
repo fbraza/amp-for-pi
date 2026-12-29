@@ -1,11 +1,11 @@
 // Amp's search palette (its command palette's root layer, the sidebar's search and ⌘K): a panel over the page with the
-// search row (a magnifier, the field, the three filter chips), the results by group, and a footer of key hints. Elanor's
-// `Modal` (Base UI's dialog) with no backdrop drawn, Amp's overlay being invisible; its popup is the palette's modal
-// command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the view
-// under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the workspaces
-// (`workspaces.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
-// landed. "Search messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
-// search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
+// search row (a magnifier, the field, the three filter chips), the results by group, and a footer of key hints.
+// Elanor's `Modal` (Base UI's dialog) with no backdrop drawn, Amp's overlay being invisible; its popup is the palette's
+// modal command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the
+// view under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the
+// workspaces (`workspaces.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once
+// the close landed. "Search messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own
+// message search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
 //
 // Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C (Ctrl+C off a Mac) on a
 // session copies its link when the field has no selection, Search messages… (⇧⌘K) searches the messages for the field's
@@ -31,11 +31,11 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useMachineNames } from "../sessions/machines.tsx";
 import { CommandIcon, GripIcon, MessagesIcon, SearchIcon } from "../shared/icons.tsx";
 import { WrittenKey } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
-import { useMachineNames } from "../threads/machines.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
 import { type PaletteStart, SearchMessages } from "./opener.ts";
 import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";

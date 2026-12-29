@@ -131,7 +131,7 @@ function Group({
  * The choice as the trigger and a read-only picker show it: the maker's mark, the name, and " · level" while the model
  * reasons or is no longer offered; "Choose a model" (or "No model chosen" read only) for none. A model no longer
  * offered shows its id: plainly in a toolbar (its composer says why above its field), marked "Not available here"
- * elsewhere. In Settings' rows the account follows the name, as Pi's rows show it, and the level has a row of its own.
+ * elsewhere. In Settings' rows the model provider follows the name, as Pi's rows show it, and the level has a row of its own.
  */
 function Choice({
 	value,
@@ -167,12 +167,12 @@ function Choice({
 	return (
 		<span className={styles.choice}>
 			<span className={styles.maker}>
-				<Mark account={chosen.account} info={chosen.info} providerName={chosen.providerName} />
+				<Mark providerTitle={chosen.providerTitle} info={chosen.info} providerName={chosen.providerName} />
 			</span>
 			<span className={styles.name} data-providers-name="">
 				{labelOf(chosen)}
 			</span>
-			{variant === "rows" ? <span className={styles.muted}>({chosen.account})</span> : null}
+			{variant === "rows" ? <span className={styles.muted}>({chosen.providerTitle})</span> : null}
 			{level === null ? null : <Dot />}
 			{level}
 		</span>
@@ -298,7 +298,7 @@ function PickModel({
 	const pick = (next: ListedModel) => {
 		if (value !== null && value.provider === next.provider && value.model === next.info.model) return close();
 		onChange({ provider: next.provider, model: next.info.model, thinking: value?.thinking ?? FIRST_LEVEL });
-		close(p("pickedModel", next.info.name, next.account));
+		close(p("pickedModel", next.info.name, next.providerTitle));
 	};
 	const level = (next: ThinkingLevel) => {
 		if (value === null || next === value.thinking) return close();

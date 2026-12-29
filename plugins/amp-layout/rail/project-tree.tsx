@@ -1,15 +1,15 @@
-// The sidebar's Projects: the coding app's project tree drawn as the Threads list draws its groups and rows. The tree
+// The sidebar's Projects: the coding app's project tree drawn as the session list draws its groups and rows. The tree
 // stays Pi's (its levels, folds, links, menus, drag, rename, a level's things), its rows `RailRowView`, so what changes
-// is what the model it is drawn over says of a row (`treeModel`): a session's lead is the icon of the machine it
-// works on, pulsing while it works, its end its status in words (`Status`, the Threads row's), else its time; a
-// project's icon is its group's (`GroupIcon`: the project's box). Pinned and Archived are the Threads
-// list's own groups, in the places of the coding app's Pinned and Archive sections: Pinned lists what the Threads
-// list's Pinned does, and the tree leaves those sessions out of their levels, as the coding app's Pinned has it
-// leave its own out (Amp's sidebar never draws that section, so Pin and Unpin on every row are this plugin's,
-// `threads/actions.ts`). Where Kurowire is on the page, Projects lists the projects with a grid (`grids/filters.ts`),
-// New grid above them, and the other projects, as said here, under a fold, Other projects. The look's parts are drawn inside the coding app's rows, so they read the list's facts (the
-// machines, the open requests, the time) from a context the tree provides, held once for every row. The tree has no
-// root's own things (`root-things.ts`).
+// is what the model it is drawn over says of a row (`treeModel`): a session's lead is the icon of the machine it works
+// on, pulsing while it works, its end its status in words (`Status`, the session row's), else its time; a project's
+// icon is its group's (`GroupIcon`: the project's box). Pinned and Archived are the session list's own groups, in the
+// places of the coding app's Pinned and Archive sections: Pinned lists what the session list's Pinned does, and the
+// tree leaves those sessions out of their levels, as the coding app's Pinned has it leave its own out (Amp's sidebar
+// never draws that section, so Pin and Unpin on every row are this plugin's, `sessions/actions.ts`). Where Kurowire is
+// on the page, Projects lists the projects with a grid (`grids/filters.ts`), New grid above them, and the other
+// projects, as said here, under a fold, Other projects. The look's parts are drawn inside the coding app's rows, so
+// they read the list's facts (the machines, the open requests, the time) from a context the tree provides, held once
+// for every row. The tree has no root's own things (`root-things.ts`).
 import { Heading, Text } from "@earendil-works/elanor-react";
 import { arr, str, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
@@ -20,29 +20,29 @@ import { createContext, use, useEffect, useMemo } from "react";
 import { gridModel, otherModel } from "../grids/filters.ts";
 import { useGrids } from "../grids/grids.tsx";
 import { NewGrid } from "../grids/new-grid.tsx";
+import { ArchivedAsks } from "../sessions/archived.tsx";
+import { GroupIcon } from "../sessions/group-icon.tsx";
+import { grouped, groupOf, nextWake, type Waiting } from "../sessions/grouping.ts";
+import { useLocation } from "../sessions/location.ts";
+import { type Machines, RowLead, useMachineNames } from "../sessions/machines.tsx";
+import { ArchivedGroup, Fold, moreOf, PinnedGroup, rowsOf } from "../sessions/session-list.tsx";
+import { useSessionLists } from "../sessions/session-lists.ts";
+import { Status } from "../sessions/session-row.tsx";
+import { useNow } from "../sessions/use-now.ts";
+import { useWaiting } from "../sessions/use-waiting.ts";
 import { messages } from "../shared/messages.ts";
 import { useStableStrings } from "../shared/stable.ts";
-import { threadsWeb } from "../shared/web-plugin.ts";
+import { ampLayoutWeb } from "../shared/web-plugin.ts";
 import treeStyles from "../styles/project-tree.module.css";
-import styles from "../styles/threads.module.css";
-import { ArchivedAsks } from "../threads/archived.tsx";
-import { GroupIcon } from "../threads/group-icon.tsx";
-import { grouped, groupOf, nextWake, type Waiting } from "../threads/grouping.ts";
-import { useLocation } from "../threads/location.ts";
-import { type Machines, RowLead, useMachineNames } from "../threads/machines.tsx";
-import { useSessionLists } from "../threads/session-lists.ts";
-import { Status } from "../threads/session-row.tsx";
-import { ArchivedGroup, Fold, moreOf, PinnedGroup, rowsOf } from "../threads/threads.tsx";
-import { useNow } from "../threads/use-now.ts";
-import { useWaiting } from "../threads/use-waiting.ts";
+import styles from "../styles/session-list.module.css";
 import { withoutRootThings } from "./root-things.ts";
 
-/** The coding app's sections the tree draws the Threads list's groups in place of. */
+/** The coding app's sections the tree draws the session list's groups in place of. */
 const PINNED = "pi.coding.pinned-section";
 const ARCHIVE = "pi.coding.archive-section";
 
-/** The grid projects opened once already, at each rail's root: a new one starts open, then folds as the person leaves it. */
-const Opened = threadsWeb.pageSlot<readonly string[]>("grid-projects-opened", {
+/** The grid projects opened once already, at each sidebar's root: a new one starts open, then folds as the person leaves it. */
+const Opened = ampLayoutWeb.pageSlot<readonly string[]>("grid-projects-opened", {
 	initial: [],
 	stored: { version: 1, schema: arr(str()) },
 });
@@ -70,7 +70,7 @@ type TreeFacts = {
 const Facts = createContext<TreeFacts | undefined>(undefined);
 
 /**
- * Projects: the coding app's body sections over the tree's model, Pinned and Archive the Threads list's. Where Kurowire
+ * Projects: the coding app's body sections over the tree's model, Pinned and Archive the session list's. Where Kurowire
  * is on the page, the projects with a grid stand alone under New grid, the others under a fold (`GridProjects`).
  */
 export function ProjectTree({ model }: { readonly model: RailModel }) {
@@ -90,7 +90,7 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 	const ofGrids = useMemo(() => gridModel(tree, { direct, within }), [tree, direct, within]);
 	const others = useMemo(() => otherModel(tree, { direct, within }), [tree, direct, within]);
 	const facts = useMemo(() => ({ root, machines, waiting, now }), [root, machines, waiting, now]);
-	// Its rows are the Threads list's, over the coding app's model: they draw their own lead and status.
+	// Its rows are the session list's, over the coding app's model: they draw their own lead and status.
 	const pinnedGroup = (
 		<PinnedGroup
 			key={PINNED}
@@ -171,7 +171,7 @@ const SESSION_ICON: RowLook["icon"] = { kind: "row", component: SessionLead };
 const PROJECT_ICON: RowLook["icon"] = { kind: "row", component: ProjectIcon };
 
 /**
- * `model` with the Threads list's looks for sessions and projects (see the file's head), its levels leaving out the
+ * `model` with the session list's looks for sessions and projects (see the file's head), its levels leaving out the
  * sessions `pinned` lists.
  */
 export function treeModel(model: RailModel, pinned: ReadonlySet<WorkspaceId>): RailModel {
@@ -202,7 +202,7 @@ export function treeModel(model: RailModel, pinned: ReadonlySet<WorkspaceId>): R
 /** The tree's facts; outside the tree (a row's sheet drawn elsewhere), none. */
 const useFacts = () => use(Facts);
 
-/** A session's lead: its machine's icon, pulsing while it works (the Threads row's `RowLead`). */
+/** A session's lead: its machine's icon, pulsing while it works (the session row's `RowLead`). */
 function SessionLead({ row }: { readonly row: RailRow }) {
 	const facts = useFacts();
 	const machine = useLocation(row.workspace)?.machine;
@@ -224,7 +224,7 @@ function SessionStatus({ row }: { readonly row: RailRow }) {
 	);
 }
 
-/** A project's icon: the project's box, as its group's header in the Threads list. */
+/** A project's icon: the project's box, as its group's header in the session list. */
 function ProjectIcon({ row }: { readonly row: RailRow }) {
 	const facts = useFacts();
 	if (facts === undefined) return null;

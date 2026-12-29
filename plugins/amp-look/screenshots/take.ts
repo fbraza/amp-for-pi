@@ -5,8 +5,8 @@
 //   CHROMIUM_BIN=<chromium> npm run screenshots:amp-look
 //
 // `AMP_LOOK_WITH=<folder>[:<folder>…]` adds plugins to look at the look beside them (dbachelder.threads), each a folder
-// (copied without its `node_modules` and `.git`). The pictures are written to `shots/`. A test case, so that a selector which stopped matching
-// ends at the timeout, naming its wait, with the browser and the server closed.
+// (copied without its `node_modules` and `.git`). The pictures are written to `shots/`. A test case, so that a selector
+// which stopped matching ends at the timeout, naming its wait, with the browser and the server closed.
 
 import { delimiter } from "node:path";
 import { it } from "node:test";
@@ -27,7 +27,7 @@ const BOLD = `Two parts, with **bold words**, *slanted ones* and **\`code\` in b
 
 | Where | Now | After |
 | --- | --- | --- |
-| Rail | Threads | **Sessions** |
+| Strip | Recent | **Sessions** |
 
 **2. Remove Projects**
 - The Projects chip goes, along with its list.
@@ -39,7 +39,7 @@ The palette opens as it did, with the same keys, and its rows keep their order, 
 
 **Two questions for you:**
 1. **Should workspaces still be listed under Sessions?** They're the "Spaces" part of the old name.
-2. **Should the rest of the UI say "Sessions" too?** The sidebar still says "Threads".
+2. **Should the rest of the UI say "Sessions" too?** The sidebar still says "Recent".
 
 # A first heading
 

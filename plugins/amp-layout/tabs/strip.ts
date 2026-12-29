@@ -1,5 +1,5 @@
 // Amp's one strip of tabs over a pane layout's tree, as plain data: every pane the host lists, in one row, those that
-// never close first (a session's transcript, Amp's thread tab), then the others in the order they opened: the order the
+// never close first (a session's transcript, Amp's first tab), then the others in the order they opened: the order the
 // strip drew them in before (`known`), each new one after them (in the tree's order, `panesOf`, where several came at
 // once: as the strip first draws a session); the one shown, full width (the host's focused pane, else the first); which
 // stay mounted (the shown one and each other the host keeps mounted, `Pane.keepMounted`, in the strip's order, so a

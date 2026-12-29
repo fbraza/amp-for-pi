@@ -3,12 +3,12 @@
 // knows on that machine alone (`folders.ts`), in two sections: Projects (each with the project's box, its name and its
 // start folder's path) and Folders (the folders sessions worked in, then the machine's home and a new scratch folder),
 // each newest first, each path from the machine's home with a "git" badge where it holds a `.git`
-// (`shared/repository.ts`); typing filters them and searches the machine's folders below its home
-// (`Files.search`, folders alone, after a pause); then the actions: New folder and New project, named by what is typed
-// (picked with nothing typed, the field asks for the name), made in the folder the session works in there, else the
-// home (`Files.makeFolder`; a project then made at the rail's root over it, where the person may make one), and Other
+// (`shared/repository.ts`); typing filters them and searches the machine's folders below its home (`Files.search`,
+// folders alone, after a pause); then the actions: New folder and New project, named by what is typed (picked with
+// nothing typed, the field asks for the name), made in the folder the session works in there, else the home
+// (`Files.makeFolder`; a project then made at the sidebar's root over it, where the person may make one), and Other
 // folder…, Pi's own location page (a path typed, Browse…, the person's recent folders). A project picked makes the
-// session there; a folder or a scratch folder works at the rail's root. The machine refusing (offline, not the
+// session there; a folder or a scratch folder works at the sidebar's root. The machine refusing (offline, not the
 // person's) says why above the rows; picking a known folder or a project needs no answer from it.
 import {
 	appendedPath,

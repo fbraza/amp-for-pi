@@ -1,10 +1,10 @@
-// The texts people read: the rail's and the toolbar's, the groups', the rows' and the snooze's, the Files view's, the
-// Activity page's, the start screen's.
-import { threadsPlugin } from "../plugin.ts";
+// The texts people read: the icon strip's, the sidebar's and its toolbar's, the groups', the rows' and the snooze's,
+// the Files view's, the Activity page's, the start screen's.
+import { ampLayoutPlugin } from "../plugin.ts";
 
-export const messages = threadsPlugin.messages({
+export const messages = ampLayoutPlugin.messages({
 	en: {
-		rail: "Sessions",
+		sidebar: "Sessions",
 		navigation: "Primary navigation",
 		activity: "Activity",
 		moreNav: "More",

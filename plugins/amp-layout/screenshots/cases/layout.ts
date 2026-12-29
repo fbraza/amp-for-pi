@@ -1,5 +1,5 @@
 // The layout alone in Pi's colours, then beside the Amp look: the sidebar open (the status card, the splitter, a
-// group's header, a row and its card under the pointer, the repositories' groups, a folder's new thread, a fold,
+// group's header, a row and its card under the pointer, the repositories' groups, a folder's new session, a fold,
 // Archive), light, folding (held in its middle), folded, the Projects view, Files opened as a tab (open and folded),
 // the phone's drawer. Over the seeded projects and sessions (`kit.ts`'s `seed`).
 
@@ -28,8 +28,8 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await still(browser, "open-dark");
 	await closeUp(browser, "open-top-dark", 0, 0, 520, 200);
 
-	// The bar keeps no account and no Plugins chip: the rail's foot has the Pi's status (its card naming the person) and
-	// the Plugins status.
+	// The bar keeps no account and no Plugins chip: the icon strip's foot has the Pi's status (its card naming the
+	// person) and the Plugins status.
 	await browser.wait(`document.querySelector("[data-account]:not([data-amp-account])") === null`);
 	await shown(browser, "[data-amp-plugins]");
 	await browser.click("[data-amp-status]");
@@ -76,7 +76,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await unhover(browser);
 	await settle();
 
-	// Under the pointer: a project's header (its new thread, count and chevron), a row (its buttons, then its card).
+	// Under the pointer: a project's header (its new session, count and chevron), a row (its buttons, then its card).
 	const head = '[data-amp-group-kind="project"] [aria-expanded]';
 	await hover(browser, head);
 	await pause(400);
@@ -99,7 +99,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 			),
 		);
 	}
-	// Every group's header offers a new thread.
+	// Every group's header offers a new session.
 	await browser.wait(
 		`[...document.querySelectorAll("[data-amp-group-kind]")].every((group) => group.querySelector("[data-amp-new-in]") !== null)`,
 	);
@@ -109,7 +109,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await shown(browser, '[data-amp-group-kind="project"] [data-amp-project-folder]');
 	await shown(browser, '[data-amp-group-kind="folder"] [data-amp-group-icon="repository"]');
 	await still(browser, "repository-groups-dark", [0, 40, 520, 460]);
-	// A folder's new thread: a session made there, working in that folder, opened.
+	// A folder's new session: a session made there, working in that folder, opened.
 	const folderGroup = '[data-amp-group-kind="folder"]';
 	await shown(browser, folderGroup);
 	const inFolder = await browser.evaluate(`document.querySelectorAll('${folderGroup} [data-amp-row]').length`);
@@ -162,10 +162,10 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await still(browser, "folded-dark");
 	await closeUp(browser, "folded-top-dark", 0, 0, 400, 140);
 
-	await browser.click('[data-amp-rail] [aria-label="Projects"]');
+	await browser.click('[data-amp-icon-strip] [aria-label="Projects"]');
 	await still(browser, "projects-dark");
 
-	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
+	await browser.click('[data-amp-icon-strip] [aria-label="Sessions"]');
 	await browser.click("[data-amp-add-tab]");
 	await pick(browser, "^Files");
 	await still(browser, "panes-dark");
@@ -173,11 +173,11 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await still(browser, "panes-folded-dark");
 	await closeUp(browser, "panes-folded-top-dark", 0, 0, 1280, 120);
 
-	// A phone: the rail in the drawer, its tiles in a row at its foot.
+	// A phone: the icon strip in the drawer, its tiles in a row at its foot.
 	await browser.size({ width: 390, height: 844, phone: true });
 	await settle();
 	await browser.click("[data-coding-rail-open]");
-	await shown(browser, "[data-coding-drawer] [data-amp-rail]");
+	await shown(browser, "[data-coding-drawer] [data-amp-icon-strip]");
 	await settle();
 	await browser.screenshot(shot("phone-drawer-dark"));
 

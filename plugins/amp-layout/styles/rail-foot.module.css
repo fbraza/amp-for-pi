@@ -1,7 +1,7 @@
-/* Amp's rail (its `app-primary-navigation`): a 3.5rem column, 44 px tiles 4 px apart from 8 px down, their 20 px icons
+/* Amp's icon strip (its `app-primary-navigation`): a 3.5rem column, 44 px tiles 4 px apart from 8 px down, their 20 px icons
  * muted until current or hovered, then the tile filled with the accent (`--accent`, which the Amp look gives the ghost
  * neutral fill). No line parts it from the sidebar. On a phone the drawer's foot: the same tiles in a row. */
-.rail {
+.strip {
 	--amp-tile: 2.75rem;
 
 	display: flex;
@@ -145,18 +145,18 @@
 }
 
 /* The phone's drawer: the tiles in a row at its foot. */
-.rail[data-amp-rail="drawer"] {
+.strip[data-amp-icon-strip="drawer"] {
 	flex: none;
 	flex-direction: row;
 	padding-block: 0.5rem;
 	padding-inline: 0.5rem;
 }
 
-.rail[data-amp-rail="drawer"] .tiles {
+.strip[data-amp-icon-strip="drawer"] .tiles {
 	flex-direction: row;
 }
 
-.rail[data-amp-rail="drawer"] .more {
+.strip[data-amp-icon-strip="drawer"] .more {
 	padding: 0;
 }
 

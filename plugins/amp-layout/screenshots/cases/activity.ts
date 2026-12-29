@@ -1,6 +1,6 @@
-// The Activity page the rail's Activity opens, over the pictures' made-up 90 days (`activity-preview.pictures.ts`),
-// beside the Amp look: the week in tokens and in dollars, the 90 days in both, a session's tip under the pointer, the
-// gathering's line, the page in light, and the totals below the chart.
+// The Activity page the icon strip's Activity opens, over the pictures' made-up 90 days
+// (`activity-preview.pictures.ts`), beside the Amp look: the week in tokens and in dollars, the 90 days in both, a
+// session's tip under the pointer, the gathering's line, the page in light, and the totals below the chart.
 
 import { it } from "node:test";
 import { BROWSER_SKIP, type Browser } from "@earendil-works/pi-roam/v1/testing";

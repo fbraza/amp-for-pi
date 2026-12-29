@@ -1,5 +1,5 @@
 /* Amp's toolbar buttons (`shared/tool.tsx`; `variant: "ghost", size: "iconSm"`, muted): 26 px, a 14 px icon, the
- * hover fill under the pointer; the sidebar's new thread round and filled (`.primary`). The sidebar's toolbar and the
+ * hover fill under the pointer; the sidebar's new session round and filled (`.primary`). The sidebar's toolbar and the
  * Files view's draw them, and the sidebar's More to make; the tabs' ×, ⋯ and "+" are the same button at their own
  * measures, set by these properties on their own class: `--tool-inline-size` (and `--tool-block-size`, else the same),
  * `--tool-radius`, `--tool-icon`, `--tool-color`, and under the pointer `--tool-hover-fill` and `--tool-hover-color`. */

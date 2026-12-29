@@ -1,9 +1,9 @@
-// Who made a model, and which kind's mark stands for an account. The picker draws a model's maker beside its name (an
-// OpenAI model billed by Radius still shows OpenAI's mark, as Amp does) and the billing account's mark at the row's
-// end. Both are drawn with the providers plugin's `ProviderMark`, which takes a model provider kind: a maker becomes
-// the built-in kind of the pi-ai provider that sells its models (Qwen is Alibaba's, sold as `qwen-token-plan`), an
-// account the built-in kind its pi-ai provider's name names (`ProviderRows.providerName`). Anything else draws the
-// first letter of its name, as `ProviderMark` does for a kind it has no mark for.
+// Who made a model, and which kind's mark stands for a model provider. The picker draws a model's maker beside its name
+// (an OpenAI model billed by Radius still shows OpenAI's mark, as Amp does) and the billing model provider's mark at
+// the row's end. Both are drawn with the providers plugin's `ProviderMark`, which takes a model provider kind: a maker
+// becomes the built-in kind of the pi-ai provider that sells its models (Qwen is Alibaba's, sold as `qwen-token-plan`),
+// an model provider the built-in kind its pi-ai provider's name names (`ProviderRows.providerName`). Anything else
+// draws the first letter of its name, as `ProviderMark` does for a kind it has no mark for.
 import type { KindName } from "@earendil-works/pi-roam/v1";
 import { BUILT_IN_PROVIDERS, builtInKindOf } from "@earendil-works/pi-roam/v1/providers";
 
@@ -48,11 +48,11 @@ export function makerKind(maker: Maker): KindName {
 }
 
 /**
- * The kind whose mark stands for an account whose pi-ai provider is named `providerName` ("Anthropic", "Radius"): the
+ * The kind whose mark stands for a model provider whose pi-ai provider is named `providerName` ("Anthropic", "Radius"): the
  * built-in kind of that name (Radius's draws Radius's symbol, as the Radius plugin's models provider does); else none,
- * the account's first letter (a compatible endpoint's, a test provider's).
+ * the model provider's first letter (a compatible endpoint's, a test provider's).
  */
-export function accountKind(providerName: string): KindName {
+export function providerKind(providerName: string): KindName {
 	const name = folded(providerName);
 	const provider = BUILT_IN_PROVIDERS.find((each) => folded(each.name) === name);
 	return provider === undefined ? LETTER : (builtInKindOf(provider.providerType)?.name ?? LETTER);

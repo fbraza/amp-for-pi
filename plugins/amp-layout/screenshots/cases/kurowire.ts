@@ -1,6 +1,6 @@
 // Kurowire in Amp's look and layout: a project with a grid (an operator, agents at work and done, a note, uplinks)
 // beside a project without one. The grid in a light and a dark theme, Projects (the grid projects, the others under
-// their fold, a grid made from New grid) and Threads without the grid's agents.
+// their fold, a grid made from New grid) and Sessions without the grid's agents.
 
 import { mkdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -130,7 +130,7 @@ it("takes pictures of Kurowire in Amp", { skip: BROWSER_SKIP }, async (test) => 
 	await pi.page.open("/?app=pi.coding.app");
 	await withLook(pi, false);
 	await browser.evaluate("history.back()");
-	await browser.click('[data-amp-rail] [aria-label="Projects"]');
+	await browser.click('[data-amp-icon-strip] [aria-label="Projects"]');
 	await shown(browser, "[data-amp-sidebar] [data-coding-places]");
 	await browser.evaluate(
 		`for (const fold of document.querySelectorAll('[data-coding-places] [data-coding-fold][aria-expanded="false"]')) fold.click()`,
@@ -154,7 +154,7 @@ it("takes pictures of Kurowire in Amp", { skip: BROWSER_SKIP }, async (test) => 
 	await browser.evaluate(`document.querySelector('[data-kurowire-folder="Launch"]')?.click()`);
 	await settle();
 	await unhover(browser);
-	// The agent at work pulses as a working thread does, its dots out of sight.
+	// The agent at work pulses as a working session does, its dots out of sight.
 	const atWork = `[...document.querySelectorAll("[data-kurowire-folder-item]")].find((item) => item.textContent.includes("Builder"))`;
 	await browser.wait(
 		`${atWork}?.querySelector("svg")?.getAnimations().some((animation) => animation.playState === "running") === true`,
@@ -187,11 +187,11 @@ it("takes pictures of Kurowire in Amp", { skip: BROWSER_SKIP }, async (test) => 
 	await browser.wait(says(grids, "Cite"));
 	await shown(browser, "[data-kurowire]");
 
-	// Threads: the grid's agents are on their grid, not here; the other sessions are.
-	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
+	// Sessions: the grid's agents are on their grid, not here; the other sessions are.
+	await browser.click('[data-amp-icon-strip] [aria-label="Sessions"]');
 	const list = "[data-amp-sidebar]";
 	await browser.wait(says(list, "Citation styles"));
 	for (const agent of ["Lead", "Builder", "Reviewer", "Designer"]) await browser.wait(`!(${says(list, agent)})`);
-	await still(browser, "kurowire-threads", ["[data-amp-sidebar]"]);
+	await still(browser, "kurowire-sessions", ["[data-amp-sidebar]"]);
 	noPageErrors(browser);
 });

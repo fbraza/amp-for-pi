@@ -1,5 +1,5 @@
-// What Kurowire's grids change in the sidebar (`grids/filters.ts`): which workspaces the grid projects' tree and the other
-// projects' list, which agents the Threads list leaves out, and the menu item a grid's agent is offered.
+// What Kurowire's grids change in the sidebar (`grids/filters.ts`): which workspaces the grid projects' tree and the
+// other projects' list, which agents the session list leaves out, and the menu item a grid's agent is offered.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";

@@ -1,6 +1,7 @@
-// Amp's tabs over a session in the Files pictures' folder: the thread's tab (its machine's icon, its name), the "+"'s
-// tip and menu (its keys in caps, Open on an open entry, New terminal), Files, a terminal and a file in one strip, the
-// thread's ⋯, its Copy ID and the session row's right-click menu's (the session's id on the clipboard), folded, dark.
+// Amp's tabs over a session in the Files pictures' folder: the session's tab (its machine's icon, its name), the "+"'s
+// tip and menu (its keys in caps, Open on an open entry, New terminal), Files, a terminal and a file in one tab strip, the
+// session tab's ⋯, its Copy ID and the session row's right-click menu's (the session's id on the clipboard), folded,
+// dark.
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
@@ -38,12 +39,12 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await withLook(pi, false);
 	await browser.colorScheme("light");
 	await pi.page.open(targetPath([piRoot, session], { kind: "workspace", workspace: session }));
-	const thread = '[data-amp-tab="thread"]';
-	await shown(browser, `${thread} [data-amp-machine]`);
+	const sessionTab = '[data-amp-tab="session"]';
+	await shown(browser, `${sessionTab} [data-amp-machine]`);
 	await browser.wait(
-		`document.querySelector('${thread} [data-pane-title]').textContent.startsWith("Laptop shutdown")`,
+		`document.querySelector('${sessionTab} [data-pane-title]').textContent.startsWith("Laptop shutdown")`,
 	);
-	await still(browser, "tabs-thread-light", [0, 0, 900, 160]);
+	await still(browser, "tabs-session-light", [0, 0, 900, 160]);
 	// The "+": its tip, then its menu, every row's keys in caps.
 	await hover(browser, "[data-amp-add-tab]");
 	await pause(700);
@@ -80,16 +81,16 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 4`);
 	await still(browser, "tabs-file-light");
 	await closeUp(browser, "tabs-strip-light", 0, 0, 1000, 120);
-	// The thread's ⋯: the session's actions, the sidebar row menu's Copy ID, Snooze… and Pin among them.
-	await browser.click(`${thread} [data-amp-thread-menu]`);
-	await shown(browser, '[data-amp-thread-item="pi.sessions.rename"]');
+	// The session tab's ⋯: the session's actions, the sidebar row menu's Copy ID, Snooze… and Pin among them.
+	await browser.click(`${sessionTab} [data-amp-session-menu]`);
+	await shown(browser, '[data-amp-session-item="pi.sessions.rename"]');
 	for (const filing of ["copy-id", "snooze", "pin"])
-		await shown(browser, `[data-amp-thread-item="fbraza.amplayout.${filing}"]`);
+		await shown(browser, `[data-amp-session-item="fbraza.amplayout.${filing}"]`);
 	await pause(300);
-	await closeUpOf(browser, "tabs-thread-menu-light", ["[data-pane-tabs]", "[data-amp-thread-menu-popup]"]);
+	await closeUpOf(browser, "tabs-session-menu-light", ["[data-pane-tabs]", "[data-amp-session-menu-popup]"]);
 	// Copy ID: the session's id on the clipboard, the menu closed.
-	await copiedBy(browser, session, () => browser.click('[data-amp-thread-item="fbraza.amplayout.copy-id"]'));
-	await browser.wait(`document.querySelector("[data-amp-thread-menu-popup]") === null`);
+	await copiedBy(browser, session, () => browser.click('[data-amp-session-item="fbraza.amplayout.copy-id"]'));
+	await browser.wait(`document.querySelector("[data-amp-session-menu-popup]") === null`);
 	// The session's row's right-click menu: Copy ID after Share…, its icon at its neighbours' size.
 	const row = `[data-amp-row="${session}"]`;
 	await rightClick(browser, row);

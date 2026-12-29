@@ -1,10 +1,10 @@
-/* Projects (`rail/project-tree.tsx`): the coding app's tree drawn as the Threads list. Its rows are the coding app's
+/* Projects (`rail/project-tree.tsx`): the coding app's tree drawn as the session list. Its rows are the coding app's
  * `RailRowView`, whose class names are private: found by their data attributes and order (an item
  * `[data-coding-item-of]`, its line the item's `div`, the line's lead, link `[data-coding-row]` and end). A session's
- * line is Amp's thread row (`session-row.module.css`): 36 px tall, its machine's icon in a 1 rem column, the accent
+ * line is Amp's row (`session-row.module.css`): 36 px tall, its machine's icon in a 1 rem column, the accent
  * fill in view and under the pointer, its name fading at its end. A project's line is Amp's group header
- * (`threads.module.css`'s `.fold`): its icon, its name in muted text, a hairline to the line's end, space above it. A
- * session lines up with its project's header, as a thread under its group; a project inside another starts one step
+ * (`session-list.module.css`'s `.fold`): its icon, its name in muted text, a hairline to the line's end, space above it. A
+ * session lines up with its project's header, as a session under its group; a project inside another starts one step
  * in, so the tree still shows what is in what. */
 
 .tree {

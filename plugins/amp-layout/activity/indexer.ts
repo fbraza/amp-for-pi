@@ -30,12 +30,12 @@ import {
 } from "@earendil-works/pi-roam/v1/worker";
 import { type OpenHarness, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ActivityFeed, FEED_ROWS } from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 import { usageRows } from "./usage-rows.ts";
 
 /** Contributes the feed to a session's worker (`worker.ts`). */
 export function feedActivity(host: FacetHost<PiRoamPrincipal>): void {
-	contribute(host, threadsPlugin.id("activity"), (self) => {
+	contribute(host, ampLayoutPlugin.id("activity"), (self) => {
 		const runtime = self.registry(WorkerRuntime);
 		const harness = self.registry(SessionHarness);
 		const busy = self.writable(0);

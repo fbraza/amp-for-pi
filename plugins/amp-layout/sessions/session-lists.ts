@@ -1,7 +1,8 @@
-// The Threads list's sessions, read as the sidebar reads them: one selection per filing (unfiled, come back, pinned,
-// working, snoozed, and settled: a stored value of before, listed as unfiled) at the rail's root, on the rail's own screen (`SCREEN`), so moving about in the
-// app opens no new list. Pi shares a hold by its params: the palette reading the same lists (`palette/workspaces.ts`) and
-// the thread tab its session's row (`useSessionRow`: its attention, its filing) fetch nothing more than the sidebar.
+// The session list's sessions, read as the sidebar reads them: one selection per filing (unfiled, come back, pinned,
+// working, snoozed, and settled: a stored value of before, listed as unfiled) at the sidebar's root, on the sidebar's
+// own screen (`SCREEN`), so moving about in the app opens no new list. Pi shares a hold by its params: the palette
+// reading the same lists (`palette/workspaces.ts`) and the session tab its session's row (`useSessionRow`: its
+// attention, its filing) fetch nothing more than the sidebar.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { type PagedHold, useSelection } from "@earendil-works/pi-roam/v1/web";
@@ -14,10 +15,10 @@ import {
 	UnfiledSessions,
 	WorkingSessions,
 } from "../contract.ts";
-import { threadsPlugin } from "../plugin.ts";
+import { ampLayoutPlugin } from "../plugin.ts";
 
-/** The lists' screen: the rail's own. */
-export const SCREEN = { screen: threadsPlugin.id("rail") };
+/** The lists' screen: the sidebar's own. */
+export const SCREEN = { screen: ampLayoutPlugin.id("rail") };
 
 /** The sessions at `root` by filing, each a paged hold. */
 export function useSessionLists(root: WorkspaceId) {

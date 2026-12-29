@@ -1,4 +1,4 @@
-// Amp's strip of tabs (its `data-pane-tab-strip`): every view of the session in one row, the thread's tab first, then
+// Amp's strip of tabs (its `data-pane-tab-strip`): every view of the session in one row, the session's tab first, then
 // the "+". It is drawn where Pi's pane grid draws a group's band and with the band's and the tabs' attributes
 // (`data-pane-tabs`, `data-top-band`, `data-focused`; `data-pane-tab`, `data-active`, `data-pane-pending`,
 // `data-pane-close`, `data-pane-unseen`, `data-pane-group-end`), so the frame's rules (`styles/layout.css`: the tab in
@@ -6,7 +6,7 @@
 // Elanor's tabs give it the tab list's keys. A tab is its icon and its title (fading out at its end where cut, Amp's
 // `data-overflowing` mask), its dot while new to the person, and its × where it closes: on the tab in use, and under
 // the pointer; a middle click closes it too. A pending tab's title is in italics until a double-click keeps it. The
-// thread's tab (the one that never closes) has the session's name and machine and a ⋯ (`thread-tab.tsx`).
+// session's tab (the one that never closes) has the session's name and machine and a ⋯ (`session-tab.tsx`).
 import { Tabs } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { PaneTabActions } from "@earendil-works/pi-roam/v1/web/layout";
@@ -16,8 +16,8 @@ import { messages } from "../shared/messages.ts";
 import shared from "../styles/shared.module.css";
 import styles from "../styles/tabs.module.css";
 import tool from "../styles/tool.module.css";
+import { SessionTabLead, SessionTabMenu, type ShownSession } from "./session-tab.tsx";
 import type { StripTab } from "./strip.ts";
-import { type ShownSession, ThreadLead, ThreadMenu } from "./thread-tab.tsx";
 
 /** What a tab's presses do, as Pi's layout models a band's: show, close, keep (the strip drags nothing). */
 export type StripActions = Omit<PaneTabActions, "drag">;
@@ -33,12 +33,12 @@ export function TabStrip({
 	end,
 }: {
 	readonly band: RefObject<HTMLDivElement | null>;
-	/** The card under the strip, where the thread tab's ⋯ reads the commands it offers. */
+	/** The card under the strip, where the session tab's ⋯ reads the commands it offers. */
 	readonly card: RefObject<HTMLElement | null>;
 	readonly top: boolean;
 	readonly tabs: readonly StripTab[];
 	readonly actions: StripActions;
-	/** The session the page shows: its name and machine on the thread's tab. */
+	/** The session the page shows: its name and machine on the session's tab. */
 	readonly session: ShownSession | undefined;
 	/** After the tabs: the "+". */
 	readonly end: ReactNode;
@@ -70,7 +70,7 @@ export function TabStrip({
 	);
 }
 
-/** One tab: the thread's where it never closes (`session` its session, once known), a view's else. */
+/** One tab: the session's where it never closes (`session` its session, once known), a view's else. */
 function StripTabView({
 	tab,
 	first,
@@ -86,12 +86,12 @@ function StripTabView({
 }) {
 	const { t } = useMessages(messages);
 	const { pane } = tab;
-	const thread = !tab.closable;
+	const sessionTab = !tab.closable;
 	return (
 		<span
 			className={styles.tab}
 			data-active={tab.active ? "" : undefined}
-			data-amp-tab={thread ? "thread" : "view"}
+			data-amp-tab={sessionTab ? "session" : "view"}
 			data-first={first ? "" : undefined}
 			data-pane-pending={tab.pending ? "" : undefined}
 			data-pane-tab={pane}
@@ -112,9 +112,9 @@ function StripTabView({
 				}}
 				value={pane}
 			>
-				{thread && session !== undefined ? (
+				{sessionTab && session !== undefined ? (
 					<span aria-hidden="true" className={styles.icon}>
-						<ThreadLead session={session.session} />
+						<SessionTabLead session={session.session} />
 					</span>
 				) : (
 					<TabIcon icon={tab.icon} />
@@ -122,7 +122,7 @@ function StripTabView({
 				<FadingTitle text={tab.title} />
 				{tab.unseen ? <span className={shared.srOnly}>{`, ${t("unseenTab")}`}</span> : null}
 			</Tabs.Tab>
-			{thread ? <ThreadMenu card={card} session={session?.session} /> : null}
+			{sessionTab ? <SessionTabMenu card={card} session={session?.session} /> : null}
 			{tab.closable || tab.unseen ? (
 				<span className={styles.trail}>
 					{tab.unseen ? <span aria-hidden="true" className={styles.unseen} data-pane-unseen={pane} /> : null}
