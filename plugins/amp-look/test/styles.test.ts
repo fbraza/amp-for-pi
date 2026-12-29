@@ -67,8 +67,25 @@ it("names only tokens the brand declares", () => {
 		);
 });
 
-it("anchors only on attributes Pi Roam's pages still write, and on the class of Elanor's tip", () => {
-	const written = sources(installed("pi-roam/plugins"), /\.tsx?$/) + sources(installed("elanor-react/dist"), /\.js$/);
+/** Kurowire, whose grid `skin/kurowire.css` colors. */
+const KUROWIRE = fileURLToPath(new URL("../../../node_modules/kurowire/", import.meta.url));
+
+it("sets only variables Kurowire's stylesheets still read", () => {
+	const read = sources(KUROWIRE, /\.css$/);
+	const css = SHEETS.find(({ name }) => name === "skin/kurowire.css")?.css ?? "";
+	const set = [...css.matchAll(/(--kurowire-[a-z-]+):/g)].map(([, name = ""]) => name);
+	assert.ok(set.length > 0);
+	assert.deepEqual(
+		set.filter((name) => !new RegExp(`var\\(\\s*${name}(?![a-z-])`).test(read)),
+		[],
+	);
+});
+
+it("anchors only on attributes Pi Roam's pages and Kurowire's still write, and on the class of Elanor's tip", () => {
+	const written =
+		sources(installed("pi-roam/plugins"), /\.tsx?$/) +
+		sources(installed("elanor-react/dist"), /\.js$/) +
+		sources(KUROWIRE, /\.tsx?$/);
 	const anchors = new Set(SHEETS.flatMap(({ css }) => [...css.matchAll(/\[(data-[a-z-]+)/g)].map(([, a = ""]) => a)));
 	assert.deepEqual(
 		[...anchors].filter((anchor) => !NOT_PI_ROAMS.test(anchor) && !new RegExp(`${anchor}(?![a-z-])`).test(written)),

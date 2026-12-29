@@ -1,0 +1,67 @@
+/* Kurowire's grid in Amp's colors (the `pasevin.kurowire` plugin, where it is installed; without it no rule matches).
+ * Kurowire draws with Pi's tokens, so Amp's text, borders, status colors, type and icons reach it already; here is the
+ * rest: its ground and cards, the variables its own themes set (`--kurowire-…`, `test/styles.test.ts` holds their
+ * names), its sectors' hues and its face's eyes. A person wearing one of Kurowire's themes keeps it. */
+
+/* The grid: on Amp's main panel, its cards raised above it, lighter in light and dark (the surface token is darker
+ * than the panel in most themes, and they looked sunken). Its sectors are beside it in the sidebar's tone. */
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) [data-kurowire] {
+	--semantic-color-background-canvas: var(--amp-look-panel);
+	--semantic-color-background-surface: light-dark(
+		color-mix(in srgb, var(--amp-look-panel), #fff 70%),
+		color-mix(in srgb, var(--amp-look-panel), var(--semantic-color-text-primary) 6%)
+	);
+	--kurowire-side: var(--amp-look-shell);
+	--kurowire-grid: radial-gradient(
+		color-mix(in srgb, var(--semantic-color-text-secondary) 18%, transparent) 1px,
+		transparent 1px
+	);
+	--kurowire-wire: var(--semantic-color-border-primary);
+	--kurowire-bar-line: var(--semantic-color-border-secondary);
+}
+
+/* What a card hosts (a conversation) is on the card's own tone, not the grid's. */
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) [data-kurowire] [data-kurowire-card] {
+	--semantic-color-background-canvas: var(--semantic-color-background-surface);
+}
+
+/* Corners, depth, hues: on the grid, and on the menus and dialogs drawn outside it. Amp parts things by hairlines: a
+ * card barely lifts, what is selected or floats over takes the popups' shadow. */
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) :is([data-kurowire-look], [data-kurowire-dialog]) {
+	--kurowire-round-part: 0.375rem;
+	--kurowire-round-card: 0.5rem;
+	--kurowire-round-cell: 0.75rem;
+	--kurowire-lift: 0 1px 2px rgb(0 0 0 / 0.05);
+	--kurowire-lift-high: var(--semantic-shadow-popup);
+	--kurowire-operator: var(--semantic-color-text-code-function);
+}
+
+/* A sector's or a cell's hue is one of the sender colors: the theme's own code and status colors in their place, on the
+ * grid and in its folder in the sidebar. */
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme])
+:is([data-kurowire-look], [data-kurowire-dialog], [data-kurowire-folder-of]) {
+	--semantic-color-text-message-sender-1: var(--semantic-color-text-information);
+	--semantic-color-text-message-sender-2: var(--semantic-color-text-code-keyword);
+	--semantic-color-text-message-sender-3: var(--semantic-color-text-positive);
+	--semantic-color-text-message-sender-4: var(--semantic-color-text-code-number);
+	--semantic-color-text-message-sender-5: var(--semantic-color-text-code-function);
+	--semantic-color-text-message-sender-6: var(--semantic-color-text-warning);
+}
+
+/* Kuro's eyes by how its agent does: the theme's status colors, made bright enough for a dark face in light too. */
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme])
+:is([data-kurowire-mood="works"], [data-kurowire-mood="waits"]) {
+	--eyes: color-mix(in srgb, var(--semantic-color-text-information) 55%, #fff);
+}
+
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) [data-kurowire-mood="calls"] {
+	--eyes: color-mix(in srgb, var(--semantic-color-text-warning) 55%, #fff);
+}
+
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) [data-kurowire-mood="glad"] {
+	--eyes: color-mix(in srgb, var(--semantic-color-text-positive) 55%, #fff);
+}
+
+html:root[data-amp-look~="skin"]:not([data-kurowire-theme]) [data-kurowire-mood="hurt"] {
+	--eyes: color-mix(in srgb, var(--semantic-color-text-negative) 55%, #fff);
+}
