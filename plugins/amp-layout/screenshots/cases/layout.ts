@@ -77,11 +77,11 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await settle();
 
 	// Under the pointer: a project's header (its new thread, count and chevron), a row (its buttons, then its card).
-	const head = '[data-amp-place="project"] [aria-expanded]';
+	const head = '[data-amp-group-kind="project"] [aria-expanded]';
 	await hover(browser, head);
 	await pause(400);
 	await closeUp(browser, "hover-head-dark", 0, 40, 700, 300);
-	await hover(browser, '[data-amp-place="project"] [data-amp-row]');
+	await hover(browser, '[data-amp-group-kind="project"] [data-amp-row]');
 	await pause(200);
 	await closeUp(browser, "hover-row-dark", 0, 40, 700, 300);
 	await shown(browser, "[data-amp-card]");
@@ -101,16 +101,16 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	}
 	// Every group's header offers a new thread.
 	await browser.wait(
-		`[...document.querySelectorAll("[data-amp-place]")].every((group) => group.querySelector("[data-amp-new-in]") !== null)`,
+		`[...document.querySelectorAll("[data-amp-group-kind]")].every((group) => group.querySelector("[data-amp-new-in]") !== null)`,
 	);
 	// A project's group draws the project's box, its name and, muted, its start folder ("Cite", "pi-cite": `seed`); the
 	// root's folder group, a git repository, draws `folder-git`.
-	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="project"]');
-	await shown(browser, '[data-amp-place="project"] [data-amp-project-folder]');
-	await shown(browser, '[data-amp-place="folder"] [data-amp-place-icon="repository"]');
+	await shown(browser, '[data-amp-group-kind="project"] [data-amp-group-icon="project"]');
+	await shown(browser, '[data-amp-group-kind="project"] [data-amp-project-folder]');
+	await shown(browser, '[data-amp-group-kind="folder"] [data-amp-group-icon="repository"]');
 	await still(browser, "repository-groups-dark", [0, 40, 520, 460]);
 	// A folder's new thread: a session made there, working in that folder, opened.
-	const folderGroup = '[data-amp-place="folder"]';
+	const folderGroup = '[data-amp-group-kind="folder"]';
 	await shown(browser, folderGroup);
 	const inFolder = await browser.evaluate(`document.querySelectorAll('${folderGroup} [data-amp-row]').length`);
 	await hover(browser, `${folderGroup} [aria-expanded]`);
@@ -131,14 +131,14 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 		console.log(
 			"opening:",
 			await browser.evaluate(
-				`(() => { const c = document.querySelector('[data-amp-place="project"] [data-amp-collapse]'); const s = getComputedStyle(c); return c.dataset.ampCollapse + " " + s.opacity + " " + s.gridTemplateRows + " " + s.transitionProperty; })()`,
+				`(() => { const c = document.querySelector('[data-amp-group-kind="project"] [data-amp-collapse]'); const s = getComputedStyle(c); return c.dataset.ampCollapse + " " + s.opacity + " " + s.gridTemplateRows + " " + s.transitionProperty; })()`,
 			),
 		);
 	await unhover(browser);
 	await settle();
 
 	// Archive under the pointer: the row leaves its group for Archived.
-	const archived = '[data-amp-place="project"] [data-amp-row]';
+	const archived = '[data-amp-group-kind="project"] [data-amp-row]';
 	const before = await browser.evaluate(`document.querySelectorAll(${JSON.stringify(archived)}).length`);
 	await hover(browser, archived);
 	await pause(200);

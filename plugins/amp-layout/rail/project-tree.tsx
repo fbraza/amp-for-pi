@@ -2,7 +2,7 @@
 // stays Pi's (its levels, folds, links, menus, drag, rename, a level's things), its rows `RailRowView`, so what changes
 // is what the model it is drawn over says of a row (`treeModel`): a session's lead is the icon of the machine it
 // works on, pulsing while it works, its end its status in words (`Status`, the Threads row's), else its time; a
-// project's icon is its group's (`PlaceIcon`: the project's box). Pinned and Archived are the Threads
+// project's icon is its group's (`GroupIcon`: the project's box). Pinned and Archived are the Threads
 // list's own groups, in the places of the coding app's Pinned and Archive sections: Pinned lists what the Threads
 // list's Pinned does, and the tree leaves those sessions out of their levels, as the coding app's Pinned has it
 // leave its own out (Amp's sidebar never draws that section, so Pin and Unpin on every row are this plugin's,
@@ -26,10 +26,10 @@ import { threadsWeb } from "../shared/web-plugin.ts";
 import treeStyles from "../styles/project-tree.module.css";
 import styles from "../styles/threads.module.css";
 import { ArchivedAsks } from "../threads/archived.tsx";
+import { GroupIcon } from "../threads/group-icon.tsx";
 import { grouped, groupOf, nextWake, type Waiting } from "../threads/grouping.ts";
 import { useLocation } from "../threads/location.ts";
 import { type Machines, RowLead, useMachineNames } from "../threads/machines.tsx";
-import { PlaceIcon } from "../threads/place-icon.tsx";
 import { useSessionLists } from "../threads/session-lists.ts";
 import { Status } from "../threads/session-row.tsx";
 import { ArchivedGroup, Fold, moreOf, PinnedGroup, rowsOf } from "../threads/threads.tsx";
@@ -47,16 +47,16 @@ const Opened = threadsWeb.pageSlot<readonly string[]>("grid-projects-opened", {
 	stored: { version: 1, schema: arr(str()) },
 });
 
-/** Opens each place of `places` the first time it is one of the grid projects'. */
-function useOpenOnce(model: RailModel, places: ReadonlySet<WorkspaceId>): void {
+/** Opens each workspace of `workspaces` the first time it is one of the grid projects'. */
+function useOpenOnce(model: RailModel, workspaces: ReadonlySet<WorkspaceId>): void {
 	const [opened, setOpened] = usePageSlot(Opened, model.root);
 	const { toggle } = model;
 	useEffect(() => {
-		const fresh = [...places].filter((place) => place !== model.root && !opened.includes(place));
+		const fresh = [...workspaces].filter((workspace) => workspace !== model.root && !opened.includes(workspace));
 		if (fresh.length === 0) return;
-		for (const place of fresh) toggle(place, true);
+		for (const workspace of fresh) toggle(workspace, true);
 		setOpened([...opened, ...fresh]);
-	}, [places, opened, setOpened, toggle, model.root]);
+	}, [workspaces, opened, setOpened, toggle, model.root]);
 }
 
 /** What the rows' looks read of the list, once for the whole tree. */
@@ -85,7 +85,7 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 	const inPinned = grouped(rows, waiting, now).pinned;
 	const leftOut = useStableStrings(inPinned.map((row) => row.row));
 	const tree = useMemo(() => treeModel(withoutRootThings(model), new Set(leftOut)), [model, leftOut]);
-	const { direct, within } = grids.places;
+	const { direct, within } = grids.workspaces;
 	useOpenOnce(model, within);
 	const ofGrids = useMemo(() => gridModel(tree, { direct, within }), [tree, direct, within]);
 	const others = useMemo(() => otherModel(tree, { direct, within }), [tree, direct, within]);
@@ -104,7 +104,7 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 	);
 	const archived = <ArchivedGroup key={ARCHIVE} root={root} />;
 	/** The body sections but Pinned and Archive, over `over`. */
-	const places = (over: RailModel) =>
+	const trees = (over: RailModel) =>
 		model.sections.map((section) =>
 			section.slot !== "body" || section.part === PINNED || section.part === ARCHIVE ? null : (
 				<Body key={section.part} model={over} section={section} />
@@ -120,12 +120,12 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 					</div>
 					{pinnedGroup}
 					<div data-amp-grid-projects="">
-						{places(ofGrids)}
+						{trees(ofGrids)}
 						{grids.ready && grids.count === 0 ? <Text className={styles.note}>{t("noGrids")}</Text> : null}
 					</div>
 					<div className={styles.groups} data-amp-other-projects="">
 						<Fold group="other" root={root}>
-							{places(others)}
+							{trees(others)}
 						</Fold>
 					</div>
 					{archived}
@@ -228,5 +228,7 @@ function SessionStatus({ row }: { readonly row: RailRow }) {
 function ProjectIcon({ row }: { readonly row: RailRow }) {
 	const facts = useFacts();
 	if (facts === undefined) return null;
-	return <PlaceIcon machines={facts.machines} place={{ kind: "project", project: row.workspace }} root={facts.root} />;
+	return (
+		<GroupIcon machines={facts.machines} groupKey={{ kind: "project", project: row.workspace }} root={facts.root} />
+	);
 }

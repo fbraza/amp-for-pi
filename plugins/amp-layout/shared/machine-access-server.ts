@@ -1,11 +1,11 @@
-// What a caller may do on a machine from a place, and the machine's host to do it with: the one check every server
+// What a caller may do on a machine from a workspace, and the machine's host to do it with: the one check every server
 // part of the layout runs before it runs a command or reads a path on a machine for someone (the pull requests' `gh`,
 // the Files view's git). Pi keeps its own copies private (`checkUse` in its terminals, `foundAt`/`reached` in `Vcs`),
 // so this is theirs again over what Pi Roam 1.10.0 exports: the machine rule for a command (`checkCommand`:
 // `checkMachine` over `machineAnswer`, `/v1/server/environments`: Use of a person, Work of an agent, the server
 // always), and Files' rule for reading paths, as an object's admission (`admitMachine` over `placeAccess`,
-// `/v1/server/files`: Use anywhere, Read inside the place's folders), each refusal in Pi's own words. An object
-// admitted so reads for its followers, who have no caller's context: it takes its reach from the place's folders it
+// `/v1/server/files`: Use anywhere, Read inside the workspace's folders), each refusal in Pi's own words. An object
+// admitted so reads for its followers, who have no caller's context: it takes its reach from the workspace's folders it
 // holds (`reachOfFolders`). The machine is reached through the keeper (`reachMachine`, `MachineConnections`) only once
 // the caller passed, and again at each use: a host is valid only while its connection lasts.
 
@@ -36,7 +36,7 @@ import { foldersNow, type PlaceFoldersOf, type PlaceReach, placeAccess } from "@
 import type { MachineAt } from "./at.ts";
 import { messages } from "./messages.ts";
 
-/** What a reader reaches: all of the machine (`use`), or only the place's folders (`read`, full paths). */
+/** What a reader reaches: all of the machine (`use`), or only the workspace's folders (`read`, full paths). */
 type CallerReach = Exclude<PlaceReach, { readonly kind: "none" }>;
 
 /**
@@ -74,19 +74,19 @@ export async function reachedMachine(
 }
 
 /**
- * What an object admitted with `admitMachine` reaches for its follower now: all of the machine with Use (no `place`),
- * else the place's folders it holds (`place`, `PlaceFoldersOf`), as they are now.
+ * What an object admitted with `admitMachine` reaches for its follower now: all of the machine with Use (no `folders`),
+ * else the workspace's folders it holds (`folders`, `PlaceFoldersOf`), as they are now.
  */
 export async function reachOfFolders(
-	place: Reference<typeof PlaceFoldersOf> | undefined,
+	folders: Reference<typeof PlaceFoldersOf> | undefined,
 	context: Context,
 ): Promise<CallerReach> {
-	return place === undefined ? USE : { kind: "read", folders: await foldersNow(place, context) };
+	return folders === undefined ? USE : { kind: "read", folders: await foldersNow(folders, context) };
 }
 
 /**
  * The admission of an object reading a machine for a person (Files' own, `files-admission.ts`): Use or Read on the
- * machine at the place, live, as `FilesAdmitted`; Pi's words for no access; agents and the server refused. The object
+ * machine at the workspace, live, as `FilesAdmitted`; Pi's words for no access; agents and the server refused. The object
  * then reads Read's folders itself (`PlaceFoldersOf`, `foldersNow`) and reaches the machine at each read
  * (`reachedMachine`).
  */

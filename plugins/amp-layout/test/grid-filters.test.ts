@@ -1,16 +1,16 @@
-// What Kurowire's grids change in the sidebar (`grids/filters.ts`): which places the grid projects' tree and the other
+// What Kurowire's grids change in the sidebar (`grids/filters.ts`): which workspaces the grid projects' tree and the other
 // projects' list, which agents the Threads list leaves out, and the menu item a grid's agent is offered.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { LevelThings, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { gridModel, gridPlaces, leftOut, type MenuItem, menusWithGrids, otherModel } from "../grids/filters.ts";
+import { gridModel, gridWorkspaces, leftOut, type MenuItem, menusWithGrids, otherModel } from "../grids/filters.ts";
 
 const id = (name: string) => name as WorkspaceId;
 const ROOT = id("root");
 
-/** The places below each place: a client holding a sub-project with the grid, a shop with one, and a plain project. */
-const PLACES: Readonly<Record<string, readonly string[]>> = {
+/** The workspaces below each workspace: a client holding a sub-project with the grid, a shop with one, and a plain project. */
+const BELOW: Readonly<Record<string, readonly string[]>> = {
 	root: ["client", "shop", "plain"],
 	client: ["site", "notes"],
 	shop: ["docs"],
@@ -29,12 +29,12 @@ const model = {
 	level: (held: { readonly workspace: WorkspaceId }) => ({
 		workspace: held.workspace,
 		sessions: [{ workspace: id("session") }],
-		places: (PLACES[held.workspace] ?? []).map((place) => ({ workspace: id(place) })),
+		places: (BELOW[held.workspace] ?? []).map((workspace) => ({ workspace: id(workspace) })),
 	}),
 	things: () => ({ kind: "ready", content: THINGS, here: [], above: [], aboveCount: 0, hidden: [] }),
 } as unknown as RailModel;
 
-const places = gridPlaces([
+const workspaces = gridWorkspaces([
 	[id("pi"), ROOT, id("client"), id("site")],
 	[id("pi"), ROOT, id("shop")],
 ]);
@@ -47,24 +47,24 @@ const content = (over: RailModel, workspace: string) => {
 	return answer.content.map((row) => row.thing as string);
 };
 
-it("lists the places with a grid, and the ones above them", () => {
-	const grids = gridModel(model, places);
+it("lists the workspaces with a grid, and the ones above them", () => {
+	const grids = gridModel(model, workspaces);
 	assert.deepEqual(listed(grids, "root"), ["client", "shop"]);
 	assert.deepEqual(listed(grids, "client"), ["site"]);
-	// A place holding a grid keeps all it holds.
+	// A workspace holding a grid keeps all it holds.
 	assert.deepEqual(listed(grids, "shop"), ["docs"]);
 	assert.deepEqual(grids.level({ workspace: id("shop") } as never).sessions, []);
 });
 
 it("shows content whatever the things switch says, and only Kurowire's own at the root", () => {
-	const grids = gridModel(model, places);
+	const grids = gridModel(model, workspaces);
 	assert.equal(grids.thingsShown, "content");
 	assert.deepEqual(content(grids, "root"), ["library", "grid"]);
 	assert.deepEqual(content(grids, "shop"), ["library", "grid", "plan"]);
 });
 
-it("lists every other place under Other projects, a place above a grid's among them", () => {
-	const others = otherModel(model, places);
+it("lists every other workspace under Other projects, a workspace above a grid's among them", () => {
+	const others = otherModel(model, workspaces);
 	assert.deepEqual(listed(others, "root"), ["client", "plain"]);
 	assert.deepEqual(listed(others, "client"), ["notes"]);
 	assert.deepEqual(content(others, "root"), ["plan"]);
@@ -88,7 +88,7 @@ it("offers a grid's agent its grid in place of Put on grid", () => {
 			menu: () => ({ kind: "ready", items: [item("pin"), item("pasevin.kurowire.put-on-grid")], end: [] }),
 		},
 	} as unknown as RailModel;
-	const at = { grid: "grid" as ThingId, place: id("shop") };
+	const at = { grid: "grid" as ThingId, workspace: id("shop") };
 	const menus = menusWithGrids(withMenus, new Map([["agent", at]]), () => item("open-grid")).menus;
 	const ids = (workspace: string) => {
 		const menu = menus.menu({ kind: "workspace", workspace: id(workspace) } as never, {} as never);

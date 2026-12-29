@@ -19,15 +19,15 @@ import { type TestServer, thingsStore } from "@earendil-works/pi-roam/v1/testing
 /** Who makes the tests' workspaces: a plugin of the tests' own. */
 export const TEST_MAKER = { kind: "plugin", plugin: "test.maker" as PluginName } as const;
 
-/** The server's Pi and this device's machine among its places. */
+/** The server's Pi and this device's machine among its workspaces. */
 export async function thisDevice(
 	server: TestServer,
 	context: Context,
 ): Promise<{ readonly pi: WorkspaceId; readonly device: MachineId }> {
 	const store = await thingsStore(server.host, context);
-	const places = await store.placesIn(store.pi, context);
-	const found = places.find((place) => place.kind === ThisDevice.name);
-	if (found === undefined) throw new Error(`no ${ThisDevice.name} among ${places.map((place) => place.kind)}`);
+	const linked = await store.placesIn(store.pi, context);
+	const found = linked.find((each) => each.kind === ThisDevice.name);
+	if (found === undefined) throw new Error(`no ${ThisDevice.name} among ${linked.map((each) => each.kind)}`);
 	return { pi: store.pi, device: found.thing as string as MachineId };
 }
 

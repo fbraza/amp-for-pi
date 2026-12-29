@@ -1,4 +1,4 @@
-// A group's place icon and name on a page, over real folders of this device: a project's box and its own name, never
+// A group's icon and name on a page, over real folders of this device: a project's box and its own name, never
 // its folder's; `folder-git` for a folder holding `.git`, the plain folder for one without or refused; each folder
 // asked once for the page's life.
 
@@ -11,9 +11,9 @@ import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/te
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { deviceOf, madeFolder, removed } from "../../../test-kit/device.node.ts";
+import { GroupIcon } from "../threads/group-icon.tsx";
+import { GroupName } from "../threads/group-name.tsx";
 import type { Machines } from "../threads/machines.tsx";
-import { PlaceIcon } from "../threads/place-icon.tsx";
-import { PlaceName } from "../threads/place-name.tsx";
 
 let page: ComponentPage;
 let device: MachineId;
@@ -34,7 +34,7 @@ beforeEach(async () => {
 afterEach(() => removed(work));
 
 const iconOf = (folder: string): string | null | undefined =>
-	document.querySelector(`[data-folder="${folder}"] [data-amp-place-icon]`)?.getAttribute("data-amp-place-icon");
+	document.querySelector(`[data-folder="${folder}"] [data-amp-group-icon]`)?.getAttribute("data-amp-group-icon");
 
 const asked = (): string[] =>
 	page.calls.log.flatMap(({ contract, method, args }) =>
@@ -48,7 +48,7 @@ function Groups({ folders, twice = false }: { readonly folders: readonly string[
 		<>
 			{groups.map((folder, index) => (
 				<span data-folder={folder} key={index === folders.length ? `${folder} again` : folder}>
-					<PlaceIcon machines={machines} place={{ kind: "folder", machine: device, folder }} root={page.pi} />
+					<GroupIcon machines={machines} groupKey={{ kind: "folder", machine: device, folder }} root={page.pi} />
 				</span>
 			))}
 		</>
@@ -85,9 +85,9 @@ it("draws a project's group with the project's box and its own name, asking noth
 	} as unknown as RailModel;
 	page.render(
 		<span data-folder="cite">
-			<PlaceIcon machines={machines} place={{ kind: "project", project }} root={page.pi} />
+			<GroupIcon machines={machines} groupKey={{ kind: "project", project }} root={page.pi} />
 			<span data-name="">
-				<PlaceName machines={machines} model={model} place={{ kind: "project", project }} />
+				<GroupName machines={machines} model={model} groupKey={{ kind: "project", project }} />
 			</span>
 		</span>,
 	);

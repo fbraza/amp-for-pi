@@ -6,20 +6,20 @@ import type { LevelThings, RailModel } from "@earendil-works/pi-roam/v1/web/codi
 /** Whether a kind is one of Kurowire's (its grid, its library). */
 export const isKurowire = (kind: string) => kind.startsWith("pasevin.kurowire.");
 
-/** The places with grids: those holding one (`direct`), and with them every place above one (`within`). */
-export type GridPlaces = {
+/** The workspaces with grids: those holding one (`direct`), and with them every workspace above one (`within`). */
+export type GridWorkspaces = {
 	readonly direct: ReadonlySet<WorkspaceId>;
 	readonly within: ReadonlySet<WorkspaceId>;
 };
 
-/** The places of grids at `paths` (each from Pi down to the place holding it). */
-export function gridPlaces(paths: Iterable<readonly WorkspaceId[]>): GridPlaces {
+/** The workspaces of grids at `paths` (each from Pi down to the workspace holding it). */
+export function gridWorkspaces(paths: Iterable<readonly WorkspaceId[]>): GridWorkspaces {
 	const direct = new Set<WorkspaceId>();
 	const within = new Set<WorkspaceId>();
 	for (const path of paths) {
 		const holder = path.at(-1);
 		if (holder !== undefined) direct.add(holder);
-		for (const place of path) within.add(place);
+		for (const workspace of path) within.add(workspace);
 	}
 	return { direct, within };
 }
@@ -35,11 +35,11 @@ const contentOnly = (content: Extract<LevelThings, { readonly kind: "ready" }>["
 });
 
 /**
- * The grid projects' tree: the places with grids (and all a place holding one holds), each with its content (grids,
- * documents, boards), no sessions (a grid's agents are in its folder, the others in Threads); at the root, Kurowire's
+ * The grid projects' tree: the workspaces with grids (and all a workspace holding one holds), each with its content
+ * (grids, documents, boards), no sessions (a grid's agents are in its folder, the others in Threads); at the root, Kurowire's
  * own things alone. Content shows whatever the person's things switch says: without it there would be no grid.
  */
-export function gridModel(model: RailModel, places: GridPlaces): RailModel {
+export function gridModel(model: RailModel, workspaces: GridWorkspaces): RailModel {
 	return {
 		...model,
 		thingsShown: "content",
@@ -48,9 +48,9 @@ export function gridModel(model: RailModel, places: GridPlaces): RailModel {
 			return {
 				...shown,
 				sessions: [],
-				places: places.direct.has(shown.workspace)
+				places: workspaces.direct.has(shown.workspace)
 					? shown.places
-					: shown.places.filter((row) => places.within.has(row.workspace)),
+					: shown.places.filter((row) => workspaces.within.has(row.workspace)),
 			};
 		},
 		things: (workspace, path, listed, grouping) => {
@@ -64,15 +64,15 @@ export function gridModel(model: RailModel, places: GridPlaces): RailModel {
 }
 
 /**
- * The rest of the tree: every place but those holding a grid (the grid projects' tree has them whole), and nothing of
+ * The rest of the tree: every workspace but those holding a grid (the grid projects' tree has them whole), and nothing of
  * Kurowire's at the root (that tree lists it).
  */
-export function otherModel(model: RailModel, places: GridPlaces): RailModel {
+export function otherModel(model: RailModel, workspaces: GridWorkspaces): RailModel {
 	return {
 		...model,
 		level: (held) => {
 			const shown = model.level(held);
-			return { ...shown, places: shown.places.filter((row) => !places.direct.has(row.workspace)) };
+			return { ...shown, places: shown.places.filter((row) => !workspaces.direct.has(row.workspace)) };
 		},
 		things: (workspace, path, listed, grouping) => {
 			const answer = model.things(workspace, path, listed, grouping);
@@ -88,8 +88,8 @@ export type Standing = { readonly asks: boolean; readonly failed: boolean; reado
 /** Whether the Threads list leaves a session out: a grid's agent with nothing that keeps it there. */
 export const leftOut = (agent: boolean, { asks, failed, pinned }: Standing) => agent && !asks && !failed && !pinned;
 
-/** A grid, and the place it is in. */
-export type GridAt = { readonly grid: ThingId; readonly place: WorkspaceId };
+/** A grid, and the workspace it is in. */
+export type GridAt = { readonly grid: ThingId; readonly workspace: WorkspaceId };
 
 /** Kurowire's item on a session it doesn't know to be on a grid. */
 const PUT_ON_GRID = "pasevin.kurowire.put-on-grid";

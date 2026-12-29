@@ -40,7 +40,7 @@ import { threadsPlugin } from "./plugin.ts";
 
 /**
  * How the person filed a session: not at all, snoozed, settled, or returned (woken or taken out of Settled, so it
- * stands in the Inbox at the time it came back rather than at its last message).
+ * stands with the rest of the list at the time it came back rather than at its last message).
  */
 export const Filed = threadsPlugin.mark("filed", oneOf("", "snoozed", "settled", "returned"), "");
 
@@ -62,7 +62,7 @@ export const Pinned = { name: "pi.coding.pinned" } as const;
 const SESSIONS = { kinds: [SessionWorkspace], depth: "below" } as const satisfies Partial<SelectionDefinition>;
 const NEWEST = [{ by: "touchedAt", dir: "desc" }] as const;
 
-/** Never filed, not pinned, not at work: most of the Inbox. */
+/** Never filed, not pinned, not at work: most of the list's rest (`grouping.ts`). */
 export const UnfiledSessions = threadsPlugin.selection("unfiled", {
 	...SESSIONS,
 	where: allOf(marked(Filed, ""), marked(Pinned, false), attention("none", "failed", "needs-you")),
@@ -242,7 +242,7 @@ export type RepoRead = Static<typeof RepoRead>;
 /**
  * The git repository holding folder `folder` of machine `machine`, as a person reaches it from `workspace`
  * (`files/repo-status.ts`): admitted as Files is (Use or Read on the machine there, live), for Read only a folder and
- * a repository root inside the place's folders. Its status is read while followed, again at `refresh` and when the
+ * a repository root inside the workspace's folders. Its status is read while followed, again at `refresh` and when the
  * repository changes on disk.
  */
 export const RepoStatus = threadsPlugin.remote("repo-status", {

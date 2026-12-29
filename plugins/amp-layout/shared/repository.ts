@@ -1,9 +1,9 @@
 // Whether a folder is a git repository, as Amp marks one with Lucide's `folder-git`: it holds a `.git` entry (a folder,
-// or the file of a worktree or a submodule), as the files plugin's `Files.entry` answers for the person from a place
-// (`Files { workspace, machine }`: their Use or Read on the machine there, Read reaching only the place's folders).
-// Asked once per place, machine and folder, the answer kept for the page's life in a page slot every reader shares
+// or the file of a worktree or a submodule), as the files plugin's `Files.entry` answers for the person from a workspace
+// (`Files { workspace, machine }`: their Use or Read on the machine there, Read reaching only the workspace's folders).
+// Asked once per workspace, machine and folder, the answer kept for the page's life in a page slot every reader shares
 // (the Threads list's groups, the Files view's roots); a refusal or a failure is no repository. Never asked again: a
-// folder made a repository meanwhile shows at the next page. The `Files` hold is Pi's, one per place and machine
+// folder made a repository meanwhile shows at the next page. The `Files` hold is Pi's, one per workspace and machine
 // whatever the folder, and let go once the answer is known.
 import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
 import { Files } from "@earendil-works/pi-roam/v1/files";
@@ -38,11 +38,11 @@ export function useIsRepository(at: FolderAt | undefined): boolean {
 	const folders = useStableStrings(folder === undefined ? NONE : [folder]);
 	const workspace = at?.workspace;
 	const machine = at?.machine;
-	const place = useMemo(
+	const reached = useMemo(
 		() => (workspace === undefined || machine === undefined ? undefined : { workspace, machine }),
 		[workspace, machine],
 	);
-	return useRepositories(place, folders).size > 0;
+	return useRepositories(reached, folders).size > 0;
 }
 
 /**

@@ -1,6 +1,6 @@
 // The rail's presence and model, shared with the parts of the page outside it: whether this plugin's rail stands in a
 // sidebar (the title bar draws none beside it, `title-bar.tsx`), and the rail's model (its root), which the rail's
-// foot reads this device's name through, the palette the places and their names, the thread tab the machines. One
+// foot reads this device's name through, the palette the workspaces and their names, the thread tab the machines. One
 // page-wide store, as the rail mounts once per page; read through `useSyncExternalStore`.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";

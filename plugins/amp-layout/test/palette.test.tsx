@@ -1,7 +1,7 @@
 // The palette on a page: a chip's press leaving the focus in the field, the arrows moving the selection and Enter
 // picking the selected command; its hold opening a fresh palette each time and running a pick once it closed; Backspace
 // leaving the message search only once its query is empty. ⌘K over Pi's menu rests on the plugins' order in a Pi, which
-// the stand-ins don't keep: the pictures (`screenshots/take.ts`) show it. Its places come from a rail's model (a
+// the stand-ins don't keep: the pictures (`screenshots/take.ts`) show it. Its workspaces come from a rail's model (a
 // stand-in of what the palette reads), its commands from a test plugin.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
@@ -64,11 +64,11 @@ const RESEARCH: ChildRow = {
 	name: "Research",
 };
 
-/** The root's level and a place's name, each one answer for the test's life, as a hold keeps its value. */
+/** The root's level and a workspace's name, each one answer for the test's life, as a hold keeps its value. */
 const LEVEL = { kind: "ready", value: { path: [PI_WORKSPACE], present: true, children: [CITE, RESEARCH] } } as const;
 const NAME = { kind: "ready", value: "Cite" } as const;
 
-/** The rail's model as far as the palette reads it: its root, its level, a place's name. */
+/** The rail's model as far as the palette reads it: its root, its level, a workspace's name. */
 const MODEL = {
 	root: PI_WORKSPACE,
 	rootPath: [PI_WORKSPACE],

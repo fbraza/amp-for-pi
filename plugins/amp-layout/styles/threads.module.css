@@ -71,7 +71,7 @@
 	padding: 0.25rem 0.5rem 0;
 }
 
-.places {
+.keyedGroups {
 	flex: 1 0 auto;
 }
 
@@ -80,7 +80,7 @@
 	padding-block-end: 0.5rem;
 }
 
-.groups:not(:empty) + .places {
+.groups:not(:empty) + .keyedGroups {
 	margin-block-start: var(--rail-group-gap);
 }
 
@@ -148,15 +148,15 @@
 	}
 }
 
-/* A place's group: Amp's space above each but the first. */
-.places > [data-amp-place] + [data-amp-place] {
+/* A group by where its sessions work: Amp's space above each but the first. */
+.keyedGroups > [data-amp-group-kind] + [data-amp-group-kind] {
 	margin-block-start: 0.625rem;
 }
 
-/* A place's group's header, Amp's: the fold's icon, name and hairline, then under the pointer a new thread, the
+/* Such a group's header, Amp's: the fold's icon, name and hairline, then under the pointer a new thread, the
  * count and the chevron. The fold's press covers the whole header (its `::before`, over
  * the header's box), the new thread above it; the count and the chevron let a press through to it. */
-.placeHead {
+.groupHead {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -166,7 +166,7 @@
 }
 
 /* No scale of its own (Elanor's touch press gives one): a scaled button would hold its cover in its own box. */
-.placeHead > .fold.fold {
+.groupHead > .fold.fold {
 	position: static;
 	scale: none;
 	flex: 1;
@@ -174,39 +174,39 @@
 	padding-inline-end: 0;
 }
 
-.placeHead > .fold.fold::before {
+.groupHead > .fold.fold::before {
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
 	content: "";
 }
 
-.placeHead > .fold.fold:focus-visible {
+.groupHead > .fold.fold:focus-visible {
 	outline: none;
 }
 
-.placeHead:has(> .fold:focus-visible) {
+.groupHead:has(> .fold:focus-visible) {
 	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
 }
 
 @media (hover: hover) {
-	.placeHead:hover > .fold.fold {
+	.groupHead:hover > .fold.fold {
 		color: var(--semantic-color-text-primary);
 	}
 }
 
-.placeIcon {
+.groupIcon {
 	display: inline-flex;
 	flex: none;
 	color: var(--semantic-color-icon-secondary);
 }
 
-.placeIcon > svg {
+.groupIcon > svg {
 	inline-size: 1rem;
 	block-size: 1rem;
 }
 
-.placeName {
+.groupName {
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -214,7 +214,7 @@
 }
 
 /* A project's start folder beside its name, where it differs from it: a secondary fact, muted, the first to give way. */
-.placeAside {
+.groupAside {
 	flex: 0 100 auto;
 	min-inline-size: 0;
 	overflow: hidden;
@@ -230,7 +230,7 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.placeEnd {
+.groupEnd {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
@@ -239,16 +239,16 @@
 	pointer-events: none;
 }
 
-.placeEnd > .count {
+.groupEnd > .count {
 	order: 0;
 }
 
-.placeEnd > .count:not([data-amp-count-shown]) {
+.groupEnd > .count:not([data-amp-count-shown]) {
 	display: none;
 }
 
 /* A folded group always shows how many it holds: its rows are out of sight. */
-.placeEnd:not([data-amp-open]) > .count {
+.groupEnd:not([data-amp-open]) > .count {
 	display: inline;
 }
 
@@ -264,16 +264,16 @@
 	transition: rotate 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.placeEnd:not([data-amp-open]) .chevron > svg {
+.groupEnd:not([data-amp-open]) .chevron > svg {
 	rotate: -90deg;
 }
 
-.placeEnd:not([data-amp-open]):dir(rtl) .chevron > svg {
+.groupEnd:not([data-amp-open]):dir(rtl) .chevron > svg {
 	rotate: 90deg;
 }
 
 /* A new thread there: Amp's square pen, a 20 px ghost button, with its tip above. */
-.placeAction {
+.groupAction {
 	position: relative;
 	z-index: 1;
 	display: none;
@@ -290,34 +290,34 @@
 	cursor: pointer;
 }
 
-.placeAction > svg {
+.groupAction > svg {
 	inline-size: 0.875rem;
 	block-size: 0.875rem;
 }
 
-.placeAction:hover {
+.groupAction:hover {
 	background: var(--amp-hover);
 	color: var(--semantic-color-text-primary);
 }
 
-.placeAction:focus-visible {
+.groupAction:focus-visible {
 	outline: none;
 	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
 }
 
 @media (hover: hover) {
-	.placeHead:is(:hover, :has(:focus-visible)) .count {
+	.groupHead:is(:hover, :has(:focus-visible)) .count {
 		display: inline;
 	}
 
-	.placeHead:is(:hover, :has(:focus-visible)) :is(.placeAction, .chevron) {
+	.groupHead:is(:hover, :has(:focus-visible)) :is(.groupAction, .chevron) {
 		display: inline-flex;
 	}
 }
 
 /* Without a pointer the new thread and the chevron stay, the new thread a touch target of the rows' height. */
 @media (hover: none) {
-	.placeAction {
+	.groupAction {
 		display: inline-flex;
 		inline-size: 2rem;
 		block-size: 2rem;
@@ -395,8 +395,8 @@
 /* Forced colours draw no shadow: the focus rings are outlines there. */
 @media (forced-colors: active) {
 	.needs:focus-visible,
-	.placeAction:focus-visible,
-	.placeHead:has(> .fold:focus-visible) {
+	.groupAction:focus-visible,
+	.groupHead:has(> .fold:focus-visible) {
 		outline: 2px solid Highlight;
 	}
 }

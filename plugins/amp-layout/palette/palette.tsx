@@ -2,8 +2,8 @@
 // search row (a magnifier, the field, the three filter chips), the results by group, and a footer of key hints. Elanor's
 // `Modal` (Base UI's dialog) with no backdrop drawn, Amp's overlay being invisible; its popup is the palette's modal
 // command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the view
-// under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the places
-// (`places.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
+// under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the workspaces
+// (`workspaces.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
 // landed. "Search messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
 // search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
 //
@@ -38,9 +38,9 @@ import styles from "../styles/palette.module.css";
 import { useMachineNames } from "../threads/machines.tsx";
 import { type OfferedCommand, useOfferedCommands } from "./commands.ts";
 import { type PaletteStart, SearchMessages } from "./opener.ts";
-import { usePlaces } from "./places.ts";
 import { FILTERS, type Filter, type Heading, type Row, readQuery, resultsOf } from "./results.ts";
-import { CommandRow, HitRows, PlaceRow, SearchRow, type ShownRow } from "./rows.tsx";
+import { CommandRow, HitRows, SearchRow, type ShownRow, WorkspaceRow } from "./rows.tsx";
+import { useOfferedWorkspaces } from "./workspaces.ts";
 
 /**
  * What a pick hands the hold: its name (what a failure is reported with: a command's id, which Pi's notice titles by
@@ -122,9 +122,9 @@ function Body({
 	const [mode, setMode] = useState<Mode>(start === "hits" ? { kind: "hits", query: "" } : ROOT);
 	const [selected, setSelected] = useState(0);
 	const commands = useOfferedCommands(focused, own);
-	const places = usePlaces(model);
+	const workspaces = useOfferedWorkspaces(model);
 	const machines = useMachineNames(model.root);
-	const current = useCurrentPlace();
+	const current = useCurrentWorkspace();
 	const { filter, query } = readQuery(text, chosen);
 	const rows = useMemo<readonly Row[]>(
 		() =>
@@ -132,11 +132,11 @@ function Body({
 				? []
 				: resultsOf(filter, query, {
 						commands: [...commands.values()].map((each) => each.item),
-						sessions: places.sessions,
-						spaces: places.spaces,
+						sessions: workspaces.sessions,
+						spaces: workspaces.spaces,
 						current,
 					}),
-		[mode, filter, query, commands, places, current],
+		[mode, filter, query, commands, workspaces, current],
 	);
 	const list = useRef<HTMLDivElement>(null);
 	// A new query or filter selects the first row again.
@@ -207,7 +207,7 @@ function Body({
 			: filter === "all"
 				? t("searchEverything")
 				: t(filter === "commands" ? "searchCommands" : "searchSessions");
-	const rowProps = { machines, model, places, query, select: setSelected } as const;
+	const rowProps = { machines, model, workspaces, query, select: setSelected } as const;
 	return (
 		<div className={styles.body} data-command-palette-body="">
 			<div className={styles.top}>
@@ -294,7 +294,7 @@ function Body({
 								);
 							}
 							return (
-								<PlaceRow
+								<WorkspaceRow
 									item={item}
 									key={item.key}
 									onPick={() =>
@@ -415,8 +415,8 @@ const HEADING_WORDS = {
 	prompt: "sectionPrompt",
 } as const satisfies Readonly<Record<Heading, string>>;
 
-/** The session or place in view (`undefined`: none), which Recent leaves out. */
-function useCurrentPlace(): WorkspaceId | undefined {
+/** The session or workspace in view (`undefined`: none), which Recent leaves out. */
+function useCurrentWorkspace(): WorkspaceId | undefined {
 	const route = useRoute();
 	return route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
 }

@@ -49,7 +49,7 @@ function source(fake: FakeWatch, read: () => RepoRead) {
 	return {
 		counted,
 		source: {
-			place: undefined,
+			folders: undefined,
 			read: async (): Promise<Read> => {
 				counted.reads++;
 				const now = read();

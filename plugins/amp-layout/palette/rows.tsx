@@ -1,6 +1,6 @@
 // The palette's rows, as Amp's in the sidebar's text sizes (what stands at the right smaller and muted): a command
 // (its title, its keys in effect as caps), a session (its machine's icon pulsing while it works, its title, normal
-// once read, its place at the right: its project, its folder, its machine or No project, as the sidebar groups it; a
+// once read, its group at the right: its project, its folder, its machine or No project, as the sidebar groups it; a
 // session in a workspace reads "Workspace › title"), a workspace, "Search messages… <query>", and the message
 // search's hits. A row is an option of the list: the pointer moving over it selects it, a press picks it (the field
 // keeps the focus).
@@ -15,15 +15,15 @@ import { ChevronRightIcon } from "../shared/icons.tsx";
 import { CommandKeys } from "../shared/keycap.tsx";
 import { messages } from "../shared/messages.ts";
 import styles from "../styles/palette.module.css";
+import { groupKeyOf } from "../threads/group-keys.ts";
+import { useGroupName } from "../threads/group-name.tsx";
 import { useLocation } from "../threads/location.ts";
 import { type Machines, RowLead } from "../threads/machines.tsx";
-import { usePlaceName } from "../threads/place-name.tsx";
-import { placeOf } from "../threads/places.ts";
 import type { OfferedCommand } from "./commands.ts";
 import { type Hits, useMessageHits } from "./message-search.ts";
 import { SearchMessages } from "./opener.ts";
-import type { Places, SessionPlace } from "./places.ts";
-import type { PlaceItem, Row } from "./results.ts";
+import type { Row, WorkspaceItem } from "./results.ts";
+import type { OfferedWorkspaces, SessionItem } from "./workspaces.ts";
 
 /** A row as the list draws it: what it shows, its place in the list, whether it is the selected one. */
 export type ShownRow = { readonly row: Row; readonly index: number; readonly selected: boolean };
@@ -33,7 +33,7 @@ type RowContext = {
 	readonly shown: ShownRow;
 	readonly model: RailModel;
 	readonly machines: Machines;
-	readonly places: Places;
+	readonly workspaces: OfferedWorkspaces;
 	readonly query: string;
 	readonly select: (index: number) => void;
 	readonly onPick: () => void;
@@ -103,8 +103,8 @@ export function SearchRow(context: RowContext) {
 }
 
 /** A session or a workspace. */
-export function PlaceRow({ item, ...context }: RowContext & { readonly item: PlaceItem }) {
-	const session = item.kind === "session" ? context.places.byKey.get(item.key) : undefined;
+export function WorkspaceRow({ item, ...context }: RowContext & { readonly item: WorkspaceItem }) {
+	const session = item.kind === "session" ? context.workspaces.byKey.get(item.key) : undefined;
 	if (session !== undefined && isSession(session)) return <SessionRowLine {...context} session={session} />;
 	return (
 		<Option {...context} kind={item.kind}>
@@ -115,14 +115,14 @@ export function PlaceRow({ item, ...context }: RowContext & { readonly item: Pla
 	);
 }
 
-const isSession = (place: PlaceItem | SessionPlace): place is SessionPlace => "row" in place;
+const isSession = (item: WorkspaceItem | SessionItem): item is SessionItem => "row" in item;
 
-/** A session: its machine's icon, its title (its workspace's name before it), its place at the right. */
-function SessionRowLine({ session, ...context }: RowContext & { readonly session: SessionPlace }) {
+/** A session: its machine's icon, its title (its workspace's name before it), its group at the right. */
+function SessionRowLine({ session, ...context }: RowContext & { readonly session: SessionItem }) {
 	const { t } = useMessages(messages);
 	const { row } = session;
 	const location = useLocation(row.row) ?? undefined;
-	const space = context.places.byKey.get(row.parent);
+	const space = context.workspaces.byKey.get(row.parent);
 	const unread = markOf(row) === "unread";
 	return (
 		<Option {...context} kind="session">
@@ -145,28 +145,33 @@ function SessionRowLine({ session, ...context }: RowContext & { readonly session
 			</span>
 			{space?.kind === "space" ? null : (
 				<span className={styles.end}>
-					<PlaceLabel location={location} model={context.model} machines={context.machines} session={session} />
+					<SessionGroupLabel
+						location={location}
+						model={context.model}
+						machines={context.machines}
+						session={session}
+					/>
 				</span>
 			)}
 		</Option>
 	);
 }
 
-/** Where a session works, as the sidebar groups it (`placeOf`). */
-function PlaceLabel({
+/** Where a session works, as the sidebar groups it (`groupKeyOf`). */
+function SessionGroupLabel({
 	session,
 	location,
 	model,
 	machines,
 }: {
-	readonly session: SessionPlace;
+	readonly session: SessionItem;
 	readonly location: Location | undefined;
 	readonly model: RailModel;
 	readonly machines: Machines;
 }) {
 	const { row } = session;
-	const place = placeOf(row.row, row.parent, model.root, machines.ready ? location : undefined, machines.here);
-	return <span className={styles.aside}>{usePlaceName(place, model, machines)}</span>;
+	const groupKey = groupKeyOf(row.row, row.parent, model.root, machines.ready ? location : undefined, machines.here);
+	return <span className={styles.aside}>{useGroupName(groupKey, model, machines)}</span>;
 }
 
 /** The message search's hits for `query`: each its session's title and the message's words, opening there. */

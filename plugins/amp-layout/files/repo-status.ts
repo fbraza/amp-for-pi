@@ -1,10 +1,10 @@
 // `RepoStatus { workspace, machine, folder }` on the server: the git repository holding a folder, for the Files view's
 // colours. The access is the layout's one machine check (`shared/machine-access-server.ts`): admitted as Files is
-// (`admitMachine`: a person with Use or Read on the machine at the place, live); each read takes the follower's reach
-// (`reachOfFolders`: Read's place folders as they are now; a followed member has no caller's context to ask with),
+// (`admitMachine`: a person with Use or Read on the machine at the workspace, live); each read takes the follower's reach
+// (`reachOfFolders`: the folders Read reaches as they are now; a followed member has no caller's context to ask with),
 // reaches the machine anew (`reachedMachine`), places the folder through Files' `reachablePath` (anywhere for Use, the
-// place's folders and its uploads folder for Read, links followed), asks git for the repository's root and, for Read,
-// refuses a root outside the place's folders (`inFolders`, `outsideFolders`), as Pi's `Vcs` does. Then `git status
+// workspace's folders and its uploads folder for Read, links followed), asks git for the repository's root and, for Read,
+// refuses a root outside the workspace's folders (`inFolders`, `outsideFolders`), as Pi's `Vcs` does. Then `git status
 // --porcelain=v2 -z --ignored=matching --untracked-files=normal --ignore-submodules=dirty` through one hardened `Git`
 // (`git-command.ts`), bounded (`STATUS_MAX`, 15 s a command): an untracked or ignored folder is one entry, never its
 // files (20,000 untracked files in 200 folders: 4 records, in the same 90 ms), and a row below it takes its state from
@@ -18,7 +18,7 @@
 // `web/node_modules` would pass the watcher's 10,000 folders) and quiet (its changes read nothing). The watch leaves
 // out only names: one top folder's watch leaves out every folder of that name in it (a tracked `web/src/node_modules`
 // beside an ignored `web/node_modules`), never one in another top folder (`src/build` with an ignored `build/` at the
-// top stays watched). Read's place folders are followed too. `refresh` (the page's Retry, its tab shown again, its
+// top stays watched). The folders Read reaches are followed too. `refresh` (the page's Retry, its tab shown again, its
 // window focused) reads again at once. The object outlives its last holder by `LINGER_MS`, so a tab shown again reads
 // nothing.
 
@@ -69,13 +69,13 @@ export function serveRepoStatus(host: FacetHost<PiRoamPrincipal>): void {
 		({ workspace, machine, folder }, _principal, { access }, self) => {
 			const things = self.get(Things, {});
 			const keep = self.registry(MachineConnections);
-			// Read's folders: the place's, read at each read and followed (Use reads none).
-			const place = access === "read" ? self.get(PlaceFoldersOf, { workspace, machine }) : undefined;
-			const reader: Reader = { things, keep: () => keep.value, place, workspace, machine, folder };
+			// Read's folders: the workspace's, read at each read and followed (Use reads none).
+			const folders = access === "read" ? self.get(PlaceFoldersOf, { workspace, machine }) : undefined;
+			const reader: Reader = { things, keep: () => keep.value, folders, workspace, machine, folder };
 			const followers = new Set<Follower>();
 			return {
 				status: self.follow(async (observer, context) => {
-					const source = { read: (ctx: Context) => readRepo(reader, ctx), place };
+					const source = { read: (ctx: Context) => readRepo(reader, ctx), folders };
 					const follower = await follow(source, context, (read, ctx) =>
 						observer.advance({ kind: "value", value: read, ops: [["r", read]], retired: false }, ctx),
 					);
@@ -98,11 +98,11 @@ export function serveRepoStatus(host: FacetHost<PiRoamPrincipal>): void {
 	);
 }
 
-/** What a read needs: the World, the keeper now, Read's place folders, and the object's params. */
+/** What a read needs: the World, the keeper now, the folders Read reaches, and the object's params. */
 type Reader = {
 	readonly things: Reference<typeof Things>;
 	readonly keep: () => MachineKeep;
-	readonly place: Reference<typeof PlaceFoldersOf> | undefined;
+	readonly folders: Reference<typeof PlaceFoldersOf> | undefined;
 	readonly workspace: WorkspaceId;
 	readonly machine: MachineId;
 	readonly folder: string;
@@ -111,8 +111,8 @@ type Reader = {
 /** The repository holding the reader's folder now (see the file's head); a failure is its value. */
 async function readRepo(reader: Reader, context: Context): Promise<Read> {
 	try {
-		const { things, keep, place, workspace, machine } = reader;
-		const reach = await reachOfFolders(place, context);
+		const { things, keep, folders, workspace, machine } = reader;
+		const reach = await reachOfFolders(folders, context);
 		const host = await reachedMachine(things, keep(), { workspace, machine }, context);
 		const git = gitOn(host.env, context);
 		const where = await reachablePath(host, reach, workspace, reader.folder, context);

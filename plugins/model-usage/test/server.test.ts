@@ -124,7 +124,7 @@ describe("ProviderUsage", () => {
 		});
 	});
 
-	it("lets a Viewer of the provider's place in, and denies them once their role is gone", async () => {
+	it("lets a Viewer of the provider's workspace in, and denies them once their role is gone", async () => {
 		const provider = await testModelProvider(t, { workspace: pi, by: owner }, context);
 		// A person with no role there is refused.
 		const bea = await person(t, { name: "Bea" }, context);

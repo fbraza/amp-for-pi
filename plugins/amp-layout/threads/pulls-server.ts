@@ -200,11 +200,11 @@ export function servePulls(host: FacetHost<PiRoamPrincipal>): void {
  * read now: the session's location and each subagent's not archived).
  */
 async function checkSessionMachine(session: SessionId, machine: MachineId, ctx: Ctx): Promise<void> {
-	const place = await ctx.get(PlaceFoldersOf, { workspace: session, machine });
+	const folders = await ctx.get(PlaceFoldersOf, { workspace: session, machine });
 	try {
-		if ((await foldersNow(place, ctx)).length > 0) return;
+		if ((await foldersNow(folders, ctx)).length > 0) return;
 	} finally {
-		place.release();
+		folders.release();
 	}
 	throw forbidden(`amp layout: session ${session} works on no folder of machine ${machine}`, {
 		message: messages.message("notSessionMachine"),

@@ -139,7 +139,7 @@ function HistoryWays() {
 
 /**
  * Where a new thread starts: the start screen at the project of the person's last session, else at the root; where
- * neither makes sessions, nowhere (the add sheet instead). `start` opens the start screen at a place.
+ * neither makes sessions, nowhere (the add sheet instead). `start` opens the start screen in a workspace.
  */
 function useStart(model: RailModel) {
 	const { root } = model;
@@ -149,10 +149,10 @@ function useStart(model: RailModel) {
 	const last = useLastProject(root);
 	const lastAnswer = model.source.useFacts(last);
 	const lastFacts = lastAnswer.kind === "ready" ? lastAnswer.value : undefined;
-	// The start screen has no public link: `~new/<place>` is the coding app's own address for it.
+	// The start screen has no public link: `~new/<workspace>` is the coding app's own address for it.
 	const start = useCallback(
-		(place: WorkspaceId) =>
-			links.open({ kind: "workspace", workspace: root }, { kind: "piece", piece: ["~new", place] }),
+		(workspace: WorkspaceId) =>
+			links.open({ kind: "workspace", workspace: root }, { kind: "piece", piece: ["~new", workspace] }),
 		[links, root],
 	);
 	const startsAt = lastFacts?.makes.includes(SessionWorkspace.name)
@@ -173,11 +173,11 @@ function Adding({
 	onClose,
 }: {
 	readonly model: RailModel;
-	readonly start: (place: WorkspaceId) => void;
+	readonly start: (workspace: WorkspaceId) => void;
 	readonly onClose: () => void;
 }) {
 	const instead = useMemo(
-		() => new Map<KindName, (place: WorkspaceId) => void>([[SessionWorkspace.name, start]]),
+		() => new Map<KindName, (workspace: WorkspaceId) => void>([[SessionWorkspace.name, start]]),
 		[start],
 	);
 	return <AddThing instead={instead} onAdded={onClose} onClose={onClose} opens workspace={model.root} />;

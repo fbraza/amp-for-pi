@@ -1,7 +1,7 @@
 // Kurowire's grids, for the parts of the sidebar that treat them apart: the Projects view lists the projects that have
 // one, the Threads list leaves their agents out (`filters.ts`). The grids are a Selection by their kind's name
 // (`contract.ts`), so nothing of Kurowire is needed to list them, and without Kurowire there are none; each one's agents
-// are read through Kurowire's own contract (a copy of it, built into this plugin), the places above each through
+// are read through Kurowire's own contract (a copy of it, built into this plugin), the workspaces above each through
 // `Locate`. The agents are kept on the device meanwhile, so the Threads list doesn't show them while grids load.
 import { arr, str, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useLocate, usePageSlot, useRegistry, useSelection, useThing } from "@earendil-works/pi-roam/v1/web";
@@ -11,7 +11,7 @@ import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, us
 import { GRID_KIND, Grids } from "../contract.ts";
 import { threadsWeb } from "../shared/web-plugin.ts";
 import { SCREEN } from "../threads/session-lists.ts";
-import { type GridAt, type GridPlaces, gridPlaces } from "./filters.ts";
+import { type GridAt, type GridWorkspaces, gridWorkspaces } from "./filters.ts";
 
 export type KnownGrids = {
 	/** Whether Kurowire is on this page. */
@@ -19,7 +19,7 @@ export type KnownGrids = {
 	/** Whether every grid listed has been read. */
 	readonly ready: boolean;
 	readonly count: number;
-	readonly places: GridPlaces;
+	readonly workspaces: GridWorkspaces;
 	/** The agents of the grids, by session, with their grid once it is read. */
 	readonly agents: ReadonlyMap<string, GridAt | undefined>;
 };
@@ -28,7 +28,7 @@ const NONE: KnownGrids = {
 	installed: false,
 	ready: true,
 	count: 0,
-	places: gridPlaces([]),
+	workspaces: gridWorkspaces([]),
 	agents: new Map(),
 };
 
@@ -71,7 +71,7 @@ export function GridsProvider({ root, children }: { readonly root: WorkspaceId; 
 			installed,
 			ready,
 			count: rows?.length ?? 0,
-			places: gridPlaces(grids.map((grid) => grid.path)),
+			workspaces: gridWorkspaces(grids.map((grid) => grid.path)),
 			agents: installed ? agents : NONE.agents,
 		};
 	}, [installed, read, ready, rows, kept]);
@@ -83,7 +83,7 @@ export function GridsProvider({ root, children }: { readonly root: WorkspaceId; 
 	return (
 		<Context value={value}>
 			{installed
-				? rows?.map((row) => <Watch grid={row.row as ThingId} key={row.row} place={row.parent} tell={tell} />)
+				? rows?.map((row) => <Watch grid={row.row as ThingId} key={row.row} workspace={row.parent} tell={tell} />)
 				: null}
 			{children}
 		</Context>
@@ -91,39 +91,39 @@ export function GridsProvider({ root, children }: { readonly root: WorkspaceId; 
 }
 
 const same = (a: Read, b: Read) =>
-	a.place === b.place && a.agents.join() === b.agents.join() && a.path.join() === b.path.join();
+	a.workspace === b.workspace && a.agents.join() === b.agents.join() && a.path.join() === b.path.join();
 
 const READ = ["agents"] as const;
 
 /** Reads one grid's agents and where it is; draws nothing. */
 function Watch({
 	grid,
-	place,
+	workspace,
 	tell,
 }: {
 	readonly grid: ThingId;
-	readonly place: WorkspaceId;
+	readonly workspace: WorkspaceId;
 	readonly tell: (grid: ThingId, read: Read | undefined) => void;
 }) {
-	const hold = useThing(GridKind, place, grid as never, READ);
-	const located = useLocate({ kind: "workspace", workspace: place });
+	const hold = useThing(GridKind, workspace, grid as never, READ);
+	const located = useLocate({ kind: "workspace", workspace });
 	const agents = hold.kind === "ready" ? hold.held.data.agents.map(({ id }) => id as string).join() : undefined;
 	const path =
 		located.kind === "ready" && located.placement === "workspace"
 			? located.path.map((row) => row.workspace).join()
 			: undefined;
-	// A grid or a place that can't be read counts as read, with nothing of it.
+	// A grid or a workspace that can't be read counts as read, with nothing of it.
 	const settled = hold.kind !== "loading" && located.kind !== "loading";
 	useEffect(() => {
 		if (!settled) return;
 		const above = path === undefined ? [] : (path.split(",") as WorkspaceId[]);
 		tell(grid, {
 			grid,
-			place,
+			workspace,
 			agents: agents ? agents.split(",") : [],
-			path: above.at(-1) === place ? above : [...above, place],
+			path: above.at(-1) === workspace ? above : [...above, workspace],
 		});
-	}, [settled, agents, path, grid, place, tell]);
+	}, [settled, agents, path, grid, workspace, tell]);
 	useEffect(() => () => tell(grid, undefined), [grid, tell]);
 	return null;
 }

@@ -16,16 +16,16 @@ layout's picker imports `contract.web.ts` and `contract.ts` the same way.
 | `contract.web.ts` | `useProviderUsage(provider)`, `useWeeklyUsage(provider, family?)` |
 | `contract.server.ts` | `UsageSources` and what a source is (`UsageSource`, `UsageAccount`, `UsageRead`, `UsageReading`) |
 | `server.ts` | the registry's service, `ProviderUsage`'s factory: the account, the first source that matches, the read |
-| `reader.ts` | `ProviderUsage`'s admission: the caller's Read on the provider, at its place, live |
+| `reader.ts` | `ProviderUsage`'s admission: the caller's Read on the provider, in its workspace, live |
 | `readings.ts` | the readings kept per provider and source: five minutes, a failure one, reads shared; a failure's figures, the last good read's at its time, a quarter of an hour at most |
 | `plugins/usage-anthropic/` | `fbraza.usage-anthropic`: a Claude subscription's limits from Anthropic's OAuth usage endpoint |
 | `plugins/usage-radius/` | `fbraza.usage-radius`: the Radius organization's budgets, else the member's seat, else the balance |
 | each plugin's `test/`, `test-kit/fakes.ts`, `test-kit/fixtures/` | the sources' reads on fixtures, the line's choice, the readings, the server end to end |
 
 `ProviderUsage` is hosted on the server and reads as the server, which no tick binds: its admission (`admitReader`)
-asks a local object, `UsageReader { provider, callerKey }`, which holds the provider's place (`ThingPlace`, as the
-server) and follows what that place gives the caller (`Gives`): Read on the provider lets them in, a role taken away
-denies the hold at once. Only the provider's own place counts (the picker names no workspace); someone who sees a
+asks a local object, `UsageReader { provider, callerKey }`, which holds the provider's workspace (`ThingPlace`, as the
+server) and follows what that workspace gives the caller (`Gives`): Read on the provider lets them in, a role taken away
+denies the hold at once. Only the workspace the provider lives in counts (the picker names no workspace); someone who sees a
 provider only through a link into another workspace is refused. The server's own code is always let in.
 
 A read is one root as the server: the provider's kind (`Things.kindOf`), its login (`info`, held as `ModelProvider`),

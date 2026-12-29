@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { type CommandItem, type Offered, type PlaceItem, readQuery, resultsOf } from "../palette/results.ts";
+import { type CommandItem, type Offered, readQuery, resultsOf, type WorkspaceItem } from "../palette/results.ts";
 import { sectionOf } from "../palette/sections.ts";
 
 const command = (key: string, title: string, more: Partial<CommandItem> = {}): CommandItem => ({
@@ -16,7 +16,7 @@ const command = (key: string, title: string, more: Partial<CommandItem> = {}): C
 	...more,
 });
 
-const place = (kind: PlaceItem["kind"], key: string, title: string, touchedAt?: number): PlaceItem => ({
+const workspace = (kind: WorkspaceItem["kind"], key: string, title: string, touchedAt?: number): WorkspaceItem => ({
 	kind,
 	key: key as WorkspaceId,
 	title,
@@ -35,11 +35,11 @@ const OFFERED: Offered = {
 		command("fbraza.amplayout.measures", "Amp layout: Window measures"),
 	],
 	sessions: [
-		place("session", "s1", "Removed Steam games", 10),
-		place("session", "s2", "CLI nested threads", 30),
-		place("session", "s3", "Lettre du Père Noël", 20),
+		workspace("session", "s1", "Removed Steam games", 10),
+		workspace("session", "s2", "CLI nested threads", 30),
+		workspace("session", "s3", "Lettre du Père Noël", 20),
 	],
-	spaces: [place("space", "w1", "Research")],
+	spaces: [workspace("space", "w1", "Research")],
 	current: "s2" as WorkspaceId,
 };
 

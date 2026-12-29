@@ -62,7 +62,7 @@
 	background: transparent;
 }
 
-.tree [data-coding-item-of="place"] > div:has(> :first-child [data-amp-place-icon]) {
+.tree [data-coding-item-of="place"] > div:has(> :first-child [data-amp-group-icon]) {
 	grid-template-columns: 1rem minmax(0, 1fr) fit-content(40%);
 }
 
@@ -95,7 +95,7 @@
 	content: "";
 }
 
-.tree [data-amp-place-icon] > svg {
+.tree [data-amp-group-icon] > svg {
 	inline-size: 1rem;
 	block-size: 1rem;
 }

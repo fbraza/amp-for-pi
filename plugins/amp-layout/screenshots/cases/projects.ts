@@ -39,7 +39,7 @@ it("takes pictures of Projects beside Threads", { skip: BROWSER_SKIP }, async (t
 	await shown(browser, '[data-transcript-answer="final"]');
 	await browser.click('[data-amp-sidebar] [data-amp-row] [data-coding-row]:not([aria-current="page"])');
 	// One pinned.
-	await rightClick(browser, '[data-amp-place="project"] [data-amp-row]');
+	await rightClick(browser, '[data-amp-group-kind="project"] [data-amp-row]');
 	await pick(browser, "^Pin$");
 	await shown(browser, "[data-coding-pinned] [data-amp-row]");
 	await settle();

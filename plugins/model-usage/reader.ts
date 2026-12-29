@@ -1,11 +1,11 @@
 // Who may read a provider's usage: whoever may read the provider itself (`ModelProvider`'s Read, a person let in on it
 // with Viewer at least). `ProviderUsage` is hosted on the server and reads as the server, which no tick binds, so its
-// admission asks this itself: the provider's place (`ThingPlace`, held as the server) and what that place gives the
+// admission asks this itself: the provider's workspace (`ThingPlace`, held as the server) and what that workspace gives the
 // caller now (`Gives`), followed live, so a role taken away while the picker is open denies the hold at once.
 //
-// Only the provider's own place counts, not a workspace it is linked into: the picker names no workspace, and a
-// provider is let in on from where it lives (Settings makes it in Pi or a place, and the places below see it from
-// there). Someone who reads it only through a link is refused, which errs on the side of showing nothing.
+// Only the workspace the provider lives in counts, not one it is linked into: the picker names no workspace, and a
+// provider is let in on from where it lives (Settings makes it at Global or in a workspace, and the workspaces below
+// see it from there). Someone who reads it only through a link is refused, which errs on the side of showing nothing.
 
 import {
 	type Admission,
@@ -36,48 +36,48 @@ export const UsageReader = modelUsagePlugin.local("usage-reader", {
 	members: { reads: bool() },
 });
 
-/** Where a provider lives: its place, or `null` while it is given nowhere (removed, its place archived, no such thing). */
+/** Where a provider lives: its workspace, or `null` while it is nowhere (removed, its workspace archived, no such thing). */
 type Home = WorkspaceId | null;
 
-/** What a place gives one caller, by thing (`Gives`' answers, the part read here). */
+/** What a workspace gives one caller, by thing (`Gives`' answers, the part read here). */
 type Answers = Readonly<Record<string, { readonly ticks: readonly string[] }>>;
 
 /** Serves `UsageReader` on `host`. */
 export function serveUsageReader(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(UsageReader, ({ provider, callerKey }, self) => {
 		const runtime = self.registry(ServerRuntime);
-		// `undefined` until the place first answers: the follow below waits for it.
+		// `undefined` until the provider's workspace first answers: the follow below waits for it.
 		const home = self.writable<Home | undefined>(undefined);
 		self.open(
 			async (context) => {
-				const place = runtime.value.host.hold(ThingPlace, { thing: provider }, context);
+				const lives = runtime.value.host.hold(ThingPlace, { thing: provider }, context);
 				try {
-					const watch = await place.state.watch(context);
-					// The place's own state, live or denied; loading and waiting change nothing.
+					const watch = await lives.state.watch(context);
+					// The hold's own state, live or denied; loading and waiting change nothing.
 					const seen = (state: RefState) => {
-						if (state.kind === "live") home.set(place.workspace.value);
+						if (state.kind === "live") home.set(lives.workspace.value);
 						else if (state.kind === "failed" && state.cause.kind === "denied") home.set(null);
 					};
 					seen(watch.value);
 					watch.start(async (call) => {
 						if (call.kind === "value") seen(call.value);
 					});
-					// A provider moved to another place stays live: its place's member says where.
-					void place.workspace.watch(context).then(
+					// A provider moved to another workspace stays live: the hold's `workspace` member says where.
+					void lives.workspace.watch(context).then(
 						(moves) =>
 							moves.start(async (call) => {
-								if (call.kind === "value" && place.state.value.kind === "live") home.set(call.value);
+								if (call.kind === "value" && lives.state.value.kind === "live") home.set(call.value);
 							}),
 						() => {},
 					);
-					return place;
+					return lives;
 				} catch (error) {
 					// Given up before its first answer: the close below never gets the hold.
-					place.release();
+					lives.release();
 					throw error;
 				}
 			},
-			(place) => place.release(),
+			(lives) => lives.release(),
 		);
 		const reads = self.follow(home, async (workspace, observer, context) => {
 			if (workspace === null) return { value: false, detach: () => {} };

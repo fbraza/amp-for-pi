@@ -8,38 +8,41 @@ import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import type { FolderAt, Location } from "../shared/at.ts";
 import { folderLabel, folderName } from "../shared/folder-name.ts";
 
-/** Where a session works, as the list groups it. */
-export type Place =
+/** Where a session works, as the list groups it: the key of the group it is listed under. */
+export type SessionGroupKey =
 	| { readonly kind: "project"; readonly project: WorkspaceId }
 	| { readonly kind: "folder"; readonly machine: MachineId; readonly folder: string }
 	| { readonly kind: "machine"; readonly machine: MachineId }
 	| { readonly kind: "none" };
 
-/** A place's key: its group's, and its fold's. */
-function placeKey(place: Place): string {
-	switch (place.kind) {
+/**
+ * A group key's text: its group's id, and its fold's in the person's stored folds (`project:<id>`, `folder:<machine>:
+ * <folder>`, `machine:<id>`, `none`), so these never change.
+ */
+function groupKeyId(groupKey: SessionGroupKey): string {
+	switch (groupKey.kind) {
 		case "project":
-			return `project:${place.project}`;
+			return `project:${groupKey.project}`;
 		case "folder":
-			return `folder:${place.machine}:${place.folder}`;
+			return `folder:${groupKey.machine}:${groupKey.folder}`;
 		case "machine":
-			return `machine:${place.machine}`;
+			return `machine:${groupKey.machine}`;
 		case "none":
 			return "none";
 	}
 }
 
 /**
- * Where a session works: its place when that is below `root`; else its `location`'s folder, unless that is a home or
+ * Where a session works, as its group's key: its project when its parent is below `root`; else its `location`'s folder, unless that is a home or
  * a scratch folder (`session`'s own); else the location's machine unless it is this device (`here`); else no project.
  */
-export function placeOf(
+export function groupKeyOf(
 	session: WorkspaceId,
 	parent: WorkspaceId,
 	root: WorkspaceId,
 	location: Location | undefined,
 	here: ReadonlySet<string>,
-): Place {
+): SessionGroupKey {
 	if (parent !== root) return { kind: "project", project: parent };
 	if (location === undefined) return { kind: "none" };
 	const { machine, folder } = location;
@@ -48,12 +51,14 @@ export function placeOf(
 }
 
 /** The folder a folder's group stands for, as the person reaches it from the rail's `root`, where its sessions are. */
-export function folderOfPlace(place: Place, root: WorkspaceId): FolderAt | undefined {
-	return place.kind === "folder" ? { workspace: root, machine: place.machine, folder: place.folder } : undefined;
+export function folderOfGroup(groupKey: SessionGroupKey, root: WorkspaceId): FolderAt | undefined {
+	return groupKey.kind === "folder"
+		? { workspace: root, machine: groupKey.machine, folder: groupKey.folder }
+		: undefined;
 }
 
-/** What a group's header draws for its place: a project's box, a folder (marked as a git repository's), a machine, or No project. */
-export type PlaceMark = "project" | "repository" | "folder" | "machine" | "none";
+/** What a group's header draws for its key: a project's box, a folder (marked as a git repository's), a machine, or No project. */
+export type GroupMark = "project" | "repository" | "folder" | "machine" | "none";
 
 /**
  * What a project's group says of its start folder beside its name, muted: the folder's last part where it differs
@@ -65,16 +70,16 @@ export function projectFolderAside(name: string, folder: string | undefined): st
 	return label === name ? undefined : label;
 }
 
-/** A group: its place, its key and its rows, in the rows' order. */
-export type PlaceGroup<R> = { readonly place: Place; readonly key: string; readonly rows: readonly R[] };
+/** A group: its key, its key's text (`key`) and its rows, in the rows' order. */
+export type SessionGroup<R> = { readonly groupKey: SessionGroupKey; readonly key: string; readonly rows: readonly R[] };
 
-/** `rows` by place (`placeOfRow`), in the order of each place's first row, No project last. */
-export function byPlace<R>(rows: readonly R[], placeOfRow: (row: R) => Place): readonly PlaceGroup<R>[] {
-	const groups = new Map<string, { place: Place; key: string; rows: R[] }>();
+/** `rows` by group (`keyOfRow`), in the order of each group's first row, No project last. */
+export function byGroupKey<R>(rows: readonly R[], keyOfRow: (row: R) => SessionGroupKey): readonly SessionGroup<R>[] {
+	const groups = new Map<string, { groupKey: SessionGroupKey; key: string; rows: R[] }>();
 	for (const row of rows) {
-		const place = placeOfRow(row);
-		const key = placeKey(place);
-		const group = groups.get(key) ?? { place, key, rows: [] };
+		const groupKey = keyOfRow(row);
+		const key = groupKeyId(groupKey);
+		const group = groups.get(key) ?? { groupKey, key, rows: [] };
 		group.rows.push(row);
 		groups.set(key, group);
 	}
@@ -87,12 +92,12 @@ export function byPlace<R>(rows: readonly R[], placeOfRow: (row: R) => Place): r
  * folder it is in too (`folderTitle`), "work/notes" and "home/notes". Folders of one name on two machines differ by
  * the machine's name already.
  */
-export function namesakes(places: readonly Place[]): ReadonlySet<string> {
+export function namesakes(groupKeys: readonly SessionGroupKey[]): ReadonlySet<string> {
 	const byName = new Map<string, string[]>();
-	for (const place of places) {
-		if (place.kind !== "folder") continue;
-		const name = `${place.machine}\0${folderLabel(place.folder)}`;
-		byName.set(name, [...(byName.get(name) ?? []), placeKey(place)]);
+	for (const groupKey of groupKeys) {
+		if (groupKey.kind !== "folder") continue;
+		const name = `${groupKey.machine}\0${folderLabel(groupKey.folder)}`;
+		byName.set(name, [...(byName.get(name) ?? []), groupKeyId(groupKey)]);
 	}
 	return new Set([...byName.values()].filter((keys) => keys.length > 1).flat());
 }

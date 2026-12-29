@@ -1,5 +1,5 @@
 // The project tree without the root's own things. With Pi's things switch at all of them ("Sessions and all things"),
-// the coding app's tree draws the root level's things after its places, under Pi's word for the top ("Global": the
+// the coding app's tree draws the root level's things after its workspaces, under Pi's word for the top ("Global": the
 // agent tools, mcp.json, the machines, the model providers… Pi's own configuration, which Amp's layout reaches through
 // Settings). Amp's Projects lists projects: the sidebar hands its body sections a model whose root level has its
 // content alone (things with a view of their own, at the top of the level, as "Sessions and their content" shows them),

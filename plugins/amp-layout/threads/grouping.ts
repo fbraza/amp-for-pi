@@ -1,9 +1,10 @@
-// Which group a session is in: snoozed (drawn in its place's group, marked with its wake time), pinned, working, else
-// the Inbox. Settled is gone: a session settled before stands in the Inbox again, and Archive puts one away.
+// Which group a session is in: snoozed (drawn in its own group by where it works, marked with its wake time), pinned,
+// working, else the rest (`"rest"`: the list's main body; Pi's Inbox is the requests'). Settled is gone: a session
+// settled before stands with the rest again, and Archive puts one away.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { FailedBefore, Filed, FiledAt, Pinned, SnoozedUntil } from "../contract.ts";
 
-export type Group = "pinned" | "inbox" | "working" | "snoozed";
+export type Group = "pinned" | "rest" | "working" | "snoozed";
 
 /** What a row's group is read from; a `SelectionRow` and a present rail row both are one. */
 export type SessionFacts = Pick<SelectionRow, "touchedAt" | "attention" | "marks">;
@@ -40,7 +41,7 @@ export function groupOf(facts: SessionFacts, requestAt: number | undefined, now:
 	const { filed, until, pinned } = filingOf(facts);
 	if (filed === "snoozed" && until > now && !raisedHand(facts, requestAt)) return "snoozed";
 	if (pinned) return "pinned";
-	return facts.attention === "working" && requestAt === undefined ? "working" : "inbox";
+	return facts.attention === "working" && requestAt === undefined ? "working" : "rest";
 }
 
 /**
@@ -74,7 +75,7 @@ export function grouped<R extends SessionFacts & { readonly row: WorkspaceId }>(
 	waiting: Waiting,
 	now: number,
 ): Readonly<Record<Group, readonly R[]>> {
-	const groups: Record<Group, R[]> = { pinned: [], inbox: [], working: [], snoozed: [] };
+	const groups: Record<Group, R[]> = { pinned: [], rest: [], working: [], snoozed: [] };
 	const seen = new Set<WorkspaceId>();
 	for (const row of rows) {
 		if (seen.has(row.row)) continue;
@@ -84,15 +85,15 @@ export function grouped<R extends SessionFacts & { readonly row: WorkspaceId }>(
 	const newest = (time: (row: R) => number) => (a: R, b: R) => time(b) - time(a);
 	groups.pinned.sort(newest((row) => row.touchedAt));
 	groups.working.sort(newest((row) => row.touchedAt));
-	groups.inbox.sort(newest(inboxTime));
-	groups.snoozed.sort(newest(inboxTime));
+	groups.rest.sort(newest(restTime));
+	groups.snoozed.sort(newest(restTime));
 	return groups;
 }
 
 /**
  * A returned or just woken session stands where it came back, any other (one still snoozed too) at its newest message.
  */
-export function inboxTime(facts: SessionFacts): number {
+export function restTime(facts: SessionFacts): number {
 	const { filed, at, until } = filingOf(facts);
 	if (filed === "returned") return Math.max(at, facts.touchedAt);
 	return filed === "snoozed" && until <= Date.now() ? Math.max(until, facts.touchedAt) : facts.touchedAt;

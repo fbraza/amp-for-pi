@@ -9,7 +9,7 @@ import { SCREEN } from "./session-lists.ts";
 const NONE: ReadonlySet<WorkspaceId> = new Set();
 
 /**
- * The place at or below `root` of the last session the person made; `undefined` while it is looked up, and when none of
+ * The workspace at or below `root` of the last session the person made; `undefined` while it is looked up, and when none of
  * the newest sessions (the list's first page) is theirs.
  */
 export function useLastProject(root: WorkspaceId): WorkspaceId | undefined {

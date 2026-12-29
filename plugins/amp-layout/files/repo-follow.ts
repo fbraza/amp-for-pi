@@ -14,7 +14,7 @@
 // up to `watchRetryMaxMs`, from the first again once one is made; one that failed while it ran is tried again after
 // `watchRetryMaxMs` (a running watcher reports most errors as `invalid`); a repository too big to watch (Pi's
 // watcher refuses past 10,000 folders: `TOO_MANY_FOLDERS`) is never tried again while it is the same, polled alone.
-// A change of Read's place folders reads again.
+// A change of the folders Read reaches reads again.
 
 import { BACKGROUND_CONTEXT, type Context, pathBelow, type Reference, withCancel } from "@earendil-works/pi-roam/v1";
 import type { ExecutionEnv, FileError } from "@earendil-works/pi-roam/v1/server";
@@ -39,10 +39,10 @@ export type Read = { readonly read: RepoRead; readonly same: string; readonly wa
 /** One follower of a status: its first read, a read asked at once, its end. */
 export type Follower = { readonly first: RepoRead; readNow(): void; stop(): void };
 
-/** What a follower reads with: its read, and Read's place folders to follow (none for Use). */
+/** What a follower reads with: its read, and the folders Read reaches, to follow (none for Use). */
 export type FollowSource = {
 	readonly read: (context: Context) => Promise<Read>;
-	readonly place: Reference<typeof PlaceFoldersOf> | undefined;
+	readonly folders: Reference<typeof PlaceFoldersOf> | undefined;
 };
 
 /** A follower's clock (see the file's head). */
@@ -171,9 +171,9 @@ export async function follow(
 		// What changed since the read, before the watch was made, is seen by neither: read again, sent if it says so.
 		settle();
 	};
-	// Read's place folders: a change reads again (a folder given or taken changes what may be read).
-	const placeWatch = source.place === undefined ? undefined : await source.place.folders.watch(life.context);
-	placeWatch?.start(async (call) => {
+	// The folders Read reaches: a change reads again (a folder given or taken changes what may be read).
+	const foldersWatch = source.folders === undefined ? undefined : await source.folders.folders.watch(life.context);
+	foldersWatch?.start(async (call) => {
 		if (call.kind === "value") settle();
 	});
 	await watchLast();
@@ -190,7 +190,7 @@ export async function follow(
 			clearTimeout(settleTimer);
 			clearTimeout(pollTimer);
 			dropWatch();
-			void placeWatch?.stop();
+			void foldersWatch?.stop();
 		},
 	};
 }

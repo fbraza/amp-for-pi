@@ -1,7 +1,7 @@
 /* The Archived group's rows (`threads/archived.tsx`): a line (its name, how long ago it was archived) whose press
  * restores and opens it, the accent fill under the pointer and while its menu is open; under the pointer or the focus,
  * in the time's place, Amp's toolbar buttons (`tool.module.css`), Restore and Delete, the name sliding left for them. Without a pointer (a phone, a
- * narrow window) the buttons always stand there. A row whose place gives no Move is plain text (`.plain`). */
+ * narrow window) the buttons always stand there. A row whose parent workspace gives no Move is plain text (`.plain`). */
 .list {
 	margin: 0;
 	padding: 0;

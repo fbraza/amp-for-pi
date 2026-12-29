@@ -1,6 +1,6 @@
 // The Threads list's sessions, read as the sidebar reads them: one selection per filing (unfiled, come back, revived,
 // pinned, working, snoozed, settled) at the rail's root, on the rail's own screen (`SCREEN`), so moving about in the
-// app opens no new list. Pi shares a hold by its params: the palette reading the same lists (`palette/places.ts`) and
+// app opens no new list. Pi shares a hold by its params: the palette reading the same lists (`palette/workspaces.ts`) and
 // the thread tab its session's row (`useSessionRow`: its attention, its filing) fetch nothing more than the sidebar.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";

@@ -40,12 +40,12 @@ import { threadsWeb } from "../shared/web-plugin.ts";
 import styles from "../styles/session-row.module.css";
 import shared from "../styles/shared.module.css";
 import { Collapse } from "./collapse.tsx";
+import { isHome, isScratch } from "./group-keys.ts";
+import { GroupName } from "./group-name.tsx";
 import { filingOf, type Group } from "./grouping.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { useLocation } from "./location.ts";
 import { MachineIcon, type Machines, RowLead, useMachineName } from "./machines.tsx";
-import { PlaceName } from "./place-name.tsx";
-import { isHome, isScratch } from "./places.ts";
 import { wakeLabel } from "./presets.ts";
 import { hue, initials } from "./project-badge.ts";
 import { PullLinks } from "./pull-links.tsx";
@@ -63,7 +63,7 @@ export const SessionRow = memo(function SessionRow({
 	group,
 	asks,
 	nested = false,
-	placed = false,
+	keyed = false,
 }: {
 	readonly model: RailModel;
 	readonly machines: Machines;
@@ -73,7 +73,7 @@ export const SessionRow = memo(function SessionRow({
 	/** Whether its subagents show under it (the active groups' rows: each reads its session's subagents). */
 	readonly nested?: boolean;
 	/** Whether it stands in its place's group, which says its project or folder: else its second line does. */
-	readonly placed?: boolean;
+	readonly keyed?: boolean;
 }) {
 	const railRow = useMemo(() => railRowOf(row), [row]);
 	const action = useAction();
@@ -103,7 +103,7 @@ export const SessionRow = memo(function SessionRow({
 				</span>
 				{nested ? <SubagentFold onToggle={() => setOpen(!unfolded)} open={unfolded} session={row.row} /> : null}
 				<div className={styles.about}>
-					{placed ? null : row.parent === model.root ? (
+					{keyed ? null : row.parent === model.root ? (
 						<OwnFolder location={location} row={row} />
 					) : (
 						<ProjectLabel model={model} project={row.parent} />
@@ -239,7 +239,7 @@ const Subagent = memo(function Subagent({
 const SIDE = "~side";
 
 /**
- * A session's project, outside its place's group (Pinned): its badge and name, as the threads plugin had it.
+ * A session's project, outside its project's group (Pinned): its badge and name, as the threads plugin had it.
  */
 function ProjectLabel({ project, model }: { readonly project: WorkspaceId; readonly model: RailModel }) {
 	const name = model.source.useName(project);
@@ -364,8 +364,8 @@ function handingFocusOn(
 }
 
 /**
- * Amp's Archive: the session goes to Archived, as the row's menu's Archive does; the one open leaves for its place
- * first, as there. None where its place gives no Move.
+ * Amp's Archive: the session goes to Archived, as the row's menu's Archive does; the one open leaves for its parent
+ * workspace first, as there. None where its parent gives no Move.
  */
 function Archive({
 	row,
@@ -380,8 +380,8 @@ function Archive({
 }) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
-	const place = useWorkspace(row.parent, NO_READ);
-	const move = place.kind === "ready" ? place.held.can.move : undefined;
+	const parent = useWorkspace(row.parent, NO_READ);
+	const move = parent.kind === "ready" ? parent.held.can.move : undefined;
 	if (move === undefined) return null;
 	const archive = async (ctx: Context) => {
 		if (line.current?.querySelector("[data-active]") != null)
@@ -487,7 +487,7 @@ function CardBody({
 							<dd>
 								<ProjectIcon />
 								<strong>
-									<PlaceName machines={machines} model={model} place={{ kind: "project", project }} />
+									<GroupName machines={machines} model={model} groupKey={{ kind: "project", project }} />
 								</strong>
 							</dd>
 						</div>

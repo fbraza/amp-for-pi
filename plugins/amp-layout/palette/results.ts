@@ -39,14 +39,14 @@ export type CommandItem = {
 };
 
 /** A session or a workspace (a space) the palette offers, by its title; a session by when it was touched. */
-export type PlaceItem = {
+export type WorkspaceItem = {
 	readonly kind: "session" | "space";
 	readonly key: WorkspaceId;
 	readonly title: string;
 	readonly touchedAt?: number;
 };
 
-export type Item = CommandItem | PlaceItem;
+export type Item = CommandItem | WorkspaceItem;
 
 /** "Search messages… <query>": the palette's message search, which lists the hits in its place. */
 export type SearchItem = { readonly kind: "search"; readonly key: "search-messages" };
@@ -60,8 +60,8 @@ export type Row = { readonly item: Item | SearchItem; readonly heading: Heading 
 /** What the palette offers now. `current`: the session in view, which Recent leaves out. */
 export type Offered = {
 	readonly commands: readonly CommandItem[];
-	readonly sessions: readonly PlaceItem[];
-	readonly spaces: readonly PlaceItem[];
+	readonly sessions: readonly WorkspaceItem[];
+	readonly spaces: readonly WorkspaceItem[];
 	readonly current?: WorkspaceId | undefined;
 };
 
@@ -83,9 +83,9 @@ export function resultsOf(filter: Filter, query: string, offered: Offered): read
 		case "commands":
 			return query === "" ? grouped(listed) : ranked(listed, query).map(({ item }) => row(item, item.section));
 		case "sessions": {
-			const places = placesFor([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 50);
-			if (places.length === 0 && query !== "") return [row(SEARCH, undefined)];
-			return places.map((item) => row(item, undefined));
+			const workspaces = workspacesFor([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 50);
+			if (workspaces.length === 0 && query !== "") return [row(SEARCH, undefined)];
+			return workspaces.map((item) => row(item, undefined));
 		}
 		case "all":
 			return query === "" ? [...recent(offered), ...grouped(listed)] : everything(query, listed, offered);
@@ -94,17 +94,17 @@ export function resultsOf(filter: Filter, query: string, offered: Offered): read
 
 /** All with a query (see the file's head). */
 function everything(query: string, listed: readonly CommandItem[], offered: Offered): readonly Row[] {
-	const places = ranked([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 20);
+	const workspaces = ranked([...byRecency(offered.sessions), ...offered.spaces], query).slice(0, 20);
 	const commands = ranked(listed, query);
 	const strong = commands.filter(({ score }) => score >= SUBSTRING);
 	const weak = commands.filter(({ score }) => score < SUBSTRING);
-	const titled = places.filter(({ score }) => score >= SUBSTRING);
-	const others = places.filter(({ score }) => score < SUBSTRING);
+	const titled = workspaces.filter(({ score }) => score >= SUBSTRING);
+	const others = workspaces.filter(({ score }) => score < SUBSTRING);
 	const commandRow = ({ item }: Ranked<CommandItem>) => row(item, item.section === "views" ? "views" : "commands");
 	if (titled.length === 0 && weak.length === 0)
 		return [
 			...strong.map(commandRow),
-			...places.map(({ item }, at) => row(item, at === 0 ? "sessions" : undefined)),
+			...workspaces.map(({ item }, at) => row(item, at === 0 ? "sessions" : undefined)),
 			row(SEARCH, "prompt"),
 		];
 	return [
@@ -132,9 +132,9 @@ function grouped(commands: readonly CommandItem[]): readonly Row[] {
 	);
 }
 
-/** `places` for a query: as given without one, else those matching, the best first (ties keep their order). */
-function placesFor(places: readonly PlaceItem[], query: string): readonly PlaceItem[] {
-	return query === "" ? places : ranked(places, query).map(({ item }) => item);
+/** `workspaces` for a query: as given without one, else those matching, the best first (ties keep their order). */
+function workspacesFor(workspaces: readonly WorkspaceItem[], query: string): readonly WorkspaceItem[] {
+	return query === "" ? workspaces : ranked(workspaces, query).map(({ item }) => item);
 }
 
 /** A row opening `heading`'s group; the group of the row above it when that is the same (the palette draws one). */
@@ -143,7 +143,7 @@ function row(item: Item | SearchItem, heading: Heading | undefined): Row {
 }
 
 /** Newest touched first. */
-function byRecency(sessions: readonly PlaceItem[]): readonly PlaceItem[] {
+function byRecency(sessions: readonly WorkspaceItem[]): readonly WorkspaceItem[] {
 	return sessions.toSorted((a, b) => (b.touchedAt ?? 0) - (a.touchedAt ?? 0));
 }
 

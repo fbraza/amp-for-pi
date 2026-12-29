@@ -1,7 +1,7 @@
 // The Threads list's Archived group: its rows and what the person may do with them. An archived session can't be opened
-// or read (Pi refuses every reader until it is restored), so all it allows is its place's: Restore (`archiveWorkspace`
-// with `archived: false`) and Delete (`removeWorkspace`), both through the Move of the live place right above it, as
-// Pi's own Archive does. Where that place gives no Move the row is plain text, with no buttons and no menu.
+// or read (Pi refuses every reader until it is restored), so all it allows is its parent workspace's: Restore (`archiveWorkspace`
+// with `archived: false`) and Delete (`removeWorkspace`), both through the Move of the live workspace right above it, as
+// Pi's own Archive does. Where that workspace gives no Move the row is plain text, with no buttons and no menu.
 //
 // A row: a press on its line restores the session and opens it; under the pointer or the focus, in its time's place,
 // Amp's toolbar buttons with their tips, Restore (`archive-restore`) and Delete (`trash-2`), which asks first, in place
@@ -79,8 +79,8 @@ type Item = {
 function ArchivedSession({ row, marks }: { readonly row: ArchivedRow; readonly marks: SetMark | undefined }) {
 	const { t } = useWords();
 	const links = useLinks();
-	const place = useWorkspace(row.parent, NO_READ);
-	const held = place.kind === "ready" ? place.held : undefined;
+	const parent = useWorkspace(row.parent, NO_READ);
+	const held = parent.kind === "ready" ? parent.held : undefined;
 	const action = useAction(held);
 	const [, ask] = usePageSlot(Asking);
 	const popup = usePopup();
@@ -320,11 +320,11 @@ export function ArchivedAsks() {
 	}
 }
 
-/** The menu's Delete…: Pi's confirm, its act removing the session through its place's Move. */
+/** The menu's Delete…: Pi's confirm, its act removing the session through its parent's Move. */
 function DeleteAsk({ row, onClose }: { readonly row: ArchivedRow; readonly onClose: () => void }) {
 	const { t } = useWords();
-	const place = useWorkspace(row.parent, NO_READ);
-	const move = place.kind === "ready" ? place.held.can.move : undefined;
+	const parent = useWorkspace(row.parent, NO_READ);
+	const move = parent.kind === "ready" ? parent.held.can.move : undefined;
 	if (move === undefined) return null;
 	return (
 		<ConfirmSheet
@@ -340,13 +340,13 @@ function DeleteAsk({ row, onClose }: { readonly row: ArchivedRow; readonly onClo
 
 /**
  * The menu's Restore and rename…: the name asked in a sheet first; once one is typed, the session restored through its
- * place's Move, then renamed as itself (Rename there: an archived workspace's name can't be set).
+ * parent's Move, then renamed as itself (Rename there: an archived workspace's name can't be set).
  */
 function RenameAsk({ row, onClose }: { readonly row: ArchivedRow; readonly onClose: () => void }) {
 	const { t } = useWords();
 	const host = useHost();
-	const place = useWorkspace(row.parent, NO_READ);
-	const move = place.kind === "ready" ? place.held.can.move : undefined;
+	const parent = useWorkspace(row.parent, NO_READ);
+	const move = parent.kind === "ready" ? parent.held.can.move : undefined;
 	if (move === undefined) return null;
 	return (
 		<RowSheet

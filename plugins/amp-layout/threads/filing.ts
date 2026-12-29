@@ -34,7 +34,7 @@ export function snooze(set: SetMark, session: WorkspaceId, failed: boolean, unti
 	);
 }
 
-/** Back to the Inbox, standing at `at`. */
+/** Back with the rest of the list, standing at `at`. */
 export function giveBack(set: SetMark, session: WorkspaceId, at: number, ctx: Context) {
 	return write(
 		set,

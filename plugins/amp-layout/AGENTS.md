@@ -22,9 +22,9 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `rail/rail-status.tsx`, `rail/measures.tsx` | the rail's foot: the Pi's status and card, the Plugins status; Cmd+K's Window measures |
 | `rail/fold-motion.ts`, `rail/fold-geometry.ts` | the sidebar's fold in Amp's motion, and its arithmetic (pure, tested alone) |
 | `styles/layout.css` | the frame: the shared variables, the rail beside the sidebar, the toggle, the cards and tabs, the fold's marks |
-| `grids/` | Kurowire's grids: which places hold one and who is on them (`grids.tsx`), the Projects view's two trees, what Threads leaves out and its menu item (`filters.ts`, pure), New grid (`new-grid.tsx`) |
-| `threads/threads.tsx`, `threads/session-row.tsx`, `styles/session-row.module.css` | the Threads list and its rows, from dbachelder.threads 0.6.0 (MIT), regrouped by place |
-| `threads/places.ts`, `threads/place-icon.tsx`, `threads/place-name.tsx` | the groups by place, a place's icon (a project's `box`, `folder-git` for a repository) and its one spelled name |
+| `grids/` | Kurowire's grids: which workspaces hold one and who is on them (`grids.tsx`), the Projects view's two trees, what Threads leaves out and its menu item (`filters.ts`, pure), New grid (`new-grid.tsx`) |
+| `threads/threads.tsx`, `threads/session-row.tsx`, `styles/session-row.module.css` | the Threads list and its rows, from dbachelder.threads 0.6.0 (MIT), regrouped by where sessions work |
+| `threads/group-keys.ts`, `threads/group-icon.tsx`, `threads/group-name.tsx` | the groups by where sessions work (`SessionGroupKey`), a group's icon (a project's `box`, `folder-git` for a repository) and its one spelled name |
 | `threads/machines.tsx`, `styles/machines.module.css` | the machines' names, a machine's icon by kind, a row's lead pulsing while it works |
 | `threads/location.ts`, `threads/project-name.ts` | where a conversation works; a project's own name and start folder |
 | `threads/session-lists.ts` | the Threads list's selections at the rail's root, shared by the sidebar, the palette and the thread tab |
@@ -38,7 +38,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `picker/preview.ts`, `screenshots/preview.pictures.ts` | the pictures' models and usage: none as shipped; the pictures' copy takes the second file in its place |
 | `palette/hold.tsx`, `palette/opener.ts` | the search palette's page hold, its commands (⌘K, ⇧⌘K) and the sidebar search's channel |
 | `palette/palette.tsx`, `palette/rows.tsx`, `styles/palette.module.css` | the palette's panel, its search row and chips, its rows, its footer |
-| `palette/results.ts`, `palette/sections.ts`, `palette/commands.ts`, `palette/places.ts`, `palette/message-search.ts` | what it lists, in Amp's order (pure), and what it offers: commands, places, message hits |
+| `palette/results.ts`, `palette/sections.ts`, `palette/commands.ts`, `palette/workspaces.ts`, `palette/message-search.ts` | what it lists, in Amp's order (pure), and what it offers: commands, places, message hits |
 | `tabs/amp-tabs.tsx`, `tabs/tab-strip.tsx`, `styles/tabs.module.css` | Amp's tabs in place of `PaneLayout`: one strip, one view shown |
 | `tabs/thread-tab.tsx` | the thread's tab: the session's machine (pulsing while it works), its name, its ⋯ |
 | `tabs/add-menu.tsx`, `tabs/commands.ts`, `tabs/entries.ts`, `tabs/tab-names.ts` | the "+" menu, Open Files/Changes/Terminal with Amp's keys, the entries and the ⋯'s items as data, the tabs' names |
@@ -61,7 +61,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `activity/gathering-server.ts`, `activity/pacing.ts` | the history's gathering: the recent sessions' workers woken one at a time, paced (the pace pure) |
 | `activity/preview.ts`, `screenshots/activity-preview.pictures.ts` | the pictures' made-up 90 days: none as shipped; the pictures' copy takes the second file in its place |
 | `shared/machine-access-server.ts` | the server's one check before it runs a command or reads a path on a machine for a caller |
-| `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a place, `MachineId`); a folder's name |
+| `shared/at.ts`, `shared/folder-name.ts` | where things are (a location, a machine or folder from a workspace, `MachineId`); a folder's name |
 | `shared/repository.ts`, `shared/stable.ts` | whether folders are git repositories, asked once per page; the same array while its content is |
 | `shared/commands-menu.tsx`, `shared/handled-run.ts` | a menu over the commands handled where it opens (the "+", the ⋯), each run as Cmd+K runs a pick |
 | `shared/icons.tsx` | Lucide's icons as Amp draws them, and the threads plugin's own |
@@ -87,9 +87,9 @@ reader of a session (its row, `Locate`, its palette row, its thread tab) costs o
 (`session-lists.ts`). A row menu's items run outside React: the rail holds the marks for them (`marks-held.ts`) and
 shows the snooze sheet they ask for (`asking.ts`); the rail stays mounted while the sidebar is folded, so the thread
 tab's ⋯ runs the same items. The Archived group's rows are this plugin's own (`archived.tsx`'s head): Pi allows an
-archived session only a restore and a removal, through its place's Move, so what only a live session takes (Pin,
+archived session only a restore and a removal, through its parent's Move, so what only a live session takes (Pin,
 Rename, Move) restores it first; `test/archived.test.tsx` covers them over the server's own archived sessions.
-`test/place-icon.test.tsx` and `test/places.test.ts` cover the groups' places and their icons, the `working.ts` pictures
+`test/group-icon.test.tsx` and `test/group-keys.test.ts` cover the groups' keys and their icons, the `working.ts` pictures
 a working row; to take a change of the threads plugin, compare its release with 0.6.0 and carry it over by hand.
 
 The machine check (`shared/machine-access-server.ts`'s head): Pi keeps its own copies private, so this one serves the

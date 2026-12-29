@@ -1,6 +1,6 @@
-// The Threads list, as Amp's sidebar (a Kurowire grid's agents left out while nothing keeps them: `grids/`): "N Need You" (a filter), Pinned, then a group per place where sessions work (a
-// project, a folder, a remote machine, No project: `places.ts`, their icons `place-icon.tsx`; a snoozed session in its
-// place's group, marked with its wake time), then Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
+// The Threads list, as Amp's sidebar (a Kurowire grid's agents left out while nothing keeps them: `grids/`): "N Need You" (a filter), Pinned, then a group by where sessions work (a
+// project, a folder, a remote machine, No project: `group-keys.ts`, their icons `group-icon.tsx`; a snoozed session in its
+// own group, marked with its wake time), then Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
 // for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
 // and a +.
 import { Button, SideNavigation, Text } from "@earendil-works/elanor-react";
@@ -44,13 +44,13 @@ import styles from "../styles/threads.module.css";
 import { ArchivedAsks, ArchivedRows } from "./archived.tsx";
 import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
-import { filingOf, grouped, groupOf, inboxTime, nextWake, returnedAt, type Waiting } from "./grouping.ts";
+import { GroupIcon } from "./group-icon.tsx";
+import { byGroupKey, groupKeyOf, namesakes, projectFolderAside, type SessionGroup } from "./group-keys.ts";
+import { useGroupName } from "./group-name.tsx";
+import { filingOf, grouped, groupOf, nextWake, restTime, returnedAt, type Waiting } from "./grouping.ts";
 import { useLocation } from "./location.ts";
 import { type Machines, useMachineNames } from "./machines.tsx";
 import { useNothingRead } from "./nothing-read.ts";
-import { PlaceIcon } from "./place-icon.tsx";
-import { usePlaceName } from "./place-name.tsx";
-import { byPlace, namesakes, type PlaceGroup, placeOf, projectFolderAside } from "./places.ts";
 import { useProjectFolder } from "./project-name.ts";
 import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { SessionRow } from "./session-row.tsx";
@@ -85,13 +85,13 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 	// A grid's agent offers its grid, not to be put on one.
 	const model = useMemo(
 		() =>
-			menusWithGrids(given, grids.agents, ({ grid, place }) => ({
+			menusWithGrids(given, grids.agents, ({ grid, workspace }) => ({
 				id: threadsPlugin.id("open-grid"),
 				title: messages.message("openGrid"),
 				icon: LanIcon,
 				danger: false,
 				kind: "run",
-				run: async () => links.open({ kind: "thing", workspace: place, thing: grid }),
+				run: async () => links.open({ kind: "thing", workspace, thing: grid }),
 			})),
 		[given, grids.agents, links],
 	);
@@ -117,7 +117,7 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 	useReturns(rowsOf(snoozed), waiting, now);
 	const groups = grouped(rows, waiting, now);
 	// Pages full of agents left out would show little and More: read on while few rows show.
-	const few = groups.inbox.length + groups.working.length + groups.snoozed.length < FEW;
+	const few = groups.rest.length + groups.working.length + groups.snoozed.length < FEW;
 	useReadOn(
 		rows.length < listed.length && few ? moreOf(unfiled, returned, revived, working, snoozed, settled) : undefined,
 	);
@@ -127,20 +127,20 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 	// What needs the person: a session asking something, failed, or with an answer not read yet (pinned ones too); a
 	// snoozed one is put off until it wakes.
 	const needs = (row: Row) => waiting.has(row.row) || markOf(row) === "failed" || markOf(row) === "unread";
-	const needing = [...groups.pinned, ...groups.inbox].filter(needs);
+	const needing = [...groups.pinned, ...groups.rest].filter(needs);
 	const filtering = needsOnly === true;
 	// The sessions at work, waiting for the person or snoozed, newest first (one come back where it came back); only
 	// those that need the person while the filter is on. Pinned ones stay in Pinned.
 	const active = (
-		filtering ? groups.inbox.filter(needs) : [...groups.inbox, ...groups.working, ...groups.snoozed]
-	).toSorted((a, b) => inboxTime(b) - inboxTime(a));
+		filtering ? groups.rest.filter(needs) : [...groups.rest, ...groups.working, ...groups.snoozed]
+	).toSorted((a, b) => restTime(b) - restTime(a));
 	const moreActive = filtering
 		? moreOf(unfiled, returned, revived, settled)
 		: moreOf(unfiled, returned, revived, working, snoozed, settled);
 	// A session at the root goes to its folder's or machine's group once both its location and this device's machines
 	// are known.
-	const places = byPlace(active, (row) =>
-		placeOf(
+	const keyed = byGroupKey(active, (row) =>
+		groupKeyOf(
 			row.row,
 			row.parent,
 			root,
@@ -148,7 +148,7 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 			machines.here,
 		),
 	);
-	const alike = namesakes(places.map(({ place }) => place));
+	const alike = namesakes(keyed.map(({ groupKey }) => groupKey));
 	const pinnedRows = filtering ? groups.pinned.filter(needs) : groups.pinned;
 	return (
 		<>
@@ -172,17 +172,17 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 				{t("needYou", needing.length, moreActive !== undefined)}
 			</button>
 			<PinnedGroup {...shared} more={moreOf(pinned)} rows={pinnedRows} />
-			<div className={`${styles.groups} ${styles.places}`} data-coding-places={root}>
-				{places.map((group) => (
-					<PlaceFold
+			<div className={`${styles.groups} ${styles.keyedGroups}`} data-coding-places={root}>
+				{keyed.map((group) => (
+					<GroupFold
 						group={group}
 						key={group.key}
 						machines={machines}
 						model={model}
 						namesake={alike.has(group.key)}
 					>
-						<Rows {...shared} nested placed rows={group.rows} />
-					</PlaceFold>
+						<Rows {...shared} nested keyed rows={group.rows} />
+					</GroupFold>
 				))}
 				{active.length === 0 && unfiled.kind === "ready" ? <Note text={t("activeEmpty")} /> : null}
 				{moreActive === undefined ? null : <MoreButton more={moreActive} />}
@@ -285,20 +285,20 @@ function Locate({
 }
 
 /**
- * A place's group, Amp's: its icon, its name (a project's own, then muted its start folder's last part where that
+ * A group by where its sessions work, Amp's: its icon, its name (a project's own, then muted its start folder's last part where that
  * differs, the full path in the tip; a folder's; a remote machine's name; or No project), a hairline;
  * under the pointer a new thread, its count and its chevron, down while open and
  * right while folded. The count shows also while folded, and always for No project. A press anywhere on the header
  * folds it, its rows sliding up under it.
  */
-function PlaceFold({
+function GroupFold({
 	group,
 	model,
 	machines,
 	namesake,
 	children,
 }: {
-	readonly group: PlaceGroup<Row>;
+	readonly group: SessionGroup<Row>;
 	readonly model: RailModel;
 	readonly machines: Machines;
 	/** Another folder group on its machine is named alike: it says the folder it is in too. */
@@ -308,51 +308,51 @@ function PlaceFold({
 	const label = useId();
 	const [chosen, setChosen] = usePageSlot(Folds, `${model.root} ${group.key}`);
 	const open = chosen ?? true;
-	const { place } = group;
-	const name = usePlaceName(place, model, machines, namesake);
-	const projectFolder = useProjectFolder(place.kind === "project" ? place.project : model.root);
-	const startFolder = place.kind === "project" ? projectFolder?.folder : undefined;
+	const { groupKey } = group;
+	const name = useGroupName(groupKey, model, machines, namesake);
+	const projectFolder = useProjectFolder(groupKey.kind === "project" ? groupKey.project : model.root);
+	const startFolder = groupKey.kind === "project" ? projectFolder?.folder : undefined;
 	const aside = projectFolderAside(name, startFolder);
 	return (
-		<section aria-labelledby={label} data-amp-group={group.key} data-amp-place={place.kind}>
-			<div className={styles.placeHead}>
+		<section aria-labelledby={label} data-amp-group={group.key} data-amp-group-kind={groupKey.kind}>
+			<div className={styles.groupHead}>
 				<Button
 					aria-expanded={open}
 					className={styles.fold}
 					hierarchy="tertiary"
 					onClick={() => setChosen(!open)}
-					title={place.kind === "folder" ? place.folder : startFolder}
+					title={groupKey.kind === "folder" ? groupKey.folder : startFolder}
 				>
-					<PlaceIcon machines={machines} place={place} root={model.root} />
-					<span className={styles.placeName} id={label}>
+					<GroupIcon machines={machines} groupKey={groupKey} root={model.root} />
+					<span className={styles.groupName} id={label}>
 						{name}
 					</span>
 					{aside === undefined ? null : (
-						<span className={styles.placeAside} data-amp-project-folder="">
+						<span className={styles.groupAside} data-amp-project-folder="">
 							{aside}
 						</span>
 					)}
 					<span className={shared.srOnly}>{group.rows.length}</span>
 				</Button>
-				{place.kind === "project" || place.kind === "none" ? (
+				{groupKey.kind === "project" || groupKey.kind === "none" ? (
 					<NewThreadIn
 						model={model}
 						name={name === "" ? undefined : name}
-						place={place.kind === "project" ? place.project : model.root}
+						workspace={groupKey.kind === "project" ? groupKey.project : model.root}
 					/>
 				) : (
 					<NewThreadThere
 						at={
-							place.kind === "folder"
-								? { kind: "folder", location: { machine: place.machine, folder: place.folder } }
-								: { kind: "scratch", machine: place.machine }
+							groupKey.kind === "folder"
+								? { kind: "folder", location: { machine: groupKey.machine, folder: groupKey.folder } }
+								: { kind: "scratch", machine: groupKey.machine }
 						}
 						model={model}
 						name={name}
 					/>
 				)}
-				<span aria-hidden="true" className={styles.placeEnd} data-amp-open={open ? "" : undefined}>
-					<span className={styles.count} data-amp-count-shown={place.kind === "none" ? "" : undefined}>
+				<span aria-hidden="true" className={styles.groupEnd} data-amp-open={open ? "" : undefined}>
+					<span className={styles.count} data-amp-count-shown={groupKey.kind === "none" ? "" : undefined}>
 						{group.rows.length}
 					</span>
 					<span className={styles.chevron}>
@@ -365,13 +365,13 @@ function PlaceFold({
 	);
 }
 
-/** A new thread in a group's place (a project, or the rail's root for No project): the start screen there. */
+/** A new session in a group's workspace (a project, or the rail's root for No project): the start screen there. */
 function NewThreadIn({
-	place,
+	workspace,
 	name,
 	model,
 }: {
-	readonly place: WorkspaceId;
+	readonly workspace: WorkspaceId;
 	readonly name: string | undefined;
 	readonly model: RailModel;
 }) {
@@ -380,16 +380,16 @@ function NewThreadIn({
 		<NewThreadButton
 			name={name}
 			onClick={() =>
-				links.open({ kind: "workspace", workspace: model.root }, { kind: "piece", piece: ["~new", place] })
+				links.open({ kind: "workspace", workspace: model.root }, { kind: "piece", piece: ["~new", workspace] })
 			}
-			place={place}
+			workspace={workspace}
 		/>
 	);
 }
 
 /**
  * A new thread working where a folder's or a machine's group works (`at`: the folder on its machine, or a scratch
- * folder on the machine), at the rail's root: Pi's start screen takes a place from its address, never a location, so
+ * folder on the machine), at the rail's root: Pi's start screen takes a workspace from its address, never a location, so
  * the session is made here, as the start screen makes one (the Defaults' model, Private as they say, named by its first
  * message), and opens, its composer waiting for that message. Until it can be made here (still loading, no right to
  * make, no model yet), the press opens the start screen, which says why.
@@ -441,7 +441,7 @@ function NewThreadThere({
 						links.open({ kind: "workspace", workspace });
 					});
 				}}
-				place={root}
+				workspace={root}
 			/>
 			<ErrorLine text={action.error} />
 		</>
@@ -450,12 +450,12 @@ function NewThreadThere({
 
 /** Amp's new thread on a group's header: its square pen, its tip above. */
 function NewThreadButton({
-	place,
+	workspace,
 	name,
 	busy = false,
 	onClick,
 }: {
-	readonly place: WorkspaceId;
+	readonly workspace: WorkspaceId;
 	readonly name: string | undefined;
 	readonly busy?: boolean;
 	readonly onClick: () => void;
@@ -468,8 +468,8 @@ function NewThreadButton({
 			trigger={
 				<button
 					aria-label={name === undefined ? t("newSession") : t("newInProject", name)}
-					className={styles.placeAction}
-					data-amp-new-in={place}
+					className={styles.groupAction}
+					data-amp-new-in={workspace}
 					disabled={busy}
 					onClick={onClick}
 					type="button"
@@ -578,9 +578,9 @@ function Rows({
 	now,
 	waiting,
 	nested = false,
-	placed = false,
+	keyed = false,
 	...shared
-}: RowsProps & { readonly rows: readonly Row[]; readonly nested?: boolean; readonly placed?: boolean }) {
+}: RowsProps & { readonly rows: readonly Row[]; readonly nested?: boolean; readonly keyed?: boolean }) {
 	return (
 		<SideNavigation.Root>
 			<SideNavigation.List className={styles.list}>
@@ -594,7 +594,7 @@ function Rows({
 							group={group}
 							key={row.row}
 							nested={nested}
-							placed={placed}
+							keyed={keyed}
 							row={row}
 						/>
 					);

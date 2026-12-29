@@ -175,7 +175,7 @@ async function foldedActivity(browser: Browser, name: string) {
 }
 
 /**
- * Two projects with sessions in them, beside the one the pictures start at the root: what the list groups by place.
+ * Two projects with sessions in them, beside the one the pictures start at the root: what the list groups by where they work.
  * Made in the store directly, as the test's maker: their sessions have no worker, and show as idle. Each project is
  * named apart from its folder ("Agents" in `AGENTS_STUFF`, "Cite" in `pi-cite`), so its header shows the folder muted;
  * the root's folder group is a git repository (a `.git` folder), so its header shows `folder-git`, as Cite's folder is.

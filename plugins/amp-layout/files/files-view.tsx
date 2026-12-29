@@ -1,4 +1,4 @@
-// Amp's Files for one folder of one machine as the person reaches it from a place: its toolbar (`toolbar.tsx`) over
+// Amp's Files for one folder of one machine as the person reaches it from a workspace: its toolbar (`toolbar.tsx`) over
 // its tree (`tree.tsx`), the folder and each repository in it a root (`roots.ts`), each folder shown listed by the
 // files plugin (`listings.ts`), each root's repository coloured (`RepoStatus`, `row-status.ts`), the rows made by
 // `nodes.ts`. What the person reaches is the files plugin's `Files` hold (`access`): with Use they make files and
@@ -41,7 +41,7 @@ export const ShowIgnored = threadsWeb.pageSlot("files-show-ignored", {
 	stored: { version: 1, schema: bool() },
 });
 
-/** What the view reads of `Files`: what the person reaches (`use`, or `read` of the place's folders). */
+/** What the view reads of `Files`: what the person reaches (`use`, or `read` of the workspace's folders). */
 const ACCESS = ["access"] as const;
 
 /** A row picked: its id, the entry it stands for, its root. */

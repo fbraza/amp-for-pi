@@ -148,7 +148,7 @@ Pull request titles and states need the GitHub CLI, signed in on the machines yo
 An archived row offers Restore and Delete under the pointer or the keyboard's focus. Delete asks first: a deleted
 session can't be brought back. Right-click an archived row for its menu: Restore, Restore and pin, Restore and rename…,
 Restore and move…, and Delete…. An archived session can't be pinned, renamed or moved, so those restore it first;
-Restore and rename… asks for the name before it restores anything. Where your role at the session's place doesn't let
+Restore and rename… asks for the name before it restores anything. Where your role at the session's workspace doesn't let
 you move things, its row is plain text, with no buttons and no menu.
 
 Drag the panel's left edge to widen or narrow the sidebar: no line shows, as none shows between panes.
