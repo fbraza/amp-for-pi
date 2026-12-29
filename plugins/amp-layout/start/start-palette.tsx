@@ -2,7 +2,7 @@
 // in the composer's footer, in the model picker's ghost look (`PickerTrigger`: an icon, the words, a quiet word after
 // a dot), and its card (`StartPalette`): the search field with the command's key cap at its end, then the rows by
 // group under their titles, a group with no rows saying so when it has words for it. The list is Elanor's searchable
-// list drawn inline in a popover (as the model picker's Other Models), so the highlight, the arrows and Enter are
+// list drawn inline in a popover (as the model picker's Other models), so the highlight, the arrows and Enter are
 // Elanor's; what is typed is the picker's own (it filters, and may list what a search found), the field taking only
 // what the person types, never a picked row's words. A pick is handed to `onPick`; the picker closes the card.
 import { SearchableDropdown } from "@earendil-works/elanor-react";

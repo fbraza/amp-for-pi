@@ -1,5 +1,5 @@
 // The Threads list, as Amp's sidebar (a Kurowire grid's agents left out while nothing keeps them: `grids/`): "N Need You" (a filter), Pinned, then a group per place where sessions work (a
-// project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`; a snoozed session in its
+// project, a folder, a remote machine, No project: `places.ts`, their icons `place-icon.tsx`; a snoozed session in its
 // place's group, marked with its wake time), then Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
 // for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
 // and a +.
@@ -284,9 +284,9 @@ function Locate({
 }
 
 /**
- * A place's group, Amp's: its icon, its name (a project's folder, a remote machine's name, or No Project), a hairline;
+ * A place's group, Amp's: its icon, its name (a project's folder, a remote machine's name, or No project), a hairline;
  * under the pointer a new thread, its count and its chevron, down while open and
- * right while folded. The count shows also while folded, and always for No Project. A press anywhere on the header
+ * right while folded. The count shows also while folded, and always for No project. A press anywhere on the header
  * folds it, its rows sliding up under it.
  */
 function PlaceFold({
@@ -355,7 +355,7 @@ function PlaceFold({
 	);
 }
 
-/** A new thread in a group's place (a project, or the rail's root for No Project): the start screen there. */
+/** A new thread in a group's place (a project, or the rail's root for No project): the start screen there. */
 function NewThreadIn({
 	place,
 	name,
@@ -417,7 +417,7 @@ function NewThreadThere({
 						const { workspace } = await make.makeWorkspace(
 							{
 								kind: SessionWorkspace.name,
-								name: t("newThreadName"),
+								name: t("newSessionName"),
 								input: {
 									model: chosen,
 									...(defaults?.shared === false ? { shared: false } : {}),
@@ -453,11 +453,11 @@ function NewThreadButton({
 	const { t } = useWords();
 	return (
 		<Tip
-			label={t("newThreadTip")}
+			label={t("newSession")}
 			side="top"
 			trigger={
 				<button
-					aria-label={name === undefined ? t("newThread") : t("newInProject", name)}
+					aria-label={name === undefined ? t("newSession") : t("newInProject", name)}
 					className={styles.placeAction}
 					data-amp-new-in={place}
 					disabled={busy}

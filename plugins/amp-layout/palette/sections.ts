@@ -1,6 +1,6 @@
 // Where each command stands in the palette, as Amp groups its own: Views (what opens a pane or a tab of its own),
 // Global (what acts on the whole Pi: making, switching, the look), Session (Amp's Thread: what acts on the session
-// in view and its agent), Session Panes (the panes, the tabs and the sidebar around it), Navigation (moving between
+// in view and its agent), Session panes (the panes, the tabs and the sidebar around it), Navigation (moving between
 // places, tabs and conversations), Plugins (managing plugins, and every command of a plugin not Pi's own). Pi's
 // commands are named `pi.<plugin>.<short>` (target §2); a command is placed by its full id first, then by its
 // plugin's prefix, and any other `pi.` command falls in Global. The order of `SECTIONS` is the palette's order of
@@ -13,7 +13,7 @@ export type Section = (typeof SECTIONS)[number];
 
 /** Single commands placed apart from their plugin's group. */
 const BY_ID: ReadonlyMap<string, Section> = new Map([
-	// The palette's own Search Messages… (`opener.ts`), in Global as Amp's.
+	// The palette's own Search messages… (`opener.ts`), in Global as Amp's.
 	["fbraza.amplayout.search-threads", "global"],
 	["pi.terminals.paste", "session"],
 	["pi.subagents.switch", "navigation"],

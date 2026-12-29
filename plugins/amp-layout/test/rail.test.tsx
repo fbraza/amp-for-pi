@@ -64,7 +64,7 @@ it("opens the Activity page over the page, and goes back from it, the Inbox or S
 	await page.user.click(await page.screen.findByRole("button", { name: "Projects" }));
 	assert.deepEqual([calls.inbox, calls.settings], [1, 0]);
 	page.render(<Harness calls={calls} pressed="settings" />);
-	await page.user.click(await page.screen.findByRole("button", { name: "Threads" }));
+	await page.user.click(await page.screen.findByRole("button", { name: "Sessions" }));
 	assert.deepEqual([calls.inbox, calls.settings], [1, 1]);
 });
 

@@ -31,7 +31,7 @@ const base: TreeInput = {
 	creating: undefined,
 	uploads: [],
 	loading: "Loading…",
-	more: "More…",
+	more: "Load more",
 };
 
 /** The rows as `<kind>:<name>[git]` lines, nested ones indented. */

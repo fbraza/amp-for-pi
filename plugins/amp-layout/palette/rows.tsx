@@ -1,7 +1,7 @@
 // The palette's rows, as Amp's in the sidebar's text sizes (what stands at the right smaller and muted): a command
 // (its title, its keys in effect as caps), a session (its machine's icon pulsing while it works, its title, normal
-// once read, its place at the right: its project, its folder, its machine or No Project, as the sidebar groups it; a
-// session in a workspace reads "Workspace › title"), a workspace, "Search Messages… <query>", and the message
+// once read, its place at the right: its project, its folder, its machine or No project, as the sidebar groups it; a
+// session in a workspace reads "Workspace › title"), a workspace, "Search messages… <query>", and the message
 // search's hits. A row is an option of the list: the pointer moving over it selects it, a press picks it (the field
 // keeps the focus).
 import type { SessionId } from "@earendil-works/pi-roam/v1";
@@ -86,7 +86,7 @@ export function CommandRow({ offered, ...context }: RowContext & { readonly offe
 	);
 }
 
-/** "Search Messages… <query>": the message search's hits in the palette; its command's keys at the right (⇧⌘K). */
+/** "Search messages… <query>": the message search's hits in the palette; its command's keys at the right (⇧⌘K). */
 export function SearchRow(context: RowContext) {
 	const { t } = useMessages(messages);
 	return (

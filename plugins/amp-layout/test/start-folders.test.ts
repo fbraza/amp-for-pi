@@ -7,19 +7,19 @@ import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { machineKind, RADIUS_MACHINE_KIND, SSH_HOST_KIND, THIS_DEVICE_KIND } from "../shared/machine-kind.ts";
 import { countsOf, type FolderRowsInput, folderRows, type Known, knownOn } from "../start/folders.ts";
 
-it("sorts a machine into Local, Remote or Cloud and draws it by its kind and its name", () => {
+it("sorts a machine into This device or Other machines and draws it by its kind and its name", () => {
 	const cases: readonly (readonly [string, boolean, string | undefined, string])[] = [
-		["INRAE-macbook", true, undefined, "local device"],
-		["This device", false, THIS_DEVICE_KIND, "local device"],
-		["rpi-4", false, SSH_HOST_KIND, "remote raspberry"],
+		["INRAE-macbook", true, undefined, "this-device device"],
+		["This device", false, THIS_DEVICE_KIND, "this-device device"],
+		["rpi-4", false, SSH_HOST_KIND, "other raspberry"],
 		// "pi-env" names no Raspberry Pi: "rpi" only as a word.
-		["pi-env HPC", false, RADIUS_MACHINE_KIND, "remote server"],
-		["build-vm", false, RADIUS_MACHINE_KIND, "cloud cloud"],
+		["pi-env HPC", false, RADIUS_MACHINE_KIND, "other server"],
+		["build-vm", false, RADIUS_MACHINE_KIND, "other cloud"],
 		// An SSH host named "vm" is still the person's own machine.
-		["vm", false, SSH_HOST_KIND, "remote server"],
-		["Orb", false, "acme.cloud-vm", "cloud cloud"],
-		// A kind not known yet: Remote until it is.
-		["steamdeck", false, undefined, "remote steam"],
+		["vm", false, SSH_HOST_KIND, "other server"],
+		["Orb", false, "acme.cloud-vm", "other cloud"],
+		// A kind not known yet: an other machine, drawn by its name, until it is.
+		["steamdeck", false, undefined, "other steam"],
 	];
 	for (const [name, here, kind, expected] of cases) {
 		const { section, look } = machineKind(name, here, kind);

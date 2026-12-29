@@ -1,5 +1,5 @@
 // Amp's tabs over a session in the Files pictures' folder: the thread's tab (its machine's icon, its name), the "+"'s
-// tip and menu (its keys in caps, Open on an open entry, New Terminal), Files, a terminal and a file in one strip, the
+// tip and menu (its keys in caps, Open on an open entry, New terminal), Files, a terminal and a file in one strip, the
 // thread's ⋯, its Copy ID and the session row's right-click menu's (the session's id on the clipboard), folded, dark.
 
 import assert from "node:assert/strict";
@@ -67,7 +67,7 @@ it("takes pictures of the tabs", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(`document.querySelector("[data-pane-kept] [data-amp-files]") !== null`);
 	await still(browser, "tabs-terminal-light");
 	await browser.click("[data-amp-add-tab]");
-	await pick(browser, "^New Terminal$");
+	await pick(browser, "^New terminal$");
 	// The new terminal made and shown: its id in the address.
 	await browser.wait(`/pi\\.terminals\\.pane\\/./.test(location.pathname)`);
 	await browser.wait(`document.querySelectorAll("[data-pane-tab]").length === 3`);

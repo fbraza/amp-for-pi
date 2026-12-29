@@ -1,8 +1,8 @@
 // The Threads list's groups by where a session works, as Amp's sidebar groups threads by their working folder: a
 // session in a project is in its project's group; one at the rail's root is in its working folder's group (named by the
 // folder's last part), unless that folder is a home folder or a scratch folder (or it works nowhere yet): then it is in
-// its machine's group when that machine isn't this device, else in No Project. Groups stand in the order of their
-// newest session (the rows come newest first), No Project last.
+// its machine's group when that machine isn't this device, else in No project. Groups stand in the order of their
+// newest session (the rows come newest first), No project last.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import type { FolderAt, Location } from "../shared/at.ts";
@@ -50,7 +50,7 @@ export function placeOf(
 /**
  * The folder a place's group stands for, as the person reaches it from the place whose access applies: a project's own
  * folder (`projectFolder`, none while unknown) from the project; a folder's from the rail's `root`, where its sessions
- * are; none for a machine or No Project.
+ * are; none for a machine or No project.
  */
 export function folderOfPlace(
 	place: Place,
@@ -62,7 +62,7 @@ export function folderOfPlace(
 	return { workspace: place.project, machine: projectFolder.machine, folder: projectFolder.folder };
 }
 
-/** What a group's header draws for its place: a folder (marked as a git repository's), a machine, or No Project. */
+/** What a group's header draws for its place: a folder (marked as a git repository's), a machine, or No project. */
 export type PlaceMark = "repository" | "folder" | "machine" | "none";
 
 /** A place's mark: a project's or a folder's group is a repository's when its folder is one (`repository`). */
@@ -74,7 +74,7 @@ export function placeMark(place: Place, repository: boolean): PlaceMark {
 /** A group: its place, its key and its rows, in the rows' order. */
 export type PlaceGroup<R> = { readonly place: Place; readonly key: string; readonly rows: readonly R[] };
 
-/** `rows` by place (`placeOfRow`), in the order of each place's first row, No Project last. */
+/** `rows` by place (`placeOfRow`), in the order of each place's first row, No project last. */
 export function byPlace<R>(rows: readonly R[], placeOfRow: (row: R) => Place): readonly PlaceGroup<R>[] {
 	const groups = new Map<string, { place: Place; key: string; rows: R[] }>();
 	for (const row of rows) {

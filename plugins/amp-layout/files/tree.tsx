@@ -47,7 +47,7 @@ import { type Upload, type UploadState, useFailureWords } from "./uploads.ts";
 export type TreeActions = {
 	/** Opens a file in Pi's File pane: as the pending tab (a tap), or kept (a double-click). */
 	readonly open: (node: EntryNode, tab: "pending" | "kept") => void;
-	/** The row pressed last: where New File and New Folder make their entry. */
+	/** The row pressed last: where New file and New folder make their entry. */
 	readonly select: (node: EntryNode) => void;
 	readonly expand: (id: string) => void;
 	readonly copyPath: (path: string) => void;
@@ -280,8 +280,8 @@ const BADGE_WORDS: Readonly<Record<GitMark, "gitAdded" | "gitDeleted" | "gitModi
 };
 
 /**
- * A row's ⋮ menu, as Amp's row menu over what Pi's `Files` can do: a folder's Expand, New File…, New Folder…,
- * Copy Path, Upload Files…; a file's New File… and New Folder… beside it, Open, Download, Copy Path. Writing only
+ * A row's ⋮ menu, as Amp's row menu over what Pi's `Files` can do: a folder's Expand, New file…, New folder…,
+ * Copy path, Upload files…; a file's New file… and New folder… beside it, Open, Download, Copy path. Writing only
  * with Use.
  */
 function RowMenu({

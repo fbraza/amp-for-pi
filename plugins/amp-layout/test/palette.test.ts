@@ -61,7 +61,7 @@ it("lists Recent, newest first without the session in view, then the commands by
 	]);
 });
 
-it("puts strong commands, then titles holding the query and Search Messages…, then weak matches", () => {
+it("puts strong commands, then titles holding the query and Search messages…, then weak matches", () => {
 	assert.deepEqual(keys("all", "rem"), [
 		// "Remove session", a search term's substring: strong, a Command.
 		"commands:pi.sessions.delete",
@@ -70,7 +70,7 @@ it("puts strong commands, then titles holding the query and Search Messages…, 
 		// "Rename session" holds r…e…m in order: weak.
 		"commands:pi.sessions.rename",
 	]);
-	// No title holds the query: a view stays in Views, and Search Messages… heads Prompt.
+	// No title holds the query: a view stays in Views, and Search messages… heads Prompt.
 	assert.deepEqual(keys("all", "browse"), ["views:pi.files.browse", "prompt:search-messages"]);
 });
 

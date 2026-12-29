@@ -495,14 +495,14 @@ function CardBody({
 					{location === null ? null : (
 						<>
 							<div className={styles.cardFact}>
-								<dt>{t("cardRunner")}</dt>
+								<dt>{t("cardMachine")}</dt>
 								<dd>
 									<MachineIcon decorative machine={location.machine} machines={machines} />
 									<strong>{machineName}</strong>
 								</dd>
 							</div>
 							<div className={styles.cardFact}>
-								<dt>{t("cardDirectory")}</dt>
+								<dt>{t("cardFolder")}</dt>
 								<dd title={location.folder}>
 									<FolderIcon />
 									<strong>{folder}</strong>

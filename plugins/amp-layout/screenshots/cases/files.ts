@@ -1,6 +1,6 @@
 // Amp's Files tab over the folder after the person's screenshot (`kit.ts`'s `filesFolder`): the roots by name, the
 // person's state (ignored entries shown, a root picked, a row under the pointer) dark and light, a compacted folder, a
-// row's ⋮ menu, a row's drag as Pi's file mention, New File typed in place, a file opened as the pending tab.
+// row's ⋮ menu, a row's drag as Pi's file mention, New file typed in place, a file opened as the pending tab.
 
 import { join } from "node:path";
 import { it } from "node:test";
@@ -75,7 +75,7 @@ it("takes pictures of the Files tab", { skip: BROWSER_SKIP }, async (test) => {
 	const mention = JSON.parse(dragged).mentions[0];
 	if (mention.type !== "pi.files.file" || mention.subject.path !== join(folder, "amp-for-pi", "LICENSE"))
 		throw new Error(`the drag carried ${dragged}`);
-	// New File in the folder picked: its name typed in place, the file made and opened.
+	// New file in the folder picked: its name typed in place, the file made and opened.
 	await browser.click(named("test-kit"));
 	await browser.click('[data-amp-files-tool="new-file"]');
 	await shown(browser, '[data-amp-files-new="file"] input');

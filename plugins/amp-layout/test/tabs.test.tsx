@@ -1,6 +1,6 @@
 // Amp's tabs on a page (`tabs/amp-tabs.tsx`, in place of Pi's pane grid): a tab's press, its ×, a middle click and a
 // pending tab's double-click handed to the host; Pi's Go to tab… on the strip; the order kept per session; each view's
-// command scope; a kept view's element never moved; the "+" drawn, a pick from its menu and New Terminal once a
+// command scope; a kept view's element never moved; the "+" drawn, a pick from its menu and New terminal once a
 // terminal is open; the thread's ⋯ over the commands where the card is. Strings and attributes only.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
@@ -206,7 +206,7 @@ it("never moves a kept view's element as the views shown change", async () => {
 	assert.deepEqual(page.errors, []);
 });
 
-it("draws the +, opens a pick of its menu, and reads New Terminal once a terminal is open, making another", async () => {
+it("draws the +, opens a pick of its menu, and reads New terminal once a terminal is open, making another", async () => {
 	const calls: Calls = { focus: [], close: [], edits: [] };
 	const opened: string[] = [];
 	const made: string[] = [];
@@ -237,7 +237,7 @@ it("draws the +, opens a pick of its menu, and reads New Terminal once a termina
 	await waitFor(() => assert.equal(item(AmpFilesPane.part) === null, true, "the menu closed"));
 	// The terminal, open: its row makes another.
 	const terminal = await row(TerminalsPane.part);
-	assert.equal(terminal.textContent, "New Terminal");
+	assert.equal(terminal.textContent, "New terminal");
 	assert.equal(terminal.querySelector("[data-amp-command-keys]") === null, true, "no caps");
 	fireEvent.click(terminal);
 	await waitFor(() => assert.equal(made.join(","), "pi.terminals.new"));

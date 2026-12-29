@@ -100,7 +100,7 @@ export function AmpRail({ model }: { readonly model: RailFootModel }) {
 				<Tile
 					current={!away && view === "threads"}
 					icon={ThreadsIcon}
-					label={t("threads")}
+					label={t("sessions")}
 					onClick={() => show("threads")}
 					side={side}
 				/>

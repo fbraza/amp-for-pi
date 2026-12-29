@@ -164,7 +164,7 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.click('[data-amp-rail] [aria-label="Projects"]');
 	await still(browser, "projects-dark");
 
-	await browser.click('[data-amp-rail] [aria-label="Threads"]');
+	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
 	await browser.click("[data-amp-add-tab]");
 	await pick(browser, "^Files");
 	await still(browser, "panes-dark");

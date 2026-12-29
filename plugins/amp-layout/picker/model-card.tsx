@@ -1,13 +1,13 @@
 // The picker's card, as Amp's: on the left the short list (`short-list.ts`), each row the model's maker, its name over
 // a muted tagline, the billing account's mark and a check on the model in use; under a hairline Effort (the thinking
-// level, Pi's levels in Pi's words) and Other Models (every model, searched), each opening a panel beside it; on the
+// level, Pi's levels in Pi's words) and Other models (every model, searched), each opening a panel beside it; on the
 // right what the highlighted row is (the one under the pointer, else the one with the focus): its full name, what it is
 // for, its account, context, thinking and price, and what the account has left this week (`usage.ts`; a read of it
 // that failed says so). On a phone one column: no panel beside the list, the usage line under it.
 //
 // The list is a menu: one row takes the Tab stop, the arrows move it (Home, End, → opens a panel, ← closes one), Enter
 // picks. The panels are popovers of their own nested in the card's (Base UI's popovers know their nesting: a press in
-// a panel is no press outside the card), since Pi lets no plugin use Base UI's submenu parts. Other Models is Elanor's
+// a panel is no press outside the card), since Pi lets no plugin use Base UI's submenu parts. Other models is Elanor's
 // searchable list drawn inline in its panel, so the search, the highlight and Enter are Elanor's.
 
 import { Button, Meter, SearchableDropdown, Text } from "@earendil-works/elanor-react";
@@ -62,7 +62,7 @@ function NoModels({ add }: { readonly add: (() => void) | undefined }) {
 	);
 }
 
-/** The id of the card's "No model" row, Effort and Other Models in the menu; a model's row is its key. */
+/** The id of the card's "No model" row, Effort and Other models in the menu; a model's row is its key. */
 const NONE_ITEM = "none";
 const EFFORT_ITEM = "effort";
 const OTHER_ITEM = "other";
@@ -79,7 +79,7 @@ function Card({ rows, value, pick, level, none, narrow }: CardChoices & { readon
 	const shown = list.models.find((model) => model.key === highlight) ?? current ?? list.models[0];
 	// The model doesn't reason: no level to choose. One not offered (nothing says it doesn't) or none chosen keeps it.
 	const reasons = value !== null && (current === undefined || current.info.reasoning);
-	// Effort's and Other Models' panels, open over the side panel's column: the side panel hides while one is.
+	// Effort's and Other models' panels, open over the side panel's column: the side panel hides while one is.
 	const effort = usePopup();
 	const others = usePopup();
 	const item = (id: string) => ({
@@ -284,7 +284,7 @@ function AccountMark({
 	);
 }
 
-/** The row's look for Effort and Other Models: its words, its value muted at the end, the chevron. */
+/** The row's look for Effort and Other models: its words, its value muted at the end, the chevron. */
 function OpensRow({ label, value }: { readonly label: string; readonly value?: ReactNode }) {
 	return (
 		<>
@@ -335,7 +335,7 @@ function Effort({
 				role="menuitem"
 				type="button"
 			>
-				<OpensRow label={t("effort")} />
+				<OpensRow label={t("thinking")} />
 			</button>
 		);
 	return (
@@ -352,7 +352,7 @@ function Effort({
 					/>
 				}
 			>
-				<OpensRow label={t("effort")} value={value.thinking} />
+				<OpensRow label={t("thinking")} value={value.thinking} />
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner align="end" side={panelSide(narrow)} sideOffset={10}>
@@ -405,7 +405,7 @@ function Levels({ current, pick }: { readonly current: ThinkingLevel; readonly p
 	);
 }
 
-/** Other Models: every model in a panel, searched (`ModelSearch`). */
+/** Other models: every model in a panel, searched (`ModelSearch`). */
 function OtherModels({
 	rows,
 	current,
@@ -562,7 +562,7 @@ const SearchItem = memo(function SearchItem({
 });
 
 /**
- * What the panel says of a model (see the file's head). `hidden` while Effort's or Other Models' panel stands over its
+ * What the panel says of a model (see the file's head). `hidden` while Effort's or Other models' panel stands over its
  * column: it keeps its place, so the card keeps its size, and shows nothing behind the panel.
  */
 function Detail({ model, hidden }: { readonly model: ListedModel; readonly hidden: boolean }) {
@@ -584,7 +584,7 @@ function Detail({ model, hidden }: { readonly model: ListedModel; readonly hidde
 			</div>
 			{model.short === undefined ? null : <p className={styles.description}>{model.short.description}</p>}
 			<dl className={styles.facts}>
-				<dt>{t("accountFact")}</dt>
+				<dt>{t("providerFact")}</dt>
 				<dd className={styles.accountFact}>
 					<AccountMark model={model} />
 					{model.account}

@@ -1,12 +1,12 @@
-// The start screen's machine picker, Amp's "Choose Where to Run…" (⌃M): its trigger in the composer's footer says the
-// machine the session will work on, its icon, its name and its section ("INRAE-macbook · Local", "SteamDeck · Remote");
-// its card lists the machines the person may see at the rail's root under Local, Remote and Cloud
-// (`shared/machine-kind.ts`), Cloud saying so while it has none. A machine's line says how many folders and projects
-// the screen knows on it (`folders.ts`' `countsOf`); one not the person's to use, or where agents may not work, shows
-// why and can't be picked. One offline is tried again as the card opens and at a pick (`reaching.ts`): it says
-// "Connecting…" meanwhile, and a pick of it waits for the try, picked once it reached the machine, left as it was
-// otherwise. A machine's name is its name in Pi: renaming it there (its Settings) renames it here, and changes its
-// icon where the name says what it is.
+// The start screen's machine picker, "Choose a machine…" (⌃M, Amp's "Choose Where to Run…"): its trigger in the
+// composer's footer says the machine the session will work on, its icon, its name and its section ("INRAE-macbook ·
+// This device", "SteamDeck · Other machines"; no section where it is the name, "This device"); its card lists the
+// machines the person may see at the rail's root under This device and Other machines (`shared/machine-kind.ts`). A
+// machine's line says how many folders and projects the screen knows on it (`folders.ts`' `countsOf`); one not the
+// person's to use, or where agents may not work, shows why and can't be picked. One offline is tried again as the card
+// opens and at a pick (`reaching.ts`): it says "Connecting…" meanwhile, and a pick of it waits for the try, picked once
+// it reached the machine, left as it was otherwise. A machine's name is its name in Pi: renaming it there (its
+// Settings) renames it here, and changes its icon where the name says what it is.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
@@ -118,8 +118,6 @@ export function MachinePicker({
 			items: items.filter(
 				(item) => item.section === section && (words === "" || item.label.toLowerCase().includes(words)),
 			),
-			// Cloud stands with its words while it has no machine, as a place for cloud machines to come.
-			empty: section === "cloud" && words === "" ? t("noCloud") : undefined,
 		}),
 	);
 	const current = items.find((item) => item.current);
@@ -142,7 +140,7 @@ export function MachinePicker({
 			}}
 			onQuery={setQuery}
 			picker="machine"
-			placeholder={t("whereToRun")}
+			placeholder={t("chooseMachine")}
 			popup={popup}
 			query={query}
 			Row={MachineRow}
@@ -152,7 +150,8 @@ export function MachinePicker({
 					label={section === undefined ? t("machine") : t("machineTrigger", name, section)}
 					name={name}
 					picker="machine"
-					quiet={section}
+					// "This device · This device" says nothing twice: the section only where it isn't the name.
+					quiet={section === name ? undefined : section}
 				/>
 			}
 		/>
@@ -165,7 +164,7 @@ function pickable(row: { readonly access: string; readonly agentsWork: boolean }
 }
 
 /** Each section's title. */
-const SECTION_WORDS = { local: "sectionLocal", remote: "sectionRemote", cloud: "sectionCloud" } as const;
+const SECTION_WORDS = { "this-device": "sectionThisDevice", other: "sectionOtherMachines" } as const;
 
 /** A machine's row: its icon, its name over its line, a check on the one shown. */
 function MachineRow({ item }: { readonly item: MachineItem }) {

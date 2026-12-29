@@ -41,7 +41,7 @@ export type EntryNode = {
 	readonly children?: readonly FilesNode[];
 };
 
-/** A new entry's name being typed (New File, New Folder), first in its folder. */
+/** A new entry's name being typed (New file, New folder), first in its folder. */
 export type NewEntry = { readonly folder: string; readonly root: string; readonly type: "file" | "directory" };
 
 /**

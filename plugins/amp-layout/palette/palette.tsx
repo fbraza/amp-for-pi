@@ -4,11 +4,11 @@
 // command scope (`useOverlayCommandScope`), so a key pressed in it walks on to the page level, never into the view
 // under it. What it lists is `results.ts`'s over the commands where the focus was (`commands.ts`) and the places
 // (`places.ts`); a row's pick goes to the hold (`hold.tsx`), which closes the palette and runs it once the close
-// landed. "Search Messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
+// landed. "Search messages… <query>" lists the person's message search's hits (`SessionSearch`, as Pi's own message
 // search holds it) in the palette's place; a hit opens its session at that message (`TranscriptEntryLink`).
 //
 // Keys: ↑ and ↓ move the selection (wrapping), Enter picks, Escape closes (Base UI's), ⌘C (Ctrl+C off a Mac) on a
-// session copies its link when the field has no selection, Search Messages… (⇧⌘K) searches the messages for the field's
+// session copies its link when the field has no selection, Search messages… (⇧⌘K) searches the messages for the field's
 // words, Backspace in the empty field leaves the hits for the root. A leading ">" in the field is a Commands query, as
 // in Amp. Left out, as Pi doesn't offer them: Insert in Prompt (no plugin reaches the focused composer's handle:
 // `ComposerHandle` is its placing view's) and a view's "Open as Tab" (Pi's views choose no tab or split).
@@ -58,7 +58,7 @@ export type PaletteProps = {
 	/** The close's motion ended: the hold drops the palette. */
 	readonly gone: () => void;
 	readonly pick: Pick;
-	/** What it starts on: the root, or the message search (Search Messages…). */
+	/** What it starts on: the root, or the message search (Search messages…). */
 	readonly start: PaletteStart;
 };
 
@@ -152,7 +152,7 @@ function Body({
 	const fades = useFades(list, rows);
 	const shown = mode.kind === "hits" ? undefined : rows[at];
 	const session = shown?.item.kind === "session" ? shown.item.key : undefined;
-	// Search Messages… pressed in the palette: the message search for what the field holds.
+	// Search messages… pressed in the palette: the message search for what the field holds.
 	const searchMessages = () => setMode((now) => (now.kind === "hits" ? now : { kind: "hits", query }));
 	useCommand(SearchMessages, searchMessages);
 	const apple = appleDevice();
@@ -206,7 +206,7 @@ function Body({
 			? t("searchMessages")
 			: filter === "all"
 				? t("searchEverything")
-				: t("searchIn", t(FILTER_WORDS[filter]));
+				: t(filter === "commands" ? "searchCommands" : "searchSessions");
 	const rowProps = { machines, model, places, query, select: setSelected } as const;
 	return (
 		<div className={styles.body} data-command-palette-body="">

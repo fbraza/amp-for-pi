@@ -1,4 +1,4 @@
-// "Search Messages…"' message search (`palette/message-search.ts`) on a page, Pi's `SessionSearch` answered by the test
+// "Search messages…"' message search (`palette/message-search.ts`) on a page, Pi's `SessionSearch` answered by the test
 // (an index of messages is a worker's to fill): the hits of a query once its debounce passed, only the last of quick
 // queries asked, a failure as failed, idle with no words.
 import assert from "node:assert/strict";

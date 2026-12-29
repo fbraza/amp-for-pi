@@ -163,7 +163,7 @@ function useStart(model: RailModel) {
 	return { offered: model.offersAny(facts), startsAt, start };
 }
 
-/** What `useStart` answers: the sidebar reads it once for New thread and More to make. */
+/** What `useStart` answers: the sidebar reads it once for New session and More to make. */
 type Start = ReturnType<typeof useStart>;
 
 /** The add sheet at the root while `open`; a session it makes starts on the start screen. */
@@ -183,7 +183,7 @@ function Adding({
 	return <AddThing instead={instead} onAdded={onClose} onClose={onClose} opens workspace={model.root} />;
 }
 
-/** New thread: Amp's round button; where no session can start, the add sheet. */
+/** New session: Amp's round button; where no session can start, the add sheet. */
 function NewThread({
 	model,
 	start: { offered, startsAt, start },
@@ -199,7 +199,7 @@ function NewThread({
 			<Tool
 				data={{ "data-coding-new": "" }}
 				icon={SquarePenIcon}
-				label={t("newThread")}
+				label={t("newSession")}
 				onClick={() => (startsAt === undefined ? setAdding(true) : start(startsAt))}
 				primary
 			/>

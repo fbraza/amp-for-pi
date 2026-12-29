@@ -1,4 +1,4 @@
-// The start screen's commands, with Amp's keys: Choose where to run (⌃M) opens the machine picker, Choose a folder (⌃J)
+// The start screen's commands, with Amp's keys: Choose a machine (⌃M) opens the machine picker, Choose a folder (⌃J)
 // the folder picker. Handled by the start screen alone (`start-composer.tsx`), in its scope, so a terminal's or another
 // view's ⌃M and ⌃J are untouched. ⌃ is the Control key on a Mac, as Amp's; on a Mac alone, as off one Ctrl+M and Ctrl+J
 // are the browsers' own (minimise, downloads).
@@ -8,7 +8,7 @@ import { threadsPlugin } from "../plugin.ts";
 import { DeviceIcon, FolderIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 
-/** Choose where to run: the start screen's machine picker. */
+/** Choose a machine: the start screen's machine picker. */
 export const ChooseMachine: Command = {
 	id: threadsPlugin.id("choose-machine"),
 	title: messages.message("chooseMachine"),

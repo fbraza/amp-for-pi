@@ -2,7 +2,7 @@
 // palette's session rows, the thread card's project): a project by its own folder's last part, else its name
 // (`useProjectName`); a folder by its last part (the path for a root; after the folder it is in where another group
 // on its machine is named alike: `namesakes`), then " · " and its machine's name where that isn't this device
-// ("agents · SteamDeck"); a machine by its name ("Another machine" while unknown); No Project.
+// ("agents · SteamDeck"); a machine by its name ("Another machine" while unknown); No project.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { messages } from "../shared/messages.ts";

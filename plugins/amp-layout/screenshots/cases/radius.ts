@@ -45,7 +45,7 @@ it("takes pictures of the layout in the Radius shell's frame", { skip: BROWSER_S
 	await hostedFold(browser, "radius");
 	// Open, the rail's first tile starts below the shell's row.
 	await browser.wait(
-		`document.querySelector('[data-amp-rail] [aria-label="Threads"]').getBoundingClientRect().top >= 44`,
+		`document.querySelector('[data-amp-rail] [aria-label="Sessions"]').getBoundingClientRect().top >= 44`,
 	);
 
 	noPageErrors(browser);

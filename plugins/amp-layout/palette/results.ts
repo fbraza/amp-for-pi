@@ -8,15 +8,15 @@
 // - All, no query: Recent (the six sessions touched last, the one in view left out), then the commands by group
 //   (`sections.ts`), each group in the walk's order (the nearest scope's first).
 // - All, a query: the commands matching strongly (a substring or better: Views keep their group, the rest are
-//   Commands), the sessions and spaces whose title holds the query (Sessions), "Search Messages… <query>", the
+//   Commands), the sessions and spaces whose title holds the query (Sessions), "Search messages… <query>", the
 //   commands matching weakly, then the other sessions and spaces matching. With no title holding the query and no
-//   weak command, the matching sessions follow the commands and "Search Messages…" stands alone in Prompt. At most
-//   20 sessions and spaces. Amp's Prompt also offers commands taking the query ("New Thread… rem"); a plugin's
+//   weak command, the matching sessions follow the commands and "Search messages…" stands alone in Prompt. At most
+//   20 sessions and spaces. Amp's Prompt also offers commands taking the query ("New session… rem"); a plugin's
 //   command taking a query (`forQuery`) is offered by its title alone (`commands.ts` says why), so Prompt holds
-//   Search Messages….
+//   Search messages….
 // - Commands: their groups, a query ranking them (each keeps its group). A query starting with ">" is a Commands query.
 // - Sessions: the sessions by recency then the spaces, a query ranking them, at most 50, no headings; no match
-//   offers "Search Messages… <query>".
+//   offers "Search messages… <query>".
 //
 // Pure: the palette (`palette.tsx`) draws what this answers.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -48,7 +48,7 @@ export type PlaceItem = {
 
 export type Item = CommandItem | PlaceItem;
 
-/** "Search Messages… <query>": the palette's message search, which lists the hits in its place. */
+/** "Search messages… <query>": the palette's message search, which lists the hits in its place. */
 export type SearchItem = { readonly kind: "search"; readonly key: "search-messages" };
 
 /** A group's heading: a command group, or one of the palette's own. */

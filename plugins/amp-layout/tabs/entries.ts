@@ -56,7 +56,7 @@ export const TAB_NAMES = { files: "files", changes: "changesTab", terminal: "ter
 	string
 >;
 
-/** The terminals' side entry: once open, its row reads New Terminal and makes another. */
+/** The terminals' side entry: once open, its row reads New terminal and makes another. */
 export const TERMINALS_PART = TerminalsPane.part;
 
 /** Pi's New terminal command, which the Terminal row runs once a terminal is open (handled by the session view). */

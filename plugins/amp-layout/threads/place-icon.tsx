@@ -1,5 +1,5 @@
 // A place's icon on its group's header, as Amp's: a project's or a folder's group the folder, Lucide's `folder-git`
-// where that folder is a git repository (`../shared/repository.ts`), a remote machine its machine's icon, No Project
+// where that folder is a git repository (`../shared/repository.ts`), a remote machine its machine's icon, No project
 // the folder dashed. A project's folder is its own session defaults' (`useProjectFolder`), asked from the project; a
 // folder group's from the rail's root, where its sessions are (`folderOfPlace`).
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";

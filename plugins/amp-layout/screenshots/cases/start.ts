@@ -1,6 +1,6 @@
 // The start screen (`start/`): the question over the composer with no sentence and no chip under it, the model, the
-// machine and the folder in the footer; the machine picker (This device under Local, two SSH hosts named as a Steam
-// Deck and a Raspberry Pi under Remote, Cloud with no machine), the folder picker (the seeded projects and folder,
+// machine and the folder in the footer; the machine picker (This device under This device, two SSH hosts named as a
+// Steam Deck and a Raspberry Pi under Other machines), the folder picker (the seeded projects and folder,
 // home, a scratch folder, the actions), its search, a project picked, New folder naming, then light.
 
 import { it } from "node:test";
@@ -12,7 +12,7 @@ import { TEST_MAKER } from "../../../../test-kit/sessions.ts";
 import { startTestPi } from "../../../../test-kit/test-pi.ts";
 import { closeUpOf, LOADED, noPageErrors, seed, still, withLook } from "../kit.ts";
 
-/** Two SSH hosts at the root, as the Remote section lists Radius machines and SSH hosts alike. */
+/** Two SSH hosts at the root, as Other machines lists Radius machines and SSH hosts alike. */
 async function remotes(server: TestServer): Promise<void> {
 	const store = await thingsStore(server.host, context);
 	for (const [name, host] of [
@@ -54,7 +54,7 @@ it("takes pictures of the start screen and its pickers", { skip: BROWSER_SKIP },
 
 	await browser.click(MACHINE);
 	await shown(browser, `${MACHINES} [data-amp-start-row]`);
-	await shown(browser, `${MACHINES} [data-amp-start-empty='cloud']`);
+	await shown(browser, `${MACHINES} [data-amp-start-group='other'] [data-amp-start-row]`);
 	await pause(300);
 	await closeUpOf(browser, "start-machines-dark", [MACHINES, MACHINE]);
 	await browser.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);

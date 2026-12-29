@@ -1,5 +1,5 @@
 // The picker's lists: the short list found among the accounts' models (each from the account it is billed by, the
-// model in use with it), Other Models' groups and search, and a model's maker and an account's mark from their words.
+// model in use with it), Other models' groups and search, and a model's maker and an account's mark from their words.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
@@ -73,7 +73,7 @@ it("matches by the account's provider, not its name, and by the model's id when 
 	assert.equal(shortListOf([rows("p-a", "A", "Anthropic", [model("claude-opus-5-50", "Opus 5.50")])], null).all, true);
 });
 
-it("groups Other Models by account, the account in use first, and searches every field", () => {
+it("groups Other models by account, the account in use first, and searches every field", () => {
 	const groups = groupsOf([anthropic, radius], "p-anthropic" as ProviderRows["provider"]);
 	assert.deepEqual(
 		groups.map((group) => group.account),

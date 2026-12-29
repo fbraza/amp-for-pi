@@ -50,7 +50,7 @@
 	box-shadow: 0 0 0 1px var(--semantic-color-focus-ring);
 }
 
-/* New thread: Amp's default button, round, a little apart. */
+/* New session: Amp's default button, round, a little apart. */
 .primary {
 	margin-inline-start: 0.25rem;
 	border-radius: 50%;

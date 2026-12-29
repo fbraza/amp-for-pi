@@ -1,8 +1,8 @@
-// Amp's "+" at the strip's end ("Open Tab", its `data-thread-add-tab`): a ghost button, its menu under it (`min-w-44`;
+// Amp's "+" at the strip's end ("Open tab", its `data-thread-add-tab`): a ghost button, its menu under it (`min-w-44`;
 // `CommandsMenu`). Its rows: the session's side entries offered from a menu, Amp's first (Files, Changes, Terminal;
 // `strip.ts`'s `menuRowsOf`), each its icon, its name, a muted "Open" where it is open already (a pick shows its tab:
 // the area's `open` shows a view open already where it is) and its command's keys in caps, right-aligned
-// (`shared/keycap.tsx`, the keys in effect). Once a terminal is open its row reads New Terminal, no caps, and makes
+// (`shared/keycap.tsx`, the keys in effect). Once a terminal is open its row reads New terminal, no caps, and makes
 // another (Pi's New terminal, as the session view handles it where the "+" is, read as the menu opens). Then, after a
 // line, the session's things not open, as Pi offers them, and New… where the reader may make a thing in the session.
 // Amp's Desktop, Mac and Artifacts rows have nothing in Pi to open: left out.

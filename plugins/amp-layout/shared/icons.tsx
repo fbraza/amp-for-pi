@@ -86,7 +86,7 @@ export const ArrowLeftIcon = lucide(<path d="m12 19-7-7 7-7m7 7H5" />);
 /** Forward: `arrow-right`. */
 export const ArrowRightIcon = lucide(<path d="M5 12h14m-7-7 7 7-7 7" />);
 
-/** New thread: `square-pen`. */
+/** New session: `square-pen`. */
 export const SquarePenIcon = lucide(
 	<>
 		<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -125,7 +125,7 @@ export const GitFolderIcon = lucide(
 	</>,
 );
 
-/** No Project: the folder dashed, as Amp's. */
+/** No project: the folder dashed, as Amp's. */
 export const NoProjectIcon = lucide(<path d={FOLDER} strokeDasharray="3 2.75" />);
 
 /** A remote machine (an SSH host): Lucide's `server`. */
@@ -145,7 +145,7 @@ export const DeviceIcon = lucide(
 	<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2zM20.054 15.987H3.946" />,
 );
 
-/** New thread in a project: Lucide's `plus`. */
+/** New session in a project: Lucide's `plus`. */
 export const PlusIcon = lucide(<path d="M5 12h14M12 5v14" />);
 
 /** A fold: Lucide's `chevron-up`, turned down while folded. */
@@ -154,7 +154,7 @@ export const ChevronUpIcon = lucide(<path d="m18 15-6-6-6 6" />);
 /** `chevron-down`: a group's fold, turned right while folded. */
 export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />);
 
-/** `chevron-right`: the picker's Effort and Other Models, each opening a panel beside it. */
+/** `chevron-right`: the picker's Effort and Other models, each opening a panel beside it. */
 export const ChevronRightIcon = lucide(<path d="m9 18 6-6-6-6" />);
 
 /** `archive`: a thread's Archive under the pointer. */
@@ -191,7 +191,7 @@ export const FolderOpenIcon = lucide(
 	<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />,
 );
 
-/** New File: Lucide's `file-plus`. */
+/** New file: Lucide's `file-plus`. */
 export const NewFileIcon = lucide(
 	<>
 		<path d={FILE} />
@@ -199,10 +199,10 @@ export const NewFileIcon = lucide(
 	</>,
 );
 
-/** New Folder: Lucide's `folder-plus`. */
+/** New folder: Lucide's `folder-plus`. */
 export const NewFolderIcon = lucide(<path d={`M12 10v6M9 13h6${FOLDER}`} />);
 
-/** Upload File: Lucide's `upload`. */
+/** Upload file: Lucide's `upload`. */
 export const UploadIcon = lucide(<path d="M12 3v12m5-7-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />);
 
 /** Show Ignored Files: Lucide's `eye`. */
@@ -218,7 +218,7 @@ export const EyeOffIcon = lucide(
 	<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20" />,
 );
 
-/** Collapse All: Lucide's `chevrons-down-up`. */
+/** Collapse all: Lucide's `chevrons-down-up`. */
 export const ChevronsDownUpIcon = lucide(<path d="m7 20 5-5 5 5M7 4l5 5 5-5" />);
 
 /** A row's menu: Lucide's `ellipsis-vertical`. */
@@ -241,7 +241,7 @@ const COPY = (
 	</>
 );
 
-/** Copy Path, and Copy ID in the thread tab's ⋯: `copy`. */
+/** Copy path, and Copy ID in the thread tab's ⋯: `copy`. */
 export const CopyIcon = lucide(COPY);
 
 /** Copy ID in a row's menu: `copy`, the size of its text. */

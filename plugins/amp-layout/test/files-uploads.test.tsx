@@ -1,6 +1,6 @@
 // The Files view's writes (`files/uploads.ts`) on a page, over a fake of the files plugin's `Files` and of the
 // bytes' sending (`PutFile`): an upload checks its name, asks before replacing one taken, sends with its progress and
-// leaves once it landed; one the route refuses stays, failed as refused; Cancel drops one. New File and New Folder
+// leaves once it landed; one the route refuses stays, failed as refused; Cancel drops one. New file and New folder
 // refuse a name taken and make the entry otherwise.
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";

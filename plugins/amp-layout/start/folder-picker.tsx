@@ -353,7 +353,7 @@ export function FolderPicker({
 			: NoProjectIcon;
 	const placeholder =
 		naming === null
-			? t("directoryOn", machineName ?? t("machine"))
+			? t("folderOn", machineName ?? t("machine"))
 			: t(
 					naming === "folder" ? "nameNewFolder" : "nameNewProject",
 					base === undefined ? "~" : shortPath(base, home),

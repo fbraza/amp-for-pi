@@ -1,4 +1,4 @@
-// How the palette is opened: its commands (⌘K, as Amp's; Search Messages…, ⇧⌘K on a Mac), handled at the page level by
+// How the palette is opened: its commands (⌘K, as Amp's; Search messages…, ⇧⌘K on a Mac), handled at the page level by
 // the palette's hold (`hold.tsx`), and its opener for the sidebar's search button (`PaletteOpener`, the facet's one
 // channel to the hold, as Pi's own `CommandMenuOpener`). Both hand the hold where the focus was, which decides the
 // commands it lists (`commandsAt`).
@@ -24,7 +24,7 @@ export const OpenPalette: Command = {
 };
 
 /**
- * "Search Messages…": the palette straight on the message search for what its field holds (empty, the search waiting
+ * "Search messages…": the palette straight on the message search for what its field holds (empty, the search waiting
  * for words), Amp's ⇧⌘K. On a Mac only: elsewhere Ctrl+Shift+K is Pi's menu's (`pi.commands.open`), which reaches it
  * from a terminal. Handled at the page level by the hold, and inside the open palette by the palette itself.
  */

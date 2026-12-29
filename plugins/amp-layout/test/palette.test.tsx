@@ -159,15 +159,15 @@ it("leaves the message search on Backspace only once its query is empty", async 
 	page.render(
 		<Palette close={() => {}} focused={null} gone={() => {}} model={MODEL} open pick={() => {}} start="hits" />,
 	);
-	await waitFor(() => assert.equal(field()?.placeholder, "Search Messages…"));
+	await waitFor(() => assert.equal(field()?.placeholder, "Search messages…"));
 	await page.user.type(field() as HTMLInputElement, "ab");
 	await page.user.keyboard("{Backspace}");
 	// A query left: still the message search, its query one shorter.
-	assert.equal(field()?.placeholder, "Search Messages…");
+	assert.equal(field()?.placeholder, "Search messages…");
 	assert.equal(field()?.value, "a");
 	await page.user.keyboard("{Backspace}");
-	assert.equal(field()?.placeholder, "Search Messages…");
+	assert.equal(field()?.placeholder, "Search messages…");
 	// Empty: Backspace goes back to everything.
 	await page.user.keyboard("{Backspace}");
-	await waitFor(() => assert.equal(field()?.placeholder, "Search Everything…"));
+	await waitFor(() => assert.equal(field()?.placeholder, "Search everything…"));
 });

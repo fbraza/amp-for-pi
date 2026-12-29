@@ -1,4 +1,4 @@
-// "Search Messages… <query>": the person's message search (`SessionSearch`, `@earendil-works/pi-roam/v1/search`), held
+// "Search messages… <query>": the person's message search (`SessionSearch`, `@earendil-works/pi-roam/v1/search`), held
 // only while the palette shows its hits for a query, as Pi's own message search holds it: a newer query supersedes one
 // on its way (200 ms after the last keystroke), a cleared query lets the hold go.
 import { withAbortSignal } from "@earendil-works/pi-roam/v1";

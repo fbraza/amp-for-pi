@@ -102,7 +102,7 @@ export function ThreadMenu({
 			className={`${tool.tool} ${styles.more}`}
 			data={{ "data-amp-thread-menu": "" }}
 			icon={<EllipsisIcon />}
-			label={t("threadActions")}
+			label={t("sessionActions")}
 			popupClassName={styles.menu}
 			popupData={{ "data-amp-thread-menu-popup": "" }}
 		>

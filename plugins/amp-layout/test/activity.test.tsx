@@ -72,7 +72,7 @@ it("reads each window from its first day, and names a session at the keyboard's 
 	assert.equal(document.querySelectorAll("[data-amp-activity-chart] [data-amp-activity-session]").length, 2);
 	assert.deepEqual(pressed(), ["Tokens", "7d"]);
 	assert.equal(asked[0]?.since, windowStart(Date.now(), 7));
-	assert.equal(texts("[data-amp-activity-total]")[0], "60M Total Tokens");
+	assert.equal(texts("[data-amp-activity-total]")[0], "60M total tokens");
 	assert.match(document.querySelector("[data-amp-activity-totals]")?.textContent ?? "", /in the last 7 days/);
 	await page.loaded();
 	const lane = document.querySelector<SVGGElement>('[data-amp-activity-session="s-fonts"]');

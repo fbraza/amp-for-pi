@@ -188,7 +188,7 @@ it("takes pictures of Kurowire in Amp", { skip: BROWSER_SKIP }, async (test) => 
 	await shown(browser, "[data-kurowire]");
 
 	// Threads: the grid's agents are on their grid, not here; the other sessions are.
-	await browser.click('[data-amp-rail] [aria-label="Threads"]');
+	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
 	const list = "[data-amp-sidebar]";
 	await browser.wait(says(list, "Citation styles"));
 	for (const agent of ["Lead", "Builder", "Reviewer", "Designer"]) await browser.wait(`!(${says(list, agent)})`);

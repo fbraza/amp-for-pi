@@ -70,7 +70,7 @@ export function FilesView({
 	const canWrite = held.kind === "ready" && held.held.data.access.kind === "use";
 	const [expanded, setExpanded] = useState<readonly string[]>([]);
 	const [current, setCurrent] = useState<string>();
-	// The row picked last (Amp's selection): filled as current, where New File and New Folder make their entry.
+	// The row picked last (Amp's selection): filled as current, where New file and New folder make their entry.
 	const [selected, setSelected] = useState<Picked>();
 	const [creating, setCreating] = useState<NewEntry>();
 	const [refused, setRefused] = useState<string>();
@@ -125,8 +125,8 @@ export function FilesView({
 		if (opening.length > 0) setExpanded((now) => [...now, ...opening.filter((id) => !now.includes(id))]);
 	}, [opening]);
 	const single = roots.length === 1;
-	// Where New File and New Folder put their entry: the folder picked last, a file's folder; the one root while it is
-	// the only one (Amp's `targetDirectoryPath`). Upload File always uploads into the one root (Amp's `upload`), and is
+	// Where New file and New folder put their entry: the folder picked last, a file's folder; the one root while it is
+	// the only one (Amp's `targetDirectoryPath`). Upload file always uploads into the one root (Amp's `upload`), and is
 	// left out among several.
 	const target = useMemo((): { readonly folder: string; readonly root: string } | undefined => {
 		if (selected !== undefined) {
@@ -135,7 +135,7 @@ export function FilesView({
 		}
 		return single ? { folder, root: folder } : undefined;
 	}, [selected, single, folder]);
-	// The device's file picker, one for the view: "Upload Files…" names the folder it fills.
+	// The device's file picker, one for the view: "Upload files…" names the folder it fills.
 	const input = useRef<HTMLInputElement>(null);
 	const pickedFor = useRef<{ readonly folder: string; readonly root: string } | undefined>(undefined);
 	const naming = useRef(false);

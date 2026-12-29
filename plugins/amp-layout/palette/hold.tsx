@@ -1,5 +1,5 @@
 // The palette's page hold, for the page's life in the page-level command scope: it handles the palette's commands (⌘K:
-// opens it, and closes it pressed again while open, `opener.ts` says why it wins over Pi's menu's; Search Messages…:
+// opens it, and closes it pressed again while open, `opener.ts` says why it wins over Pi's menu's; Search messages…:
 // opens it on the message search, ⇧⌘K on a Mac), answers the
 // sidebar's search button (the facet's channel), keeps where the focus was as it opened and draws it, one sheet
 // (`useSheet`: Back closes it). It can open on a desktop with this plugin's rail on the page (its model shared,

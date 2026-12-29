@@ -76,7 +76,7 @@ it("moves with the arrows, the panel following, and picks with Enter, keeping th
 	await waitFor(() => assert.ok(back.count >= 1, "the focus given back"));
 });
 
-it("searches Other Models and picks the first found with Enter", async () => {
+it("searches Other models and picks the first found with Enter", async () => {
 	const changes: ModelChoice[] = [];
 	page.render(ghost(OPUS, changes, { count: 0 }));
 	await page.user.click(await trigger());

@@ -67,7 +67,7 @@ it("takes pictures of Projects beside Threads", { skip: BROWSER_SKIP }, async (t
 	await browser.wait(`document.querySelector("[data-coding-context-menu]") === null`);
 	await browser.colorScheme("light");
 	await still(browser, "projects-tree-light", SIDEBAR);
-	await browser.click('[data-amp-rail] [aria-label="Threads"]');
+	await browser.click('[data-amp-rail] [aria-label="Sessions"]');
 	await still(browser, "projects-threads-light", SIDEBAR);
 
 	noPageErrors(browser);

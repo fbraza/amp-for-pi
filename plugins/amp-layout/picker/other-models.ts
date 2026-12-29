@@ -1,4 +1,4 @@
-// Every model, for the card's Other Models (and the phone's list in Settings): grouped by account before anything is
+// Every model, for the card's Other models (and the phone's list in Settings): grouped by account before anything is
 // typed, the account in use first and then the nearest, each account's models by name; while searching, the models
 // whose name, id or account hold every word typed, those whose name starts with the words first.
 import type { ProviderId, ProviderRows } from "@earendil-works/pi-roam/v1/providers";

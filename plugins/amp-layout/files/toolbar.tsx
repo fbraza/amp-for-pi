@@ -1,8 +1,8 @@
 // The Files view's toolbar, Amp's (`data-file-tree-actions`: `flex h-9 items-center gap-0.5 border-b border-border/70
-// px-1.5`): New File and New Folder at its start, where the person may write on the machine (Use), off while no folder
-// is picked among several roots (Amp's `canCreateHere`), then Upload File into the one root, left out among several
+// px-1.5`): New file and New folder at its start, where the person may write on the machine (Use), off while no folder
+// is picked among several roots (Amp's `canCreateHere`), then Upload file into the one root, left out among several
 // (Amp's `canUpload`); Show or Hide Ignored Files at its end, only while a folder shown holds an ignored entry, and
-// Collapse All, off while no folder is open.
+// Collapse all, off while no folder is open.
 
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { ChevronsDownUpIcon, EyeIcon, EyeOffIcon, NewFileIcon, NewFolderIcon, UploadIcon } from "../shared/icons.tsx";
@@ -18,7 +18,7 @@ export type ToolbarActions = {
 				readonly here: boolean;
 				readonly newFile: () => void;
 				readonly newFolder: () => void;
-				/** None among several roots: no Upload File. */
+				/** None among several roots: no Upload file. */
 				readonly upload: (() => void) | undefined;
 		  }
 		| undefined;
@@ -41,7 +41,6 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 						icon={NewFileIcon}
 						label={t("newFile")}
 						onClick={write.newFile}
-						tip={t("newFileTip")}
 					/>
 					<Tool
 						data={{ "data-amp-files-tool": "new-folder" }}
@@ -49,7 +48,6 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 						icon={NewFolderIcon}
 						label={t("newFolder")}
 						onClick={write.newFolder}
-						tip={t("newFolderTip")}
 					/>
 					{write.upload === undefined ? null : (
 						<Tool
@@ -57,7 +55,6 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 							icon={UploadIcon}
 							label={t("uploadFile")}
 							onClick={write.upload}
-							tip={t("uploadFileTip")}
 						/>
 					)}
 				</>
@@ -69,7 +66,6 @@ export function FilesToolbar({ actions }: { readonly actions: ToolbarActions }) 
 						icon={ignored.shown ? EyeOffIcon : EyeIcon}
 						label={t(ignored.shown ? "hideIgnored" : "showIgnored")}
 						onClick={ignored.toggle}
-						tip={t(ignored.shown ? "hideIgnoredTip" : "showIgnoredTip")}
 					/>
 				)}
 				<Tool

@@ -14,7 +14,7 @@ const mac = "mac" as MachineId;
 const steamos = "steamos" as MachineId;
 const at = (machine: string, folder: string) => ({ machine: machine as MachineId, folder });
 
-it("puts a session in its project, else in its working folder's group, a home or scratch folder left to its machine's or No Project", () => {
+it("puts a session in its project, else in its working folder's group, a home or scratch folder left to its machine's or No project", () => {
 	const none: Place = { kind: "none" };
 	const folder = (path: string): Place => ({ kind: "folder", machine: mac, folder: path });
 	const cases: readonly (readonly [string, WorkspaceId, ReturnType<typeof at> | undefined, Place])[] = [
@@ -37,7 +37,7 @@ it("puts a session in its project, else in its working folder's group, a home or
 		assert.deepEqual(placeOf(session, parent, root, location, here), expected, what);
 });
 
-it("orders the groups by their newest session, No Project last, one group for one folder", () => {
+it("orders the groups by their newest session, No project last, one group for one folder", () => {
 	const amp = (folder: string) => placeOf(session, root, root, at("mac", folder), here);
 	const rows = [
 		{ id: "a", place: { kind: "none" } },

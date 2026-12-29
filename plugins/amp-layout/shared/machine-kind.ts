@@ -1,12 +1,12 @@
-// A machine's section and look, as the layout sorts and draws it (pure): This device is Local, drawn as a laptop; an
-// SSH host or a Radius machine is Remote, drawn by its name, as neither Pi nor Radius says what a machine is (a name
-// with "steam" a Steam Deck, with "raspberry", "rasp" or "rpi" a Raspberry Pi, else a server), except a Radius machine
-// named as a VM or a cloud machine ("vm", "cloud"), which is Cloud; a machine of any other kind (a cloud plugin's) is
-// Cloud. A machine whose kind isn't known yet is Remote until it is. Renaming a machine in Pi (its Settings) changes
-// its name everywhere, so its look too.
+// A machine's section and look, as the layout sorts and draws it (pure): This device is listed under This device, drawn
+// as a laptop; every other machine under Other machines: an SSH host or a Radius machine drawn by its name, as neither
+// Pi nor Radius says what a machine is (a name with "steam" a Steam Deck, with "raspberry", "rasp" or "rpi" a
+// Raspberry Pi, else a server), except a Radius machine named as a VM or a cloud machine ("vm", "cloud"), drawn as a
+// cloud; a machine of any other kind (a cloud plugin's) is drawn as a cloud too. Renaming a machine in Pi (its
+// Settings) changes its name everywhere, so its look too.
 
-/** Where a machine is listed: on this computer, reached over the network, or a cloud's. */
-export type MachineSection = "local" | "remote" | "cloud";
+/** Where a machine is listed: This device, or Other machines. */
+export type MachineSection = "this-device" | "other";
 
 /** What a machine's icon shows. */
 export type MachineLook = "device" | "server" | "steam" | "raspberry" | "cloud";
@@ -28,13 +28,13 @@ const CLOUD = /cloud|(?:^|[^a-z])vm(?:$|[^a-z])/i;
  * unknown); see the file's head.
  */
 export function machineKind(name: string, here: boolean, kind: string | undefined): MachineKind {
-	if (here || kind === THIS_DEVICE_KIND) return { section: "local", look: "device" };
+	if (here || kind === THIS_DEVICE_KIND) return { section: "this-device", look: "device" };
 	const remote = kind === undefined || kind === SSH_HOST_KIND || kind === RADIUS_MACHINE_KIND;
-	if (!remote || (kind === RADIUS_MACHINE_KIND && CLOUD.test(name))) return { section: "cloud", look: "cloud" };
-	if (STEAM.test(name)) return { section: "remote", look: "steam" };
-	if (RASPBERRY.test(name)) return { section: "remote", look: "raspberry" };
-	return { section: "remote", look: "server" };
+	if (!remote || (kind === RADIUS_MACHINE_KIND && CLOUD.test(name))) return { section: "other", look: "cloud" };
+	if (STEAM.test(name)) return { section: "other", look: "steam" };
+	if (RASPBERRY.test(name)) return { section: "other", look: "raspberry" };
+	return { section: "other", look: "server" };
 }
 
 /** The sections in the order the machine picker lists them. */
-export const SECTIONS: readonly MachineSection[] = ["local", "remote", "cloud"];
+export const SECTIONS: readonly MachineSection[] = ["this-device", "other"];

@@ -6,10 +6,10 @@ Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-
 
 ## The rail
 
-- **Threads:** the sidebar lists your sessions by what they need from you.
+- **Sessions:** the sidebar lists your sessions by what they need from you.
 - **Activity:** your usage over time, Amp's Usage page (below). Pi's Inbox has no tile here: **Open Inbox** in the
   search (⌘K) still opens it.
-- **Projects:** the sidebar lists the project tree, and what other plugins add to it, drawn as Threads draws its
+- **Projects:** the sidebar lists the project tree, and what other plugins add to it, drawn as Sessions draws its
   list: Pinned and Archived as there, each project a group's header (its folder, a hairline), its sessions under it
   with their machine and status. Open a project's fold to see what it holds, its name to open it.
 - **More:** which things the sidebar lists with the sessions. **Sessions and all things** lists each project's and
@@ -23,8 +23,8 @@ Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-
   on).
 
 The toggle at the top folds the sidebar to the rail alone, and opens it again; it stays in the same place both ways.
-Picking Threads or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list
-slides under the rail and fades while the chat's panel grows to the left (or shrinks back), its text never rewrapping on
+Picking Sessions or Projects while the sidebar is folded opens it. The sidebar folds and opens in Amp's motion: the list
+slides under the rail and fades while the session's panel grows to the left (or shrinks back), its text never rewrapping on
 the way, and the tabs move along. With reduced motion asked (your system's setting) it folds at once; dragging the
 sidebar's edge never animates.
 
@@ -34,12 +34,12 @@ With the [Kurowire](https://github.com/pasevin/kurowire) plugin installed, the s
 it, nothing here applies.
 
 - **Projects** lists the projects that have a grid, open, each grid with Kurowire's own folder of sectors, agents and
-  notes. An agent at work pulses as a working thread does, its icon in its own color. A project shows its grids, documents and boards; its threads are in Threads. Grids at the root and the
+  notes. An agent at work pulses as a working session does, its icon in its own color. A project shows its grids, documents and boards; its sessions are in Sessions. Grids at the root and the
   Kurowire library are listed too.
 - **New grid**, at the top of Projects, asks which project (or makes a new one), then creates the grid and opens it.
 - **Other projects**, a fold below, holds every other project with everything in it, as Projects shows them without
   Kurowire.
-- **Threads** leaves a grid's agents out, as they are on their grid. An agent comes back into the list while it asks you
+- **Sessions** leaves a grid's agents out, as they are on their grid. An agent comes back into the list while it asks you
   something, when it failed, or once you pin it. ⌘K still finds every agent, and on a grid's agent the row menu offers
   **Open grid**.
 
@@ -56,8 +56,8 @@ and the window: **7d**, **14d**, **30d** or **90d**.
   count with it. Point at a session, or reach it with Tab, to see its name, what it spent and when ("56M tokens ·
   $3.15", "Oct 20 at 11 AM – Oct 21 at 12 PM").
 - **Below:** the window's total, then what it spent **From** each provider and on each **Model**, the most first. A
-  provider is named by your account when you have one account of its kind, else by the kind: two Anthropic accounts
-  show as one "Anthropic" line, as Pi records which kind of provider answered, not which account. What a tool spent on
+  provider is named by your model provider when you have one of its kind, else by the kind: two Anthropic model
+  providers show as one "Anthropic" line, as Pi records which kind of provider answered, not which one. What a tool spent on
   its own (an image made) shows under **Tools**.
 
 It shows the sessions you may read now. Pi counts usage as each answer comes, while a session runs; to show sessions
@@ -67,7 +67,7 @@ is, and their usage fills in as each is read. Archived sessions don't show (thei
 them); sessions deleted for good are forgotten. A compaction's summary and a prompt cache refresh cost a little too but
 leave no answer to count, so the totals can be slightly below the cost Pi shows under a session's composer.
 
-Activity opens over whatever the panel shows; Threads, Projects, Back or Activity again close it.
+Activity opens over whatever the panel shows; Sessions, Projects, Back or Activity again close it.
 
 ## No title bar
 
@@ -91,42 +91,41 @@ The sidebar's search and ⌘K open Amp's search over the page; ⌘K again, Escap
 everything, or pick a filter at the right of the field:
 
 - **All:** with nothing typed, **Recent** (the six sessions you touched last) and then every command available where
-  you were, by group: **Views**, **Global**, **Session** (the one you're in), **Session Panes**, **Navigation** and
+  you were, by group: **Views**, **Global**, **Session** (the one you're in), **Session panes**, **Navigation** and
   **Plugins** (managing plugins, and every plugin's own commands), each with its keys. Typing shows the best matches
-  first: the commands, the sessions and workspaces whose title holds what you typed, **Search Messages…**, then the
+  first: the commands, the sessions and workspaces whose title holds what you typed, **Search messages…**, then the
   closer matches.
 - **Commands:** the commands alone. Typing `>` first in All does the same.
 - **Sessions:** your sessions, the most recent first, and your workspaces. A session in a workspace reads
   "Workspace › title"; at the right, where the session works, as the sidebar groups it.
 
-**Search Messages…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
+**Search messages…** searches the messages of your sessions for what you typed, and lists the matches; pick one to open
 its session at that message. On a Mac, ⇧⌘K opens the search straight on it, or searches for what you typed while it is
 open. Use ↑ and ↓ to move, Enter to pick. With a session selected, ⌘C (Ctrl+C off a Mac) copies its link. On a phone
 the search is Pi's own command menu.
 
 ## The sidebar
 
-At the top: back and forward (on a desktop), more to make, search (Amp's search, ⌘K) and the round new thread
+At the top: back and forward (on a desktop), more to make, search (Amp's search, ⌘K) and the round new session
 button. The top stays in place while the list scrolls.
 
-The Threads list groups your sessions as Amp groups threads:
+The Sessions list groups your sessions as Amp's own list does:
 
-- **N Need You:** how many sessions ask you something, failed, or have an answer you haven't read. Press it to see
+- **N need you:** how many sessions ask you something, failed, or have an answer you haven't read. Press it to see
   only those; press it again to see all.
 - **Pinned:** sessions you pinned, while there are any.
 - **A group per project**, named by its folder (`AGENTS_STUFF`).
-- **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as Amp groups
-  threads by their working folder. A folder on another machine says which (`agents · SteamDeck`), and two folders of
-  one name on one machine say the folder each is in (`work/notes`, `home/notes`).
+- **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as in Amp. A
+  folder on another machine says which (`agents · SteamDeck`), and two folders of one name on one machine say the folder each is in (`work/notes`, `home/notes`).
 - **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
   SteamOS desktop), named by the machine.
-- **No Project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
+- **No project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
 - **Archived:** archived sessions. Press one to restore it and open it.
 
 A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
-`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new thread
-button, how many sessions it holds and a chevron. A project's button starts the thread in that project, a folder's in
-that folder, a machine's on that machine, and No Project's without a project. Press the header to fold the group: its
+`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new session
+button, how many sessions it holds and a chevron. A project's button starts the session in that project, a folder's in
+that folder, a machine's on that machine, and No project's without a project. Press the header to fold the group: its
 rows slide up under it and the chevron turns. A folded group always shows its count.
 
 A row starts with the icon of the machine the session works on, as the start screen draws it: a laptop for this
@@ -138,10 +137,10 @@ a project, its project in Pinned, and its pull requests. A name too long for its
 
 Under the pointer a row offers Archive, a small icon with its tip; Archive is the one way to put a session away.
 Snooze is in the row's right-click menu: a snoozed session stays in its group, its wake time beside a clock in place of
-its status, and doesn't count in Need You until its time is up, or until it fails or asks you something (Wake, in the
+its status, and doesn't count in **N need you** until its time is up, or until it fails or asks you something (Wake, in the
 same menu, ends the snooze early). Copy ID, in that menu too, puts the session's id on the clipboard. Keep
 the pointer on a row for half a second and a card opens beside the sidebar: the session's name, how long ago it was
-active, and its project, the machine it runs on and its folder.
+active, and its project, the machine it works on and its folder.
 Pull request titles and states need the GitHub CLI, signed in on the machines your sessions work on.
 
 An archived row offers Restore and Delete under the pointer or the keyboard's focus. Delete asks first: a deleted
@@ -150,16 +149,16 @@ Restore and move…, and Delete…. An archived session can't be pinned, renamed
 Restore and rename… asks for the name before it restores anything. Where your role at the session's place doesn't let
 you move things, its row is plain text, with no buttons and no menu.
 
-Drag the chat's left edge to widen or narrow the sidebar: no line shows, as none shows between chat panes.
+Drag the panel's left edge to widen or narrow the sidebar: no line shows, as none shows between panes.
 
 A session's subagents stand under it, joined by a line; press one to open its tab in the session. A working subagent's
 icon pulses too. The small button at the row's end folds them.
 
 ## Tabs
 
-In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the thread's tab first (the
+In a session every view opens as a tab in one strip at the top of the panel, as in Amp: the session's tab first (the
 icon of the machine the session works on, pulsing while the session works, its name, and a **⋯** with Rename, Move,
-Change location (while the thread's tab is shown), Copy ID, Snooze or Wake, Pin, Archive and Delete, as the sidebar's
+Change location (while the session's tab is shown), Copy ID, Snooze or Wake, Pin, Archive and Delete, as the sidebar's
 rows offer them), then Files, Changes, Terminal, a file… in the order you opened them, kept on this device when you come back to
 the session. The pulse, Snooze and Pin need the session in the sidebar's list: a session opened from a link
 before the list shows it gets them once it does. The view you pick takes the whole panel: views never stand side by
@@ -170,9 +169,9 @@ The tab in use joins the panel; the others show their icon and name. Press **×*
 pointer, or middle-click a tab, to close it. A file you tap opens as a tab in italics, replaced by the next one; double-
 click it to keep it. A tab marked with a dot opened without you (an agent showed it).
 
-**+** at the strip's end (**Open Tab**) lists what you can open: **Files** (⌃⇧F), **Changes** (⌃⇧G), **Terminal**
+**+** at the strip's end (**Open tab**) lists what you can open: **Files** (⌃⇧F), **Changes** (⌃⇧G), **Terminal**
 (⌃⇧T on a Mac), then what other plugins add, the session's things and **New…**. A view already open says **Open**:
-picking it shows its tab. Once a terminal is open its row reads **New Terminal** and makes another. The keys work
+picking it shows its tab. Once a terminal is open its row reads **New terminal** and makes another. The keys work
 anywhere in the session; change them in Pi's keys settings. Pi's own tab keys keep working: close the tab, the
 previous or next tab, and **Go to tab…** (**⌘;** then the tab's number on a Mac, **Ctrl+;** then the number
 elsewhere, or a list in ⌘K).
@@ -183,12 +182,12 @@ A new session starts on Amp's screen: the Pi mark and "What do you want to do?" 
 without a project" line, no **Show me around**: the tour stays on Pi's Home). Under the composer three buttons say how
 the session starts: the model, the machine and the folder.
 
-**The machine** shows its icon, its name and where it is: "INRAE-macbook · Local", "SteamDeck · Remote". Press it (or
-**⌃M** on a Mac) for **Choose Where to Run…**:
+**The machine** shows its icon, its name and where it is: "INRAE-macbook · This device", "SteamDeck · Other
+machines". Press it (or **⌃M** on a Mac) for **Choose a machine…**:
 
-- **Local:** this computer (Pi's This device), the default.
-- **Remote:** your Radius machines (with **Show my Radius machines in Pi** on, at Global → Radius) and your SSH hosts.
-- **Cloud:** cloud machines, which later plugins will add. Until then it says "No cloud machine connected".
+- **This device:** the machine Pi runs on, the default.
+- **Other machines:** your Radius machines (with **Show my Radius machines in Pi** on, at Global → Radius), your SSH
+  hosts, and the cloud machines later plugins add.
 
 Each machine says how many folders and projects you have on it. One that is not yours to use, or where agents may not
 work, says so and can't be picked. Pi marks a machine offline when it last failed to reach it, and doesn't try again by
@@ -197,11 +196,11 @@ opens, and again when you pick one: the row says "Connecting…", the machine is
 doesn't, the row goes back to "Offline · Pick to try again". Type to filter. The name is the machine's name in Pi: rename it in Pi (Global's
 Settings, Things, under Machines) and the button follows ("This device" → "INRAE-macbook"). The icon follows the
 name too: a Steam Deck for a name with "steam", a raspberry for a name with "raspberry" or "rpi", a server for any
-other remote machine, a laptop for this computer, a cloud for a cloud machine. Picking a machine starts the session in a
+other machine, a laptop for This device, a cloud for a cloud machine. Picking a machine starts the session in a
 new empty folder there, until you pick a folder.
 
 **The folder** shows the project or folder the session will work in, or **Scratch folder** (a new empty folder for the
-session). Press it (or **⌃J** on a Mac) for **Choose a Directory on …** ("on SteamDeck…"), which lists only what is on the
+session). Press it (or **⌃J** on a Mac) for **Choose a folder on …** ("on SteamDeck…"), which lists only what is on the
 machine shown:
 
 - **Folders and projects:** your projects there and the folders your sessions worked in there, the most recent first,
@@ -221,17 +220,17 @@ project. On a phone, Pi's own location button stands for both.
 Under the composer one button names the model and its thinking level, with its maker's logo: "DeepSeek V4.1 Flash 1214
 · max". Press it (or choose **Choose a model** above the composer) for Amp's card:
 
-- **A short list:** Opus 5.5, Sonnet 5.5 and Haiku 5.5 from your Anthropic account, Mistral 5 Flash and DeepSeek V4.1
-  Flash 1214 from Radius, each with what it is good at and the mark of the account that bills it. A model your
-  accounts don't offer is left out; the model in use is always there. When none of them is offered, the card lists
+- **A short list:** Opus 5.5, Sonnet 5.5 and Haiku 5.5 from your Anthropic model provider, Mistral 5 Flash and DeepSeek
+  V4.1 Flash 1214 from Radius, each with what it is good at and the mark of the model provider that bills it. A model
+  your model providers don't offer is left out; the model in use is always there. When none of them is offered, the card lists
   every model instead.
-- **Effort:** the thinking level, Pi's levels from off to max. Dimmed while the model doesn't think.
-- **Other Models:** every model your accounts offer, grouped by account; type to search, Enter takes the first found.
+- **Thinking:** the thinking level, Pi's levels from off to max. Dimmed while the model doesn't think.
+- **Other models:** every model your model providers offer, grouped by model provider; type to search, Enter takes the first found.
 - **Beside the list:** the model under the pointer (or picked with the arrow keys): its full name, what it is for, its
-  account, context window, whether it thinks and its price per million tokens. Where a usage plugin tells it, the line
-  under them says what the account has left this week ("95% left · resets in 5d 19h") or its credits.
+  model provider, context window, whether it thinks and its price per million tokens. Where a usage plugin tells it, the line
+  under them says what its account has left this week ("95% left · resets in 5d 19h") or its credits.
 
-The arrow keys move through the list, → opens Effort or Other Models and ← closes it, Enter picks, Escape closes.
+The arrow keys move through the list, → opens Thinking or Other models and ← closes it, Enter picks, Escape closes.
 Picking the model in use again changes nothing. A new model keeps the thinking level you had; the first one starts at
 medium. On a phone the card is one column, the usage line under the list.
 
@@ -240,9 +239,9 @@ the list of every model in a sheet) and Thinking its own short list.
 
 ## Files
 
-A session's **+** offers **Files** (⌃⇧F) in place of Pi's own Files: Amp's file tree of the folder the thread works in.
+A session's **+** offers **Files** (⌃⇧F) in place of Pi's own Files: Amp's file tree of the folder the session works in.
 
-- **Roots:** the thread's folder, and each git repository in it as a root of its own, all in the order of their names.
+- **Roots:** the session's folder, and each git repository in it as a root of its own, all in the order of their names.
   With a single root its entries are the top rows.
 - The row you picked last is highlighted. A folder holding nothing but one folder opens as one row with it
   (`plugins / amp-layout`).
@@ -250,21 +249,21 @@ A session's **+** offers **Files** (⌃⇧F) in place of Pi's own Files: Amp's f
   untracked one green with an **A**, a deleted one red and struck through with a **D** (still listed in its folder), a
   renamed one muted with an **R**. A folder holding several kinds of changes shows M. A repository inside another one
   shows plain. The colours follow the repository as files change, without a refresh.
-- **Ignored entries** (`node_modules`, `.DS_Store`) are hidden; **Show Ignored Files** at the toolbar's end shows them
+- **Ignored entries** (`node_modules`, `.DS_Store`) are hidden; **Show ignored files** at the toolbar's end shows them
   dimmed (it appears only while a folder shown holds some). Your choice is kept on this device.
-- **Collapse All** folds every folder.
-- **New File** and **New Folder** make their entry in the folder you picked last (the folder of a file you picked);
-  type the new name in place and press Enter, or Escape to give up. A new file opens at once. **Upload File** uploads
-  into the thread's folder; it is there only while that folder is the only root. Files dropped from your device on a
-  folder upload there, and a folder's ⋮ menu offers Upload Files… into it. An upload whose name is taken asks before
+- **Collapse all** folds every folder.
+- **New file** and **New folder** make their entry in the folder you picked last (the folder of a file you picked);
+  type the new name in place and press Enter, or Escape to give up. A new file opens at once. **Upload file** uploads
+  into the session's folder; it is there only while that folder is the only root. Files dropped from your device on a
+  folder upload there, and a folder's ⋮ menu offers Upload files… into it. An upload whose name is taken asks before
   replacing.
 - Tap a file to open it in Pi's file tab (the tab in italics is replaced by the next file you tap); double-click to keep
   it. Drag a row into the composer to mention the file or folder.
-- A row's **⋮** menu: Expand, New File…, New Folder…, Copy Path, Upload Files… for a folder; New File…, New Folder…,
-  Open, Download, Copy Path for a file.
+- A row's **⋮** menu: Expand, New file…, New folder…, Copy path, Upload files… for a folder; New file…, New folder…,
+  Open, Download, Copy path for a file.
 
 Someone who may only read the session (a Viewer) sees the tree of the session's own folders, without the tools that
-write. The colours need git on the machine the thread works on.
+write. The colours need git on the machine the session works on.
 
 ## With the Amp look
 
@@ -272,7 +271,7 @@ The layout uses Pi's design tokens, so it takes the colors and type of the Amp l
 
 ## Credits
 
-The Threads list, its rows, snoozing and pull requests come from Dan Bachelder's
+The sessions list, its rows, snoozing and pull requests come from Dan Bachelder's
 [Threads](https://github.com/dbachelder/pi-roam-threads) plugin (MIT). The icons are [Lucide](https://lucide.dev)'s
 (ISC), as Amp uses them. Both licenses are in `THIRD_PARTY_LICENSES.txt`. Turn the Threads plugin off while this one is
 on: both replace the sidebar. Sessions you snoozed with Threads start unsnoozed here: each plugin keeps

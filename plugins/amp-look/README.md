@@ -20,8 +20,8 @@ type **Amp look**.
 Lights Out (the default), and three Catppuccin themes: Frappé, Macchiato and Mocha, each Catppuccin Latte in light. It
 applies while Amp colors and type is on.
 
-On a desktop each theme has two tones, as Amp does: one round the chat (sidebar, tabs, margins) and a lighter one for
-the chat itself. Amp layout draws the chat as a rounded panel.
+On a desktop each theme has two tones, as Amp does: one round the conversation (sidebar, tabs, margins) and a lighter one
+for the conversation itself. Amp layout draws the conversation as a rounded panel.
 
 With the [Kurowire](https://github.com/pasevin/kurowire) plugin installed, **Amp colors and type** also colors its grid:
 the cards raised on Amp's panel, Amp's corners and hairlines, and your color theme's hues and status colors. Picking

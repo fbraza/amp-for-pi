@@ -53,7 +53,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `start/machine-picker.tsx`, `start/folder-picker.tsx`, `start/start-palette.tsx` | the machine picker (⌃M), the folder picker (⌃J), their shared trigger and card |
 | `start/reaching.ts` | the machine picker's tries at the machines Pi says are offline (Pi never tries again by itself) |
 | `start/folders.ts`, `start/known.tsx`, `start/commands.ts` | the folders and projects on a machine and the picker's rows (pure); what the screen knows of them; the two commands |
-| `shared/machine-kind.ts` | a machine's section (Local, Remote, Cloud) and look (laptop, server, Steam Deck, raspberry, cloud), pure |
+| `shared/machine-kind.ts` | a machine's section (This device, Other machines) and look (laptop, server, Steam Deck, raspberry, cloud), pure |
 | `activity/route.ts`, `activity/activity-page.tsx`, `styles/activity.module.css` | the Activity page: a modal route drawn in the coding app's main area, its chart, tip and totals |
 | `activity/use-activity.ts`, `activity/chart.ts`, `activity/format.ts` | its data per window; the chart's days, slots, lanes, sizes and totals, its numbers and times (both pure) |
 | `activity/usage-rows.ts`, `activity/indexer.ts`, `worker.ts` | the worker's feed: each conversation's entries after its bookmark, as usage rows (the first pure) |
