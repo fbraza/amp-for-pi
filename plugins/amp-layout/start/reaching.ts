@@ -2,7 +2,7 @@
 // a machine, kept until a connect succeeds: nothing tries again when the machine comes back (a Steam Deck waking up),
 // and a picker that refuses an offline row would keep it offline for good. So the picker asks for a try at each offline
 // machine as its card opens, and again at a pick of one (`ask`); a try that reaches the machine turns its status ready
-// in `useMachines`, live, and every try's end is told (`onSettled`).
+// in `useMachines`, live, and every try's end is told (`onTried`).
 //
 // A try is one call of `Files.folder` on the machine (the root folder): the server reaches the machine through its
 // keeper before it places the path, and only a reach that succeeds can answer it. `Files.home` would reach it too, but
@@ -23,21 +23,21 @@ export type Reaching = {
 
 /**
  * The tries at the `offline` machines in `workspace` (see the file's head) while `open`: one at each as it opens, and
- * one at each `ask`; `onSettled` is told each try's end: its machine, and whether it reached it.
+ * one at each `ask`; `onTried` is told each try's end: its machine, and whether it reached it.
  */
 export function useReaching(
 	workspace: WorkspaceId,
 	offlineNow: readonly MachineId[],
 	open: boolean,
-	onSettled: (machine: MachineId, reached: boolean) => void,
+	onTried: (machine: MachineId, reached: boolean) => void,
 ): Reaching {
 	// Each machine's asks counted while open, and the count its last try started at (a try per ask, none twice).
 	const [asks, setAsks] = useState<ReadonlyMap<MachineId, number>>(NO_ASKS);
 	const started = useRef(new Map<MachineId, number>());
 	// The tries under way by machine (two at once join the keeper's one connect).
 	const [running, setRunning] = useState<ReadonlyMap<MachineId, number>>(NO_ASKS);
-	const settled = useRef(onSettled);
-	settled.current = onSettled;
+	const tried = useRef(onTried);
+	tried.current = onTried;
 	const offline = useStableStrings(offlineNow);
 	// Opened: one ask at each offline machine. Closed: the asks forgotten (the tries under way end as they will).
 	useEffect(() => {
@@ -77,7 +77,7 @@ export function useReaching(
 				else next.delete(machine);
 				return next;
 			});
-			settled.current(machine, reached);
+			tried.current(machine, reached);
 		}
 	}, [params, holds, asks]);
 	const ask = useCallback((machine: MachineId) => {

@@ -97,12 +97,12 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 	);
 	const { root } = model;
 	const machines = useMachineNames(root);
-	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
+	const { unfiled, returned, pinned, working, snoozed, settled } = useSessionLists(root);
 	const waiting = useWaiting();
 	const [needsOnly, setNeedsOnly] = usePageSlot(NeedsOnly);
 	const [located, locate] = useLocated();
-	// Settled sessions (filed so before Settle went) stand in the list again.
-	const lists = [unfiled, returned, revived, pinned, working, snoozed, settled];
+	// Settled sessions (filed so before Settle went, `SettledSessions`) stand in the list as never filed ones do.
+	const lists = [unfiled, returned, pinned, working, snoozed, settled];
 	const listed = lists.flatMap(rowsOf);
 	// A grid's agents are on its grid: here only while they wait for the person, failed, or pinned by them.
 	const rows = listed.filter(
@@ -118,9 +118,7 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 	const groups = grouped(rows, waiting, now);
 	// Pages full of agents left out would show little and More: read on while few rows show.
 	const few = groups.rest.length + groups.working.length + groups.snoozed.length < FEW;
-	useReadOn(
-		rows.length < listed.length && few ? moreOf(unfiled, returned, revived, working, snoozed, settled) : undefined,
-	);
+	useReadOn(rows.length < listed.length && few ? moreOf(unfiled, returned, working, snoozed, settled) : undefined);
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
@@ -135,8 +133,8 @@ export function Threads({ model: given }: { readonly model: RailModel }) {
 		filtering ? groups.rest.filter(needs) : [...groups.rest, ...groups.working, ...groups.snoozed]
 	).toSorted((a, b) => restTime(b) - restTime(a));
 	const moreActive = filtering
-		? moreOf(unfiled, returned, revived, settled)
-		: moreOf(unfiled, returned, revived, working, snoozed, settled);
+		? moreOf(unfiled, returned, settled)
+		: moreOf(unfiled, returned, working, snoozed, settled);
 	// A session at the root goes to its folder's or machine's group once both its location and this device's machines
 	// are known.
 	const keyed = byGroupKey(active, (row) =>

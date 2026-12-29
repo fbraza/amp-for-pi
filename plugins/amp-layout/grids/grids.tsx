@@ -113,9 +113,9 @@ function Watch({
 			? located.path.map((row) => row.workspace).join()
 			: undefined;
 	// A grid or a workspace that can't be read counts as read, with nothing of it.
-	const settled = hold.kind !== "loading" && located.kind !== "loading";
+	const answered = hold.kind !== "loading" && located.kind !== "loading";
 	useEffect(() => {
-		if (!settled) return;
+		if (!answered) return;
 		const above = path === undefined ? [] : (path.split(",") as WorkspaceId[]);
 		tell(grid, {
 			grid,
@@ -123,7 +123,7 @@ function Watch({
 			agents: agents ? agents.split(",") : [],
 			path: above.at(-1) === workspace ? above : [...above, workspace],
 		});
-	}, [settled, agents, path, grid, workspace, tell]);
+	}, [answered, agents, path, grid, workspace, tell]);
 	useEffect(() => () => tell(grid, undefined), [grid, tell]);
 	return null;
 }

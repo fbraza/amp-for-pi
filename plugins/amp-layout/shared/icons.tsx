@@ -323,7 +323,7 @@ export const TrashIcon = lucide(
 	<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6" />,
 );
 
-/** The thread tab's Wake and Unsettle, back to the list: Lucide's `inbox`. */
+/** The session tab's Wake, back to the list: Lucide's `inbox`. */
 export const InboxLineIcon = lucide(
 	<path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />,
 );

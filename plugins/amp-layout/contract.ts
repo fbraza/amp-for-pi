@@ -28,7 +28,6 @@ import {
 	str,
 	TypedPath,
 	union,
-	unread,
 	WorkspaceId,
 	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
@@ -39,12 +38,15 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { threadsPlugin } from "./plugin.ts";
 
 /**
- * How the person filed a session: not at all, snoozed, settled, or returned (woken or taken out of Settled, so it
- * stands with the rest of the list at the time it came back rather than at its last message).
+ * How the person filed a session: not at all, snoozed, or returned (woken, or restored out of a snooze, so it stands
+ * with the rest of the list at the time it came back rather than at its last message). "settled" is a stored value
+ * only: the Settled group is gone and no code writes it, but sessions filed so before keep it on Fbraza's Pi. It stays
+ * declared so a condition can name it (`SettledSessions`) and the mark's values say what is stored; a stored value is
+ * read as it is, its schema checking writes alone (Pi Roam's `world-view`'s `#marksOn`, `my-marks`' `set`).
  */
 export const Filed = threadsPlugin.mark("filed", oneOf("", "snoozed", "settled", "returned"), "");
 
-/** When it was filed so; a settled session with a newer message is back in play. */
+/** When it was filed so: when a snooze began, or when a session came back. */
 export const FiledAt = threadsPlugin.mark("filed-at", int<EpochMs>({ min: 0 }), 0 as EpochMs);
 
 /** When a snoozed session wakes; 0: not snoozed. */
@@ -69,18 +71,11 @@ export const UnfiledSessions = threadsPlugin.selection("unfiled", {
 	sort: [...NEWEST],
 });
 
-/** Woken or unsettled, the latest return first. */
+/** Woken or restored out of a snooze, the latest return first. */
 export const ReturnedSessions = threadsPlugin.selection("returned", {
 	...SESSIONS,
 	where: marked(Filed, "returned"),
 	sort: [{ by: "mark", mark: FiledAt.name, dir: "desc" }],
-});
-
-/** Settled, then spoken in again. */
-export const RevivedSessions = threadsPlugin.selection("revived", {
-	...SESSIONS,
-	where: allOf(marked(Filed, "settled"), unread(FiledAt, "touchedAt")),
-	sort: [...NEWEST],
 });
 
 export const PinnedSessions = threadsPlugin.selection("pinned", {
@@ -102,11 +97,15 @@ export const SnoozedSessions = threadsPlugin.selection("snoozed", {
 	sort: [{ by: "mark", mark: SnoozedUntil.name, dir: "asc" }],
 });
 
-/** Settled, the latest first. */
+/**
+ * Filed as settled before the Settled group went (a stored value, see `Filed`): listed as never filed ones are, the
+ * newest first, as `UnfiledSessions`, which `marked(Filed, "")` keeps them out of (a Selection's conditions are one level
+ * deep, so no `Filed` of either value fits beside its others). Nothing else reads the value.
+ */
 export const SettledSessions = threadsPlugin.selection("settled", {
 	...SESSIONS,
 	where: marked(Filed, "settled"),
-	sort: [{ by: "mark", mark: FiledAt.name, dir: "desc" }],
+	sort: [...NEWEST],
 });
 
 /** Every session, the last made first: whose project "+ New" starts in (`last-project.ts`). */
@@ -132,7 +131,6 @@ export const MARKS = [Filed, FiledAt, SnoozedUntil, FailedBefore] as const;
 export const SELECTIONS = [
 	UnfiledSessions,
 	ReturnedSessions,
-	RevivedSessions,
 	PinnedSessions,
 	WorkingSessions,
 	SnoozedSessions,

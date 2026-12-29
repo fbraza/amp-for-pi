@@ -25,7 +25,7 @@
 	pointer-events: auto;
 }
 
-.collapse[data-amp-settled] > .inner {
+.collapse[data-amp-rested] > .inner {
 	overflow: visible;
 }
 

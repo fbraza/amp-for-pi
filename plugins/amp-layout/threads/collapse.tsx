@@ -18,18 +18,18 @@ export function Collapse({
 	readonly children: ReactNode;
 }) {
 	const [kept, setKept] = useState(open);
-	const [settled, setSettled] = useState(open);
+	const [rested, setRested] = useState(open);
 	// Only a fold or an opening moves: a group drawn open at first (a page's load, a return to the list) just stands.
 	const [was, setWas] = useState(open);
 	const [moved, setMoved] = useState(false);
 	if (was !== open) {
 		setWas(open);
 		setMoved(true);
-		setSettled(false);
+		setRested(false);
 	}
 	useEffect(() => {
 		if (open) setKept(true);
-		const timer = setTimeout(() => (open ? setSettled(true) : setKept(false)), MOTION_MS);
+		const timer = setTimeout(() => (open ? setRested(true) : setKept(false)), MOTION_MS);
 		return () => clearTimeout(timer);
 	}, [open]);
 	if (!open && !kept) return null;
@@ -38,7 +38,7 @@ export function Collapse({
 			className={className === undefined ? styles.collapse : `${styles.collapse} ${className}`}
 			data-amp-collapse={open ? "open" : "closed"}
 			data-amp-moves={moved ? "" : undefined}
-			data-amp-settled={open && settled ? "" : undefined}
+			data-amp-rested={open && rested ? "" : undefined}
 			inert={!open}
 		>
 			<div className={styles.inner}>{children}</div>

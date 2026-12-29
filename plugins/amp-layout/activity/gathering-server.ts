@@ -140,15 +140,15 @@ export async function wake(
 ): Promise<boolean> {
 	const bounded = withAbortSignal(AbortSignal.timeout(BOUND_MS), context);
 	// Waiting before the worker starts: it may say so before the hold answers.
-	const settled = settle({ session }, bounded);
+	const ended = settle({ session }, bounded);
 	try {
 		await host.root(
-			async (root) => Promise.race([settled, root.get(SessionStart, { session }).then(() => settled)]),
+			async (root) => Promise.race([ended, root.get(SessionStart, { session }).then(() => ended)]),
 			bounded,
 		);
 		return true;
 	} catch (error) {
-		settled.catch(() => {});
+		ended.catch(() => {});
 		if (context.abortSignal?.aborted === true) throw error;
 		reportError(`amp layout: session ${session}'s worker didn't read its activity through`, error, context);
 		return false;

@@ -96,7 +96,7 @@ async function holding<T>(
 }
 
 /** The state `ref` settles in: live, or failed for good (denied). */
-function settled<C extends Contract>(ref: Reference<C>, what: string): Promise<RefState> {
+function answered<C extends Contract>(ref: Reference<C>, what: string): Promise<RefState> {
 	return until(ref.state, (state) => state.kind === "live" || state.kind === "failed", within(what, context)).then(
 		() => ref.state.value,
 	);
@@ -129,7 +129,7 @@ describe("ProviderUsage", () => {
 		// A person with no role there is refused.
 		const bea = await person(t, { name: "Bea" }, context);
 		await holding(bea, provider, async (ref) => {
-			const state = await settled(ref, "the refusal");
+			const state = await answered(ref, "the refusal");
 			assert.equal(state.kind, "failed");
 			assert.ok(state.kind === "failed" && state.cause.kind === "denied");
 		});

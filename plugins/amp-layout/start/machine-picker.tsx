@@ -129,7 +129,7 @@ export function MachinePicker({
 			command={ChooseMachine.id}
 			groups={groups}
 			onPick={(item) => {
-				// Offline: tried again, the card open saying so until the try ends (`useReaching`'s `onSettled`).
+				// Offline: tried again, the card open saying so until the try ends (`useReaching`'s `onTried`).
 				if (item.offline) {
 					setWaiting(item.machine);
 					if (!trying.has(item.machine)) ask(item.machine);

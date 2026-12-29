@@ -79,8 +79,8 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 	const { root } = model;
 	const machines = useMachineNames(root);
 	const waiting = useWaiting();
-	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
-	const rows = [unfiled, returned, revived, pinned, working, snoozed, settled].flatMap(rowsOf);
+	const { unfiled, returned, pinned, working, snoozed, settled } = useSessionLists(root);
+	const rows = [unfiled, returned, pinned, working, snoozed, settled].flatMap(rowsOf);
 	const now = useNow(nextWake(rowsOf(snoozed), Date.now()));
 	const inPinned = grouped(rows, waiting, now).pinned;
 	const leftOut = useStableStrings(inPinned.map((row) => row.row));

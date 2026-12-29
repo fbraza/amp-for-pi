@@ -129,7 +129,7 @@ it("lists Restore, what restores first, and Delete in the right click's menu; Re
 				return `${mark}=${String(value)}`;
 			});
 		assert.equal(marks.at(-1), "pi.coding.pinned=true", "pinned last");
-		assert.ok(marks.includes("fbraza.amplayout.filed=returned"), "out of Snoozed or Settled first");
+		assert.ok(marks.includes("fbraza.amplayout.filed=returned"), "out of a snooze first");
 	});
 	assert.deepEqual(page.errors, []);
 });

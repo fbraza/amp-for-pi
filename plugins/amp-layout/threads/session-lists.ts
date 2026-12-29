@@ -1,5 +1,5 @@
-// The Threads list's sessions, read as the sidebar reads them: one selection per filing (unfiled, come back, revived,
-// pinned, working, snoozed, settled) at the rail's root, on the rail's own screen (`SCREEN`), so moving about in the
+// The Threads list's sessions, read as the sidebar reads them: one selection per filing (unfiled, come back, pinned,
+// working, snoozed, and settled: a stored value of before, listed as unfiled) at the rail's root, on the rail's own screen (`SCREEN`), so moving about in the
 // app opens no new list. Pi shares a hold by its params: the palette reading the same lists (`palette/workspaces.ts`) and
 // the thread tab its session's row (`useSessionRow`: its attention, its filing) fetch nothing more than the sidebar.
 import type { SelectionRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -9,7 +9,6 @@ import { useMemo } from "react";
 import {
 	PinnedSessions,
 	ReturnedSessions,
-	RevivedSessions,
 	SettledSessions,
 	SnoozedSessions,
 	UnfiledSessions,
@@ -26,7 +25,6 @@ export function useSessionLists(root: WorkspaceId) {
 	return {
 		unfiled: useSelection(UnfiledSessions, options),
 		returned: useSelection(ReturnedSessions, options),
-		revived: useSelection(RevivedSessions, options),
 		pinned: useSelection(PinnedSessions, options),
 		working: useSelection(WorkingSessions, options),
 		snoozed: useSelection(SnoozedSessions, options),
@@ -41,14 +39,14 @@ const rowsOf = (list: PagedHold<Row>): readonly Row[] => (list.kind === "ready" 
 
 /** The sessions the lists at `root` hold (every filing but the archived), each once, in the lists' order. */
 export function useListedSessions(root: WorkspaceId): readonly Row[] {
-	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
+	const { unfiled, returned, pinned, working, snoozed, settled } = useSessionLists(root);
 	return useMemo(() => {
 		const sessions = new Map<WorkspaceId, Row>();
-		for (const list of [unfiled, returned, revived, pinned, working, snoozed, settled])
+		for (const list of [unfiled, returned, pinned, working, snoozed, settled])
 			for (const row of rowsOf(list))
 				if (row.kind === SessionWorkspace.name && !sessions.has(row.row)) sessions.set(row.row, row);
 		return [...sessions.values()];
-	}, [unfiled, returned, revived, pinned, working, snoozed, settled]);
+	}, [unfiled, returned, pinned, working, snoozed, settled]);
 }
 
 /** Session `session`'s row in the lists at `root`; none while they load or where it isn't listed (archived). */
