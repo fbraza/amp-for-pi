@@ -8,7 +8,7 @@ no relative image links). Everything about how it is built belongs here.
 | Where | What |
 | --- | --- |
 | `look/` | the switches and the color theme (`themes.ts`): their preferences, the `data-amp-look` and `data-amp-look-theme` attributes, the hold, the head script, the settings rows, the Cmd+K commands, the browser's bar color and the terminals' repaint |
-| `styles/skin/` | colors, type, corners and tips, set on Pi's design tokens: `colors.css` (Lights Out), `themes.css` (what the other themes change), `frame.css` (a desktop's two tones), `type.css`, `corners.css`, `tooltips.css` (Elanor's tip has no attribute of its own: its module class is matched by its stable part) |
+| `styles/skin/` | colors, type, corners and tips, set on Pi's design tokens: `colors.css` (Lights Out), `themes.css` (what the other themes change), `frame.css` (a desktop's two tones), `kurowire.css` (Kurowire's grid, by its data attributes and the `--kurowire-…` variables its themes set, which are not a promised interface: `test/styles.test.ts` holds both against the pinned `kurowire` package; look with amp-layout's `kurowire.ts` pictures), `type.css`, `corners.css`, `tooltips.css` (Elanor's tip has no attribute of its own: its module class is matched by its stable part) |
 | `styles/shapes/` | one file per part of the page, anchored on `data-*` attributes |
 | `icons/` | which Lucide icon stands for each of Pi Roam's (`map.ts`) and what writes `look/icon-sheet.ts` (`generate.ts`; never edit that by hand) |
 | `screenshots/` | pictures of the look in a throwaway Pi |

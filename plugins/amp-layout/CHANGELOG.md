@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.0] - 2026-12-29
+
+With [Kurowire](https://github.com/pasevin/kurowire) installed (without it nothing changes):
+
+- **Projects lists the projects with a grid**, open, with a **New grid** button above them and every other project under
+  **Other projects**.
+- **Threads leaves a grid's agents out** unless they ask you something, failed, or are pinned. Their row menu offers
+  **Open grid** where Kurowire would offer Put on grid.
+- **⌘K lists the grid's commands** (Add agent and the rest), which it left out while you typed.
+
 ## [0.9.5] - 2026-12-28
 
 - **Copy ID:** right-click a session (or open the thread tab's ⋯) and pick Copy ID to put the session's id on the

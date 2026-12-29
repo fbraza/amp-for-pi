@@ -23,6 +23,10 @@ applies while Amp colors and type is on.
 On a desktop each theme has two tones, as Amp does: one round the chat (sidebar, tabs, margins) and a lighter one for
 the chat itself. Amp layout draws the chat as a rounded panel.
 
+With the [Kurowire](https://github.com/pasevin/kurowire) plugin installed, **Amp colors and type** also colors its grid:
+the cards raised on Amp's panel, Amp's corners and hairlines, and your color theme's hues and status colors. Picking
+one of Kurowire's own themes turns this off for as long as you wear it.
+
 Light, Dark or System follows Pi's own Theme setting. The denser type applies with a mouse in a window 48rem wide or
 wider; phones keep Pi's sizes. Your own message bubble takes Amp's colors only with both switches on.
 

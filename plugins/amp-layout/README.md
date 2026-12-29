@@ -28,6 +28,23 @@ slides under the rail and fades while the chat's panel grows to the left (or shr
 the way, and the tabs move along. With reduced motion asked (your system's setting) it folds at once; dragging the
 sidebar's edge never animates.
 
+## Kurowire grids
+
+With the [Kurowire](https://github.com/pasevin/kurowire) plugin installed, the sidebar treats its grids apart. Without
+it, nothing here applies.
+
+- **Projects** lists the projects that have a grid, open, each grid with Kurowire's own folder of sectors, agents and
+  notes. A project shows its grids, documents and boards; its threads are in Threads. Grids at the root and the
+  Kurowire library are listed too.
+- **New grid**, at the top of Projects, asks which project (or makes a new one), then creates the grid and opens it.
+- **Other projects**, a fold below, holds every other project with everything in it, as Projects shows them without
+  Kurowire.
+- **Threads** leaves a grid's agents out, as they are on their grid. An agent comes back into the list while it asks you
+  something, when it failed, or once you pin it. ⌘K still finds every agent, and on a grid's agent the row menu offers
+  **Open grid**.
+
+The grid's colors come from the Amp look plugin (**Amp colors and type**).
+
 ## Activity
 
 Activity shows what your sessions spent, as Amp's Usage page does. At the top right, **Tokens** or **Cost** (dollars),

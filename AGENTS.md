@@ -27,6 +27,10 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | `test-kit/remote.node.ts` | the page tests' remote machine no connect reaches: an SSH host whose port closes every connection, counted |
 | `test-kit/panes.ts` | amp-layout's tab tests' panes: the coding app's pane ids, a pane, the tree it places them in |
 
+`kurowire`, the one dependency the plugins import, is another repository's plugin (amp-layout reads its grid contract,
+amp-look's tests its stylesheets), pinned to a version; a test server's copy of the repository takes it along
+(`packages` in `test-kit/repository.ts`).
+
 A plugin may import another's file by relative path (`plugins/amp-layout/picker/usage.ts` imports
 `../../model-usage/contract.web.ts`, the sources `../model-usage/contract.server.ts`): each importer gets its own
 copy, frozen at its build, so plugins share identity only through what Pi serves (component tokens, registries,

@@ -76,7 +76,10 @@ before(async () => {
 	repo = join(scratch, "repo");
 	await makeRepo(repo);
 	await mkdir(join(scratch, "plain"));
-	repository = await copiedRepository(["plugins/amp-layout"], { alongside: ["plugins/model-usage"] });
+	repository = await copiedRepository(["plugins/amp-layout"], {
+		alongside: ["plugins/model-usage"],
+		packages: ["kurowire"],
+	});
 	t = await testServer({ plugins: [repository.dir] }, context);
 	({ pi, device } = await thisDevice(t, context));
 });

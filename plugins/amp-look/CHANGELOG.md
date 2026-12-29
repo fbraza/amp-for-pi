@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0] - 2026-12-29
+
+- **Kurowire's grid in Amp's colors**, with **Amp colors and type** on and the Kurowire plugin installed: cards that
+  stand on the panel in light and dark, tighter corners, hairlines in place of heavy shadows, and your color theme's
+  hues for sectors and cells and its status colors for Kuro's eyes. A Kurowire theme, while worn, stays as it is.
+
 ## [0.5.0] - 2026-12-26
 
 - **Amp icons**, a new setting (also in ⌘K): Lucide's icons, as Amp draws them, in place of Pi's own, across the

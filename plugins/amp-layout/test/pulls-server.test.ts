@@ -52,7 +52,10 @@ before(async () => {
 	await writeFile(log, "");
 	// This device runs commands with the server's environment: the stand-in comes first.
 	process.env.PATH = `${bin}:${PATH}`;
-	repository = await copiedRepository(["plugins/amp-layout"], { alongside: ["plugins/model-usage"] });
+	repository = await copiedRepository(["plugins/amp-layout"], {
+		alongside: ["plugins/model-usage"],
+		packages: ["kurowire"],
+	});
 	t = await testServer({ plugins: [repository.dir] }, context);
 	({ device } = await thisDevice(t, context));
 	const folder = join(scratch, "work");

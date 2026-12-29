@@ -22,6 +22,7 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `rail/rail-status.tsx`, `rail/measures.tsx` | the rail's foot: the Pi's status and card, the Plugins status; Cmd+K's Window measures |
 | `rail/fold-motion.ts`, `rail/fold-geometry.ts` | the sidebar's fold in Amp's motion, and its arithmetic (pure, tested alone) |
 | `styles/layout.css` | the frame: the shared variables, the rail beside the sidebar, the toggle, the cards and tabs, the fold's marks |
+| `grids/` | Kurowire's grids: which places hold one and who is on them (`grids.tsx`), the Projects view's two trees, what Threads leaves out and its menu item (`filters.ts`, pure), New grid (`new-grid.tsx`) |
 | `threads/threads.tsx`, `threads/session-row.tsx`, `styles/session-row.module.css` | the Threads list and its rows, from dbachelder.threads 0.6.0 (MIT), regrouped by place |
 | `threads/places.ts`, `threads/place-icon.tsx`, `threads/place-name.tsx` | the groups by place, a place's icon (`folder-git` for a repository) and its one spelled name |
 | `threads/machines.tsx`, `styles/machines.module.css` | the machines' names, a machine's icon by kind, a row's lead pulsing while it works |
@@ -139,6 +140,16 @@ app's sections. The coding app's own Pinned is never drawn in Amp's sidebar, so 
 own: ours (`threads/actions.ts`) is on every row. `styles/project-tree.module.css` finds the coding app's rows by their data
 attributes. `test/project-tree.test.tsx` tests the model, `test/root-things.test.ts` that the coding app still draws
 through it, the `projects.ts` pictures the tree beside the Threads list.
+
+Kurowire (`grids/`, each head): the grids are a Selection by their kind's name (`contract.ts`, `Grids`), empty where
+Kurowire isn't installed; `installed` is its thing page being on the page. Who is on a grid comes through Kurowire's own
+contract, the npm package `kurowire` pinned in the root `package.json` and built into this plugin: bump it with the
+Kurowire a Pi runs, as a change of the grid's `agents` would need it. The grid projects are the coding app's own tree
+over a filtered model, so Kurowire draws its folders in the grid rows as in Pi's sidebar. Its folders tell Kurowire who
+is on a grid only while the tree is drawn, hence our "Open grid" in Threads. The palette is marked
+`data-command-menu`, as Pi's menu is: Kurowire drops its letter keys while a field has the focus, but not that menu's.
+`test/grid-filters.test.ts` covers the pure parts; the screens are in the `kurowire.ts` pictures, over a real Kurowire,
+which wait for what each view lists.
 
 The project tree (`rail/root-things.ts`'s head): Pi's things switch (More's "Sessions and all things") is a stored page
 slot of the coding app's, kept per browser storage (origin), so the macOS app's page keeps its own: with all things the

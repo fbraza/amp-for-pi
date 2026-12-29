@@ -45,7 +45,10 @@ let h: TestHarness;
 let session: SessionId;
 
 before(async () => {
-	repository = await copiedRepository(["plugins/amp-layout"], { alongside: ["plugins/model-usage"] });
+	repository = await copiedRepository(["plugins/amp-layout"], {
+		alongside: ["plugins/model-usage"],
+		packages: ["kurowire"],
+	});
 	t = await testServer({ plugins: [repository.dir, TEST_MODEL_PROVIDER] }, context);
 	h = await testHarness(t, { plugins: [repository.dir] }, context);
 	session = h.session;
