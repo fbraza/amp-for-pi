@@ -11,8 +11,9 @@ import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/te
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { deviceOf, madeFolder, removed } from "../../../test-kit/device.node.ts";
+import styles from "../styles/threads.module.css";
 import { GroupIcon } from "../threads/group-icon.tsx";
-import { GroupName } from "../threads/group-name.tsx";
+import { GroupName, GroupTitle } from "../threads/group-name.tsx";
 import type { Machines } from "../threads/machines.tsx";
 
 let page: ComponentPage;
@@ -95,4 +96,36 @@ it("draws a project's group with the project's box and its own name, asking noth
 	assert.equal(document.querySelector("[data-name]")?.textContent, "Cite");
 	await page.loaded();
 	assert.deepEqual(asked(), [], "a project's icon is no folder's: nothing asked of its folder");
+});
+
+it("draws a project's start folder a step fainter and smaller than its name, in a header's muted words", async () => {
+	page.render(
+		<div data-amp-rail="sidebar">
+			<span className={styles.fold} data-head="">
+				<GroupTitle aside="pi-cite" name="Cite" />
+			</span>
+		</div>,
+	);
+	const name = await waitFor(() => {
+		const found = document.querySelector("[data-head] > :first-child");
+		assert.ok(found);
+		return found;
+	});
+	const aside = document.querySelector("[data-amp-project-folder]");
+	assert.ok(aside, "the aside drawn");
+	assert.equal(aside.textContent, "pi-cite");
+	const [nameStyle, asideStyle] = [getComputedStyle(name), getComputedStyle(aside)];
+	assert.notEqual(asideStyle.color, nameStyle.color, "the folder's color is not the name's");
+	assert.ok(
+		Number.parseFloat(asideStyle.fontSize) < Number.parseFloat(nameStyle.fontSize),
+		`the folder smaller: ${asideStyle.fontSize} against ${nameStyle.fontSize}`,
+	);
+	page.render(
+		<div data-amp-rail="sidebar">
+			<GroupTitle aside={undefined} name="pi-cite" />
+		</div>,
+	);
+	await waitFor(() =>
+		assert.equal(document.querySelector("[data-amp-project-folder]"), null, "named alike: no aside"),
+	);
 });

@@ -71,6 +71,8 @@ const PAIRS: readonly (readonly [text: string, fill: string])[] = [
 	...["shell", "panel", "composer"].flatMap((fill) =>
 		["text-primary", "text-secondary", "text-link"].map((text) => [text, fill] as const),
 	),
+	// The fainter text, a secondary fact beside a muted name: still readable on every surface.
+	...["background-canvas", "shell", "panel", "composer"].map((fill) => ["text-faint", fill] as const),
 ];
 
 for (const theme of THEME_IDS) {
@@ -82,6 +84,17 @@ for (const theme of THEME_IDS) {
 				.filter(({ ratio }) => ratio < 4.5),
 		);
 		assert.deepEqual(low, []);
+	});
+}
+
+for (const theme of THEME_IDS) {
+	it(`draws the faint text a step under the secondary one on the sidebar's surface: ${theme}`, () => {
+		const all = themeTokens(theme);
+		for (const scheme of ["light", "dark"] as const) {
+			const secondary = contrast(all, "text-secondary", "shell", scheme);
+			const faint = contrast(all, "text-faint", "shell", scheme);
+			assert.ok(faint < secondary - 0.4, `${scheme}: faint ${faint.toFixed(2)}, secondary ${secondary.toFixed(2)}`);
+		}
 	});
 }
 

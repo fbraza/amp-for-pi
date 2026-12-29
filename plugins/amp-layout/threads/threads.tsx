@@ -46,7 +46,7 @@ import { Collapse } from "./collapse.tsx";
 import { giveBack } from "./filing.ts";
 import { GroupIcon } from "./group-icon.tsx";
 import { byGroupKey, groupKeyOf, namesakes, projectFolderAside, type SessionGroup } from "./group-keys.ts";
-import { useGroupName } from "./group-name.tsx";
+import { GroupTitle, useGroupName } from "./group-name.tsx";
 import { filingOf, grouped, groupOf, nextWake, restTime, returnedAt, type Waiting } from "./grouping.ts";
 import { useLocation } from "./location.ts";
 import { type Machines, useMachineNames } from "./machines.tsx";
@@ -324,14 +324,7 @@ function GroupFold({
 					title={groupKey.kind === "folder" ? groupKey.folder : startFolder}
 				>
 					<GroupIcon machines={machines} groupKey={groupKey} root={model.root} />
-					<span className={styles.groupName} id={label}>
-						{name}
-					</span>
-					{aside === undefined ? null : (
-						<span className={styles.groupAside} data-amp-project-folder="">
-							{aside}
-						</span>
-					)}
+					<GroupTitle aside={aside} id={label} name={name} />
 					<span className={shared.srOnly}>{group.rows.length}</span>
 				</Button>
 				{groupKey.kind === "project" || groupKey.kind === "none" ? (

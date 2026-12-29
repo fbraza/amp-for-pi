@@ -12,6 +12,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="daydream"] {
 	--semantic-color-background-skeleton: light-dark(#e0e0de, #252825);
 	--semantic-color-text-primary: light-dark(#0b0d0b, #d5ddd4);
 	--semantic-color-text-secondary: light-dark(#595959, #9ca49c);
+	--amp-look-text-faint: light-dark(#6d6d6c, #7a817b);
 	--semantic-color-border-primary: light-dark(#8a8b89, #797f79);
 	--semantic-color-background-fill-secondary: light-dark(#d6dcd6, #2f372f);
 	--semantic-color-background-fill-secondary-hover: light-dark(#c8d0c8, #3b453b);
@@ -50,6 +51,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="deadpan"] {
 	--semantic-color-background-surface: light-dark(#f0f0f0, #161616);
 	--semantic-color-background-skeleton: light-dark(#e0e0e0, #262626);
 	--semantic-color-text-primary: light-dark(#0c0c0c, #d9d9d9);
+	--amp-look-text-faint: light-dark(#6d6d6d, #7e7e7e);
 	--semantic-color-border-primary: light-dark(#8a8a8a, #7c7c7c);
 	--semantic-color-background-fill-secondary: light-dark(#d9d9d9, #333333);
 	--semantic-color-background-fill-secondary-hover: light-dark(#cccccc, #404040);
@@ -89,6 +91,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="reibey-red"] {
 	--semantic-color-background-skeleton: light-dark(#e7e0e0, #302526);
 	--semantic-color-text-primary: light-dark(#241011, #ded5d4);
 	--semantic-color-text-secondary: light-dark(#6c4b49, #b9a09f);
+	--amp-look-text-faint: light-dark(#836563, #927c7b);
 	--semantic-color-border-primary: light-dark(#988c8c, #84797a);
 	--semantic-color-background-fill-secondary: light-dark(#f1cecc, #45201f);
 	--semantic-color-background-fill-secondary-hover: light-dark(#e8b9b6, #572725);
@@ -133,6 +136,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="remarkable-dusk"] {
 	--semantic-color-background-skeleton: light-dark(#e2e1e6, #282630);
 	--semantic-color-text-primary: light-dark(#171428, #d6d4dd);
 	--semantic-color-text-secondary: light-dark(#5a546a, #a9a3b9);
+	--amp-look-text-faint: light-dark(#6f6a7e, #888397);
 	--semantic-color-border-primary: light-dark(#908e99, #7c7a83);
 	--semantic-color-background-fill-secondary: light-dark(#ded7ee, #2b2544);
 	--semantic-color-background-fill-secondary-hover: light-dark(#cfc6e6, #362f52);
@@ -177,6 +181,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="downtown"] {
 	--semantic-color-background-skeleton: light-dark(#e1e1dd, #23272b);
 	--semantic-color-text-primary: light-dark(#090d12, #d5d6d9);
 	--semantic-color-text-secondary: light-dark(#4f5057, #a3a6ad);
+	--amp-look-text-faint: light-dark(#6d6d72, #7e8288);
 	--semantic-color-border-primary: light-dark(#8a8b8b, #787b7f);
 	--semantic-color-background-fill-secondary: light-dark(#f8e6a6, #3a321c);
 	--semantic-color-background-fill-secondary-hover: light-dark(#f3da80, #473d1f);
@@ -218,6 +223,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="glass-steagall-blue"] {
 	--semantic-color-background-skeleton: light-dark(#dee2e5, #252b33);
 	--semantic-color-text-primary: light-dark(#0e1d2c, #d3d6da);
 	--semantic-color-text-secondary: light-dark(#4e5d6c, #a3b0bf);
+	--amp-look-text-faint: light-dark(#606d7b, #798591);
 	--semantic-color-border-primary: light-dark(#8a929a, #787d83);
 	--semantic-color-background-fill-secondary: light-dark(#d6dfe9, #222d38);
 	--semantic-color-background-fill-secondary-hover: light-dark(#c8d3df, #2a3744);
@@ -263,6 +269,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-frappe"] {
 	--semantic-color-background-skeleton: light-dark(#ccd0da, #414559);
 	--semantic-color-text-primary: light-dark(#4c4f69, #c6d0f5);
 	--semantic-color-text-secondary: light-dark(#5c5f77, #a5adce);
+	--amp-look-text-faint: light-dark(#63667d, #969ebc);
 	--semantic-color-border-secondary: light-dark(#7c7f9333, #949cbb2e);
 	--semantic-color-border-edge: light-dark(#4c4f6926, #c6d0f529);
 	--semantic-color-border-primary: light-dark(#9ca0b0, #737994);
@@ -340,6 +347,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-macchiato"] {
 	--semantic-color-background-skeleton: light-dark(#ccd0da, #363a4f);
 	--semantic-color-text-primary: light-dark(#4c4f69, #cad3f5);
 	--semantic-color-text-secondary: light-dark(#5c5f77, #a5adcb);
+	--amp-look-text-faint: light-dark(#63667d, #898faa);
 	--semantic-color-border-secondary: light-dark(#7c7f9333, #939ab72e);
 	--semantic-color-border-edge: light-dark(#4c4f6926, #cad3f529);
 	--semantic-color-border-primary: light-dark(#9ca0b0, #6e738d);
@@ -417,6 +425,7 @@ html:root[data-amp-look~="skin"][data-amp-look-theme="catppuccin-mocha"] {
 	--semantic-color-background-skeleton: light-dark(#ccd0da, #313244);
 	--semantic-color-text-primary: light-dark(#4c4f69, #cdd6f4);
 	--semantic-color-text-secondary: light-dark(#5c5f77, #a6adc8);
+	--amp-look-text-faint: light-dark(#63667d, #82889f);
 	--semantic-color-border-secondary: light-dark(#7c7f9333, #9399b22e);
 	--semantic-color-border-edge: light-dark(#4c4f6926, #cdd6f429);
 	--semantic-color-border-primary: light-dark(#9ca0b0, #6c7086);

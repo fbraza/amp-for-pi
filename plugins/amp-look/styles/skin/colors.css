@@ -17,6 +17,9 @@ html:root[data-amp-look~="skin"] {
 	/* Text and icons (icons follow the text's roles). */
 	--semantic-color-text-primary: light-dark(#0c0c0c, #d8d8d8);
 	--semantic-color-text-secondary: light-dark(#595959, #a3a3a3);
+	/* A step fainter than secondary, still 4.5:1 on every surface: a secondary fact beside a muted name (the
+	 * layout's project folder). Pi has no such role; the layout reads it, else mixes its own. */
+	--amp-look-text-faint: light-dark(#6f6f6f, #7e7e7e);
 
 	/* Hairlines separate, fills don't. `primary` edges stay strong enough to show a control. */
 	--semantic-color-border-secondary: light-dark(rgb(137 137 137 / 0.2), rgb(150 150 150 / 0.169));

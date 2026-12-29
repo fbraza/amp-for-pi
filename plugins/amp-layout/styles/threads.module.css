@@ -213,12 +213,14 @@
 	white-space: nowrap;
 }
 
-/* A project's start folder beside its name, where it differs from it: a secondary fact, muted, the first to give way. */
+/* A project's start folder beside its name, where it differs from it: a secondary fact, a step fainter and smaller
+ * than the name (`--amp-faint`, `layout.css`), the first to give way. */
 .groupAside {
 	flex: 0 100 auto;
 	min-inline-size: 0;
 	overflow: hidden;
-	color: var(--semantic-color-text-secondary);
+	color: var(--amp-faint);
+	font: var(--semantic-typography-ui-secondary);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }

@@ -18,12 +18,19 @@
 	--amp-accent: var(--semantic-color-background-fill-ghost-neutral-hover);
 	--amp-hover: color-mix(in oklab, var(--semantic-color-text-primary) 5%, transparent);
 	--amp-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+	/* A step fainter than Pi's secondary text, for a secondary fact beside a muted name (a project's start folder):
+	 * the Amp look's role where its skin is on (each theme sets it, 4.5:1 on every surface), else mixed from Pi's. */
+	--amp-faint: var(
+		--amp-look-text-faint,
+		color-mix(in oklab, var(--semantic-color-text-secondary) 75%, var(--semantic-color-background-canvas))
+	);
 }
 
-/* More contrast asked: the lines strengthen, as the Amp look's do. */
+/* More contrast asked: the lines strengthen, as the Amp look's do, and faint text is the secondary text. */
 @media (prefers-contrast: more) {
 	:root:has([data-amp-rail]) {
 		--amp-line: var(--semantic-color-border-primary);
+		--amp-faint: var(--semantic-color-text-secondary);
 	}
 }
 
