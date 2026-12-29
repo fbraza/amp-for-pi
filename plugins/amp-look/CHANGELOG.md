@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0] - 2026-12-29
+
+- **A faint text tone in every color theme**, a step under the secondary text and still readable on every surface: Amp
+  layout draws a project's start folder with it, beside the project's name.
+- **The README** says conversation where it said chat, and Amp layout's icon strip where it said rail.
+
 ## [0.6.0] - 2026-12-29
 
 - **Kurowire's grid in Amp's colors**, with **Amp colors and type** on and the Kurowire plugin installed: cards that

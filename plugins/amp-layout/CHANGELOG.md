@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.11.0] - 2026-12-29
+
+Pi Roam's words, with Amp's look:
+
+- **Sessions, not threads:** the strip's Sessions tile (was Threads), **New session** and "New session in <project>",
+  **Session actions** on a session's tab, "No sessions at work or waiting." and "This session works in no folder."
+- **A session's hover card** reads Project, Machine and Folder (was Runner and Directory).
+- **The model picker** reads **Thinking** (was Effort) and, beside a model, **Model provider** (was Account).
+- **Choose a machine… (⌃M)** (was Choose Where to Run…) lists **This device** and **Other machines** (was Local, Remote
+  and an empty Cloud), and its button no longer says "This device" twice. **Choose a folder on <machine>… (⌃J)** (was
+  Choose a Directory on …); Cmd+K's two commands read Choose a machine… and Choose a folder….
+- **Sentence case** everywhere: N need you, No project, Open tab, New terminal, Open terminal, Other models, Session
+  panes, Search everything…, Search messages…, Search commands…, Search sessions…, and in Files New file, New folder,
+  Upload file, Show ignored files, Collapse all, New file…, New folder…, Copy path, Upload files…
+- **Other words:** a long folder's next page in Files reads **Load more** (was More…), the message search says
+  "Searching messages…" while it runs, Activity's totals read "total tokens" and "total cost", and a session you're not
+  in says "You aren't in this session."
+
+Projects and folders, told apart:
+
+- **A project's group shows the project's own name** (was its folder's last part) and a **box**, the project icon, in
+  place of a folder; its start folder stands beside the name, fainter and smaller, only where it is named otherwise,
+  the full path in the tip. A folder's group keeps the folder, with git's mark for a repository.
+- **The box stands for a project everywhere** the layout draws one: Projects, the hover card, the folder picker; New
+  project draws the box with a plus.
+- **The folder picker lists Projects, then Folders** (Home and Scratch folder under Folders), in place of "Folders and
+  projects"; the "Project" badge is gone, and a project picked shows its own name on the button.
+
+- **The README** calls Amp's icon strip "the strip" (its section was The rail), and the sessions' tabs "the tab strip".
+- **Nothing stored is lost:** your folds, the sidebar's view, snoozes and pins are kept, and a session you settled with
+  an older version is listed with the rest.
+
 ## [0.10.0] - 2026-12-29
 
 With [Kurowire](https://github.com/pasevin/kurowire) installed (without it nothing changes):

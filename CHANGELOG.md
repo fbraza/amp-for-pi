@@ -3,6 +3,16 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.10.0] - 2026-12-29
+
+- Amp layout 0.11.0: **Pi Roam's words** (sessions, Machine and Folder, Thinking, Model provider, This device and Other
+  machines, sentence case); **projects and folders told apart** (a project's own name and its box, its start folder
+  fainter beside it, Projects and Folders in the folder picker); the strip in the README
+- Amp look 0.7.0: **a faint text tone** in every color theme
+- Model usage 0.1.2
+- Anthropic usage 0.1.2
+- Radius usage 0.1.2
+
 ## [0.9.0] - 2026-12-29
 
 - Amp layout 0.10.0: **[Kurowire](https://github.com/pasevin/kurowire) grids**, where that plugin is installed:
