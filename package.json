@@ -48,8 +48,8 @@
 	"scripts": {
 		"format": "biome check --write .",
 		"icons": "node plugins/amp-look/icons/generate.ts",
-		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
-		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"plugins/*/test/*.test.ts\"",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check . && node test-kit/check-words.ts",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"plugins/*/test/*.test.ts\" \"test-kit/*.test.ts\"",
 		"test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=300000 \"plugins/*/test/*.test.tsx\"",
 		"screenshots": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 --test-concurrency=1 \"plugins/*/screenshots/take.ts\"",
 		"screenshots:amp-layout": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=180000 plugins/amp-layout/screenshots/take.ts",

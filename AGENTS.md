@@ -30,6 +30,12 @@ Scratch folder and Home (Pi's own), drawer (a phone's sidebar), sidebar. Kurowir
 cell, note) are that plugin's. "Amp" stays in the names of the look: Amp layout, Amp look, `AmpFilesPane`, a comment
 on what Amp's app does. Old changelog entries keep the words of their day.
 
+`npm run check` holds the words that are gone: `test-kit/check-words.ts` fails on the old words `WORDS` names
+(`test-kit/words.ts`: two of the Never column's, and the Settled group's last) in any tracked text file of `plugins/`,
+`test-kit/` and the root (`git ls-files`), printing each line. What may still say one (a credit, another plugin's
+markup, a stored value or id, the table above) is in `ALLOWED` in `test-kit/words.ts`, an entry a file and a stretch of
+its line, with its reason; add one there only for a name that is not ours to change.
+
 ## How it is put together
 
 One repository, five plugins (Pi Roam's layout D: `chord.plugins` in `package.json` is `plugins/*`), each switchable
@@ -52,6 +58,7 @@ Code shared by tests or tools goes outside `plugins/` (`test-kit/`).
 | `test-kit/device.node.ts`, `test-kit/usage.node.ts` | the page tests' helpers in the test process: folders, repositories and sessions of this device; a model provider |
 | `test-kit/remote.node.ts` | the page tests' remote machine no connect reaches: an SSH host whose port closes every connection, counted |
 | `test-kit/panes.ts` | amp-layout's tab tests' panes: the coding app's pane ids, a pane, the tree it places them in |
+| `test-kit/words.ts`, `test-kit/check-words.ts` | the words that are gone and where they may stand (`ALLOWED`, tested in `words.test.ts`); the check `npm run check` runs |
 
 `kurowire`, the one dependency the plugins import, is another repository's plugin (amp-layout reads its grid contract,
 amp-look's tests its stylesheets), pinned to a version; a test server's copy of the repository takes it along
@@ -73,7 +80,7 @@ own copy under `~/Library/Application Support/Pi/runtime/`), so it needs 1.10.0 
 
 ```sh
 npm install --ignore-scripts
-npm run check && npm test && npm run test:page
+npm run check && npm test && npm run test:page   # check: types, Biome, Pi's plugin check, the words (test-kit/words.ts)
 CHROMIUM_BIN=<chromium> npm run screenshots:amp-layout   # or :amp-look; then look in plugins/<name>/shots/
 ```
 
