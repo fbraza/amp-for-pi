@@ -4,6 +4,32 @@ Each plugin's README is what people read in Settings → Plugins: keep it about 
 (no raw HTML, no relative image links). Everything about how it is built belongs in the AGENTS.md files: this one for
 the repository, each plugin's for its own parts.
 
+## Words
+
+The look is Amp's, the words are Pi's: code, texts, tests and docs say what Pi Roam says (`pi:names` with the docs
+tool, "The words" and "English on the page"; read it before naming anything).
+
+| Pi's word | Never | Note |
+| --- | --- | --- |
+| session | thread, chat | a list's row; what Rename, Pin, Archive, Delete, Snooze act on |
+| conversation | thread | one line of talk in a session (the main one, a subagent's); "Main conversation" |
+| workspace (people read "place") | folder, space | a project, a session, Global; `workspace`, `WorkspaceId` |
+| project | | a workspace of kind `pi.coding.project`; it has a start folder and is not that folder |
+| folder | directory | a path on a machine |
+| location | place | a machine and a folder on it: where a conversation works |
+| machine | runner, host, environment | This device, an SSH host, a Radius machine |
+| This device | local, this computer | machines' sections read "This device" and "Other machines" |
+| Thinking, thinking level | effort | |
+| model provider | account (as a model's fact) | "account" stays for a service's account in the usage plugins |
+| person | user | "user" stays for a model's message role and a host's account |
+| sign in, sign-in | log in, login | |
+| title bar | top bar, toolbar (the window's) | a view's own row of buttons may stay a toolbar |
+
+Ours, kept, because Pi has no other word: Snooze and Wake, Activity, "Needs you" (Pi's attention `needs-you`),
+Scratch folder and Home (Pi's own), drawer (a phone's sidebar), sidebar. Kurowire's words (grid, operator, sector,
+cell, note) are that plugin's. "Amp" stays in the names of the look: Amp layout, Amp look, `AmpFilesPane`, a comment
+on what Amp's app does. Old changelog entries keep the words of their day.
+
 ## How it is put together
 
 One repository, five plugins (Pi Roam's layout D: `chord.plugins` in `package.json` is `plugins/*`), each switchable
