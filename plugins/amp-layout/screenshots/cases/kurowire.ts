@@ -154,6 +154,12 @@ it("takes pictures of Kurowire in Amp", { skip: BROWSER_SKIP }, async (test) => 
 	await browser.evaluate(`document.querySelector('[data-kurowire-folder="Launch"]')?.click()`);
 	await settle();
 	await unhover(browser);
+	// The agent at work pulses as a working thread does, its dots out of sight.
+	const atWork = `[...document.querySelectorAll("[data-kurowire-folder-item]")].find((item) => item.textContent.includes("Builder"))`;
+	await browser.wait(
+		`${atWork}?.querySelector("svg")?.getAnimations().some((animation) => animation.playState === "running") === true`,
+	);
+	await browser.wait(`${atWork}.querySelector('[data-session-mark="working"]').getBoundingClientRect().width <= 1`);
 	await browser.screenshot(shot("kurowire-folder-dark"));
 	await browser.colorScheme("light");
 	await browser.evaluate(`document.documentElement.dataset.ampLookTheme = "catppuccin-mocha"`);

@@ -40,6 +40,21 @@
 	}
 }
 
+/* A working agent in a Kurowire grid's folder pulses as a working thread does: its own icon, in its own color, in
+ * place of Pi's working dots, which stay for a screen reader. */
+[data-kurowire-folder-item] div:has(> [data-coding-row]):has([data-session-mark="working"]) > :first-child svg {
+	animation: running-icon-pulse 2s ease-in-out infinite;
+	will-change: opacity;
+}
+
+[data-kurowire-folder-item] [data-session-mark="working"] {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
 /* Amp's reduced motion keeps the fade and drops the shrink. */
 @keyframes reduced-running-icon-pulse {
 	0%,
@@ -53,7 +68,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.lead[data-working] {
+	.lead[data-working],
+	[data-kurowire-folder-item] div:has(> [data-coding-row]):has([data-session-mark="working"]) > :first-child svg {
 		animation: reduced-running-icon-pulse 2s ease-in-out infinite;
 	}
 }

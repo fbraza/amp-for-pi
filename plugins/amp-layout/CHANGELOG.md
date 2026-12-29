@@ -6,6 +6,8 @@ With [Kurowire](https://github.com/pasevin/kurowire) installed (without it nothi
 
 - **Projects lists the projects with a grid**, open, with a **New grid** button above them and every other project under
   **Other projects**.
+- **A working agent pulses** in a grid's folder as a working thread does, its icon in its own color, in place of Pi's
+  spinning dots.
 - **Threads leaves a grid's agents out** unless they ask you something, failed, or are pinned. Their row menu offers
   **Open grid** where Kurowire would offer Put on grid.
 - **⌘K lists the grid's commands** (Add agent and the rest), which it left out while you typed.

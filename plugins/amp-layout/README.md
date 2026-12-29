@@ -34,7 +34,7 @@ With the [Kurowire](https://github.com/pasevin/kurowire) plugin installed, the s
 it, nothing here applies.
 
 - **Projects** lists the projects that have a grid, open, each grid with Kurowire's own folder of sectors, agents and
-  notes. A project shows its grids, documents and boards; its threads are in Threads. Grids at the root and the
+  notes. An agent at work pulses as a working thread does, its icon in its own color. A project shows its grids, documents and boards; its threads are in Threads. Grids at the root and the
   Kurowire library are listed too.
 - **New grid**, at the top of Projects, asks which project (or makes a new one), then creates the grid and opens it.
 - **Other projects**, a fold below, holds every other project with everything in it, as Projects shows them without
