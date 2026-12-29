@@ -105,3 +105,8 @@
 		color: var(--semantic-color-text-primary);
 	}
 }
+
+/* New grid, above the grid projects: as far from the edge as their rows. */
+.newGrid.newGrid {
+	padding-inline: 0;
+}

@@ -1,4 +1,4 @@
-// The Threads list, as Amp's sidebar: "N Need You" (a filter), Pinned, then a group per place where sessions work (a
+// The Threads list, as Amp's sidebar (a Kurowire grid's agents left out while nothing keeps them: `grids/`): "N Need You" (a filter), Pinned, then a group per place where sessions work (a
 // project, a folder, a remote machine, No Project: `places.ts`, their icons `place-icon.tsx`; a snoozed session in its
 // place's group, marked with its wake time), then Archived at the bottom (its rows and their actions `archived.tsx`). All are read while folded too,
 // for the counts on their headers; a list has no count of its own, so one with pages left shows how many it has read,
@@ -16,6 +16,7 @@ import {
 import { type LocationChoiceInput, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
+	LanIcon,
 	NotAvailable,
 	type PagedHold,
 	useAction,
@@ -29,7 +30,10 @@ import {
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { markOf, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { leftOut, menusWithGrids } from "../grids/filters.ts";
+import { useGrids } from "../grids/grids.tsx";
+import { threadsPlugin } from "../plugin.ts";
 import type { Location } from "../shared/at.ts";
 import { ChevronDownIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
@@ -73,8 +77,23 @@ export function moreOf(...lists: readonly List<unknown>[]): More | undefined {
 	return left.length === 0 ? undefined : (ctx) => Promise.all(left.map((more) => more(ctx)));
 }
 
-export function Threads({ model }: { readonly model: RailModel }) {
+export function Threads({ model: given }: { readonly model: RailModel }) {
 	const { t } = useWords();
+	const grids = useGrids();
+	const links = useLinks();
+	// A grid's agent offers its grid, not to be put on one.
+	const model = useMemo(
+		() =>
+			menusWithGrids(given, grids.agents, ({ grid, place }) => ({
+				id: threadsPlugin.id("open-grid"),
+				title: messages.message("openGrid"),
+				icon: LanIcon,
+				danger: false,
+				kind: "run",
+				run: async () => links.open({ kind: "thing", workspace: place, thing: grid }),
+			})),
+		[given, grids.agents, links],
+	);
 	const { root } = model;
 	const machines = useMachineNames(root);
 	const { unfiled, returned, revived, pinned, working, snoozed, settled } = useSessionLists(root);
@@ -83,10 +102,24 @@ export function Threads({ model }: { readonly model: RailModel }) {
 	const [located, locate] = useLocated();
 	// Settled sessions (filed so before Settle went) stand in the list again.
 	const lists = [unfiled, returned, revived, pinned, working, snoozed, settled];
-	const rows = lists.flatMap(rowsOf);
+	const listed = lists.flatMap(rowsOf);
+	// A grid's agents are on its grid: here only while they wait for the person, failed, or pinned by them.
+	const rows = listed.filter(
+		(row) =>
+			!leftOut(grids.agents.has(row.row), {
+				asks: waiting.has(row.row),
+				failed: markOf(row) === "failed",
+				pinned: filingOf(row).pinned,
+			}),
+	);
 	const now = useNow(nextWake(rowsOf(snoozed), Date.now()));
 	useReturns(rowsOf(snoozed), waiting, now);
 	const groups = grouped(rows, waiting, now);
+	// Pages full of agents left out would show little and More: read on while few rows show.
+	const few = groups.inbox.length + groups.working.length + groups.snoozed.length < FEW;
+	useReadOn(
+		rows.length < listed.length && few ? moreOf(unfiled, returned, revived, working, snoozed, settled) : undefined,
+	);
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
@@ -156,6 +189,17 @@ export function Threads({ model }: { readonly model: RailModel }) {
 			</div>
 		</>
 	);
+}
+
+/** Under this many rows, pages with agents left out are read on. */
+const FEW = 12;
+
+/** Loads `more`'s page whenever it is given, one at a time. */
+function useReadOn(more: More | undefined): void {
+	const { run, pending, error } = useAction();
+	useEffect(() => {
+		if (more !== undefined && !pending && error === undefined) void run(more);
+	}, [more, pending, error, run]);
 }
 
 /** Pinned, its sessions `rows` (none: nothing drawn), as the Threads list and the project tree draw it. */
@@ -449,14 +493,14 @@ function useReturns(rows: readonly Row[], waiting: Waiting, now: number): void {
 	}, [marks, overlap, rows, waiting, now]);
 }
 
-/** The groups under a fold of `Fold`'s: Pinned and Archived. */
-type Folded = "pinned" | "archived";
+/** The groups under a fold of `Fold`'s: Pinned and Archived, and Projects' Other projects. */
+type Folded = "pinned" | "archived" | "other";
 
 /** Pinned starts open, Archived folded. */
 const STARTS_OPEN: ReadonlySet<Folded> = new Set(["pinned"]);
 
 /** A group under its fold: its name, how many it shows, and More below its rows. */
-function Fold({
+export function Fold({
 	root,
 	group,
 	count,

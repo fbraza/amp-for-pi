@@ -33,6 +33,8 @@ export type CopyOptions = {
 	readonly extra?: readonly TestPlugin[];
 	/** Files written over the copy's, by path in it (the pictures' `preview.ts`). */
 	readonly overlays?: Readonly<Record<string, string>>;
+	/** Packages of this repository's `node_modules` a plugin imports (another plugin's contract), copied beside it. */
+	readonly packages?: readonly string[];
 };
 
 export type CopiedRepository = { readonly dir: string; remove(): Promise<void> };
@@ -52,10 +54,12 @@ function copyPlugin(folder: string, to: string): Promise<void> {
 /** A copy of `plugins` (this repository's folders, `plugins/<name>`) and the options' others, as one repository. */
 export async function copiedRepository(
 	plugins: readonly string[],
-	{ alongside = [], folders = {}, extra = [], overlays = {} }: CopyOptions = {},
+	{ alongside = [], folders = {}, extra = [], overlays = {}, packages = [] }: CopyOptions = {},
 ): Promise<CopiedRepository> {
 	const folder = await mkdtemp(join(tmpdir(), "amp-for-pi-test-"));
 	const dir = join(folder, "amp-for-pi");
+	for (const name of packages)
+		await copyPlugin(join(REPOSITORY, "node_modules", name), join(dir, "node_modules", name));
 	for (const plugin of [...plugins, ...alongside]) await copyPlugin(join(REPOSITORY, plugin), join(dir, plugin));
 	for (const [at, from] of Object.entries(folders)) await copyPlugin(from, join(dir, at));
 	for (const { folder: at, name, server } of extra) {
@@ -73,6 +77,11 @@ export async function copiedRepository(
 	}
 	for (const [at, text] of Object.entries(overlays)) await writeFile(join(dir, at), text);
 	const listed = [...plugins, ...Object.keys(folders), ...extra.map(({ folder: at }) => `plugins/${at}`)];
-	await writeFile(join(dir, "package.json"), JSON.stringify({ type: "module", chord: { plugins: listed } }));
+	// A plugin imports a package only where the repository's `package.json` depends on it.
+	const dependencies = Object.fromEntries(packages.map((name) => [name, "*"]));
+	await writeFile(
+		join(dir, "package.json"),
+		JSON.stringify({ type: "module", chord: { plugins: listed }, dependencies }),
+	);
 	return { dir, remove: () => rm(folder, { recursive: true, force: true }) };
 }

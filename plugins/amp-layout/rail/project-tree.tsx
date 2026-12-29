@@ -6,17 +6,23 @@
 // list's own groups, in the places of the coding app's Pinned and Archive sections: Pinned lists what the Threads
 // list's Pinned does, and the tree leaves those sessions out of their levels, as the coding app's Pinned has it
 // leave its own out (Amp's sidebar never draws that section, so Pin and Unpin on every row are this plugin's,
-// `threads/actions.ts`). The look's parts are drawn inside the coding app's rows, so they read the list's facts (the
+// `threads/actions.ts`). Where Kurowire is on the page, Projects lists the projects with a grid (`grids/filters.ts`),
+// New grid above them, and the other projects, as said here, under a fold, Other projects. The look's parts are drawn inside the coding app's rows, so they read the list's facts (the
 // machines, the open requests, the time) from a context the tree provides, held once for every row. The tree has no
 // root's own things (`root-things.ts`).
-import { Heading } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { Heading, Text } from "@earendil-works/elanor-react";
+import { arr, str, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { useMessageText } from "@earendil-works/pi-roam/v1/web";
+import { useMessages, useMessageText, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailSection, RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { createContext, use, useMemo } from "react";
+import { createContext, use, useEffect, useMemo } from "react";
+import { gridModel, otherModel } from "../grids/filters.ts";
+import { useGrids } from "../grids/grids.tsx";
+import { NewGrid } from "../grids/new-grid.tsx";
+import { messages } from "../shared/messages.ts";
 import { useStableStrings } from "../shared/stable.ts";
+import { threadsWeb } from "../shared/web-plugin.ts";
 import treeStyles from "../styles/project-tree.module.css";
 import styles from "../styles/threads.module.css";
 import { ArchivedAsks } from "../threads/archived.tsx";
@@ -26,7 +32,7 @@ import { type Machines, RowLead, useMachineNames } from "../threads/machines.tsx
 import { PlaceIcon } from "../threads/place-icon.tsx";
 import { useSessionLists } from "../threads/session-lists.ts";
 import { Status } from "../threads/session-row.tsx";
-import { ArchivedGroup, moreOf, PinnedGroup, rowsOf } from "../threads/threads.tsx";
+import { ArchivedGroup, Fold, moreOf, PinnedGroup, rowsOf } from "../threads/threads.tsx";
 import { useNow } from "../threads/use-now.ts";
 import { useWaiting } from "../threads/use-waiting.ts";
 import { withoutRootThings } from "./root-things.ts";
@@ -34,6 +40,24 @@ import { withoutRootThings } from "./root-things.ts";
 /** The coding app's sections the tree draws the Threads list's groups in place of. */
 const PINNED = "pi.coding.pinned-section";
 const ARCHIVE = "pi.coding.archive-section";
+
+/** The grid projects opened once already, at each rail's root: a new one starts open, then folds as the person leaves it. */
+const Opened = threadsWeb.pageSlot<readonly string[]>("grid-projects-opened", {
+	initial: [],
+	stored: { version: 1, schema: arr(str()) },
+});
+
+/** Opens each place of `places` the first time it is one of the grid projects'. */
+function useOpenOnce(model: RailModel, places: ReadonlySet<WorkspaceId>): void {
+	const [opened, setOpened] = usePageSlot(Opened, model.root);
+	const { toggle } = model;
+	useEffect(() => {
+		const fresh = [...places].filter((place) => place !== model.root && !opened.includes(place));
+		if (fresh.length === 0) return;
+		for (const place of fresh) toggle(place, true);
+		setOpened([...opened, ...fresh]);
+	}, [places, opened, setOpened, toggle, model.root]);
+}
 
 /** What the rows' looks read of the list, once for the whole tree. */
 type TreeFacts = {
@@ -45,8 +69,13 @@ type TreeFacts = {
 
 const Facts = createContext<TreeFacts | undefined>(undefined);
 
-/** Projects: the coding app's body sections over the tree's model, Pinned and Archive the Threads list's. */
+/**
+ * Projects: the coding app's body sections over the tree's model, Pinned and Archive the Threads list's. Where Kurowire
+ * is on the page, the projects with a grid stand alone under New grid, the others under a fold (`GridProjects`).
+ */
 export function ProjectTree({ model }: { readonly model: RailModel }) {
+	const { t } = useMessages(messages);
+	const grids = useGrids();
 	const { root } = model;
 	const machines = useMachineNames(root);
 	const waiting = useWaiting();
@@ -56,28 +85,59 @@ export function ProjectTree({ model }: { readonly model: RailModel }) {
 	const inPinned = grouped(rows, waiting, now).pinned;
 	const leftOut = useStableStrings(inPinned.map((row) => row.row));
 	const tree = useMemo(() => treeModel(withoutRootThings(model), new Set(leftOut)), [model, leftOut]);
+	const { direct, within } = grids.places;
+	useOpenOnce(model, within);
+	const ofGrids = useMemo(() => gridModel(tree, { direct, within }), [tree, direct, within]);
+	const others = useMemo(() => otherModel(tree, { direct, within }), [tree, direct, within]);
 	const facts = useMemo(() => ({ root, machines, waiting, now }), [root, machines, waiting, now]);
+	// Its rows are the Threads list's, over the coding app's model: they draw their own lead and status.
+	const pinnedGroup = (
+		<PinnedGroup
+			key={PINNED}
+			machines={machines}
+			model={model}
+			more={moreOf(pinned)}
+			now={now}
+			rows={inPinned}
+			waiting={waiting}
+		/>
+	);
+	const archived = <ArchivedGroup key={ARCHIVE} root={root} />;
+	/** The body sections but Pinned and Archive, over `over`. */
+	const places = (over: RailModel) =>
+		model.sections.map((section) =>
+			section.slot !== "body" || section.part === PINNED || section.part === ARCHIVE ? null : (
+				<Body key={section.part} model={over} section={section} />
+			),
+		);
 	return (
 		<Facts value={facts}>
 			<ArchivedAsks />
-			{model.sections.map((section) => {
-				if (section.slot !== "body") return null;
-				if (section.part === PINNED)
-					return (
-						// Its rows are the Threads list's, over the coding app's model: they draw their own lead and status.
-						<PinnedGroup
-							key={section.part}
-							machines={machines}
-							model={model}
-							more={moreOf(pinned)}
-							now={now}
-							rows={inPinned}
-							waiting={waiting}
-						/>
-					);
-				if (section.part === ARCHIVE) return <ArchivedGroup key={section.part} root={root} />;
-				return <Body key={section.part} model={tree} section={section} />;
-			})}
+			{grids.installed ? (
+				<>
+					<div className={`${styles.header} ${treeStyles.newGrid}`} data-coding-rail-actions="">
+						<NewGrid model={model} />
+					</div>
+					{pinnedGroup}
+					<div data-amp-grid-projects="">
+						{places(ofGrids)}
+						{grids.ready && grids.count === 0 ? <Text className={styles.note}>{t("noGrids")}</Text> : null}
+					</div>
+					<div className={styles.groups} data-amp-other-projects="">
+						<Fold group="other" root={root}>
+							{places(others)}
+						</Fold>
+					</div>
+					{archived}
+				</>
+			) : (
+				model.sections.map((section) => {
+					if (section.slot !== "body") return null;
+					if (section.part === PINNED) return pinnedGroup;
+					if (section.part === ARCHIVE) return archived;
+					return <Body key={section.part} model={tree} section={section} />;
+				})
+			)}
 		</Facts>
 	);
 }

@@ -11,6 +11,7 @@ import {
 	EpochMs,
 	FolderPath,
 	int,
+	type KindName,
 	listOf,
 	lit,
 	marked,
@@ -114,6 +115,19 @@ export const MadeSessions = threadsPlugin.selection("made", {
 	sort: [{ by: "madeAt", dir: "desc" }],
 });
 
+/**
+ * Kurowire's grid, by its kind's name: selecting it takes none of Kurowire's code, and where Kurowire isn't installed
+ * the list is empty. Its agents are read through Kurowire's own contract (`grids/grids.tsx`).
+ */
+export const GRID_KIND = "pasevin.kurowire.grid" as KindName;
+
+/** Every grid below the rail's root, by name. */
+export const Grids = threadsPlugin.selection("grids", {
+	kinds: [{ name: GRID_KIND }],
+	depth: "below",
+	sort: [{ by: "name", dir: "asc" }],
+});
+
 export const MARKS = [Filed, FiledAt, SnoozedUntil, FailedBefore] as const;
 export const SELECTIONS = [
 	UnfiledSessions,
@@ -124,6 +138,7 @@ export const SELECTIONS = [
 	SnoozedSessions,
 	SettledSessions,
 	MadeSessions,
+	Grids,
 ] as const;
 
 export const PullState = oneOf("open", "draft", "merged", "closed");

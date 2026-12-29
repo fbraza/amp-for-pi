@@ -23,6 +23,7 @@ import { FOLD_EASING } from "../rail/fold-geometry.ts";
 export const LOADED: TestPiOptions = {
 	plugins: ["plugins/amp-layout", "plugins/amp-look"],
 	alongside: ["plugins/model-usage"],
+	packages: ["kurowire"],
 	overlays: {
 		"plugins/amp-layout/picker/preview.ts": readFileSync(new URL("./preview.pictures.ts", import.meta.url), "utf8"),
 		"plugins/amp-layout/activity/preview.ts": readFileSync(

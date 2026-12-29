@@ -11,6 +11,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GridsProvider } from "../grids/grids.tsx";
 import { usePaletteOpener } from "../palette/opener.ts";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, SearchIcon, SquarePenIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
@@ -57,7 +58,9 @@ export function AmpSidebar({ model }: { readonly model: RailModel }) {
 				</div>
 			)}
 			<div className={styles.browse} data-coding-browse="">
-				{view === "threads" ? <Threads model={model} /> : <ProjectTree model={model} />}
+				<GridsProvider root={root}>
+					{view === "threads" ? <Threads model={model} /> : <ProjectTree model={model} />}
+				</GridsProvider>
 			</div>
 			<SnoozeSheet />
 		</nav>
