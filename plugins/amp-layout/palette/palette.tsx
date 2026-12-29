@@ -82,6 +82,9 @@ export function Palette(props: PaletteProps) {
 					aria-label={t("paletteLabel")}
 					className={styles.panel}
 					data-amp-palette=""
+					// A command menu, marked as Pi marks its own: a plugin that drops its letter keys while the person
+					// writes (Kurowire's grid) keeps them while they search commands.
+					data-command-menu=""
 					data-command-palette-content=""
 					finalFocus={false}
 					initialFocus={field}
