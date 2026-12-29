@@ -1,9 +1,10 @@
 // The start screen's folders, as its folder picker lists them (pure): the projects and the folders known on one
 // machine (`knownOn`: a project's own folder; a folder sessions at the rail's root worked in, as the Threads list groups
 // them), newest first, a folder that is a project's listed once, as the project; how many of each a machine has
-// (`countsOf`, the machine picker's line); and the picker's rows for what is typed (`folderRows`): the known ones
-// matching every word, the machine's home and a new scratch folder, the folders the machine's search found, then the
-// actions (a new folder, a new project, both named by what is typed and made in the base folder, and Other folder…,
+// (`countsOf`, the machine picker's line); and the picker's rows for what is typed (`folderRows`), in two sections
+// that never mix: Projects (the known projects matching every word, newest first) and Folders (the known folders
+// matching, newest first, then the machine's home and a new scratch folder), the folders the machine's search found,
+// then the actions (a new folder, a new project, both named by what is typed and made in the base folder, and Other folder…,
 // Pi's own location page). A new folder's or project's name is one folder's: no separator.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { folderName } from "../shared/folder-name.ts";
@@ -44,9 +45,10 @@ export type FolderRow =
 	  }
 	| { readonly kind: "other"; readonly key: string };
 
-/** The rows' groups: the known folders, the ones the machine's search found, the actions. */
+/** The rows' groups: the projects, the folders (home and a scratch folder last), the ones the search found, the actions. */
 export type FolderRows = {
-	readonly known: readonly FolderRow[];
+	readonly projects: readonly FolderRow[];
+	readonly folders: readonly FolderRow[];
 	readonly found: readonly FolderRow[];
 	readonly actions: readonly FolderRow[];
 };
@@ -101,29 +103,27 @@ export function folderRows(input: FolderRowsInput): FolderRows {
 	const newFolder: FolderRow = { kind: "new-folder", key: "new-folder", name, path };
 	const newProject: FolderRow = { kind: "new-project", key: "new-project", name, path };
 	if (input.naming !== null)
-		return { known: [], found: [], actions: [input.naming === "folder" ? newFolder : newProject] };
+		return { projects: [], folders: [], found: [], actions: [input.naming === "folder" ? newFolder : newProject] };
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	const matches = (...texts: readonly string[]) => {
 		const text = texts.join(" ").toLowerCase();
 		return words.every((word) => text.includes(word));
 	};
-	const known: FolderRow[] = [];
 	const listed = new Set<string>();
-	const recent = [
-		...input.projects.map((each) => ({ recent: each.recent, row: projectRow(each) })),
-		...input.folders.map((each) => ({ recent: each.recent, row: folderRow(each.folder) })),
-	].sort(byRecent);
-	for (const { row } of recent) {
-		if (row.kind !== "project" && row.kind !== "folder") continue;
-		if (!matches(row.name, row.folder)) continue;
-		listed.add(trimmed(row.folder));
-		known.push(row);
-	}
+	const matching = (rows: readonly FolderRow[]): FolderRow[] =>
+		rows.filter((row) => {
+			if (row.kind !== "project" && row.kind !== "folder") return false;
+			if (!matches(row.name, row.folder)) return false;
+			listed.add(trimmed(row.folder));
+			return true;
+		});
+	const projects = matching([...input.projects].sort(byRecent).map(projectRow));
+	const folders = matching([...input.folders].sort(byRecent).map((each) => folderRow(each.folder)));
 	if (input.home !== undefined && (words.length === 0 || matches("home", input.home))) {
 		listed.add(trimmed(input.home));
-		known.push({ kind: "home", key: `home:${input.home}`, folder: input.home });
+		folders.push({ kind: "home", key: `home:${input.home}`, folder: input.home });
 	}
-	if (words.length === 0 || matches("scratch", "new empty folder")) known.push({ kind: "scratch", key: "scratch" });
+	if (words.length === 0 || matches("scratch", "new empty folder")) folders.push({ kind: "scratch", key: "scratch" });
 	const found: FolderRow[] = [];
 	if (words.length > 0)
 		for (const folder of input.found) {
@@ -138,7 +138,7 @@ export function folderRows(input: FolderRowsInput): FolderRows {
 		if (input.makeProject) actions.push(newProject);
 	}
 	actions.push({ kind: "other", key: "other" });
-	return { known, found, actions };
+	return { projects, folders, found, actions };
 }
 
 /** A known project's row. */

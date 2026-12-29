@@ -2,7 +2,7 @@
 // stays Pi's (its levels, folds, links, menus, drag, rename, a level's things), its rows `RailRowView`, so what changes
 // is what the model it is drawn over says of a row (`treeModel`): a session's lead is the icon of the machine it
 // works on, pulsing while it works, its end its status in words (`Status`, the Threads row's), else its time; a
-// project's icon is its group's (`PlaceIcon`: `folder-git` for a repository). Pinned and Archived are the Threads
+// project's icon is its group's (`PlaceIcon`: the project's box). Pinned and Archived are the Threads
 // list's own groups, in the places of the coding app's Pinned and Archive sections: Pinned lists what the Threads
 // list's Pinned does, and the tree leaves those sessions out of their levels, as the coding app's Pinned has it
 // leave its own out (Amp's sidebar never draws that section, so Pin and Unpin on every row are this plugin's,
@@ -224,7 +224,7 @@ function SessionStatus({ row }: { readonly row: RailRow }) {
 	);
 }
 
-/** A project's icon: its folder's, `folder-git` for a repository, as its group's header in the Threads list. */
+/** A project's icon: the project's box, as its group's header in the Threads list. */
 function ProjectIcon({ row }: { readonly row: RailRow }) {
 	const facts = useFacts();
 	if (facts === undefined) return null;

@@ -114,8 +114,18 @@ export const SearchIcon = lucide(
 const FOLDER =
 	"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z";
 
-/** A project's folder: Lucide's `folder`, as Amp heads a directory's threads. */
+/** A folder: Lucide's `folder`, as Amp heads a directory's threads. */
 export const FolderIcon = lucide(<path d={FOLDER} />);
+
+/** Lucide's `box` outline and its lid, which the project icons draw. */
+const BOX_LID = "m3.3 7 8.7 5 8.7-5M12 22V12";
+
+/** A project, wherever one is drawn (its group, its card fact, its row in the folder picker): Lucide's `box`. */
+export const ProjectIcon = lucide(
+	<path
+		d={`M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z${BOX_LID}`}
+	/>,
+);
 
 /** A git repository's folder: Lucide's `folder-git`, as Amp heads the threads of a directory that is one. */
 export const GitFolderIcon = lucide(
@@ -375,7 +385,9 @@ export const FolderSearchIcon = lucide(
 	</>,
 );
 
-/** A new project: Lucide's `folder-kanban`. */
+/** A new project: the project's `box` with a plus, Lucide's `package-plus` without its strap. */
 export const NewProjectIcon = lucide(
-	<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2M8 10v4M12 10v2M16 10v6" />,
+	<path
+		d={`M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955M16 17h6M19 14v6${BOX_LID}`}
+	/>,
 );

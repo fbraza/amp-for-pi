@@ -280,10 +280,3 @@
 	inline-size: 1rem;
 	block-size: 1rem;
 }
-
-/* A group with no rows: what it says, quiet, as a row would stand. */
-.emptyRow {
-	padding: 0.5rem 0.625rem;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}

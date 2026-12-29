@@ -68,9 +68,9 @@ it("takes pictures of the start screen and its pickers", { skip: BROWSER_SKIP },
 	await browser.type(`${FOLDERS} [data-amp-start-search]`, "cite");
 	await pause(500);
 	await closeUpOf(browser, "start-folders-search-dark", [FOLDERS, FOLDER]);
-	// A project picked: the session starts in it.
+	// A project picked: the session starts in it, the button named by the project ("Cite", its folder `pi-cite`).
 	await browser.click(`${FOLDERS} [data-amp-start-row^='project:']`);
-	await browser.wait(`document.querySelector(${JSON.stringify(FOLDER)}).textContent.includes("pi-cite")`);
+	await browser.wait(`document.querySelector(${JSON.stringify(FOLDER)}).textContent.includes("Cite")`);
 	await still(browser, "start-footer-project-dark", ["[data-composer]"]);
 
 	// New folder, named in the field.

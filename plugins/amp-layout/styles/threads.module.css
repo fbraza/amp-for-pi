@@ -213,6 +213,16 @@
 	white-space: nowrap;
 }
 
+/* A project's start folder beside its name, where it differs from it: a secondary fact, muted, the first to give way. */
+.placeAside {
+	flex: 0 100 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 /* The count: Amp's shows under the pointer, No project's and the folds' below always. */
 .count {
 	order: 2;

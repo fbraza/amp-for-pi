@@ -24,9 +24,9 @@ the part of the page it draws, every stylesheet in `styles/`.
 | `styles/layout.css` | the frame: the shared variables, the rail beside the sidebar, the toggle, the cards and tabs, the fold's marks |
 | `grids/` | Kurowire's grids: which places hold one and who is on them (`grids.tsx`), the Projects view's two trees, what Threads leaves out and its menu item (`filters.ts`, pure), New grid (`new-grid.tsx`) |
 | `threads/threads.tsx`, `threads/session-row.tsx`, `styles/session-row.module.css` | the Threads list and its rows, from dbachelder.threads 0.6.0 (MIT), regrouped by place |
-| `threads/places.ts`, `threads/place-icon.tsx`, `threads/place-name.tsx` | the groups by place, a place's icon (`folder-git` for a repository) and its one spelled name |
+| `threads/places.ts`, `threads/place-icon.tsx`, `threads/place-name.tsx` | the groups by place, a place's icon (a project's `box`, `folder-git` for a repository) and its one spelled name |
 | `threads/machines.tsx`, `styles/machines.module.css` | the machines' names, a machine's icon by kind, a row's lead pulsing while it works |
-| `threads/location.ts`, `threads/project-name.ts` | where a conversation works; a project's own folder and name |
+| `threads/location.ts`, `threads/project-name.ts` | where a conversation works; a project's own name and start folder |
 | `threads/session-lists.ts` | the Threads list's selections at the rail's root, shared by the sidebar, the palette and the thread tab |
 | `threads/collapse.tsx`, `styles/collapse.module.css` | Amp's fold of a group's rows |
 | `threads/archived.tsx`, `styles/archived.module.css` | the Archived group's rows: Restore and Delete, the right click's menu, the questions that outlive a row |

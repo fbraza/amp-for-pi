@@ -1,6 +1,5 @@
 // A place's name, one spelling wherever the layout names where sessions work (a group's header and its new thread, the
-// palette's session rows, the thread card's project): a project by its own folder's last part, else its name
-// (`useProjectName`); a folder by its last part (the path for a root; after the folder it is in where another group
+// palette's session rows, the hover card's project): a project by its own name (`useProjectName`), never its folder's; a folder by its last part (the path for a root; after the folder it is in where another group
 // on its machine is named alike: `namesakes`), then " · " and its machine's name where that isn't this device
 // ("agents · SteamDeck"); a machine by its name ("Another machine" while unknown); No project.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";

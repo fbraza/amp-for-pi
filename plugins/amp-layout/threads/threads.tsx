@@ -50,7 +50,8 @@ import { type Machines, useMachineNames } from "./machines.tsx";
 import { useNothingRead } from "./nothing-read.ts";
 import { PlaceIcon } from "./place-icon.tsx";
 import { usePlaceName } from "./place-name.tsx";
-import { byPlace, namesakes, type PlaceGroup, placeOf } from "./places.ts";
+import { byPlace, namesakes, type PlaceGroup, placeOf, projectFolderAside } from "./places.ts";
+import { useProjectFolder } from "./project-name.ts";
 import { SCREEN, useSessionLists } from "./session-lists.ts";
 import { SessionRow } from "./session-row.tsx";
 import { useNow } from "./use-now.ts";
@@ -284,7 +285,8 @@ function Locate({
 }
 
 /**
- * A place's group, Amp's: its icon, its name (a project's folder, a remote machine's name, or No project), a hairline;
+ * A place's group, Amp's: its icon, its name (a project's own, then muted its start folder's last part where that
+ * differs, the full path in the tip; a folder's; a remote machine's name; or No project), a hairline;
  * under the pointer a new thread, its count and its chevron, down while open and
  * right while folded. The count shows also while folded, and always for No project. A press anywhere on the header
  * folds it, its rows sliding up under it.
@@ -308,6 +310,9 @@ function PlaceFold({
 	const open = chosen ?? true;
 	const { place } = group;
 	const name = usePlaceName(place, model, machines, namesake);
+	const projectFolder = useProjectFolder(place.kind === "project" ? place.project : model.root);
+	const startFolder = place.kind === "project" ? projectFolder?.folder : undefined;
+	const aside = projectFolderAside(name, startFolder);
 	return (
 		<section aria-labelledby={label} data-amp-group={group.key} data-amp-place={place.kind}>
 			<div className={styles.placeHead}>
@@ -316,12 +321,17 @@ function PlaceFold({
 					className={styles.fold}
 					hierarchy="tertiary"
 					onClick={() => setChosen(!open)}
-					title={place.kind === "folder" ? place.folder : undefined}
+					title={place.kind === "folder" ? place.folder : startFolder}
 				>
 					<PlaceIcon machines={machines} place={place} root={model.root} />
 					<span className={styles.placeName} id={label}>
 						{name}
 					</span>
+					{aside === undefined ? null : (
+						<span className={styles.placeAside} data-amp-project-folder="">
+							{aside}
+						</span>
+					)}
 					<span className={shared.srOnly}>{group.rows.length}</span>
 				</Button>
 				{place.kind === "project" || place.kind === "none" ? (

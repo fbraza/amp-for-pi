@@ -1,16 +1,15 @@
-// A place's icon on its group's header, as Amp's: a project's or a folder's group the folder, Lucide's `folder-git`
-// where that folder is a git repository (`../shared/repository.ts`), a remote machine its machine's icon, No project
-// the folder dashed. A project's folder is its own session defaults' (`useProjectFolder`), asked from the project; a
-// folder group's from the rail's root, where its sessions are (`folderOfPlace`).
+// A place's icon on its group's header: a project's group the project's `box` (`ProjectIcon`, never a folder's, so a
+// project and a folder never look alike); a folder's group the folder, Lucide's `folder-git` where that folder is a git
+// repository (`../shared/repository.ts`, asked from the rail's root, where its sessions are: `folderOfPlace`); a remote
+// machine its machine's icon; No project the folder dashed.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ReactNode } from "react";
 import type { FolderAt } from "../shared/at.ts";
-import { FolderIcon, GitFolderIcon, NoProjectIcon } from "../shared/icons.tsx";
+import { FolderIcon, GitFolderIcon, NoProjectIcon, ProjectIcon } from "../shared/icons.tsx";
 import { useIsRepository } from "../shared/repository.ts";
 import styles from "../styles/threads.module.css";
 import { MachineIcon, type Machines } from "./machines.tsx";
-import { folderOfPlace, type Place, type PlaceMark, placeMark } from "./places.ts";
-import { useProjectFolder } from "./project-name.ts";
+import { folderOfPlace, type Place, type PlaceMark } from "./places.ts";
 
 export function PlaceIcon({
 	place,
@@ -23,9 +22,13 @@ export function PlaceIcon({
 }) {
 	switch (place.kind) {
 		case "project":
-			return <ProjectIcon place={place} root={root} />;
+			return (
+				<Mark mark="project">
+					<ProjectIcon />
+				</Mark>
+			);
 		case "folder":
-			return <FolderMark at={folderOfPlace(place, root, undefined)} place={place} />;
+			return <FolderMark at={folderOfPlace(place, root)} />;
 		case "machine":
 			return (
 				<Mark mark="machine">
@@ -41,14 +44,9 @@ export function PlaceIcon({
 	}
 }
 
-/** A project's folder, read before it is asked about. */
-function ProjectIcon({ place, root }: { readonly place: Place & { kind: "project" }; readonly root: WorkspaceId }) {
-	return <FolderMark at={folderOfPlace(place, root, useProjectFolder(place.project))} place={place} />;
-}
-
 /** A folder's icon, `folder-git` once its folder is known to be a repository. */
-function FolderMark({ place, at }: { readonly place: Place; readonly at: FolderAt | undefined }) {
-	const mark = placeMark(place, useIsRepository(at));
+function FolderMark({ at }: { readonly at: FolderAt | undefined }) {
+	const mark = useIsRepository(at) ? "repository" : "folder";
 	return <Mark mark={mark}>{mark === "repository" ? <GitFolderIcon /> : <FolderIcon />}</Mark>;
 }
 

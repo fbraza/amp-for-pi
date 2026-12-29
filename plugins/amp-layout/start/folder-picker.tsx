@@ -1,8 +1,9 @@
 // The start screen's folder picker, Amp's "Choose a Directory on <machine>…" (⌃J): its trigger says where on the
 // machine shown the session will work (a project's name, a folder's, "Scratch folder"), its card lists what the screen
-// knows on that machine alone (`folders.ts`): the projects and the folders sessions worked in, newest first, each
-// with its path from the machine's home and a "git" badge where it holds a `.git` (`shared/repository.ts`), then the
-// machine's home and a new scratch folder; typing filters them and searches the machine's folders below its home
+// knows on that machine alone (`folders.ts`), in two sections: Projects (each with the project's box, its name and its
+// start folder's path) and Folders (the folders sessions worked in, then the machine's home and a new scratch folder),
+// each newest first, each path from the machine's home with a "git" badge where it holds a `.git`
+// (`shared/repository.ts`); typing filters them and searches the machine's folders below its home
 // (`Files.search`, folders alone, after a pause); then the actions: New folder and New project, named by what is typed
 // (picked with nothing typed, the field asks for the name), made in the folder the session works in there, else the
 // home (`Files.makeFolder`; a project then made at the rail's root over it, where the person may make one), and Other
@@ -52,6 +53,7 @@ import {
 	NewFolderIcon,
 	NewProjectIcon,
 	NoProjectIcon,
+	ProjectIcon,
 } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { useRepositories } from "../shared/repository.ts";
@@ -170,10 +172,10 @@ export function FolderPicker({
 	const listedFolders = useStableStrings(
 		useMemo(
 			() =>
-				[...rows.known, ...rows.found].flatMap((row) =>
+				[...rows.projects, ...rows.folders, ...rows.found].flatMap((row) =>
 					row.kind === "project" || row.kind === "folder" || row.kind === "found" ? [row.folder] : [],
 				),
-			[rows.known, rows.found],
+			[rows.projects, rows.folders, rows.found],
 		),
 	);
 	const shownFolder = project?.folder ?? folder;
@@ -194,8 +196,8 @@ export function FolderPicker({
 					key: row.key,
 					row,
 					label: row.name,
-					Icon: repositories.has(row.folder) ? GitFolderIcon : FolderIcon,
-					badges: [t("projectBadge"), ...repo(row.folder)],
+					Icon: ProjectIcon,
+					badges: repo(row.folder),
 					line: shortPath(row.folder, home),
 					hint: undefined,
 					current: row.project === where,
@@ -273,14 +275,10 @@ export function FolderPicker({
 		}
 	};
 	const groups: PaletteGroup<FolderItem>[] = [
-		{ key: "known", title: t("foldersGroup"), items: rows.known.map(itemOf), empty: undefined },
-		{
-			key: "found",
-			title: t("foundGroup", machineName ?? t("machine")),
-			items: rows.found.map(itemOf),
-			empty: undefined,
-		},
-		{ key: "actions", title: t("actionsGroup"), items: rows.actions.map(itemOf), empty: undefined },
+		{ key: "projects", title: t("projectsSection"), items: rows.projects.map(itemOf) },
+		{ key: "folders", title: t("foldersSection"), items: rows.folders.map(itemOf) },
+		{ key: "found", title: t("foundGroup", machineName ?? t("machine")), items: rows.found.map(itemOf) },
+		{ key: "actions", title: t("actionsGroup"), items: rows.actions.map(itemOf) },
 	];
 	const close = () => popup.onOpenChange(false);
 	const openMenu = useOpenCommandMenu();
@@ -344,13 +342,15 @@ export function FolderPicker({
 	};
 	const triggerWords = useTriggerWords(where, root, project?.name, folder, scratch, location === undefined);
 	const TriggerIcon =
-		where !== root || folder !== undefined
-			? shownFolder !== undefined && repositories.has(shownFolder)
-				? GitFolderIcon
-				: folder !== undefined && folder === home
-					? HouseIcon
-					: FolderIcon
-			: NoProjectIcon;
+		where !== root
+			? ProjectIcon
+			: folder !== undefined
+				? shownFolder !== undefined && repositories.has(shownFolder)
+					? GitFolderIcon
+					: folder === home
+						? HouseIcon
+						: FolderIcon
+				: NoProjectIcon;
 	const placeholder =
 		naming === null
 			? t("folderOn", machineName ?? t("machine"))
@@ -390,7 +390,7 @@ export function FolderPicker({
 	);
 }
 
-/** The trigger's words: a project's name ("Project" after it), a folder's, "Scratch folder", or "Folder" loading. */
+/** The trigger's words: a project's name, a folder's, "Scratch folder", or "Folder" loading. */
 function useTriggerWords(
 	where: WorkspaceId,
 	root: WorkspaceId,
@@ -402,7 +402,7 @@ function useTriggerWords(
 	const { t } = useMessages(messages);
 	const held = useWorkspace(where, INFO);
 	const info = held.kind === "ready" ? held.held.data.info : undefined;
-	if (where !== root) return { name: projectName ?? info?.name ?? t("folder"), quiet: t("projectBadge") };
+	if (where !== root) return { name: projectName ?? info?.name ?? t("folder"), quiet: undefined };
 	if (folder !== undefined) return { name: folderLabel(folder), quiet: undefined };
 	if (scratch && !loading) return { name: t("scratchFolder"), quiet: undefined };
 	return { name: t("folder"), quiet: undefined };

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { byPlace, folderTitle, namesakes, type Place, placeOf } from "../threads/places.ts";
+import { byPlace, folderTitle, namesakes, type Place, placeOf, projectFolderAside } from "../threads/places.ts";
 
 const root = "root" as WorkspaceId;
 const project = "p1" as WorkspaceId;
@@ -71,4 +71,11 @@ it("tells two folders of one name on one machine apart by the folder each is in,
 		groups.map(({ place, key }) => (place.kind === "folder" ? folderTitle(place.folder, alike.has(key)) : "")),
 		["work/notes", "me/notes", "agents", "agents"],
 	);
+});
+
+it("says a project's start folder beside its name only where the folder is named otherwise", () => {
+	assert.equal(projectFolderAside("Cite", "/Users/me/AGENTS/pi-cite/"), "pi-cite", "named apart: the folder muted");
+	assert.equal(projectFolderAside("pi-cite", "/Users/me/AGENTS/pi-cite"), undefined, "named alike: no second fact");
+	assert.equal(projectFolderAside("Cite", undefined), undefined, "no start folder of its own");
+	assert.equal(projectFolderAside("", "/Users/me/AGENTS/pi-cite"), undefined, "its name still loading");
 });

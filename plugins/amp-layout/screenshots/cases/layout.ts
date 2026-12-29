@@ -103,10 +103,11 @@ it("takes pictures of the layout", { skip: BROWSER_SKIP }, async (test) => {
 	await browser.wait(
 		`[...document.querySelectorAll("[data-amp-place]")].every((group) => group.querySelector("[data-amp-new-in]") !== null)`,
 	);
-	// A git repository's group (Cite's project, the root's folder: `seed`) draws `folder-git`, Agents' the plain folder.
-	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="repository"]');
+	// A project's group draws the project's box, its name and, muted, its start folder ("Cite", "pi-cite": `seed`); the
+	// root's folder group, a git repository, draws `folder-git`.
+	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="project"]');
+	await shown(browser, '[data-amp-place="project"] [data-amp-project-folder]');
 	await shown(browser, '[data-amp-place="folder"] [data-amp-place-icon="repository"]');
-	await shown(browser, '[data-amp-place="project"] [data-amp-place-icon="folder"]');
 	await still(browser, "repository-groups-dark", [0, 40, 520, 460]);
 	// A folder's new thread: a session made there, working in that folder, opened.
 	const folderGroup = '[data-amp-place="folder"]';

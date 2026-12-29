@@ -1,15 +1,19 @@
-// A group's place icon on a page, over real folders of this device: `folder-git` for a folder holding `.git`, the plain
-// folder for one without or refused; each folder asked once for the page's life.
+// A group's place icon and name on a page, over real folders of this device: a project's box and its own name, never
+// its folder's; `folder-git` for a folder holding `.git`, the plain folder for one without or refused; each folder
+// asked once for the page's life.
 
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { waitFor } from "@testing-library/dom";
 import { deviceOf, madeFolder, removed } from "../../../test-kit/device.node.ts";
 import type { Machines } from "../threads/machines.tsx";
 import { PlaceIcon } from "../threads/place-icon.tsx";
+import { PlaceName } from "../threads/place-name.tsx";
 
 let page: ComponentPage;
 let device: MachineId;
@@ -70,4 +74,25 @@ it("draws a folder holding .git as folder-git, any other as the plain folder, ea
 	await waitFor(() => assert.notEqual(iconOf(amp), undefined));
 	assert.equal(iconOf(amp), "repository", "known at once on its return");
 	assert.deepEqual(asked().toSorted(), [amp, notes]);
+});
+
+it("draws a project's group with the project's box and its own name, asking nothing of its folder", async () => {
+	const project = "cite" as WorkspaceId;
+	// The rail's model as far as a project's name goes: Pi's name of the workspace.
+	const model = {
+		root: page.pi,
+		source: { useName: (workspace: WorkspaceId) => ({ kind: "ready", value: workspace === project ? "Cite" : "" }) },
+	} as unknown as RailModel;
+	page.render(
+		<span data-folder="cite">
+			<PlaceIcon machines={machines} place={{ kind: "project", project }} root={page.pi} />
+			<span data-name="">
+				<PlaceName machines={machines} model={model} place={{ kind: "project", project }} />
+			</span>
+		</span>,
+	);
+	await waitFor(() => assert.equal(iconOf("cite"), "project"));
+	assert.equal(document.querySelector("[data-name]")?.textContent, "Cite");
+	await page.loaded();
+	assert.deepEqual(asked(), [], "a project's icon is no folder's: nothing asked of its folder");
 });

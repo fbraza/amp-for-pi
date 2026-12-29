@@ -11,7 +11,6 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useSharedRail } from "../rail/shared-rail.ts";
 import type { Location } from "../shared/at.ts";
-import { folderName } from "../shared/folder-name.ts";
 import { useLocation } from "../threads/location.ts";
 import { isHome, isScratch } from "../threads/places.ts";
 import { useProjectFolder } from "../threads/project-name.ts";
@@ -72,7 +71,7 @@ export function useKnown(root: WorkspaceId): { readonly known: Known; readonly c
 			if (fact.folder !== undefined)
 				projectRows.push({
 					project,
-					name: folderName(fact.folder.folder) ?? fact.name,
+					name: fact.name,
 					machine: fact.folder.machine,
 					folder: fact.folder.folder,
 					recent: newest.get(project) ?? NEVER,

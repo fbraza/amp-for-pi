@@ -10,7 +10,7 @@ Turn the plugin off to get Pi's own sidebar, bar, start screen, picker and side-
 - **Activity:** your usage over time, Amp's Usage page (below). Pi's Inbox has no tile here: **Open Inbox** in the
   search (⌘K) still opens it.
 - **Projects:** the sidebar lists the project tree, and what other plugins add to it, drawn as Sessions draws its
-  list: Pinned and Archived as there, each project a group's header (its folder, a hairline), its sessions under it
+  list: Pinned and Archived as there, each project a group's header (its box, its name, a hairline), its sessions under it
   with their machine and status. Open a project's fold to see what it holds, its name to open it.
 - **More:** which things the sidebar lists with the sessions. **Sessions and all things** lists each project's and
   each session's other things too, but never Pi's own at the top (the agent tools, mcp.json, the machines… that Pi's
@@ -114,7 +114,8 @@ The Sessions list groups your sessions as Amp's own list does:
 - **N need you:** how many sessions ask you something, failed, or have an answer you haven't read. Press it to see
   only those; press it again to see all.
 - **Pinned:** sessions you pinned, while there are any.
-- **A group per project**, named by its folder (`AGENTS_STUFF`).
+- **A group per project**, named by the project's own name (`Agents`), with its start folder muted beside it where the
+  folder is named otherwise (`AGENTS_STUFF`); the full path is in the header's tip.
 - **A group per folder** for sessions outside a project, named by the folder they work in (`pi-cite`), as in Amp. A
   folder on another machine says which (`agents · SteamDeck`), and two folders of one name on one machine say the folder each is in (`work/notes`, `home/notes`).
 - **A group per remote machine** for sessions outside a project that work in its home folder (an SSH host such as a
@@ -122,8 +123,9 @@ The Sessions list groups your sessions as Amp's own list does:
 - **No project:** sessions on this device working in your home folder, a scratch folder, or nowhere yet.
 - **Archived:** archived sessions. Press one to restore it and open it.
 
-A project's or a folder's group shows a folder, with Amp's git mark on it when the folder is a git repository (it holds
-`.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new session
+A project's group shows a box, the project's icon wherever the layout draws one (Projects, the hover card, the folder
+picker), so a project never looks like a folder. A folder's group shows a folder, with Amp's git mark on it when the
+folder is a git repository (it holds `.git`). Groups stand in the order of their newest session. Under the pointer a group's header shows a new session
 button, how many sessions it holds and a chevron. A project's button starts the session in that project, a folder's in
 that folder, a machine's on that machine, and No project's without a project. Press the header to fold the group: its
 rows slide up under it and the chevron turns. A folded group always shows its count.
@@ -203,9 +205,9 @@ new empty folder there, until you pick a folder.
 session). Press it (or **⌃J** on a Mac) for **Choose a folder on …** ("on SteamDeck…"), which lists only what is on the
 machine shown:
 
-- **Folders and projects:** your projects there and the folders your sessions worked in there, the most recent first,
-  each with its path. **Project** marks a project, **git** a folder holding a `.git`. Then your **Home** folder and
-  **Scratch folder**.
+- **Projects:** your projects there, the most recent first, each with its box, its name and its start folder's path.
+- **Folders:** the folders your sessions worked in there, the most recent first, each with its path, then your **Home**
+  folder and **Scratch folder**. **git** marks a folder holding a `.git`.
 - Typing filters them, and searches the machine's folders under your home (**More on …**, the machine's name after it).
 - **Actions:** **New folder** and **New project**, named by what you typed (picked with nothing typed, the field asks
   for the name), made inside the folder you work in there, else your home. New project makes a Pi project over the new

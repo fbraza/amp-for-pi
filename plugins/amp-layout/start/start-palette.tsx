@@ -17,12 +17,11 @@ export type PickerHandle = { readonly open: () => void };
 /** A row: its key, its words (what a screen reader says of it), whether it can't be picked. */
 export type PaletteItem = { readonly key: string; readonly label: string; readonly disabled?: boolean };
 
-/** A group of rows under its title; `empty`: what it says without rows (none: the group is left out then). */
+/** A group of rows under its title, left out while it has none. */
 export type PaletteGroup<T> = {
 	readonly key: string;
 	readonly title: string;
 	readonly items: readonly T[];
-	readonly empty?: string | undefined;
 };
 
 /** What the field reports as typed: the person's typing, a paste, a clear; never a pick's words. */
@@ -98,7 +97,7 @@ export function StartPalette<T extends PaletteItem>({
 	readonly Row: ComponentType<{ readonly item: T }>;
 	readonly onPick: (item: T) => void;
 }) {
-	const shown = groups.filter((group) => group.items.length > 0 || group.empty !== undefined);
+	const shown = groups.filter((group) => group.items.length > 0);
 	const items = shown.flatMap((group) => group.items);
 	return (
 		<Popover.Root popup={popup}>
@@ -158,11 +157,6 @@ export function StartPalette<T extends PaletteItem>({
 												<Row item={item} />
 											</SearchableDropdown.Item>
 										))}
-										{group.items.length === 0 ? (
-											<div className={styles.emptyRow} data-amp-start-empty={group.key}>
-												{group.empty}
-											</div>
-										) : null}
 									</SearchableDropdown.Group>
 								))}
 							</SearchableDropdown.List>

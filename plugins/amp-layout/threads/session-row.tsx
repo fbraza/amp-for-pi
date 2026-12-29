@@ -33,7 +33,7 @@ import { SubagentPane } from "@earendil-works/pi-roam/v1/web/subagents";
 import { type CSSProperties, memo, type ReactElement, type ReactNode, type RefObject, useMemo, useRef } from "react";
 import type { Location } from "../shared/at.ts";
 import { folderLabel, folderName } from "../shared/folder-name.ts";
-import { ArchiveIcon, ChevronUpIcon, ClockIcon, FolderIcon } from "../shared/icons.tsx";
+import { ArchiveIcon, ChevronUpIcon, ClockIcon, FolderIcon, ProjectIcon } from "../shared/icons.tsx";
 import { messages } from "../shared/messages.ts";
 import { Tip } from "../shared/tip.tsx";
 import { threadsWeb } from "../shared/web-plugin.ts";
@@ -485,7 +485,7 @@ function CardBody({
 						<div className={styles.cardFact}>
 							<dt>{t("cardProject")}</dt>
 							<dd>
-								<FolderIcon />
+								<ProjectIcon />
 								<strong>
 									<PlaceName machines={machines} model={model} place={{ kind: "project", project }} />
 								</strong>

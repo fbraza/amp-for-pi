@@ -96,7 +96,7 @@ it("makes a new folder in the folder picked, named in the field, then a new proj
 	const project = `${FOLDERS} [data-amp-start-row='new-project']`;
 	await waitFor(() => assert.match(text(project), /New project “atlas”/));
 	await page.user.click(document.querySelector(project) as HTMLElement);
-	await waitFor(() => assert.match(text(FOLDER), /atlas·Project/));
+	await waitFor(() => assert.equal(text(FOLDER), "atlas", "the project picked, by its name alone"));
 	assert.equal(await isFolder(`${repo}/scRNA/atlas`), true);
 	assert.deepEqual(page.errors, []);
 });

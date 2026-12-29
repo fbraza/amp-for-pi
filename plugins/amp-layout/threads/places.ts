@@ -47,28 +47,22 @@ export function placeOf(
 	return here.has(machine) ? { kind: "none" } : { kind: "machine", machine };
 }
 
-/**
- * The folder a place's group stands for, as the person reaches it from the place whose access applies: a project's own
- * folder (`projectFolder`, none while unknown) from the project; a folder's from the rail's `root`, where its sessions
- * are; none for a machine or No project.
- */
-export function folderOfPlace(
-	place: Place,
-	root: WorkspaceId,
-	projectFolder: Location | undefined,
-): FolderAt | undefined {
-	if (place.kind === "folder") return { workspace: root, machine: place.machine, folder: place.folder };
-	if (place.kind !== "project" || projectFolder === undefined) return undefined;
-	return { workspace: place.project, machine: projectFolder.machine, folder: projectFolder.folder };
+/** The folder a folder's group stands for, as the person reaches it from the rail's `root`, where its sessions are. */
+export function folderOfPlace(place: Place, root: WorkspaceId): FolderAt | undefined {
+	return place.kind === "folder" ? { workspace: root, machine: place.machine, folder: place.folder } : undefined;
 }
 
-/** What a group's header draws for its place: a folder (marked as a git repository's), a machine, or No project. */
-export type PlaceMark = "repository" | "folder" | "machine" | "none";
+/** What a group's header draws for its place: a project's box, a folder (marked as a git repository's), a machine, or No project. */
+export type PlaceMark = "project" | "repository" | "folder" | "machine" | "none";
 
-/** A place's mark: a project's or a folder's group is a repository's when its folder is one (`repository`). */
-export function placeMark(place: Place, repository: boolean): PlaceMark {
-	if (place.kind === "project" || place.kind === "folder") return repository ? "repository" : "folder";
-	return place.kind;
+/**
+ * What a project's group says of its start folder beside its name, muted: the folder's last part where it differs
+ * from the project's name, else nothing (`undefined`; none while either is unknown). Its full path is the header's tip.
+ */
+export function projectFolderAside(name: string, folder: string | undefined): string | undefined {
+	if (folder === undefined || name === "") return undefined;
+	const label = folderLabel(trimmed(folder));
+	return label === name ? undefined : label;
 }
 
 /** A group: its place, its key and its rows, in the rows' order. */

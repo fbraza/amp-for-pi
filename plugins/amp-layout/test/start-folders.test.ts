@@ -74,16 +74,11 @@ const input = (more: Partial<FolderRowsInput>): FolderRowsInput => ({
 
 const keys = (rows: readonly { readonly key: string }[]) => rows.map((row) => row.key);
 
-it("lists the known ones, home, a scratch folder and the actions; filters by the words typed; names a new one alone", () => {
-	// Nothing typed: the known ones newest first, then home and a scratch folder, then the actions.
+it("lists the projects, then the folders, home and a scratch folder, then the actions; filters by the words typed; names a new one alone", () => {
+	// Nothing typed: the projects newest first; the folders newest first, then home and a scratch folder; the actions.
 	const rows = folderRows(input({}));
-	assert.deepEqual(keys(rows.known), [
-		"project:pi-cite",
-		"folder:/Users/me/PROJECTS/SIDERAL",
-		"project:dynamo",
-		"home:/Users/me",
-		"scratch",
-	]);
+	assert.deepEqual(keys(rows.projects), ["project:pi-cite", "project:dynamo"]);
+	assert.deepEqual(keys(rows.folders), ["folder:/Users/me/PROJECTS/SIDERAL", "home:/Users/me", "scratch"]);
 	assert.deepEqual(rows.found, []);
 	assert.deepEqual(rows.actions, [
 		{ kind: "new-folder", key: "new-folder", name: undefined, path: undefined },
@@ -97,18 +92,20 @@ it("lists the known ones, home, a scratch folder and the actions; filters by the
 			found: ["/Users/me/PROJECTS/DYNAMO", "/Users/me/PROJECTS/DYNAMO/FASTQ/DYN/", "/Users/me/old/dynamic"],
 		}),
 	);
-	assert.deepEqual(keys(typed.known), ["project:dynamo"]);
+	assert.deepEqual(keys(typed.projects), ["project:dynamo"]);
+	assert.deepEqual(keys(typed.folders), []);
 	assert.deepEqual(keys(typed.found), ["found:/Users/me/PROJECTS/DYNAMO/FASTQ/DYN", "found:/Users/me/old/dynamic"]);
 	assert.deepEqual(typed.actions.slice(0, 2), [
 		{ kind: "new-folder", key: "new-folder", name: "DYN", path: "/Users/me/PROJECTS/DYNAMO/DYN" },
 		{ kind: "new-project", key: "new-project", name: "DYN", path: "/Users/me/PROJECTS/DYNAMO/DYN" },
 	]);
-	assert.deepEqual(keys(folderRows(input({ query: "projects sideral" })).known), [
+	assert.deepEqual(keys(folderRows(input({ query: "projects sideral" })).folders), [
 		"folder:/Users/me/PROJECTS/SIDERAL",
 	]);
 	// A new folder or project being named: its action alone.
 	assert.deepEqual(folderRows(input({ naming: "project", query: "scRNA" })), {
-		known: [],
+		projects: [],
+		folders: [],
 		found: [],
 		actions: [{ kind: "new-project", key: "new-project", name: "scRNA", path: "/Users/me/PROJECTS/DYNAMO/scRNA" }],
 	});
