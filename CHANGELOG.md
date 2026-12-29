@@ -3,6 +3,16 @@
 The npm package `@fbraza/amp-for-pi` carries all five plugins. Each plugin's own changes are in its `CHANGELOG.md`;
 a package version lists the plugin versions it carries.
 
+## [0.9.0] - 2026-12-29
+
+- Amp layout 0.10.0: **[Kurowire](https://github.com/pasevin/kurowire) grids**, where that plugin is installed:
+  Projects lists the projects with a grid, with **New grid** above them; Threads leaves a grid's agents out unless they
+  need you; a working agent pulses like a thread
+- Amp look 0.6.0: **Kurowire's grid in Amp's colors**
+- Model usage 0.1.2
+- Anthropic usage 0.1.2
+- Radius usage 0.1.2
+
 ## [0.8.3] - 2026-12-28
 
 - Amp layout 0.9.5: **Copy ID** in a session's right-click menu and the thread tab's ⋯; **Projects looks like

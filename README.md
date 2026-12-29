@@ -13,6 +13,9 @@ repository, each turned on or off alone in Settings → Plugins:
   limits.
 - **Radius usage** (`plugins/usage-radius`): your Radius organization's budgets, membership allowance or credits.
 
+With [Kurowire](https://github.com/pasevin/kurowire) installed (its own plugin, not part of this one), the layout
+gives its grids a place in Projects and the look colors them.
+
 Install it from npm (`pi-roam plugin install npm:@fbraza/amp-for-pi`, or **Add plugin** on the Plugins page), or a
 clone's folder (`pi-roam plugin install <folder>`): every plugin comes with it. Each plugin's
 README says more. How it is built: `AGENTS.md`.
